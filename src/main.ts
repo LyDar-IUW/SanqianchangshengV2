@@ -40,16 +40,36 @@ let selected: string | null = state.location;
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('找不到 #app 容器');
 
+const CORNER_PATH = 'M4 36 V4 H36 V28 H12 V12 H28 V20 H20';
+
+function cornerSvg(position: string): string {
+  return `<svg class="corner ${position}" viewBox="0 0 40 40" aria-hidden="true"><path d="${CORNER_PATH}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" /></svg>`;
+}
+
 app.innerHTML = `
-  <main class="page">
-    <header class="bar">
+  <main class="stage">
+    <header class="title-bar">
+      <span class="rule"></span>
       <h1 class="title">三千长生</h1>
-      <span class="realm">${world.realmName}</span>
+      <span class="rule"></span>
     </header>
-    <canvas class="map" id="map"></canvas>
-    <section class="panel" id="panel"></section>
+    <div class="seal-bar"><span class="seal" id="realm"></span></div>
+    <section class="map-frame">
+      ${cornerSvg('tl')}${cornerSvg('tr')}${cornerSvg('bl')}${cornerSvg('br')}
+      <canvas class="map" id="map"></canvas>
+    </section>
+    <section class="talisman" id="panel"></section>
   </main>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="burnt-edge" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="7" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="8" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
 `;
+
+const seal = document.querySelector<HTMLElement>('#realm');
+if (seal) seal.textContent = world.realmName;
 
 const mapCanvas = document.querySelector<HTMLCanvasElement>('#map');
 const panel = document.querySelector<HTMLElement>('#panel');

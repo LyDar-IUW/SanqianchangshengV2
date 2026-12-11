@@ -113,6 +113,7 @@ export class MapView {
     this.camera.x = (minX + maxX) / 2;
     this.camera.y = (minY + maxY) / 2;
     this.clampCamera();
+    this.render();
   }
 
   private clampCamera(): void {
