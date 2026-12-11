@@ -1,0 +1,97 @@
+{
+  "id": "lingshan",
+  "name": "灵山",
+  "startNode": "node_gate",
+  "nodes": [
+    {
+      "id": "node_gate",
+      "name": "青云山门",
+      "tags": ["sect", "safe"],
+      "links": ["node_market", "node_road", "node_library"],
+      "danger": 0,
+      "actions": ["seclude", "visit"],
+      "eventPools": ["sect_daily"]
+    },
+    {
+      "id": "node_market",
+      "name": "山下坊市",
+      "tags": ["market", "safe"],
+      "links": ["node_village"],
+      "danger": 0,
+      "actions": ["trade", "visit"],
+      "eventPools": ["market_rumor"]
+    },
+    {
+      "id": "node_village",
+      "name": "邻村",
+      "tags": ["village"],
+      "links": [],
+      "danger": 0,
+      "actions": ["visit"],
+      "eventPools": ["village_life"]
+    },
+    {
+      "id": "node_road",
+      "name": "山道",
+      "tags": ["road"],
+      "links": ["node_backhill", "node_peak"],
+      "danger": 1,
+      "actions": ["travel_rest"],
+      "eventPools": ["road_encounter"]
+    },
+    {
+      "id": "node_library",
+      "name": "藏经阁",
+      "tags": ["sect"],
+      "links": ["node_field"],
+      "danger": 0,
+      "actions": ["study"],
+      "eventPools": ["sect_daily"]
+    },
+    {
+      "id": "node_field",
+      "name": "灵田",
+      "tags": ["farm", "sect"],
+      "links": ["node_cave"],
+      "danger": 0,
+      "actions": ["farm"],
+      "eventPools": ["farm_daily"]
+    },
+    {
+      "id": "node_backhill",
+      "name": "后山",
+      "tags": ["wild"],
+      "links": ["node_cave", "node_ruin"],
+      "danger": 1,
+      "actions": ["gather"],
+      "eventPools": ["wild_encounter"]
+    },
+    {
+      "id": "node_cave",
+      "name": "灵泉洞",
+      "tags": ["cave", "spirit"],
+      "links": [],
+      "danger": 1,
+      "actions": ["seclude", "gather"],
+      "eventPools": ["cave_discovery"]
+    },
+    {
+      "id": "node_peak",
+      "name": "主峰",
+      "tags": ["sect", "peak"],
+      "links": ["node_ruin"],
+      "danger": 1,
+      "actions": ["seclude"],
+      "eventPools": ["sect_daily"]
+    },
+    {
+      "id": "node_ruin",
+      "name": "残破遗迹",
+      "tags": ["ruin", "danger"],
+      "links": [],
+      "danger": 2,
+      "actions": ["explore"],
+      "eventPools": ["ruin_discovery"]
+    }
+  ]
+}

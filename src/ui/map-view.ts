@@ -1,0 +1,250 @@
+import { fitCanvas } from './canvas';
+import { hitTestNode } from './map-render/hit';
+import type { Point } from './map-render/layout';
+import { drawMap, project, type Camera, type MapScene } from './map-render/render';
+
+const MIN_ZOOM = 0.3;
+const MAX_ZOOM = 2.4;
+const MAX_FRAME_ZOOM = 1.2;
+const FRAME_PADDING = 90;
+const TAP_SLOP = 8;
+const TAP_MS = 500;
+
+interface Gesture {
+  startX: number;
+  startY: number;
+  startTime: number;
+  moved: boolean;
+  cameraX: number;
+  cameraY: number;
+  pinchStart: number;
+  zoomStart: number;
+}
+
+function clamp(value: number, low: number, high: number): number {
+  return Math.min(high, Math.max(low, value));
+}
+
+export class MapView {
+  private readonly canvas: HTMLCanvasElement;
+  private scene: MapScene;
+  private readonly onSelect: (nodeId: string | null) => void;
+  private readonly camera: Camera = { x: 0, y: 0, zoom: 1 };
+  private readonly pointers = new Map<number, { x: number; y: number }>();
+  private gesture: Gesture | null = null;
+  private viewWidth = 1;
+  private viewHeight = 1;
+  private pendingFrame: readonly string[] | null = null;
+
+  constructor(canvas: HTMLCanvasElement, scene: MapScene, onSelect: (nodeId: string | null) => void) {
+    this.canvas = canvas;
+    this.scene = scene;
+    this.onSelect = onSelect;
+
+    canvas.addEventListener('pointerdown', this.handlePointerDown);
+    canvas.addEventListener('pointermove', this.handlePointerMove);
+    canvas.addEventListener('pointerup', this.handlePointerUp);
+    canvas.addEventListener('pointercancel', this.handlePointerUp);
+    canvas.addEventListener('wheel', this.handleWheel, { passive: false });
+    new ResizeObserver(() => this.resize()).observe(canvas);
+
+    this.resize();
+  }
+
+  setScene(scene: MapScene): void {
+    this.scene = scene;
+    this.render();
+  }
+
+  /** 把给定地点全部框进视野；若视口尚未就绪，会在第一次真实尺寸到来时应用 */
+  frame(nodeIds: readonly string[]): void {
+    this.pendingFrame = nodeIds;
+    if (this.viewWidth > 1) this.applyFrame();
+  }
+
+  /** 地点在画布内的像素坐标；用于定位与自动化验证 */
+  screenPosition(nodeId: string): Point | null {
+    const point = this.scene.layout.positions[nodeId];
+    if (!point) return null;
+    return project(point, this.camera, this.viewWidth, this.viewHeight);
+  }
+
+  resize(): void {
+    const fit = fitCanvas(this.canvas);
+    this.viewWidth = fit.cssWidth;
+    this.viewHeight = fit.cssHeight;
+
+    if (this.viewWidth > 1 && this.pendingFrame) this.applyFrame();
+    this.render();
+  }
+
+  render(): void {
+    const ctx = this.canvas.getContext('2d');
+    if (!ctx) return;
+    drawMap(ctx, this.scene, this.camera, this.viewWidth, this.viewHeight);
+  }
+
+  private applyFrame(): void {
+    const ids = this.pendingFrame;
+    this.pendingFrame = null;
+    if (!ids) return;
+
+    let minX = Number.POSITIVE_INFINITY;
+    let maxX = Number.NEGATIVE_INFINITY;
+    let minY = Number.POSITIVE_INFINITY;
+    let maxY = Number.NEGATIVE_INFINITY;
+
+    for (const id of ids) {
+      const point = this.scene.layout.positions[id];
+      if (!point) continue;
+      minX = Math.min(minX, point.x);
+      maxX = Math.max(maxX, point.x);
+      minY = Math.min(minY, point.y);
+      maxY = Math.max(maxY, point.y);
+    }
+
+    if (!Number.isFinite(minX)) return;
+
+    const boxWidth = maxX - minX + FRAME_PADDING * 2;
+    const boxHeight = maxY - minY + FRAME_PADDING * 2;
+    const zoom = Math.min(this.viewWidth / boxWidth, this.viewHeight / boxHeight);
+
+    this.camera.zoom = clamp(zoom, MIN_ZOOM, MAX_FRAME_ZOOM);
+    this.camera.x = (minX + maxX) / 2;
+    this.camera.y = (minY + maxY) / 2;
+    this.clampCamera();
+  }
+
+  private clampCamera(): void {
+    const { width, height } = this.scene.layout;
+    this.camera.x = clamp(this.camera.x, 0, width);
+    this.camera.y = clamp(this.camera.y, 0, height);
+    this.camera.zoom = clamp(this.camera.zoom, MIN_ZOOM, MAX_ZOOM);
+  }
+
+  private pinchDistance(): number {
+    const points = [...this.pointers.values()];
+    const a = points[0];
+    const b = points[1];
+    if (!a || !b) return 0;
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+
+  private pick(clientX: number, clientY: number): string | null {
+    const rect = this.canvas.getBoundingClientRect();
+    return hitTestNode(
+      this.scene,
+      this.camera,
+      this.viewWidth,
+      this.viewHeight,
+      clientX - rect.left,
+      clientY - rect.top,
+    );
+  }
+
+  private readonly handlePointerDown = (event: PointerEvent): void => {
+    try {
+      this.canvas.setPointerCapture(event.pointerId);
+    } catch {
+      // 自动化验证用的合成事件没有活动指针，捕获会抛错，忽略即可
+    }
+    this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+    if (this.pointers.size === 1) {
+      this.gesture = {
+        startX: event.clientX,
+        startY: event.clientY,
+        startTime: performance.now(),
+        moved: false,
+        cameraX: this.camera.x,
+        cameraY: this.camera.y,
+        pinchStart: 0,
+        zoomStart: this.camera.zoom,
+      };
+      return;
+    }
+
+    if (this.pointers.size === 2 && this.gesture) {
+      this.gesture.moved = true;
+      this.gesture.pinchStart = this.pinchDistance();
+      this.gesture.zoomStart = this.camera.zoom;
+    }
+  };
+
+  private readonly handlePointerMove = (event: PointerEvent): void => {
+    if (!this.pointers.has(event.pointerId)) return;
+    this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+    const gesture = this.gesture;
+    if (!gesture) return;
+
+    if (this.pointers.size === 1) {
+      const dx = event.clientX - gesture.startX;
+      const dy = event.clientY - gesture.startY;
+      if (!gesture.moved && Math.abs(dx) + Math.abs(dy) > TAP_SLOP) gesture.moved = true;
+      if (!gesture.moved) return;
+
+      this.camera.x = gesture.cameraX - dx / this.camera.zoom;
+      this.camera.y = gesture.cameraY - dy / this.camera.zoom;
+      this.clampCamera();
+      this.render();
+      return;
+    }
+
+    if (this.pointers.size === 2 && gesture.pinchStart > 0) {
+      const distance = this.pinchDistance();
+      if (distance <= 0) return;
+      this.camera.zoom = clamp(
+        (gesture.zoomStart * distance) / gesture.pinchStart,
+        MIN_ZOOM,
+        MAX_ZOOM,
+      );
+      this.render();
+    }
+  };
+
+  private readonly handlePointerUp = (event: PointerEvent): void => {
+    const hadPointer = this.pointers.delete(event.pointerId);
+    const gesture = this.gesture;
+
+    if (this.pointers.size === 1 && gesture) {
+      gesture.startX = event.clientX;
+      gesture.startY = event.clientY;
+      gesture.cameraX = this.camera.x;
+      gesture.cameraY = this.camera.y;
+      gesture.moved = true;
+      return;
+    }
+
+    if (this.pointers.size > 0 || !gesture || !hadPointer) return;
+
+    const elapsed = performance.now() - gesture.startTime;
+    if (!gesture.moved && elapsed < TAP_MS) {
+      this.onSelect(this.pick(event.clientX, event.clientY));
+    }
+    this.gesture = null;
+  };
+
+  private readonly handleWheel = (event: WheelEvent): void => {
+    event.preventDefault();
+
+    const rect = this.canvas.getBoundingClientRect();
+    const px = event.clientX - rect.left - this.viewWidth / 2;
+    const py = event.clientY - rect.top - this.viewHeight / 2;
+
+    const worldX = this.camera.x + px / this.camera.zoom;
+    const worldY = this.camera.y + py / this.camera.zoom;
+
+    const nextZoom = clamp(
+      this.camera.zoom * Math.exp(-event.deltaY * 0.0015),
+      MIN_ZOOM,
+      MAX_ZOOM,
+    );
+
+    this.camera.zoom = nextZoom;
+    this.camera.x = worldX - px / nextZoom;
+    this.camera.y = worldY - py / nextZoom;
+    this.clampCamera();
+    this.render();
+  };
+}
