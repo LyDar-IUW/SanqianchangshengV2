@@ -219,6 +219,7 @@ export interface BackgroundResult {
 /**
  * 背景时钟推进：先把不足一日的余数累积起来，只把完整修仙日交给逐日模拟。
  * 在线与离线都走这里；离线（载入补算、标签页隐藏期间）不触发需决策的事件。
+ * 常驻行动决定挂机期间是否产出修为与使用哪些事件池；不消耗气力。
  */
 export function advanceBackground(
   state: GameState,
@@ -232,9 +233,18 @@ export function advanceBackground(
 
   const rng = new Rng(state.rng);
   const node = world.map.nodes[base.location];
-  const pools = allowEvents && node ? [...node.eventPools] : [];
-  const result = advance(base, world, wholeDays, pools, 0, rng, {
+  const persistent = state.persistentAction ? world.actions[state.persistentAction] : undefined;
+  const available = persistent && node?.actions.includes(persistent.id) ? persistent : undefined;
+
+  const modifiers = collectModifiers(base, world.items, world.affixes);
+  const cultivation = available ? available.cultivation * (1 + modifiers.cultivation) : 0;
+  const pools = allowEvents
+    ? [...(node?.eventPools ?? []), ...(available?.eventPools ?? [])]
+    : [];
+
+  const result = advance(base, world, wholeDays, pools, cultivation, rng, {
     eventChance: allowEvents ? world.backgroundEventChancePerDay : 0,
+    minGap: world.backgroundEventGapDays * state.speed,
   });
 
   return { state: { ...result.state, rng: rng.snapshot() }, pending: result.pending };
@@ -324,8 +334,14 @@ export function travelTo(state: GameState, world: World, destination: string): T
   const node = world.map.nodes[destination];
   const rng = new Rng(state.rng);
 
+  const persistent =
+    state.persistentAction && node && !node.actions.includes(state.persistentAction)
+      ? null
+      : state.persistentAction;
+  const departed = persistent === state.persistentAction ? moved.state : { ...moved.state, persistentAction: null };
+
   const result = advance(
-    registerNode(moved.state, destination),
+    registerNode(departed, destination),
     world,
     days,
     node ? [...node.eventPools, 'travel'] : ['travel'],

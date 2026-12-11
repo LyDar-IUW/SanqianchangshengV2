@@ -89,7 +89,7 @@ describe('背景时钟一致性', () => {
   });
 
   it('离线补算不触发需决策的事件', () => {
-    const noisy = { ...world, backgroundEventChancePerDay: 1, eventMinGapDays: 0 };
+    const noisy = { ...world, backgroundEventChancePerDay: 1, backgroundEventGapDays: 0, eventMinGapDays: 0 };
     const state = initial(8);
     const result = advanceBackground(state, noisy, 360, false);
     expect(result.pending).toBeNull();
@@ -97,7 +97,7 @@ describe('背景时钟一致性', () => {
   });
 
   it('在线背景推进可以触发事件并暂停', () => {
-    const noisy = { ...world, backgroundEventChancePerDay: 1, eventMinGapDays: 0 };
+    const noisy = { ...world, backgroundEventChancePerDay: 1, backgroundEventGapDays: 0, eventMinGapDays: 0 };
     const state = initial(8);
     const result = advanceBackground(state, noisy, 30, true);
     expect(result.pending).not.toBeNull();
@@ -142,6 +142,32 @@ describe('背景时钟一致性', () => {
     const direct = advanceBackground(advanced, quiet, backgroundDays(1.3, 1)).state;
 
     expect(continued).toEqual({ ...direct, savedAt: restored.savedAt });
+  });
+});
+
+describe('常驻行动', () => {
+  it('设置常驻行动后挂机产出修为', () => {
+    const state = { ...initial(21), persistentAction: 'seclude' };
+    const result = advanceBackground(state, quiet, 360, false);
+    expect(result.state.xiuwei).toBeGreaterThan(0);
+  });
+
+  it('未设置常驻行动时挂机不产出修为', () => {
+    const result = advanceBackground(initial(21), quiet, 360, false);
+    expect(result.state.xiuwei).toBe(0);
+  });
+
+  it('常驻行动不消耗气力', () => {
+    const start = initial(21);
+    const state = { ...start, persistentAction: 'seclude', attrs: { ...start.attrs, qili: 10 } };
+    const result = advanceBackground(state, quiet, 30, false);
+    expect(result.state.attrs.qili).toBeGreaterThanOrEqual(10);
+  });
+
+  it('当前地点不提供的常驻行动不生效', () => {
+    const state = { ...initial(21), persistentAction: 'gather' };
+    const result = advanceBackground(state, quiet, 360, false);
+    expect(result.state.xiuwei).toBe(0);
   });
 });
 

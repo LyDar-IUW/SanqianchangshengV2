@@ -68,6 +68,7 @@ const TARGET_LABEL: Record<string, string> = {
   'g.xiuwei': '修为',
   'g.day': '岁月',
   'g.realm': '境界',
+  'g.origin': '本源',
 };
 
 const CRAFT_REASON: Record<CraftFailure, string> = {
@@ -81,6 +82,7 @@ const FARM_REASON: Record<FarmFailure, string> = {
   'no-empty-plot': '灵田已满',
   'empty-plot': '这块地是空的',
   'not-mature': '尚未成熟',
+  'not-enough-qili': '气力不足',
 };
 
 const ITEM_REASON: Record<ItemFailure, string> = {
@@ -636,6 +638,25 @@ function renderNodeMenu(): void {
     }
     menuEl.append(actions);
 
+    menuEl.append(sectionTitle('常驻行动'));
+    const persistentRow = el('div', 'actions persistent');
+    const none = el('button', state.persistentAction === null ? 'mini active' : 'mini', '无');
+    none.addEventListener('click', () => setPersistent(null));
+    persistentRow.append(none);
+
+    for (const actionId of node.actions) {
+      const action = world.actions[actionId];
+      if (!action) continue;
+      const button = el(
+        'button',
+        state.persistentAction === actionId ? 'mini active' : 'mini',
+        action.name,
+      );
+      button.addEventListener('click', () => setPersistent(actionId));
+      persistentRow.append(button);
+    }
+    menuEl.append(persistentRow);
+
     if (node.facilities.includes('alchemy')) {
       menuEl.append(sectionTitle('炼丹'));
       const list = el('div', 'actions');
@@ -668,7 +689,7 @@ function renderNodeMenu(): void {
             button.dataset.plotIndex = String(index);
             button.append(
               el('span', 'action-name', `播种 ${crop.name}`),
-              el('small', 'action-meta', `${crop.growDays} 日成熟`),
+              el('small', 'action-meta', `${crop.growDays} 日成熟 · 气力 2`),
             );
             button.addEventListener('click', () => runPlant(crop.id));
             list.append(button);
@@ -936,6 +957,12 @@ function choose(choiceIndex: number): void {
 function continueEvent(): void {
   resultView = null;
   renderEvent();
+}
+
+function setPersistent(actionId: string | null): void {
+  state = { ...state, persistentAction: actionId };
+  persist();
+  renderNodeMenu();
 }
 
 function runCraft(recipeId: string): void {

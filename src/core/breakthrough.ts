@@ -13,6 +13,8 @@ const FAILED_XIANLI_LOSS = 0.3;
 const FAILED_XINMO_GAIN = 15;
 const MIN_CHANCE = 0.05;
 const MAX_CHANCE = 0.95;
+/** 大境突破成功可凝聚一点本源，上限三枚 */
+const MAX_ORIGIN = 3;
 
 export interface BreakthroughModifier {
   label: string;
@@ -81,7 +83,12 @@ export function attemptBreakthrough(state: GameState, world: World): Breakthroug
     next.attrs.faliMax = faliMax(realm);
     next.attrs.xianli = next.attrs.xianliMax;
     next.attrs.fali = next.attrs.faliMax;
+    next.origin = Math.min(MAX_ORIGIN, state.origin + 1);
+
     deltas.push({ target: 'g.realm', before: state.realm, after: realm });
+    if (next.origin !== state.origin) {
+      deltas.push({ target: 'g.origin', before: state.origin, after: next.origin });
+    }
   } else {
     next.xiuwei = Math.max(0, state.xiuwei - need * FAILED_XIUWEI_LOSS);
     next.attrs.xianli = Math.max(0, state.attrs.xianli - state.attrs.xianliMax * FAILED_XIANLI_LOSS);

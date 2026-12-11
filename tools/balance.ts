@@ -3,7 +3,7 @@ import { cultivationPerDay, xiuweiNeed } from '../src/core/balance';
 import { attemptBreakthrough, breakthroughOdds } from '../src/core/breakthrough';
 import { syncQuests } from '../src/core/quest';
 import { isDead, reincarnate } from '../src/core/reincarnate';
-import { performAction, resolvePending, restorePending, withPending } from '../src/core/sim';
+import { performAction, resolvePending, restorePending, advanceBackground, withPending } from '../src/core/sim';
 import { createInitialState, type GameState } from '../src/core/state';
 
 const world = loadWorld();
@@ -20,10 +20,23 @@ function pickSeclude(state: GameState): string {
   return 'seclude';
 }
 
-const STRATEGIES: { id: string; label: string; pick: (state: GameState) => string }[] = [
-  { id: 'seclude', label: '闭关优先', pick: (state) => pickSeclude(state) },
-  { id: 'mixed', label: '闭关与游历交替', pick: (state) => (state.day % 2 === 0 ? pickSeclude(state) : 'visit') },
-  { id: 'wander', label: '游历优先', pick: () => 'visit' },
+interface Strategy {
+  id: string;
+  label: string;
+  mode: 'action' | 'background';
+  pick: (state: GameState) => string;
+}
+
+const STRATEGIES: Strategy[] = [
+  { id: 'seclude', label: '闭关优先', mode: 'action', pick: (state) => pickSeclude(state) },
+  {
+    id: 'mixed',
+    label: '闭关与游历交替',
+    mode: 'action',
+    pick: (state) => (state.day % 2 === 0 ? pickSeclude(state) : 'visit'),
+  },
+  { id: 'wander', label: '游历优先', mode: 'action', pick: () => 'visit' },
+  { id: 'idle', label: '挂机修炼', mode: 'background', pick: () => 'seclude' },
 ];
 
 interface Report {
@@ -61,7 +74,7 @@ function settle(state: GameState): { state: GameState; events: number } {
 }
 
 function simulate(
-  strategy: (typeof STRATEGIES)[number],
+  strategy: Strategy,
   seed: number,
   maxDays: number,
   maxActions: number,
@@ -100,6 +113,20 @@ function simulate(
         successes += 1;
         milestones.push({ realm: state.realm, day: state.day });
       }
+      continue;
+    }
+
+    if (strategy.mode === 'background') {
+      const result = advanceBackground(
+        { ...state, persistentAction: strategy.pick(state) },
+        world,
+        360,
+        true,
+      );
+      const settled = settle(result.state);
+      state = settled.state;
+      events += settled.events;
+      actions += 1;
       continue;
     }
 

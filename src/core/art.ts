@@ -45,6 +45,8 @@ export type RecipeDef = z.infer<typeof RecipeDefSchema>;
 export type CropDef = z.infer<typeof CropDefSchema>;
 
 export const PLOT_COUNT = 3;
+/** 播种消耗的气力：灵植不是无投入的定时产出 */
+const PLANT_QILI = 2;
 
 export function artLevel(state: GameState, artId: string): number {
   return state.arts[artId]?.level ?? 1;
@@ -144,23 +146,34 @@ export function craft(state: GameState, world: World, recipeId: string): CraftRe
   return { ok: true, state: { ...next, rng: rng.snapshot() }, success, item };
 }
 
-export type FarmFailure = 'unknown-crop' | 'no-empty-plot' | 'empty-plot' | 'not-mature';
+export type FarmFailure =
+  | 'unknown-crop'
+  | 'no-empty-plot'
+  | 'empty-plot'
+  | 'not-mature'
+  | 'not-enough-qili';
 
 export type FarmResult =
   | { ok: true; state: GameState; items: ItemInstance[] }
   | { ok: false; reason: FarmFailure };
 
-/** 灵植：在空地播种，成熟后收获；百艺等级提高产量 */
+/** 灵植：在空地播种，成熟后收获；播种消耗气力，百艺等级提高产量 */
 export function plant(state: GameState, world: World, cropId: string): FarmResult {
   const crop = world.crops.find((candidate) => candidate.id === cropId);
   if (!crop) return { ok: false, reason: 'unknown-crop' };
+  if (state.attrs.qili < PLANT_QILI) return { ok: false, reason: 'not-enough-qili' };
 
   const index = state.plots.findIndex((plot) => plot.cropId === null);
   if (index < 0) return { ok: false, reason: 'no-empty-plot' };
 
   const plots = [...state.plots];
   plots[index] = { cropId: crop.id, readyDay: state.day + crop.growDays };
-  return { ok: true, state: { ...state, plots }, items: [] };
+
+  return {
+    ok: true,
+    state: { ...state, plots, attrs: { ...state.attrs, qili: state.attrs.qili - PLANT_QILI } },
+    items: [],
+  };
 }
 
 export function harvest(state: GameState, world: World, plotIndex: number): FarmResult {

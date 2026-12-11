@@ -92,6 +92,28 @@ describe('大境突破', () => {
     expect(attemptBreakthrough(state, world)).toEqual(attemptBreakthrough(state, world));
   });
 
+  it('突破成功凝聚一点本源', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const state = { ...at(3), rng: { seed, streams: {} } };
+      const result = attemptBreakthrough(state, world);
+      if (!result.success) continue;
+      expect(result.state.origin).toBe(state.origin + 1);
+      return;
+    }
+    throw new Error('200 个种子内应至少成功一次');
+  });
+
+  it('本源达到上限后不再增加', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const state = { ...at(3), origin: 3, rng: { seed, streams: {} } };
+      const result = attemptBreakthrough(state, world);
+      if (!result.success) continue;
+      expect(result.state.origin).toBe(3);
+      return;
+    }
+    throw new Error('200 个种子内应至少成功一次');
+  });
+
   it('不修改传入的状态', () => {
     const state = at(3);
     const before = JSON.stringify(state);

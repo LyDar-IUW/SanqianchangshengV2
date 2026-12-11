@@ -550,3 +550,13 @@ body {
 .ending {
   z-index: 20;
 }
+
+.mini.active {
+  border-color: var(--gold);
+  background: rgba(201, 162, 39, 0.35);
+}
+
+.persistent {
+  flex-direction: row;
+  flex-wrap: wrap;
+}

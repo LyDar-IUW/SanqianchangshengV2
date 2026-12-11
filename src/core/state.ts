@@ -126,6 +126,8 @@ export const GameStateSchema = z.object({
   arts: z.record(z.string(), ArtProgressSchema),
   plots: z.array(PlotSchema),
   nextUid: z.number().int().min(1),
+  /** 常驻行动：在线挂机与离线补算期间持续执行的行动 */
+  persistentAction: z.string().nullable(),
   /** 仙道本源：每点代表一条命 */
   origin: z.number().int().min(0),
   life: z.number().int().min(1),
@@ -196,6 +198,7 @@ export function createInitialState(params: NewGameParams): GameState {
       { cropId: null, readyDay: 0 },
     ],
     nextUid: 1,
+    persistentAction: null,
     origin: 1,
     life: 1,
     pastLives: [],

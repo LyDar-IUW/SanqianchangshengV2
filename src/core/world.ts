@@ -24,6 +24,8 @@ export interface World {
   eventChancePerDay: number;
   /** 背景时钟每日触发事件的概率；在线挂机时事件应远少于主动行动 */
   backgroundEventChancePerDay: number;
+  /** 背景时钟两次事件的最小间隔（修仙日，按 1× 计）；实际间隔随倍速放大，保持真实时间频率恒定 */
+  backgroundEventGapDays: number;
   /** 两次事件之间的最小间隔（修仙日），避免连续弹出互不相关的事件 */
   eventMinGapDays: number;
 }

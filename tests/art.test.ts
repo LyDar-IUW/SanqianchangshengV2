@@ -77,6 +77,19 @@ describe('灵植', () => {
     expect(result.state.plots[0]).toEqual({ cropId: 'crop_qi_grass', readyDay: 30 });
   });
 
+  it('播种消耗气力', () => {
+    const start = base();
+    const result = plant(start, world, 'crop_qi_grass');
+    if (!result.ok) throw new Error('应可播种');
+    expect(result.state.attrs.qili).toBe(start.attrs.qili - 2);
+  });
+
+  it('气力不足时不可播种', () => {
+    const start = base();
+    const state = { ...start, attrs: { ...start.attrs, qili: 1 } };
+    expect(plant(state, world, 'crop_qi_grass')).toEqual({ ok: false, reason: 'not-enough-qili' });
+  });
+
   it('未成熟时不可收获', () => {
     const planted = plant(base(), world, 'crop_qi_grass');
     if (!planted.ok) throw new Error('应可播种');
