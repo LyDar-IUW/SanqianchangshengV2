@@ -1,6 +1,7 @@
 import './styles.css';
 import { loadWorld, realmName } from './content';
 import { xiuweiNeed } from './core/balance';
+import { attemptBreakthrough, breakthroughOdds } from './core/breakthrough';
 import { backgroundDays, maxSpeedFor, offlineDays, type SpeedTier } from './core/clock';
 import type { EffectDelta } from './core/effects';
 import { neighbors, type ExploreState } from './core/map';
@@ -55,6 +56,7 @@ const TARGET_LABEL: Record<string, string> = {
   'g.attrs.xinmo': '心魔',
   'g.xiuwei': '修为',
   'g.day': '岁月',
+  'g.realm': '境界',
 };
 
 const TRACKED_TARGETS = [
@@ -99,13 +101,14 @@ function loadGame(): GameState {
   if (loaded.state.pendingEvent) return loaded.state;
 
   const seconds = (Date.now() - loaded.state.savedAt) / 1000;
-  return advanceBackground(loaded.state, world, offlineDays(seconds)).state;
+  return advanceBackground(loaded.state, world, offlineDays(seconds), false).state;
 }
 
 let state = syncQuests(loadGame(), world.quests, { kind: 'none' }).state;
 let selected: string | null = state.location;
 let pending: PendingEvent | null = restorePending(state, world);
 let resultView: { title: string; deltas: EffectDelta[]; notices: string[] } | null = null;
+let breakthroughDialog = false;
 let statsPinned = false;
 let questsCollapsed = false;
 let peopleCollapsed = false;
@@ -301,6 +304,17 @@ function renderTopBar(): void {
     chip('岁月', `第 ${state.day} 日`),
     speedChip(),
   );
+
+  if (breakthroughOdds(state).eligible) {
+    const button = el('button', 'chip chip-button chip-ready');
+    button.type = 'button';
+    button.append(el('span', 'chip-label', '突破'), el('span', 'chip-value', '可冲击'));
+    button.addEventListener('click', () => {
+      breakthroughDialog = true;
+      renderEvent();
+    });
+    topBarEl.append(button);
+  }
 }
 
 function speedChip(): HTMLElement {
@@ -466,6 +480,10 @@ function positionMenu(): void {
   menuEl.style.top = `${top}px`;
 }
 
+function percent(value: number): string {
+  return `${value >= 0 ? '+' : ''}${(value * 100).toFixed(0)}%`;
+}
+
 function renderEvent(): void {
   if (resultView) {
     eventEl.hidden = false;
@@ -486,23 +504,65 @@ function renderEvent(): void {
     return;
   }
 
-  if (!pending) {
-    eventEl.hidden = true;
+  if (pending) {
+    eventEl.hidden = false;
+    eventChoicesEl.hidden = false;
+    eventResultEl.hidden = true;
+    eventTitleEl.textContent = pending.view.title;
+    eventTextEl.textContent = pending.view.text;
+    eventChoicesEl.replaceChildren();
+
+    for (const choice of pending.view.choices) {
+      const button = el('button', 'choice', choice.label);
+      button.addEventListener('click', () => choose(choice.index));
+      eventChoicesEl.append(button);
+    }
     return;
   }
 
-  eventEl.hidden = false;
-  eventChoicesEl.hidden = false;
-  eventResultEl.hidden = true;
-  eventTitleEl.textContent = pending.view.title;
-  eventTextEl.textContent = pending.view.text;
-  eventChoicesEl.replaceChildren();
+  if (breakthroughDialog) {
+    const odds = breakthroughOdds(state);
+    eventEl.hidden = false;
+    eventChoicesEl.hidden = false;
+    eventResultEl.hidden = true;
+    eventTitleEl.textContent = `冲击${realmName(state.realm + 1)}`;
+    eventTextEl.textContent = `成功率 ${(odds.chance * 100).toFixed(0)}%（${odds.modifiers
+      .map((modifier) => `${modifier.label} ${percent(modifier.value)}`)
+      .join('，')}）。失败将损失三成修为与仙力，并滋生心魔。`;
+    eventChoicesEl.replaceChildren();
 
-  for (const choice of pending.view.choices) {
-    const button = el('button', 'choice', choice.label);
-    button.addEventListener('click', () => choose(choice.index));
-    eventChoicesEl.append(button);
+    const confirm = el('button', 'choice', '引动天劫');
+    confirm.addEventListener('click', attemptNow);
+    const cancel = el('button', 'choice', '再等等');
+    cancel.addEventListener('click', () => {
+      breakthroughDialog = false;
+      renderEvent();
+    });
+    eventChoicesEl.append(confirm, cancel);
+    return;
   }
+
+  eventEl.hidden = true;
+}
+
+function attemptNow(): void {
+  const before = state;
+  const result = attemptBreakthrough(state);
+  const synced = syncQuests(result.state, world.quests, { kind: 'none' });
+
+  breakthroughDialog = false;
+  resultView = {
+    title: result.success ? `突破成功 · ${realmName(synced.state.realm)}` : '突破失败',
+    deltas: [...result.deltas, ...synced.rewards],
+    notices: [
+      ...synced.completed.map((def) => `任务完成：${def.title}`),
+      ...deathNotices(before, synced.state),
+    ],
+  };
+
+  pushBubbles(resultView.deltas);
+  pushNotices(resultView.notices);
+  commit(synced.state, null);
 }
 
 function renderHud(): void {
@@ -642,9 +702,9 @@ renderHud();
 let lastTickAt = performance.now();
 let hiddenAt: number | null = null;
 
-function applyBackground(days: number): void {
+function applyBackground(days: number, allowEvents: boolean): void {
   const before = state;
-  const result = advanceBackground(state, world, days);
+  const result = advanceBackground(state, world, days, allowEvents);
   state = result.state;
   pending = result.pending;
 
@@ -674,9 +734,9 @@ function tick(): void {
   lastTickAt = now;
 
   if (document.visibilityState !== 'visible') return;
-  if (pending || resultView) return;
+  if (pending || resultView || breakthroughDialog) return;
 
-  applyBackground(backgroundDays(elapsed, state.speed));
+  applyBackground(backgroundDays(elapsed, state.speed), true);
 }
 
 window.setInterval(tick, 250);
@@ -686,7 +746,9 @@ document.addEventListener('visibilitychange', () => {
     const now = performance.now();
     const elapsed = (now - lastTickAt) / 1000;
     lastTickAt = now;
-    if (!pending && !resultView) applyBackground(backgroundDays(elapsed, state.speed));
+    if (!pending && !resultView && !breakthroughDialog) {
+      applyBackground(backgroundDays(elapsed, state.speed), true);
+    }
     hiddenAt = Date.now();
     persist();
     return;
@@ -695,8 +757,8 @@ document.addEventListener('visibilitychange', () => {
   const since = hiddenAt;
   hiddenAt = null;
   lastTickAt = performance.now();
-  if (since === null || pending || resultView) return;
-  applyBackground(offlineDays((Date.now() - since) / 1000));
+  if (since === null || pending || resultView || breakthroughDialog) return;
+  applyBackground(offlineDays((Date.now() - since) / 1000), false);
 });
 
 if (import.meta.env.DEV) {

@@ -99,6 +99,15 @@ body {
   border-color: var(--gold);
 }
 
+.chip-ready {
+  border-color: var(--cinnabar);
+  box-shadow: 0 0 10px rgba(179, 58, 43, 0.55);
+}
+
+.chip-ready .chip-label {
+  color: var(--cinnabar-light);
+}
+
 .bar {
   display: inline-block;
   width: 4.5rem;

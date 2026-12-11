@@ -13,6 +13,8 @@ const FALI_RECOVERY_DAYS = 30;
 const TRAVEL_DAYS_PER_HOP = 2;
 /** 红尘劫：每 10 修仙年一次 */
 const HONGCHEN_INTERVAL = 3600;
+/** 行动时长超过此值时，事件概率按比例衰减，避免长时间跳跃被事件淹没 */
+const REFERENCE_ACTION_DAYS = 30;
 
 export interface PendingEvent {
   def: EventDef;
@@ -21,6 +23,7 @@ export interface PendingEvent {
   remainingDays: number;
   pools: string[];
   cultivation: number;
+  eventChance: number;
   npcName: string | null;
 }
 
@@ -29,7 +32,7 @@ export interface AdvanceResult {
   pending: PendingEvent | null;
 }
 
-/** 小境自动突破；大境之末需手动突破（待 M1 实现），修为封顶在需求值 */
+/** 小境自动突破；大境之末需手动突破，修为封顶在需求值 */
 function breakthroughIfReady(state: GameState): GameState {
   const need = xiuweiNeed(state.realm);
   if (state.xiuwei < need) return state;
@@ -75,24 +78,51 @@ function lastEventDay(state: GameState): number {
   return last;
 }
 
-/** 红尘劫：每 10 修仙年一次，只在结识过故人后触发；有已故故人时改用悼亡事件池 */
-function hongchenEvent(
-  state: GameState,
-  world: World,
-  rng: Rng,
-): { def: EventDef; view: EventView; npcName: string } | null {
+interface HongchenEvent {
+  def: EventDef;
+  view: EventView;
+  npcName: string;
+  /** 悼亡事件触发后标记该故人已悼念，避免重复触发 */
+  mournedId: string | null;
+}
+
+/**
+ * 红尘劫：每 10 修仙年一次，只在结识过故人后触发。
+ * 有尚未悼念的已故故人时优先触发悼亡事件；否则在有健在故人时触发音讯事件；
+ * 两者都没有时不触发，避免在漫长岁月里反复弹出无意义的事件。
+ */
+function hongchenEvent(state: GameState, world: World, rng: Rng): HongchenEvent | null {
   if (state.day === 0 || state.day % HONGCHEN_INTERVAL !== 0) return null;
 
   const met = world.npcs.filter((def) => state.npcs[def.id] !== undefined);
   if (met.length === 0) return null;
 
-  const dead = met.filter((def) => state.npcs[def.id]?.alive === false);
-  const def = selectEvent(state, world.events, [dead.length > 0 ? 'hongchen_death' : 'hongchen'], rng);
+  const placeName = world.map.nodes[state.location]?.name ?? state.location;
+
+  const unmourned = met.filter(
+    (def) => state.npcs[def.id]?.alive === false && state.flags[`mourned_${def.id}`] === undefined,
+  );
+  if (unmourned.length > 0) {
+    const npc = rng.pick('npc', unmourned);
+    const def = selectEvent(state, world.events, ['hongchen_death'], rng);
+    if (def) {
+      return {
+        def,
+        view: presentEvent(state, def, placeName, npc.name),
+        npcName: npc.name,
+        mournedId: npc.id,
+      };
+    }
+  }
+
+  const alive = met.filter((def) => state.npcs[def.id]?.alive === true);
+  if (alive.length === 0) return null;
+
+  const npc = rng.pick('npc', alive);
+  const def = selectEvent(state, world.events, ['hongchen'], rng);
   if (!def) return null;
 
-  const npc = rng.pick('npc', dead.length > 0 ? dead : met);
-  const placeName = world.map.nodes[state.location]?.name ?? state.location;
-  return { def, view: presentEvent(state, def, placeName, npc.name), npcName: npc.name };
+  return { def, view: presentEvent(state, def, placeName, npc.name), npcName: npc.name, mournedId: null };
 }
 
 /**
@@ -106,6 +136,7 @@ export function advance(
   pools: readonly string[],
   cultivation: number,
   rng: Rng,
+  eventChance: number = world.eventChancePerDay,
 ): AdvanceResult {
   let current = state;
   const gapFrom = lastEventDay(state);
@@ -115,19 +146,23 @@ export function advance(
 
     const hongchen = hongchenEvent(current, world, rng);
     if (hongchen) {
+      const marked: GameState = hongchen.mournedId
+        ? { ...current, flags: { ...current.flags, [`mourned_${hongchen.mournedId}`]: 1 } }
+        : current;
       const pending: PendingEvent = {
         def: hongchen.def,
         view: hongchen.view,
         remainingDays: days - i - 1,
         pools: [...pools],
         cultivation,
+        eventChance,
         npcName: hongchen.npcName,
       };
-      return { state: withPending(meetNpcs(current, world.npcs), pending), pending };
+      return { state: withPending(meetNpcs(marked, world.npcs), pending), pending };
     }
 
     if (current.day - gapFrom < world.eventMinGapDays) continue;
-    if (!rng.chance('event', world.eventChancePerDay)) continue;
+    if (!rng.chance('event', eventChance)) continue;
 
     const def = selectEvent(current, world.events, pools, rng);
     if (!def) continue;
@@ -139,6 +174,7 @@ export function advance(
       remainingDays: days - i - 1,
       pools: [...pools],
       cultivation,
+      eventChance,
       npcName: null,
     };
     return { state: withPending(meetNpcs(current, world.npcs), pending), pending };
@@ -156,16 +192,23 @@ export interface BackgroundResult {
 
 /**
  * 背景时钟推进：先把不足一日的余数累积起来，只把完整修仙日交给逐日模拟。
- * 在线与离线都走这里，区别只在传入的修仙日数由谁换算。
+ * 在线与离线都走这里；离线（载入补算、标签页隐藏期间）不触发需决策的事件。
  */
-export function advanceBackground(state: GameState, world: World, days: number): BackgroundResult {
+export function advanceBackground(
+  state: GameState,
+  world: World,
+  days: number,
+  allowEvents = true,
+): BackgroundResult {
   const { wholeDays, carry } = accumulateDays(state.timeCarry, days);
   const base: GameState = { ...state, timeCarry: carry };
   if (wholeDays <= 0) return { state: base, pending: null };
 
   const rng = new Rng(state.rng);
   const node = world.map.nodes[base.location];
-  const result = advance(base, world, wholeDays, node ? [...node.eventPools] : [], 0, rng);
+  const pools = allowEvents && node ? [...node.eventPools] : [];
+  const chance = allowEvents ? world.backgroundEventChancePerDay : 0;
+  const result = advance(base, world, wholeDays, pools, 0, rng, chance);
 
   return { state: { ...result.state, rng: rng.snapshot() }, pending: result.pending };
 }
@@ -188,6 +231,7 @@ export function performAction(state: GameState, world: World, actionId: string):
     attrs: { ...state.attrs, qili: state.attrs.qili - action.qili },
   };
 
+  const chance = world.eventChancePerDay * Math.min(1, REFERENCE_ACTION_DAYS / Math.max(1, action.days));
   const result = advance(
     start,
     world,
@@ -195,6 +239,7 @@ export function performAction(state: GameState, world: World, actionId: string):
     [...node.eventPools, ...action.eventPools],
     action.cultivation,
     rng,
+    chance,
   );
 
   return { ok: true, state: { ...result.state, rng: rng.snapshot() }, pending: result.pending };
@@ -227,6 +272,7 @@ export function resolvePending(
       pending.pools,
       pending.cultivation,
       rng,
+      pending.eventChance,
     );
     current = result.state;
     nextPending = result.pending;
@@ -242,41 +288,6 @@ export function resolvePending(
 export type TravelResult =
   | { ok: true; state: GameState; path: string[]; pending: PendingEvent | null }
   | { ok: false; reason: TravelFailure };
-
-/** 把待决事件写入状态，供存档使用 */
-export function withPending(state: GameState, pending: PendingEvent | null): GameState {
-  return {
-    ...state,
-    pendingEvent: pending
-      ? {
-          eventId: pending.def.id,
-          remainingDays: pending.remainingDays,
-          pools: pending.pools,
-          cultivation: pending.cultivation,
-          npcName: pending.npcName,
-        }
-      : null,
-  };
-}
-
-/** 从存档记录重建待决事件；事件已不在内容中时返回 null */
-export function restorePending(state: GameState, world: World): PendingEvent | null {
-  const record = state.pendingEvent;
-  if (!record) return null;
-
-  const def = world.events.find((event) => event.id === record.eventId);
-  if (!def) return null;
-
-  const placeName = world.map.nodes[state.location]?.name ?? state.location;
-  return {
-    def,
-    view: presentEvent(state, def, placeName, record.npcName),
-    remainingDays: record.remainingDays,
-    pools: record.pools,
-    cultivation: record.cultivation,
-    npcName: record.npcName,
-  };
-}
 
 /** 旅行：按跳数消耗修仙日，途中可能触发事件 */
 export function travelTo(state: GameState, world: World, destination: string): TravelResult {
@@ -301,5 +312,42 @@ export function travelTo(state: GameState, world: World, destination: string): T
     state: { ...result.state, rng: rng.snapshot() },
     path: moved.path,
     pending: result.pending,
+  };
+}
+
+/** 把待决事件写入状态，供存档使用 */
+export function withPending(state: GameState, pending: PendingEvent | null): GameState {
+  return {
+    ...state,
+    pendingEvent: pending
+      ? {
+          eventId: pending.def.id,
+          remainingDays: pending.remainingDays,
+          pools: pending.pools,
+          cultivation: pending.cultivation,
+          eventChance: pending.eventChance,
+          npcName: pending.npcName,
+        }
+      : null,
+  };
+}
+
+/** 从存档记录重建待决事件；事件已不在内容中时返回 null */
+export function restorePending(state: GameState, world: World): PendingEvent | null {
+  const record = state.pendingEvent;
+  if (!record) return null;
+
+  const def = world.events.find((event) => event.id === record.eventId);
+  if (!def) return null;
+
+  const placeName = world.map.nodes[state.location]?.name ?? state.location;
+  return {
+    def,
+    view: presentEvent(state, def, placeName, record.npcName),
+    remainingDays: record.remainingDays,
+    pools: record.pools,
+    cultivation: record.cultivation,
+    eventChance: record.eventChance,
+    npcName: record.npcName,
   };
 }

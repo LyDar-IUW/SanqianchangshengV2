@@ -1,6 +1,9 @@
 {
   "actions": [
-    { "id": "seclude", "name": "闭关", "days": 30, "qili": 6, "cultivation": 1, "eventPools": ["seclude"] },
+    { "id": "seclude", "name": "闭关一月", "days": 30, "qili": 6, "cultivation": 1, "eventPools": ["seclude"] },
+    { "id": "seclude_year", "name": "闭关一年", "days": 360, "qili": 10, "cultivation": 1, "eventPools": ["seclude"] },
+    { "id": "seclude_decade", "name": "闭关十年", "days": 3600, "qili": 16, "cultivation": 1, "eventPools": ["seclude"] },
+    { "id": "seclude_century", "name": "闭关百年", "days": 36000, "qili": 24, "cultivation": 1, "eventPools": ["seclude"] },
     { "id": "visit", "name": "游历", "days": 3, "qili": 2, "cultivation": 0, "eventPools": [] },
     { "id": "trade", "name": "交易", "days": 1, "qili": 1, "cultivation": 0, "eventPools": [] },
     { "id": "study", "name": "研读", "days": 5, "qili": 3, "cultivation": 0.4, "eventPools": ["study"] },

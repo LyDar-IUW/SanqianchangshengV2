@@ -13,8 +13,10 @@ export interface World {
   events: EventDef[];
   quests: QuestDef[];
   npcs: NpcDef[];
-  /** 每日触发一次事件检定的概率 */
+  /** 每日触发一次事件检定的概率（主动行动） */
   eventChancePerDay: number;
+  /** 背景时钟每日触发事件的概率；在线挂机时事件应远少于主动行动 */
+  backgroundEventChancePerDay: number;
   /** 两次事件之间的最小间隔（修仙日），避免连续弹出互不相关的事件 */
   eventMinGapDays: number;
 }

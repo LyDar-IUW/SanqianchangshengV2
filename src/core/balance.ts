@@ -21,9 +21,17 @@ export function faliMax(realmIndex: number, daotuFactor = 1): number {
   return 100 * realmBase(realmIndex) * daotuFactor;
 }
 
-/** 突破到下一小境所需修为，约等于一整年的修炼量 */
+/**
+ * 各大境的修为节奏倍率：数值越大，该大境所需时间越长。
+ * 目标总时长约十万修仙年，与设定文档"经历几万十几万载岁月"一致；
+ * 具体数值由 tools/pace.ts 的自动模拟校验。
+ */
+const PACE = [1, 3.3, 10, 33, 110, 370, 1200, 4000, 13000, 33000];
+
+/** 突破到下一小境所需修为；约等于一整年的修炼量，再乘以所在大境的节奏倍率 */
 export function xiuweiNeed(realmIndex: number): number {
-  return 360 * realmBase(realmIndex);
+  const pace = PACE[Math.floor(realmIndex / 4)] ?? PACE[PACE.length - 1] ?? 1;
+  return 360 * realmBase(realmIndex) * pace;
 }
 
 /** 修炼倍率为 1 时每日获得的修为 */

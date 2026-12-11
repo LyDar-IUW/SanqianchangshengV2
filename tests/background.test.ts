@@ -6,7 +6,7 @@ import { advanceBackground, resolvePending } from '../src/core/sim';
 import { createInitialState, type GameState } from '../src/core/state';
 
 const world = loadWorld();
-const quiet = { ...world, eventChancePerDay: 0 };
+const quiet = { ...world, eventChancePerDay: 0, backgroundEventChancePerDay: 0 };
 
 function initial(seed: number): GameState {
   return createInitialState({
@@ -88,8 +88,28 @@ describe('背景时钟一致性', () => {
     expect(online).toEqual(offline);
   });
 
+  it('离线补算不触发需决策的事件', () => {
+    const noisy = { ...world, backgroundEventChancePerDay: 1, eventMinGapDays: 0 };
+    const state = initial(8);
+    const result = advanceBackground(state, noisy, 360, false);
+    expect(result.pending).toBeNull();
+    expect(result.state.day).toBe(state.day + 360);
+  });
+
+  it('在线背景推进可以触发事件并暂停', () => {
+    const noisy = { ...world, backgroundEventChancePerDay: 1, eventMinGapDays: 0 };
+    const state = initial(8);
+    const result = advanceBackground(state, noisy, 30, true);
+    expect(result.pending).not.toBeNull();
+  });
+
   it('待决事件暂停时余数不丢失', () => {
-    const eventful = { ...world, eventChancePerDay: 1, eventMinGapDays: 0 };
+    const eventful = {
+      ...world,
+      eventChancePerDay: 1,
+      backgroundEventChancePerDay: 1,
+      eventMinGapDays: 0,
+    };
     let state = initial(9);
     let pending = null;
 

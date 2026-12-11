@@ -17,6 +17,7 @@ import {
 } from './schema';
 
 const EVENT_CHANCE_PER_DAY = 0.06;
+const BACKGROUND_EVENT_CHANCE_PER_DAY = 0.012;
 const EVENT_MIN_GAP_DAYS = 15;
 
 const realms = RealmsFileSchema.parse(realmsFile);
@@ -50,6 +51,7 @@ export function loadWorld(): World {
     quests: quests.quests,
     npcs: npcs.npcs,
     eventChancePerDay: EVENT_CHANCE_PER_DAY,
+    backgroundEventChancePerDay: BACKGROUND_EVENT_CHANCE_PER_DAY,
     eventMinGapDays: EVENT_MIN_GAP_DAYS,
   };
 }
