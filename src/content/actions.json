@@ -7,7 +7,7 @@
     { "id": "visit", "name": "游历", "days": 3, "qili": 2, "cultivation": 0, "eventPools": [] },
     { "id": "trade", "name": "交易", "days": 1, "qili": 1, "cultivation": 0, "eventPools": [] },
     { "id": "study", "name": "研读", "days": 5, "qili": 3, "cultivation": 0.4, "eventPools": ["study"] },
-    { "id": "farm", "name": "耕作", "days": 10, "qili": 4, "cultivation": 0, "eventPools": ["farm"] },
+    { "id": "farm", "name": "耕作", "days": 10, "qili": 4, "cultivation": 0, "eventPools": ["farm_daily"] },
     { "id": "gather", "name": "采集", "days": 2, "qili": 3, "cultivation": 0, "eventPools": ["gather"] },
     { "id": "explore", "name": "探索", "days": 5, "qili": 5, "cultivation": 0, "eventPools": ["explore"] },
     { "id": "travel_rest", "name": "歇脚", "days": 1, "qili": 0, "cultivation": 0, "eventPools": [] }

@@ -12,6 +12,8 @@ import type { World } from './world';
 
 const QILI_RECOVERY_DAYS = 60;
 const FALI_RECOVERY_DAYS = 30;
+/** 仙力被动恢复：约一年回满。没有恢复途径时，事件失败会持续磨掉仙力直至死亡 */
+const XIANLI_RECOVERY_DAYS = 360;
 const TRAVEL_DAYS_PER_HOP = 2;
 /** 红尘劫：每 10 修仙年一次 */
 const HONGCHEN_INTERVAL = 3600;
@@ -76,6 +78,10 @@ function stepDay(state: GameState, cultivation: number): GameState {
   next.attrs.fali = Math.min(
     next.attrs.faliMax,
     next.attrs.fali + next.attrs.faliMax / FALI_RECOVERY_DAYS,
+  );
+  next.attrs.xianli = Math.min(
+    next.attrs.xianliMax,
+    next.attrs.xianli + next.attrs.xianliMax / XIANLI_RECOVERY_DAYS,
   );
   if (cultivation > 0) next.xiuwei += cultivation * cultivationPerDay(next.realm);
 

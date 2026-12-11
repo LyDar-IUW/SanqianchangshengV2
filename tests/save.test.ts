@@ -10,6 +10,7 @@ import {
   type KeyValueStore,
 } from '../src/core/save';
 import { createInitialState } from '../src/core/state';
+import { SCHEMA_VERSION } from '../src/core/version';
 
 function newState() {
   return createInitialState({
@@ -133,5 +134,14 @@ describe('存档', () => {
     expect(result.state.xiuwei).toBe(0);
     expect(result.state.eventLog).toEqual({});
     expect(result.state.pendingEvent).toBeNull();
+  });
+
+  it('每个历史版本都能迁移到当前版本', () => {
+    for (let version = 1; version <= SCHEMA_VERSION; version++) {
+      const result = decodeSave(envelopeOf(version, newState()));
+      expect(result.ok, `版本 ${version} 应可迁移`).toBe(true);
+      if (!result.ok) continue;
+      expect(result.state.version).toBe(SCHEMA_VERSION);
+    }
   });
 });

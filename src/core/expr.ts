@@ -187,3 +187,13 @@ class Parser {
 export function evaluate(expression: string, context: ExprContext): boolean {
   return new Parser(tokenize(expression), context).parse();
 }
+
+/** 静态校验表达式能否解析；返回 null 表示通过，否则返回错误信息 */
+export function validateExpression(expression: string): string | null {
+  try {
+    new Parser(tokenize(expression), { get: () => null }).parse();
+    return null;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+}
