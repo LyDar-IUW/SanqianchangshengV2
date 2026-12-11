@@ -1,13 +1,13 @@
 :root {
-  --paper: #f5f1e8;
-  --ash: #7a9aa6;
-  --ink: #2e3b42;
-  --mist: #b8c9c4;
+  --sky: #0b1220;
+  --abyss: #101a2e;
+  --gold: #c9a227;
+  --gold-light: #e8c766;
+  --white: #f5f1e8;
+  --ink: #1c2430;
+  --silver: #8fa6c9;
   --jade: #9fe0cc;
-  --deep: #2f7a6b;
-  --ice: #e6fff6;
-  --dark: #0b3b36;
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 * {
@@ -20,24 +20,12 @@ body {
   padding: 0;
   height: 100%;
   overflow: hidden;
-  color: var(--ink);
+  background: var(--sky);
+  color: var(--white);
   font-family: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
   font-size: 16px;
   line-height: 1.6;
   -webkit-text-size-adjust: 100%;
-}
-
-/* 宣纸肌理底纹与淡墨晕染 */
-body {
-  background:
-    radial-gradient(60rem 40rem at 18% 8%, rgba(184, 201, 196, 0.55), transparent 70%),
-    radial-gradient(50rem 36rem at 86% 92%, rgba(159, 224, 204, 0.35), transparent 70%),
-    repeating-linear-gradient(
-      90deg,
-      rgba(46, 59, 66, 0.018) 0 2px,
-      transparent 2px 7px
-    ),
-    var(--paper);
 }
 
 .map {
@@ -47,7 +35,7 @@ body {
   width: 100vw;
   height: 100vh;
   height: 100dvh;
-  background: var(--paper);
+  background: var(--sky);
   touch-action: none;
   cursor: grab;
 }
@@ -66,7 +54,7 @@ body {
   flex-wrap: wrap;
   gap: 0.4rem;
   padding: 0.6rem 0.75rem 0.8rem;
-  background: linear-gradient(180deg, rgba(245, 241, 232, 0.9), rgba(245, 241, 232, 0));
+  background: linear-gradient(180deg, rgba(11, 18, 32, 0.85), rgba(11, 18, 32, 0));
 }
 
 .side-panels {
@@ -78,23 +66,20 @@ body {
   padding: 0 0.75rem;
 }
 
-/* 青玉琉璃面板：半透明、内发光、冰裂纹、柔边圆角 */
+/* 深蓝琉璃面板，鎏金细线描边与内发光 */
 .chip,
 .quests,
 .talisman,
 .event-card {
-  border: 1px solid rgba(47, 122, 107, 0.28);
-  border-radius: 12px;
-  background:
-    linear-gradient(118deg, rgba(255, 255, 255, 0.35) 0 1px, transparent 1px 46px),
-    linear-gradient(24deg, rgba(255, 255, 255, 0.25) 0 1px, transparent 1px 58px),
-    linear-gradient(150deg, rgba(255, 255, 255, 0.2) 0 1px, transparent 1px 70px),
-    linear-gradient(145deg, rgba(230, 255, 246, 0.62), rgba(159, 224, 204, 0.3));
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 10px;
+  background: linear-gradient(160deg, rgba(16, 26, 46, 0.88), rgba(11, 18, 32, 0.8));
   box-shadow:
-    inset 0 0 16px rgba(230, 255, 246, 0.8),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 6px 18px rgba(11, 59, 54, 0.16);
-  backdrop-filter: blur(6px);
+    inset 0 0 18px rgba(201, 162, 39, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 24px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  color: var(--white);
 }
 
 .chip {
@@ -107,12 +92,12 @@ body {
 }
 
 .chip-label {
-  color: var(--deep);
+  color: var(--gold-light);
   letter-spacing: 0.08em;
 }
 
 .chip-value {
-  color: var(--ink);
+  color: var(--white);
 }
 
 .chip-button {
@@ -122,14 +107,14 @@ body {
 }
 
 .chip-button:hover {
-  border-color: var(--deep);
+  border-color: var(--gold-light);
 }
 
 .chip-ready {
-  border-color: var(--deep);
+  border-color: var(--gold-light);
   box-shadow:
-    inset 0 0 16px rgba(230, 255, 246, 0.9),
-    0 0 10px rgba(159, 224, 204, 0.8);
+    inset 0 0 18px rgba(201, 162, 39, 0.3),
+    0 0 12px rgba(201, 162, 39, 0.55);
 }
 
 .bar {
@@ -137,14 +122,14 @@ body {
   width: 4.5rem;
   height: 0.35rem;
   border-radius: 999px;
-  background: rgba(122, 154, 166, 0.3);
+  background: rgba(143, 166, 201, 0.25);
 }
 
 .bar-fill {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--deep), var(--jade));
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
 }
 
 .quests {
@@ -172,19 +157,19 @@ body {
 }
 
 .quests-title {
-  color: var(--deep);
+  color: var(--gold-light);
   font-size: 0.875rem;
   letter-spacing: 0.3em;
 }
 
 .quests-count {
   margin-left: auto;
-  color: var(--ash);
+  color: var(--silver);
   font-size: 0.8125rem;
 }
 
 .quests-caret {
-  color: var(--deep);
+  color: var(--gold-light);
   transition: transform 0.15s ease;
 }
 
@@ -198,7 +183,7 @@ body {
 
 .quest {
   padding: 0.35rem 0 0.2rem;
-  border-top: 1px solid rgba(47, 122, 107, 0.18);
+  border-top: 1px solid rgba(201, 162, 39, 0.2);
 }
 
 .quest-title {
@@ -210,12 +195,12 @@ body {
 .quest-task {
   display: flex;
   gap: 0.35rem;
-  color: var(--ash);
+  color: var(--silver);
   font-size: 0.8125rem;
 }
 
 .quest-task.done {
-  color: var(--deep);
+  color: var(--gold-light);
 }
 
 .quest-mark {
@@ -237,7 +222,7 @@ body {
   border: none;
   background: transparent;
   cursor: pointer;
-  filter: drop-shadow(0 6px 14px rgba(11, 59, 54, 0.35));
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6));
 }
 
 .figure-svg {
@@ -258,25 +243,27 @@ body {
 
 .bubble {
   padding: 0.15rem 0.6rem;
-  border: 1px solid rgba(47, 122, 107, 0.35);
+  border: 1px solid rgba(201, 162, 39, 0.55);
   border-radius: 999px;
-  background: rgba(230, 255, 246, 0.9);
-  color: var(--ink);
+  background: rgba(11, 18, 32, 0.92);
+  color: var(--white);
   font-size: 0.8125rem;
   white-space: nowrap;
   animation: bubble 2.8s ease forwards;
 }
 
 .bubble.gain {
-  color: var(--deep);
+  color: var(--gold-light);
 }
 
 .bubble.loss {
-  color: var(--ash);
+  border-color: rgba(143, 166, 201, 0.6);
+  color: var(--silver);
 }
 
 .bubble.notice {
-  color: var(--ink);
+  border-color: var(--jade);
+  color: var(--jade);
 }
 
 @keyframes bubble {
@@ -300,7 +287,7 @@ body {
 .talisman {
   position: relative;
   padding: 0.9rem 1.1rem 1rem;
-  color: var(--ink);
+  color: var(--white);
 }
 
 .talisman[hidden] {
@@ -329,16 +316,16 @@ body {
   display: block;
   width: 100%;
   margin-bottom: 0.5rem;
-  border: 1px solid rgba(47, 122, 107, 0.3);
-  border-radius: 8px;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 6px;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  background: var(--mist);
+  background: var(--abyss);
 }
 
 .menu-title {
   margin: 0 0 0.4rem;
-  color: var(--deep);
+  color: var(--gold-light);
   font-size: 0.9375rem;
   letter-spacing: 0.15em;
 }
@@ -352,7 +339,7 @@ body {
 
 .label {
   flex: 0 0 3.2rem;
-  color: var(--deep);
+  color: var(--gold-light);
   letter-spacing: 0.1em;
 }
 
@@ -363,8 +350,8 @@ body {
 .section-title {
   margin: 0.7rem 0 0.3rem;
   padding-bottom: 0.15rem;
-  border-bottom: 1px solid rgba(47, 122, 107, 0.25);
-  color: var(--deep);
+  border-bottom: 1px solid rgba(201, 162, 39, 0.3);
+  color: var(--gold-light);
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.2em;
@@ -385,10 +372,10 @@ body {
 .action,
 .choice {
   padding: 0.35rem 0.8rem;
-  border: 1px solid rgba(47, 122, 107, 0.35);
-  border-radius: 8px;
-  background: rgba(230, 255, 246, 0.55);
-  color: var(--ink);
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 6px;
+  background: rgba(201, 162, 39, 0.1);
+  color: var(--white);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -396,12 +383,12 @@ body {
 
 .action:hover,
 .choice:hover {
-  background: rgba(159, 224, 204, 0.55);
+  background: rgba(201, 162, 39, 0.24);
 }
 
 .action:disabled,
 .mini:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: default;
 }
 
@@ -412,17 +399,17 @@ body {
 
 .action-meta {
   display: block;
-  color: var(--ash);
+  color: var(--silver);
   font-size: 0.75rem;
 }
 
 .go {
   margin-top: 0.6rem;
   padding: 0.35rem 1.4rem;
-  border: 1px solid var(--deep);
-  border-radius: 8px;
-  background: linear-gradient(180deg, var(--deep), #245f54);
-  color: var(--ice);
+  border: 1px solid var(--gold-light);
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--gold-light), var(--gold));
+  color: var(--ink);
   font: inherit;
   letter-spacing: 0.35em;
   text-indent: 0.35em;
@@ -430,9 +417,9 @@ body {
 }
 
 .go:disabled {
-  border-color: var(--mist);
-  background: var(--mist);
-  color: var(--ash);
+  border-color: rgba(143, 166, 201, 0.4);
+  background: rgba(143, 166, 201, 0.2);
+  color: var(--silver);
   cursor: default;
 }
 
@@ -449,24 +436,24 @@ body {
 }
 
 .item-affix {
-  color: var(--ash);
+  color: var(--silver);
   font-size: 0.75rem;
 }
 
 .mini {
   padding: 0.1rem 0.5rem;
-  border: 1px solid rgba(47, 122, 107, 0.35);
-  border-radius: 6px;
-  background: rgba(230, 255, 246, 0.55);
-  color: var(--ink);
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 4px;
+  background: rgba(201, 162, 39, 0.1);
+  color: var(--white);
   font: inherit;
   font-size: 0.75rem;
   cursor: pointer;
 }
 
 .mini.active {
-  border-color: var(--deep);
-  background: rgba(159, 224, 204, 0.75);
+  border-color: var(--gold-light);
+  background: rgba(201, 162, 39, 0.35);
 }
 
 .event {
@@ -476,7 +463,7 @@ body {
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgba(245, 241, 232, 0.55);
+  background: rgba(4, 8, 18, 0.62);
   backdrop-filter: blur(3px);
 }
 
@@ -491,12 +478,11 @@ body {
 .event-card {
   width: min(34rem, 100%);
   padding: 1.4rem 1.5rem;
-  color: var(--ink);
 }
 
 .event-title {
   margin: 0 0 0.7rem;
-  color: var(--deep);
+  color: var(--gold-light);
   font-size: 1.1rem;
   letter-spacing: 0.2em;
   text-align: center;
@@ -529,7 +515,7 @@ body {
 .choice-check {
   display: block;
   margin-top: 0.15rem;
-  color: var(--ash);
+  color: var(--silver);
   font-size: 0.75rem;
 }
 
@@ -546,11 +532,11 @@ body {
 }
 
 .delta.gain {
-  color: var(--deep);
+  color: var(--gold-light);
 }
 
 .delta.loss {
-  color: var(--ash);
+  color: var(--silver);
 }
 
 .event-result .choice {

@@ -33,6 +33,7 @@ import { createInitialState, type GameState } from './core/state';
 import { isRevealed, type TravelFailure } from './core/travel';
 import { MapView } from './ui/map-view';
 import { ambienceAt } from './ui/map-render/ambience';
+import { loadBackdrop } from './ui/map-render/backdrop';
 import { layoutMap } from './ui/map-render/layout';
 import type { MapScene } from './ui/map-render/render';
 import { audio } from './ui/audio';
@@ -163,6 +164,8 @@ const FIGURE_SVG = `
 const world = loadWorld();
 /** 世界画布是节点区域的两倍，四周留给地形与留白，方便把地图整体缩小查看 */
 const layout = layoutMap(world.map, 3200, 2000);
+
+loadBackdrop('./art/world/panorama.webp');
 const store = browserStore();
 
 function newGame(): GameState {

@@ -1,5 +1,6 @@
 import { PALETTE, fade, mix } from '../palette';
 import type { Ambience } from './ambience';
+import { backdrop } from './backdrop';
 
 export interface TerrainOptions {
   seed: number;
@@ -34,8 +35,8 @@ function noise1d(x: number, seed: number): number {
 
 /** 天色：昼为月白宣纸过渡到雾青，夜为墨青过渡到深墨 */
 function drawSky(ctx: CanvasRenderingContext2D, width: number, height: number, ambience: Ambience): void {
-  const top = mix(PALETTE.dark, PALETTE.paper, ambience.dayness);
-  const bottom = mix(PALETTE.ink, PALETTE.mist, ambience.dayness);
+  const top = mix(PALETTE.sky, PALETTE.white, ambience.dayness);
+  const bottom = mix(PALETTE.abyss, PALETTE.silver, ambience.dayness);
 
   const sky = ctx.createLinearGradient(0, 0, 0, height);
   sky.addColorStop(0, top);
@@ -50,9 +51,9 @@ function drawStars(
   seed: number,
   width: number,
   height: number,
-  ambience: Ambience,
+  ambience: Ambience & { starVisibility?: number },
 ): void {
-  const visibility = 1 - ambience.dayness;
+  const visibility = (1 - ambience.dayness) * (ambience.starVisibility ?? 1);
   if (visibility <= 0.02) return;
 
   const cx = width / 2;
@@ -67,7 +68,7 @@ function drawStars(
     const size = 0.7 + hash01(i * 3 + 3, seed) * 1.6;
     const bright = (0.35 + hash01(i * 7 + 5, seed) * 0.55) * visibility;
 
-    ctx.fillStyle = fade(PALETTE.ice, bright);
+    ctx.fillStyle = fade(PALETTE.white, bright);
     ctx.beginPath();
     ctx.arc(x, y, size, 0, Math.PI * 2);
     ctx.fill();
@@ -80,14 +81,14 @@ function drawStars(
     const y = cy + Math.sin(angle) * radius;
 
     const glow = ctx.createRadialGradient(x, y, 0, x, y, 11);
-    glow.addColorStop(0, fade(PALETTE.jade, 0.6 * visibility));
-    glow.addColorStop(1, fade(PALETTE.jade, 0));
+    glow.addColorStop(0, fade(PALETTE.goldLight, 0.6 * visibility));
+    glow.addColorStop(1, fade(PALETTE.goldLight, 0));
     ctx.fillStyle = glow;
     ctx.beginPath();
     ctx.arc(x, y, 11, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = fade(PALETTE.ice, visibility);
+    ctx.fillStyle = fade(PALETTE.white, visibility);
     ctx.beginPath();
     ctx.arc(x, y, 1.8, 0, Math.PI * 2);
     ctx.fill();
@@ -108,13 +109,13 @@ function drawAstrolabe(
 
   ctx.lineWidth = 1;
   RING_RADII.forEach((ratio, index) => {
-    ctx.strokeStyle = fade(PALETTE.ash, (0.32 - index * 0.05) * visibility);
+    ctx.strokeStyle = fade(PALETTE.silver, (0.32 - index * 0.05) * visibility);
     ctx.beginPath();
     ctx.arc(cx, cy, outer * ratio, 0, Math.PI * 2);
     ctx.stroke();
   });
 
-  ctx.strokeStyle = fade(PALETTE.deep, 0.45 * visibility);
+  ctx.strokeStyle = fade(PALETTE.gold, 0.45 * visibility);
   for (let degree = 0; degree < 360; degree += 5) {
     const radian = ((degree + (ambience.starAngle * 180) / Math.PI) * Math.PI) / 180;
     const inner = outer * (degree % 30 === 0 ? 0.93 : 0.965);
@@ -129,7 +130,7 @@ function drawAstrolabe(
     const x = cx + Math.cos(radian) * outer * 0.88;
     const y = cy + Math.sin(radian) * outer * 0.88;
     const major = i % 7 === 0;
-    ctx.fillStyle = fade(major ? PALETTE.jade : PALETTE.ash, (major ? 0.9 : 0.6) * visibility);
+    ctx.fillStyle = fade(major ? PALETTE.goldLight : PALETTE.silver, (major ? 0.9 : 0.6) * visibility);
     ctx.beginPath();
     ctx.arc(x, y, major ? 3.2 : 2, 0, Math.PI * 2);
     ctx.fill();
@@ -144,8 +145,8 @@ function drawMountains(
   height: number,
   ambience: Ambience,
 ): void {
-  const body = mix(PALETTE.ink, PALETTE.ash, ambience.dayness);
-  const ridge = mix(PALETTE.mist, PALETTE.ink, ambience.dayness);
+  const body = mix(PALETTE.abyss, PALETTE.silver, ambience.dayness);
+  const ridge = mix(PALETTE.silver, PALETTE.abyss, ambience.dayness);
 
   for (let layer = 0; layer < MOUNTAIN_LAYERS; layer++) {
     const baseY = height * (0.22 + 0.25 * layer);
@@ -163,7 +164,7 @@ function drawMountains(
 
     const gradient = ctx.createLinearGradient(0, baseY - amplitude, 0, fadeY);
     gradient.addColorStop(0, fade(body, 0.5 - layer * 0.1));
-    gradient.addColorStop(1, fade(PALETTE.ink, 0));
+    gradient.addColorStop(1, fade(PALETTE.abyss, 0));
 
     ctx.fillStyle = gradient;
     ctx.beginPath();
@@ -200,33 +201,76 @@ function drawSeasonParticles(
 
     switch (ambience.season) {
       case 0:
-        ctx.fillStyle = fade(PALETTE.ice, 0.75);
+        ctx.fillStyle = fade(PALETTE.white, 0.75);
         ctx.beginPath();
         ctx.ellipse(x, y, size, size * 0.6, ambience.time * 0.6 + i, 0, Math.PI * 2);
         ctx.fill();
         break;
       case 1: {
         const pulse = 0.35 + 0.35 * Math.sin(ambience.time * 1.6 + i);
-        ctx.fillStyle = fade(PALETTE.jade, pulse);
+        ctx.fillStyle = fade(PALETTE.goldLight, pulse);
         ctx.beginPath();
         ctx.arc(x, y, size, 0, Math.PI * 2);
         ctx.fill();
         break;
       }
       case 2:
-        ctx.fillStyle = fade(PALETTE.ash, 0.7);
+        ctx.fillStyle = fade(PALETTE.silver, 0.7);
         ctx.beginPath();
         ctx.ellipse(x, y, size, size * 0.5, ambience.time * 0.9 + i, 0, Math.PI * 2);
         ctx.fill();
         break;
       default:
-        ctx.fillStyle = fade(PALETTE.ice, 0.85);
+        ctx.fillStyle = fade(PALETTE.white, 0.85);
         ctx.beginPath();
         ctx.arc(x, y, size * 0.7, 0, Math.PI * 2);
         ctx.fill();
         break;
     }
   }
+}
+
+/** 昼夜与晨昏：在插画上叠加色调，不改变画面内容 */
+function drawDayNightTint(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  ambience: Ambience,
+): void {
+  const night = 1 - ambience.dayness;
+  if (night > 0.02) {
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = `rgba(16, 26, 58, ${(night * 0.62).toFixed(3)})`;
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  const twilight = 1 - Math.abs(ambience.dayness - 0.5) * 2;
+  if (twilight > 0.05) {
+    ctx.globalCompositeOperation = 'soft-light';
+    ctx.fillStyle = `rgba(236, 152, 84, ${(twilight * 0.32).toFixed(3)})`;
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+/** 绘制世界底图；未载入时返回 false，由程序化天空接手 */
+function drawBackdrop(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  ambience: Ambience,
+): boolean {
+  const image = backdrop();
+  if (!image) return false;
+
+  const scale = Math.max(width / image.width, height / image.height);
+  const drawWidth = image.width * scale;
+  const drawHeight = image.height * scale;
+
+  ctx.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+  drawDayNightTint(ctx, width, height, ambience);
+  return true;
 }
 
 /**
@@ -236,6 +280,12 @@ function drawSeasonParticles(
  */
 export function drawTerrain(ctx: CanvasRenderingContext2D, options: TerrainOptions): void {
   const { seed, width, height, ambience } = options;
+
+  if (drawBackdrop(ctx, width, height, ambience)) {
+    drawStars(ctx, seed, width, height, { ...ambience, starVisibility: 0.35 });
+    drawSeasonParticles(ctx, width, height, ambience);
+    return;
+  }
 
   drawSky(ctx, width, height, ambience);
   drawStars(ctx, seed, width, height, ambience);
