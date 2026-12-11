@@ -4,14 +4,8 @@ import sharp from 'sharp';
 
 const ROOT = 'public/art';
 /** 地点立绘在菜单里显示，可以缩得较小 */
-const NODE_MAX_WIDTH = 720;
-/** 世界底图要铺满整张地图，保留原始宽度 */
-const WORLD_MAX_WIDTH = 1792;
+const MAX_WIDTH = 720;
 const QUALITY = 82;
-
-function maxWidthFor(file: string): number {
-  return file.includes(`${'world'}`) ? WORLD_MAX_WIDTH : NODE_MAX_WIDTH;
-}
 
 function walk(dir: string): string[] {
   const files: string[] = [];
@@ -33,7 +27,7 @@ if (sources.length === 0) {
   for (const file of sources) {
     const target = file.replace(/\.png$/, '.webp');
     const info = await sharp(file)
-      .resize({ width: maxWidthFor(file), withoutEnlargement: true })
+      .resize({ width: MAX_WIDTH, withoutEnlargement: true })
       .webp({ quality: QUALITY })
       .toFile(target);
 

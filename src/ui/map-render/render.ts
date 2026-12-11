@@ -1,44 +1,14 @@
 import type { MapGraph, NodeDef, NodeProgress } from '../../core/map';
-import { PALETTE, fade, mix } from '../palette';
+import { PALETTE, fade } from '../palette';
 import type { Ambience } from './ambience';
 import type { LayoutResult, Point } from './layout';
+import type { MapStyle } from './style';
 import { drawTerrain } from './terrain';
 
 const LABEL_FONT = '14px "Noto Serif SC", "Songti SC", SimSun, serif';
+const TAU = Math.PI * 2;
 
 export const NODE_RADIUS = 9;
-
-type Glyph =
-  | 'gate'
-  | 'market'
-  | 'village'
-  | 'road'
-  | 'library'
-  | 'field'
-  | 'wild'
-  | 'cave'
-  | 'peak'
-  | 'ruin';
-
-/** 按标签决定地点的图形与点缀色，使不同性质的地点一眼可辨 */
-const TAG_STYLE: { tag: string; glyph: Glyph; color: string }[] = [
-  { tag: 'ruin', glyph: 'ruin', color: PALETTE.abyss },
-  { tag: 'cave', glyph: 'cave', color: PALETTE.abyss },
-  { tag: 'peak', glyph: 'peak', color: PALETTE.gold },
-  { tag: 'farm', glyph: 'field', color: PALETTE.goldLight },
-  { tag: 'market', glyph: 'market', color: PALETTE.gold },
-  { tag: 'village', glyph: 'village', color: PALETTE.silver },
-  { tag: 'wild', glyph: 'wild', color: PALETTE.abyss },
-  { tag: 'sect', glyph: 'gate', color: PALETTE.gold },
-  { tag: 'road', glyph: 'road', color: PALETTE.silver },
-];
-
-function styleOf(node: NodeDef): { glyph: Glyph; color: string } {
-  for (const style of TAG_STYLE) {
-    if (node.tags.includes(style.tag)) return { glyph: style.glyph, color: style.color };
-  }
-  return { glyph: 'road', color: PALETTE.silver };
-}
 
 export interface Camera {
   x: number;
@@ -54,6 +24,7 @@ export interface MapScene {
   selected: string | null;
   terrainSeed: number;
   ambience: Ambience;
+  style: MapStyle;
 }
 
 export function project(point: Point, camera: Camera, viewWidth: number, viewHeight: number): Point {
@@ -92,112 +63,12 @@ function drawSpark(ctx: CanvasRenderingContext2D, x: number, y: number, size: nu
   ctx.stroke();
 }
 
-function drawGlyph(ctx: CanvasRenderingContext2D, glyph: Glyph, x: number, y: number, color: string): void {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.strokeStyle = color;
-  ctx.fillStyle = color;
-  ctx.lineWidth = 1.4;
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-
-  switch (glyph) {
-    case 'gate':
-      ctx.moveTo(-6, 6);
-      ctx.lineTo(-6, -3);
-      ctx.moveTo(6, 6);
-      ctx.lineTo(6, -3);
-      ctx.moveTo(-8, -3);
-      ctx.lineTo(8, -3);
-      ctx.moveTo(-7, -6);
-      ctx.lineTo(7, -6);
-      break;
-    case 'market':
-      ctx.moveTo(-8, -1);
-      ctx.lineTo(-6, -6);
-      ctx.lineTo(6, -6);
-      ctx.lineTo(8, -1);
-      ctx.closePath();
-      ctx.moveTo(-6, -1);
-      ctx.lineTo(-6, 6);
-      ctx.moveTo(6, -1);
-      ctx.lineTo(6, 6);
-      break;
-    case 'village':
-      ctx.moveTo(-7, 0);
-      ctx.lineTo(0, -7);
-      ctx.lineTo(7, 0);
-      ctx.moveTo(-5, 0);
-      ctx.lineTo(-5, 6);
-      ctx.lineTo(5, 6);
-      ctx.lineTo(5, 0);
-      break;
-    case 'road':
-      ctx.moveTo(-8, 5);
-      ctx.bezierCurveTo(-3, 5, -3, -5, 0, -5);
-      ctx.bezierCurveTo(3, -5, 3, 5, 8, 5);
-      break;
-    case 'library':
-      ctx.moveTo(-7, -6);
-      ctx.lineTo(7, -6);
-      ctx.moveTo(-8, -1);
-      ctx.lineTo(8, -1);
-      ctx.moveTo(-8, 6);
-      ctx.lineTo(8, 6);
-      ctx.moveTo(-5, -6);
-      ctx.lineTo(-5, 6);
-      ctx.moveTo(5, -6);
-      ctx.lineTo(5, 6);
-      break;
-    case 'field':
-      ctx.moveTo(-8, -4);
-      ctx.lineTo(8, -4);
-      ctx.moveTo(-8, 1);
-      ctx.lineTo(8, 1);
-      ctx.moveTo(-8, 6);
-      ctx.lineTo(8, 6);
-      break;
-    case 'wild':
-      ctx.moveTo(-8, 6);
-      ctx.lineTo(-2, -6);
-      ctx.lineTo(2, 1);
-      ctx.lineTo(5, -3);
-      ctx.lineTo(8, 6);
-      ctx.closePath();
-      break;
-    case 'cave':
-      ctx.moveTo(-7, 6);
-      ctx.lineTo(-7, -1);
-      ctx.arc(0, -1, 7, Math.PI, 0);
-      ctx.lineTo(7, 6);
-      break;
-    case 'peak':
-      ctx.moveTo(-7, 6);
-      ctx.lineTo(0, -8);
-      ctx.lineTo(7, 6);
-      ctx.closePath();
-      break;
-    case 'ruin':
-      ctx.moveTo(-3, 6);
-      ctx.lineTo(-3, -3);
-      ctx.lineTo(-1, -6);
-      ctx.lineTo(3, -4);
-      ctx.lineTo(3, 6);
-      ctx.moveTo(-6, 6);
-      ctx.lineTo(6, 6);
-      break;
-  }
-
-  ctx.stroke();
-  ctx.restore();
-}
-
 function drawSelection(ctx: CanvasRenderingContext2D, at: Point, color: string): void {
-  const ring = NODE_RADIUS + 7;
+  const ring = NODE_RADIUS + 9;
   ctx.strokeStyle = color;
   ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.arc(at.x, at.y, ring, 0, Math.PI * 2);
+  ctx.arc(at.x, at.y, ring, 0, TAU);
   ctx.stroke();
 
   for (let i = 0; i < 4; i++) {
@@ -209,82 +80,64 @@ function drawSelection(ctx: CanvasRenderingContext2D, at: Point, color: string):
   }
 }
 
-function drawKnownNode(ctx: CanvasRenderingContext2D, at: Point, color: string, fill: string): void {
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  ctx.arc(at.x, at.y, NODE_RADIUS, 0, Math.PI * 2);
-  ctx.fill();
+/**
+ * 地点标记只占很小一块：地貌本身已经说明了这是什么地方，
+ * 标记压在上面仍要让建筑看得见。
+ */
+function drawMarker(ctx: CanvasRenderingContext2D, at: Point, progress: NodeProgress): void {
+  const explored = progress.explore !== 'known';
+  const color = explored ? PALETTE.goldLight : PALETTE.silver;
 
-  ctx.setLineDash([3, 3]);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.arc(at.x, at.y, NODE_RADIUS, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-}
+  if (explored) {
+    ctx.fillStyle = fade(PALETTE.sky, 0.55);
+    ctx.beginPath();
+    ctx.arc(at.x, at.y, 5.4, 0, TAU);
+    ctx.fill();
 
-function drawExploredNode(
-  ctx: CanvasRenderingContext2D,
-  at: Point,
-  deep: boolean,
-  color: string,
-  fill: string,
-): void {
-  const glow = ctx.createRadialGradient(at.x, at.y, 0, at.x, at.y, NODE_RADIUS * 2.4);
-  glow.addColorStop(0, fade(PALETTE.goldLight, 0.55));
-  glow.addColorStop(1, fade(PALETTE.goldLight, 0));
-  ctx.fillStyle = glow;
-  ctx.beginPath();
-  ctx.arc(at.x, at.y, NODE_RADIUS * 2.4, 0, Math.PI * 2);
-  ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(at.x, at.y, 3.2, 0, TAU);
+    ctx.fill();
+  } else {
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(at.x, at.y, NODE_RADIUS - 2, 0, TAU);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
 
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  ctx.arc(at.x, at.y, NODE_RADIUS, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(at.x, at.y, NODE_RADIUS, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.fillStyle = PALETTE.goldLight;
-  ctx.beginPath();
-  ctx.arc(at.x, at.y, NODE_RADIUS * 0.34, 0, Math.PI * 2);
-  ctx.fill();
-
-  if (!deep) return;
+  if (progress.explore !== 'deep') return;
 
   ctx.strokeStyle = color;
   ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.arc(at.x, at.y, NODE_RADIUS + 4, 0, Math.PI * 2);
+  ctx.arc(at.x, at.y, NODE_RADIUS + 2, 0, TAU);
   ctx.stroke();
-  drawSpark(ctx, at.x, at.y, NODE_RADIUS + 9, color);
+  drawSpark(ctx, at.x, at.y, NODE_RADIUS + 7, color);
 }
 
-/** 玩家所在地的标记：深青圆心加玉青法阵 */
+/** 玩家所在地的标记：鎏金圆心加一圈法阵 */
 function drawHereMarker(ctx: CanvasRenderingContext2D, at: Point): void {
   const glow = ctx.createRadialGradient(at.x, at.y, 0, at.x, at.y, NODE_RADIUS * 2.6);
   glow.addColorStop(0, fade(PALETTE.goldLight, 0.7));
   glow.addColorStop(1, fade(PALETTE.goldLight, 0));
   ctx.fillStyle = glow;
   ctx.beginPath();
-  ctx.arc(at.x, at.y, NODE_RADIUS * 2.6, 0, Math.PI * 2);
+  ctx.arc(at.x, at.y, NODE_RADIUS * 2.6, 0, TAU);
   ctx.fill();
 
   ctx.fillStyle = PALETTE.gold;
   ctx.beginPath();
-  ctx.arc(at.x, at.y, NODE_RADIUS * 0.62, 0, Math.PI * 2);
+  ctx.arc(at.x, at.y, 4.6, 0, TAU);
   ctx.fill();
 
   const ring = NODE_RADIUS + 10;
   ctx.strokeStyle = PALETTE.gold;
   ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.arc(at.x, at.y, ring, 0, Math.PI * 2);
+  ctx.arc(at.x, at.y, ring, 0, TAU);
   ctx.stroke();
 
   for (let i = 0; i < 8; i++) {
@@ -303,19 +156,10 @@ function drawNode(
   at: Point,
   isHere: boolean,
   isSelected: boolean,
-  ambience: Ambience,
 ): void {
-  const style = styleOf(node);
-  const fill = fade(PALETTE.abyss, 0.88);
-
-  if (isSelected) drawSelection(ctx, at, PALETTE.gold);
-
-  if (progress.explore === 'known') drawKnownNode(ctx, at, style.color, fill);
-  else drawExploredNode(ctx, at, progress.explore === 'deep', style.color, fill);
-
+  if (isSelected) drawSelection(ctx, at, PALETTE.goldLight);
+  drawMarker(ctx, at, progress);
   if (isHere) drawHereMarker(ctx, at);
-
-  drawGlyph(ctx, style.glyph, at.x, at.y - NODE_RADIUS - 16, style.color);
 
   ctx.font = LABEL_FONT;
   ctx.textAlign = 'center';
@@ -328,8 +172,8 @@ function drawNode(
 }
 
 /**
- * 地形在世界坐标下绘制，节点与路线在屏幕坐标下绘制：
- * 这样缩放时地点图标与文字保持恒定大小，不会随缩放变得难以辨认。
+ * 地貌在世界坐标下绘制，路线、标记与文字在屏幕坐标下绘制：
+ * 这样缩放时地点标记与文字保持恒定大小，不会随缩放变得难以辨认。
  */
 export function drawMap(
   ctx: CanvasRenderingContext2D,
@@ -338,23 +182,19 @@ export function drawMap(
   viewWidth: number,
   viewHeight: number,
 ): void {
-  const { ambience } = scene;
-
-  ctx.fillStyle = PALETTE.sky;
-  ctx.fillRect(0, 0, viewWidth, viewHeight);
-
-  ctx.save();
-  ctx.translate(viewWidth / 2, viewHeight / 2);
-  ctx.scale(camera.zoom, camera.zoom);
-  ctx.translate(-camera.x, -camera.y);
   drawTerrain(ctx, {
+    style: scene.style,
+    map: scene.map,
+    layout: scene.layout,
+    progress: scene.progress,
     seed: scene.terrainSeed,
-    width: scene.layout.width,
-    height: scene.layout.height,
-    ambience,
+    ambience: scene.ambience,
+    camera,
+    viewWidth,
+    viewHeight,
   });
-  ctx.restore();
 
+  ctx.lineCap = 'round';
   for (const [a, b] of edgesOf(scene.map)) {
     if (!isVisible(scene.progress[a]) || !isVisible(scene.progress[b])) continue;
     const worldA = scene.layout.positions[a];
@@ -363,17 +203,18 @@ export function drawMap(
 
     const from = project(worldA, camera, viewWidth, viewHeight);
     const to = project(worldB, camera, viewWidth, viewHeight);
-    const solid = scene.progress[a]?.explore !== 'known' && scene.progress[b]?.explore !== 'known';
+    const travelled = scene.progress[a]?.explore !== 'known' && scene.progress[b]?.explore !== 'known';
 
-    ctx.strokeStyle = solid ? fade(PALETTE.abyss, 0.7) : fade(PALETTE.silver, 0.6);
-    ctx.lineWidth = solid ? 1.6 : 1.2;
-    ctx.setLineDash(solid ? [] : [5, 5]);
+    ctx.strokeStyle = travelled ? fade(PALETTE.goldLight, 0.5) : fade(PALETTE.silver, 0.45);
+    ctx.lineWidth = travelled ? 2 : 1.4;
+    ctx.setLineDash(travelled ? [1, 7] : [5, 7]);
     ctx.beginPath();
     ctx.moveTo(from.x, from.y);
     ctx.lineTo(to.x, to.y);
     ctx.stroke();
   }
   ctx.setLineDash([]);
+  ctx.lineCap = 'butt';
 
   for (const node of Object.values(scene.map.nodes)) {
     const progress = scene.progress[node.id];
@@ -388,7 +229,6 @@ export function drawMap(
       project(world, camera, viewWidth, viewHeight),
       node.id === scene.location,
       node.id === scene.selected,
-      ambience,
     );
   }
 }

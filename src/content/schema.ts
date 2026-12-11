@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ArtDefSchema, CropDefSchema, RecipeDefSchema } from '../core/art';
 import { EventDefSchema } from '../core/event';
 import { AffixDefSchema, ItemDefSchema, MarkDefSchema } from '../core/item';
+import { LANDFORM_KINDS } from '../core/map';
 import { NpcDefSchema } from '../core/npc';
 import { QuestDefSchema } from '../core/quest';
 
@@ -14,6 +15,7 @@ export const NodeDefSchema = z.object({
   actions: z.array(z.string()),
   eventPools: z.array(z.string()),
   facilities: z.array(z.string()),
+  landform: z.enum(LANDFORM_KINDS).optional(),
 });
 
 export const MapFileSchema = z.object({

@@ -4,6 +4,7 @@ import { hitTestNode } from '../src/ui/map-render/hit';
 import { ambienceAt } from '../src/ui/map-render/ambience';
 import { layoutMap } from '../src/ui/map-render/layout';
 import { project, type MapScene } from '../src/ui/map-render/render';
+import { styleFor } from '../src/ui/map-render/styles';
 
 const world = loadWorld();
 const layout = layoutMap(world.map, 3200, 2000);
@@ -22,6 +23,7 @@ const scene: MapScene = {
   selected: null,
   terrainSeed: 1,
   ambience: ambienceAt(0),
+  style: styleFor(world.realmId),
 };
 
 function screenOf(nodeId: string): { x: number; y: number } {

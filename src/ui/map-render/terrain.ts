@@ -1,48 +1,84 @@
+import type { MapGraph, NodeProgress } from '../../core/map';
 import { PALETTE, fade, mix } from '../palette';
 import type { Ambience } from './ambience';
-import { backdrop } from './backdrop';
+import { drawCloud } from './clouds';
+import type { LayoutResult } from './layout';
+import { hash01 } from './noise';
+import type { Camera } from './render';
+import type { MapStyle } from './style';
+import { worldLayer } from './world-layer';
+
+/**
+ * 世界底图：天空与星辰在屏幕空间绘制，地貌与云海在世界空间绘制。
+ * 昼夜只改变色调与星辰，不改变画面内容；底图全部由代码绘制，不使用任何位图。
+ */
+
+const TAU = Math.PI * 2;
+const STAR_COUNT = 260;
+const PARTICLES = 46;
+const NIGHT_SKY = ['#060c1a', '#0c1830', '#1a2e4e'] as const;
 
 export interface TerrainOptions {
+  style: MapStyle;
+  map: MapGraph;
+  layout: LayoutResult;
+  progress: Record<string, NodeProgress>;
   seed: number;
-  width: number;
-  height: number;
   ambience: Ambience;
+  camera: Camera;
+  viewWidth: number;
+  viewHeight: number;
 }
 
-const STAR_COUNT = 260;
-const RING_RADII = [0.24, 0.4, 0.56, 0.72];
-const MANSIONS = 28;
-const MOUNTAIN_LAYERS = 3;
-const STEP = 12;
-const PARTICLES = 46;
-
-function hash01(index: number, seed: number): number {
-  let h = Math.imul(index ^ seed, 0x9e3779b1);
-  h ^= h >>> 15;
-  h = Math.imul(h, 0x85ebca6b);
-  h ^= h >>> 13;
-  return (h >>> 0) / 0x1_0000_0000;
-}
-
-function noise1d(x: number, seed: number): number {
-  const left = Math.floor(x);
-  const fraction = x - left;
-  const a = hash01(left, seed);
-  const b = hash01(left + 1, seed);
-  const smooth = fraction * fraction * (3 - 2 * fraction);
-  return a + (b - a) * smooth;
-}
-
-/** 天色：昼为月白宣纸过渡到雾青，夜为墨青过渡到深墨 */
-function drawSky(ctx: CanvasRenderingContext2D, width: number, height: number, ambience: Ambience): void {
-  const top = mix(PALETTE.sky, PALETTE.white, ambience.dayness);
-  const bottom = mix(PALETTE.abyss, PALETTE.silver, ambience.dayness);
-
+/** 天色：白昼为参考图里的深蓝过渡到天青，入夜压成墨蓝，晨昏在海平线染一层暖色 */
+function drawSky(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  style: MapStyle,
+  ambience: Ambience,
+): void {
+  const twilight = 1 - Math.abs(ambience.dayness - 0.5) * 2;
   const sky = ctx.createLinearGradient(0, 0, 0, height);
-  sky.addColorStop(0, top);
-  sky.addColorStop(1, bottom);
+
+  style.sky.forEach((day, index) => {
+    const night = NIGHT_SKY[index] ?? '#1a2e4e';
+    let color = mix(night, day, ambience.dayness);
+    if (index === 2) color = mix(color, '#d98a5a', twilight * 0.35);
+    sky.addColorStop(index / 2, color);
+  });
+
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, width, height);
+}
+
+/** 月轮：只在夜间显形，随昼夜相位缓缓移动 */
+function drawMoon(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  ambience: Ambience,
+): void {
+  const night = 1 - ambience.dayness;
+  if (night <= 0.05) return;
+
+  const angle = ambience.dayPhase * TAU;
+  const radius = Math.max(14, Math.min(width, height) * 0.045);
+  const x = width * (0.78 + 0.06 * Math.cos(angle));
+  const y = height * (0.19 + 0.03 * Math.sin(angle));
+
+  const halo = ctx.createRadialGradient(x, y, radius * 0.6, x, y, radius * 4.2);
+  halo.addColorStop(0, fade(PALETTE.white, 0.28 * night));
+  halo.addColorStop(1, fade(PALETTE.white, 0));
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(x, y, radius * 4.2, 0, TAU);
+  ctx.fill();
+
+  ctx.fillStyle = fade('#f7f3e6', 0.92 * night);
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, TAU);
+  ctx.fill();
 }
 
 /** 星辰绕天极轮转；白昼时隐去 */
@@ -51,9 +87,9 @@ function drawStars(
   seed: number,
   width: number,
   height: number,
-  ambience: Ambience & { starVisibility?: number },
+  ambience: Ambience,
 ): void {
-  const visibility = (1 - ambience.dayness) * (ambience.starVisibility ?? 1);
+  const visibility = 1 - ambience.dayness;
   if (visibility <= 0.02) return;
 
   const cx = width / 2;
@@ -61,7 +97,7 @@ function drawStars(
   const reach = Math.hypot(width, height) / 2;
 
   for (let i = 0; i < STAR_COUNT; i++) {
-    const angle = hash01(i * 3 + 1, seed) * Math.PI * 2 + ambience.starAngle;
+    const angle = hash01(i * 3 + 1, seed) * TAU + ambience.starAngle;
     const radius = Math.sqrt(hash01(i * 3 + 2, seed)) * reach;
     const x = cx + Math.cos(angle) * radius;
     const y = cy + Math.sin(angle) * radius;
@@ -70,12 +106,12 @@ function drawStars(
 
     ctx.fillStyle = fade(PALETTE.white, bright);
     ctx.beginPath();
-    ctx.arc(x, y, size, 0, Math.PI * 2);
+    ctx.arc(x, y, size, 0, TAU);
     ctx.fill();
   }
 
   for (let i = 0; i < 20; i++) {
-    const angle = hash01(i * 11 + 101, seed) * Math.PI * 2 + ambience.starAngle;
+    const angle = hash01(i * 11 + 101, seed) * TAU + ambience.starAngle;
     const radius = Math.sqrt(hash01(i * 11 + 202, seed)) * reach;
     const x = cx + Math.cos(angle) * radius;
     const y = cy + Math.sin(angle) * radius;
@@ -85,103 +121,13 @@ function drawStars(
     glow.addColorStop(1, fade(PALETTE.goldLight, 0));
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(x, y, 11, 0, Math.PI * 2);
+    ctx.arc(x, y, 11, 0, TAU);
     ctx.fill();
 
     ctx.fillStyle = fade(PALETTE.white, visibility);
     ctx.beginPath();
-    ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+    ctx.arc(x, y, 1.8, 0, TAU);
     ctx.fill();
-  }
-}
-
-/** 星轨环、罗盘刻度与二十八宿：夜间清晰，白昼淡去 */
-function drawAstrolabe(
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  ambience: Ambience,
-): void {
-  const visibility = 0.25 + (1 - ambience.dayness) * 0.75;
-  const cx = width / 2;
-  const cy = height / 2;
-  const outer = Math.min(width, height) * 0.47;
-
-  ctx.lineWidth = 1;
-  RING_RADII.forEach((ratio, index) => {
-    ctx.strokeStyle = fade(PALETTE.silver, (0.32 - index * 0.05) * visibility);
-    ctx.beginPath();
-    ctx.arc(cx, cy, outer * ratio, 0, Math.PI * 2);
-    ctx.stroke();
-  });
-
-  ctx.strokeStyle = fade(PALETTE.gold, 0.45 * visibility);
-  for (let degree = 0; degree < 360; degree += 5) {
-    const radian = ((degree + (ambience.starAngle * 180) / Math.PI) * Math.PI) / 180;
-    const inner = outer * (degree % 30 === 0 ? 0.93 : 0.965);
-    ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(radian) * inner, cy + Math.sin(radian) * inner);
-    ctx.lineTo(cx + Math.cos(radian) * outer, cy + Math.sin(radian) * outer);
-    ctx.stroke();
-  }
-
-  for (let i = 0; i < MANSIONS; i++) {
-    const radian = (i / MANSIONS) * Math.PI * 2 - Math.PI / 2 + ambience.starAngle;
-    const x = cx + Math.cos(radian) * outer * 0.88;
-    const y = cy + Math.sin(radian) * outer * 0.88;
-    const major = i % 7 === 0;
-    ctx.fillStyle = fade(major ? PALETTE.goldLight : PALETTE.silver, (major ? 0.9 : 0.6) * visibility);
-    ctx.beginPath();
-    ctx.arc(x, y, major ? 3.2 : 2, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
-/** 远山：淡墨晕染，向下渐隐为留白 */
-function drawMountains(
-  ctx: CanvasRenderingContext2D,
-  seed: number,
-  width: number,
-  height: number,
-  ambience: Ambience,
-): void {
-  const body = mix(PALETTE.abyss, PALETTE.silver, ambience.dayness);
-  const ridge = mix(PALETTE.silver, PALETTE.abyss, ambience.dayness);
-
-  for (let layer = 0; layer < MOUNTAIN_LAYERS; layer++) {
-    const baseY = height * (0.22 + 0.25 * layer);
-    const amplitude = height * (0.13 - 0.02 * layer);
-    const frequency = 0.004 + 0.0014 * layer;
-    const layerSeed = seed + layer * 101;
-    const fadeY = baseY + amplitude * 1.5;
-
-    const points: { x: number; y: number }[] = [];
-    for (let x = -STEP; x <= width + STEP; x += STEP) {
-      const value =
-        noise1d(x * frequency, layerSeed) * 0.65 + noise1d(x * frequency * 2.7, layerSeed + 7) * 0.35;
-      points.push({ x, y: baseY - value * amplitude });
-    }
-
-    const gradient = ctx.createLinearGradient(0, baseY - amplitude, 0, fadeY);
-    gradient.addColorStop(0, fade(body, 0.5 - layer * 0.1));
-    gradient.addColorStop(1, fade(PALETTE.abyss, 0));
-
-    ctx.fillStyle = gradient;
-    ctx.beginPath();
-    ctx.moveTo(points[0]?.x ?? 0, fadeY);
-    for (const point of points) ctx.lineTo(point.x, point.y);
-    ctx.lineTo(width + STEP, fadeY);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = fade(ridge, 0.55 - layer * 0.12);
-    ctx.lineWidth = Math.max(1, 1.6 - layer * 0.2);
-    ctx.beginPath();
-    points.forEach((point, index) => {
-      if (index === 0) ctx.moveTo(point.x, point.y);
-      else ctx.lineTo(point.x, point.y);
-    });
-    ctx.stroke();
   }
 }
 
@@ -203,93 +149,140 @@ function drawSeasonParticles(
       case 0:
         ctx.fillStyle = fade(PALETTE.white, 0.75);
         ctx.beginPath();
-        ctx.ellipse(x, y, size, size * 0.6, ambience.time * 0.6 + i, 0, Math.PI * 2);
+        ctx.ellipse(x, y, size, size * 0.6, ambience.time * 0.6 + i, 0, TAU);
         ctx.fill();
         break;
       case 1: {
         const pulse = 0.35 + 0.35 * Math.sin(ambience.time * 1.6 + i);
         ctx.fillStyle = fade(PALETTE.goldLight, pulse);
         ctx.beginPath();
-        ctx.arc(x, y, size, 0, Math.PI * 2);
+        ctx.arc(x, y, size, 0, TAU);
         ctx.fill();
         break;
       }
       case 2:
         ctx.fillStyle = fade(PALETTE.silver, 0.7);
         ctx.beginPath();
-        ctx.ellipse(x, y, size, size * 0.5, ambience.time * 0.9 + i, 0, Math.PI * 2);
+        ctx.ellipse(x, y, size, size * 0.5, ambience.time * 0.9 + i, 0, TAU);
         ctx.fill();
         break;
       default:
         ctx.fillStyle = fade(PALETTE.white, 0.85);
         ctx.beginPath();
-        ctx.arc(x, y, size * 0.7, 0, Math.PI * 2);
+        ctx.arc(x, y, size * 0.7, 0, TAU);
         ctx.fill();
         break;
     }
   }
 }
 
-/** 昼夜与晨昏：在插画上叠加色调，不改变画面内容 */
-function drawDayNightTint(
+/** 晨昏：在整幅画面上叠一层暖光 */
+function drawTwilight(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
   ambience: Ambience,
 ): void {
-  const night = 1 - ambience.dayness;
-  if (night > 0.02) {
-    ctx.globalCompositeOperation = 'multiply';
-    ctx.fillStyle = `rgba(16, 26, 58, ${(night * 0.62).toFixed(3)})`;
-    ctx.fillRect(0, 0, width, height);
-  }
-
   const twilight = 1 - Math.abs(ambience.dayness - 0.5) * 2;
-  if (twilight > 0.05) {
-    ctx.globalCompositeOperation = 'soft-light';
-    ctx.fillStyle = `rgba(236, 152, 84, ${(twilight * 0.32).toFixed(3)})`;
-    ctx.fillRect(0, 0, width, height);
-  }
+  if (twilight <= 0.05) return;
 
+  ctx.globalCompositeOperation = 'soft-light';
+  ctx.fillStyle = `rgba(236, 152, 84, ${(twilight * 0.3).toFixed(3)})`;
+  ctx.fillRect(0, 0, width, height);
   ctx.globalCompositeOperation = 'source-over';
 }
 
-/** 绘制世界底图；未载入时返回 false，由程序化天空接手 */
-function drawBackdrop(
+/** 缓缓漂移的云团：给静态的云海加上流动感 */
+function drawDriftClouds(
   ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
+  style: MapStyle,
+  layout: LayoutResult,
+  seed: number,
   ambience: Ambience,
-): boolean {
-  const image = backdrop();
-  if (!image) return false;
-
-  const scale = Math.max(width / image.width, height / image.height);
-  const drawWidth = image.width * scale;
-  const drawHeight = image.height * scale;
-
-  ctx.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
-  drawDayNightTint(ctx, width, height, ambience);
-  return true;
+): void {
+  const span = layout.width + 800;
+  for (let i = 0; i < style.driftCount; i++) {
+    const speed = 6 + hash01(i * 5 + 1, seed) * 10;
+    const x = ((hash01(i * 5 + 2, seed) * span + ambience.time * speed) % span) - 400;
+    const y = layout.height * (0.1 + hash01(i * 5 + 3, seed) * 0.85);
+    const width = 420 + hash01(i * 5 + 4, seed) * 520;
+    drawCloud(ctx, x, y, width, 0.16 + hash01(i * 5 + 5, seed) * 0.2, i, style.mist);
+  }
 }
 
 /**
- * 程序化水墨地形：纯装饰，不承载任何玩法数据。
- * 全部由带种子的噪声与固定几何生成，同一 seed 与尺寸下每次绘制结果一致；
- * 昼夜、星辰与季节只改变表现，不改变内容。
+ * 与主画布同尺寸的离屏画布：地貌先画在这里，再整体压上夜色。
+ * 用 source-atop 只染地貌本身，天空与星辰不被二次压暗。
  */
-export function drawTerrain(ctx: CanvasRenderingContext2D, options: TerrainOptions): void {
-  const { seed, width, height, ambience } = options;
+let scratch: HTMLCanvasElement | null = null;
 
-  if (drawBackdrop(ctx, width, height, ambience)) {
-    drawStars(ctx, seed, width, height, { ...ambience, starVisibility: 0.35 });
-    drawSeasonParticles(ctx, width, height, ambience);
-    return;
+function scratchContext(
+  ctx: CanvasRenderingContext2D,
+  viewWidth: number,
+  viewHeight: number,
+): CanvasRenderingContext2D | null {
+  const scale = ctx.getTransform().a || 1;
+  const width = Math.max(1, Math.round(viewWidth * scale));
+  const height = Math.max(1, Math.round(viewHeight * scale));
+
+  if (!scratch) scratch = document.createElement('canvas');
+  if (scratch.width !== width || scratch.height !== height) {
+    scratch.width = width;
+    scratch.height = height;
   }
 
-  drawSky(ctx, width, height, ambience);
-  drawStars(ctx, seed, width, height, ambience);
-  drawAstrolabe(ctx, width, height, ambience);
-  drawMountains(ctx, seed, width, height, ambience);
-  drawSeasonParticles(ctx, width, height, ambience);
+  const sctx = scratch.getContext('2d');
+  if (!sctx) return null;
+  sctx.setTransform(1, 0, 0, 1, 0, 0);
+  sctx.clearRect(0, 0, width, height);
+  sctx.setTransform(scale, 0, 0, scale, 0, 0);
+  return sctx;
+}
+
+function applyCamera(
+  ctx: CanvasRenderingContext2D,
+  camera: Camera,
+  viewWidth: number,
+  viewHeight: number,
+): void {
+  ctx.translate(viewWidth / 2, viewHeight / 2);
+  ctx.scale(camera.zoom, camera.zoom);
+  ctx.translate(-camera.x, -camera.y);
+}
+
+export function drawTerrain(ctx: CanvasRenderingContext2D, options: TerrainOptions): void {
+  const { style, map, layout, progress, seed, ambience, camera, viewWidth, viewHeight } = options;
+  const layer = worldLayer(style, map, layout, progress, seed);
+
+  drawSky(ctx, viewWidth, viewHeight, style, ambience);
+  drawMoon(ctx, viewWidth, viewHeight, ambience);
+  drawStars(ctx, seed, viewWidth, viewHeight, ambience);
+
+  const sctx = scratchContext(ctx, viewWidth, viewHeight);
+  if (sctx) {
+    sctx.save();
+    applyCamera(sctx, camera, viewWidth, viewHeight);
+    sctx.drawImage(layer.terrain, 0, 0);
+    drawDriftClouds(sctx, style, layout, seed, ambience);
+    sctx.restore();
+
+    const night = 1 - ambience.dayness;
+    if (night > 0.02) {
+      sctx.globalCompositeOperation = 'source-atop';
+      sctx.fillStyle = `rgba(8, 16, 40, ${(night * 0.46).toFixed(3)})`;
+      sctx.fillRect(0, 0, viewWidth, viewHeight);
+      sctx.globalCompositeOperation = 'source-over';
+    }
+
+    if (scratch) ctx.drawImage(scratch, 0, 0, viewWidth, viewHeight);
+  }
+
+  drawTwilight(ctx, viewWidth, viewHeight, ambience);
+
+  ctx.save();
+  applyCamera(ctx, camera, viewWidth, viewHeight);
+  ctx.drawImage(layer.lights, 0, 0, layout.width, layout.height);
+  ctx.restore();
+
+  drawSeasonParticles(ctx, viewWidth, viewHeight, ambience);
 }

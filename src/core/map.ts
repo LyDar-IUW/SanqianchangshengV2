@@ -1,5 +1,22 @@
 export type ExploreState = 'unknown' | 'known' | 'explored' | 'deep';
 
+/** 地点地貌的种类：只说明"这是什么样的地方"，具体画法由地图样式决定 */
+export const LANDFORM_KINDS = [
+  'gate',
+  'hall',
+  'pagoda',
+  'market',
+  'village',
+  'field',
+  'road',
+  'wild',
+  'cave',
+  'peak',
+  'ruin',
+] as const;
+
+export type LandformKind = (typeof LANDFORM_KINDS)[number];
+
 export interface NodeDef {
   id: string;
   name: string;
@@ -10,6 +27,8 @@ export interface NodeDef {
   eventPools: string[];
   /** 该地点可用的百艺设施，例如炼丹炉、灵田 */
   facilities: string[];
+  /** 地图上画成哪种地貌；缺省时由标签推断 */
+  landform?: LandformKind | undefined;
 }
 
 export interface NodeProgress {
