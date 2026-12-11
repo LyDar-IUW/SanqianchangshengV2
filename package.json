@@ -1,0 +1,20 @@
+{
+  "name": "sanqian-changsheng-v2",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "三千长生 V2 —— 地图驱动的修仙增量 RPG（单机、离线、无运行时 LLM、零位图）",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
