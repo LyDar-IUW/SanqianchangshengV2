@@ -3,7 +3,7 @@ import { hitTestNode } from './map-render/hit';
 import type { Point } from './map-render/layout';
 import { drawMap, project, type Camera, type MapScene } from './map-render/render';
 
-const MIN_ZOOM = 0.3;
+const MIN_ZOOM = 0.18;
 const MAX_ZOOM = 2.4;
 const MAX_FRAME_ZOOM = 1.2;
 const FRAME_PADDING = 90;
@@ -91,11 +91,14 @@ export class MapView {
     this.onViewChange();
   }
 
-  /** 缩放下限随视口变化：保证世界始终铺满视口，不会拖出空白 */
+  /**
+   * 缩放范围。下限固定为 MIN_ZOOM，允许缩到世界小于视口（四周留白），
+   * 这样玩家可以把整张地图缩到很小，避开界面遮挡；上限随视口放大以免世界填不满视口。
+   */
   private zoomBounds(): { min: number; max: number } {
     const { width, height } = this.scene.layout;
     const cover = Math.max(this.viewWidth / width, this.viewHeight / height);
-    return { min: Math.max(MIN_ZOOM, cover), max: Math.max(MAX_ZOOM, cover) };
+    return { min: MIN_ZOOM, max: Math.max(MAX_ZOOM, cover) };
   }
 
   private applyFrame(): void {

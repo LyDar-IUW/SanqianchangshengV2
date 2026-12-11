@@ -109,13 +109,52 @@ const TRACKED_TARGETS = [
 ] as const;
 
 const FIGURE_SVG = `
-  <svg viewBox="0 0 64 64" class="figure-svg" aria-hidden="true">
-    <circle cx="32" cy="32" r="30" fill="#0E1420" stroke="#C9A227" stroke-width="1.5" />
-    <circle cx="32" cy="13" r="3.6" fill="#E8C766" />
-    <circle cx="32" cy="22" r="7" fill="none" stroke="#E8C766" stroke-width="1.6" />
-    <path d="M20 52 C22 37 42 37 44 52 Z" fill="none" stroke="#E8C766" stroke-width="1.6" />
-    <path d="M23 43 H41" stroke="#B33A2B" stroke-width="2.2" />
-    <path d="M21 45 L14 53 M43 45 L50 53" stroke="#E8C766" stroke-width="1.4" fill="none" />
+  <svg viewBox="0 0 96 96" class="figure-svg" aria-hidden="true">
+    <defs>
+      <radialGradient id="fig-halo" cx="50%" cy="42%" r="58%">
+        <stop offset="0%" stop-color="#E8C766" stop-opacity="0.38" />
+        <stop offset="100%" stop-color="#E8C766" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="fig-robe" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#27407A" />
+        <stop offset="100%" stop-color="#0E1420" />
+      </linearGradient>
+      <linearGradient id="fig-inner" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#F1E4B8" />
+        <stop offset="100%" stop-color="#C9B88A" />
+      </linearGradient>
+    </defs>
+
+    <circle cx="48" cy="48" r="46" fill="#0A1230" />
+    <circle cx="48" cy="48" r="44" fill="url(#fig-halo)" />
+    <circle cx="48" cy="48" r="45" fill="none" stroke="#C9A227" stroke-width="1.6" />
+    <circle cx="48" cy="48" r="41" fill="none" stroke="#C9A227" stroke-width="0.6" stroke-dasharray="2 3" />
+
+    <path d="M28 26 L68 72" stroke="#8FA6D9" stroke-width="2.2" stroke-linecap="round" />
+    <path d="M24 22 L31 29" stroke="#C9A227" stroke-width="2.6" stroke-linecap="round" />
+    <path d="M26 20 L22 24" stroke="#B33A2B" stroke-width="1.6" stroke-linecap="round" />
+
+    <circle cx="48" cy="19" r="5.2" fill="#1C1A17" stroke="#C9A227" stroke-width="0.9" />
+    <path d="M39 19 H57" stroke="#C9A227" stroke-width="1.3" stroke-linecap="round" />
+
+    <ellipse cx="48" cy="31" rx="8.6" ry="9.6" fill="#E8D9A8" stroke="#C9A227" stroke-width="0.9" />
+    <path d="M39.4 31 C39.6 21, 56.4 21, 56.6 31 C54 26, 42 26, 39.4 31 Z" fill="#1C1A17" />
+    <path d="M43.6 33 H46 M50 33 H52.4" stroke="#1C1A17" stroke-width="1.1" stroke-linecap="round" />
+
+    <path d="M31 45 C36 38, 60 38, 65 45 L69 79 C60 85, 36 85, 27 79 Z" fill="url(#fig-robe)" stroke="#C9A227" stroke-width="1.1" />
+    <path d="M40 41 L48 54 L56 41" fill="none" stroke="url(#fig-inner)" stroke-width="2.6" />
+    <path d="M40 41 L48 54 L56 41" fill="none" stroke="#C9A227" stroke-width="0.6" />
+
+    <path d="M33 59 H63" stroke="#B33A2B" stroke-width="3.2" />
+    <circle cx="48" cy="59" r="2.4" fill="#7FA89A" stroke="#C9A227" stroke-width="0.7" />
+    <path d="M48 61.4 V70" stroke="#B33A2B" stroke-width="1.2" />
+    <circle cx="48" cy="71.5" r="1.8" fill="#7FA89A" stroke="#C9A227" stroke-width="0.6" />
+
+    <path d="M31 45 L20 64 L29 68 Z" fill="#1B2A4A" stroke="#C9A227" stroke-width="0.9" />
+    <path d="M65 45 L76 64 L67 68 Z" fill="#1B2A4A" stroke="#C9A227" stroke-width="0.9" />
+    <path d="M20 64 L29 68 M76 64 L67 68" stroke="#E8D9A8" stroke-width="1.4" stroke-linecap="round" />
+
+    <path d="M42 63 L39 81 M54 63 L57 81 M48 63 V83" stroke="#C9A227" stroke-width="0.5" opacity="0.65" />
   </svg>
 `;
 
@@ -154,8 +193,10 @@ let resultView: {
 } | null = null;
 let breakthroughDialog = false;
 let statsPinned = false;
-let questsCollapsed = false;
-let peopleCollapsed = false;
+/** 窄屏默认收起两侧面板，避免遮挡地图 */
+const narrowScreen = window.innerWidth < 720;
+let questsCollapsed = narrowScreen;
+let peopleCollapsed = narrowScreen;
 let codexCollapsed = true;
 
 const app = document.querySelector<HTMLDivElement>('#app');
