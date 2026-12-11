@@ -3,7 +3,6 @@ import { loadWorld, realmName } from './content';
 import { xiuweiNeed } from './core/balance';
 import { offlineDays } from './core/clock';
 import type { EffectDelta } from './core/effects';
-import { presentEvent } from './core/event';
 import { neighbors, type ExploreState } from './core/map';
 import { npcView, type NpcView } from './core/npc';
 import { questView, syncQuests } from './core/quest';
@@ -13,7 +12,9 @@ import {
   advance,
   performAction,
   resolvePending,
+  restorePending,
   travelTo,
+  withPending,
   type ActionFailure,
   type PendingEvent,
 } from './core/sim';
@@ -106,27 +107,9 @@ function loadGame(): GameState {
   return { ...settled.state, rng: rng.snapshot() };
 }
 
-function restorePending(current: GameState): PendingEvent | null {
-  const record = current.pendingEvent;
-  if (!record) return null;
-
-  const def = world.events.find((event) => event.id === record.eventId);
-  if (!def) return null;
-
-  const placeName = world.map.nodes[current.location]?.name ?? current.location;
-  return {
-    def,
-    view: presentEvent(current, def, placeName, record.npcName),
-    remainingDays: record.remainingDays,
-    pools: record.pools,
-    cultivation: record.cultivation,
-    npcName: record.npcName,
-  };
-}
-
 let state = syncQuests(loadGame(), world.quests, { kind: 'none' }).state;
 let selected: string | null = state.location;
-let pending: PendingEvent | null = restorePending(state);
+let pending: PendingEvent | null = restorePending(state, world);
 let resultView: { title: string; deltas: EffectDelta[]; notices: string[] } | null = null;
 let statsPinned = false;
 let questsCollapsed = false;
@@ -137,23 +120,27 @@ if (!app) throw new Error('找不到 #app 容器');
 
 app.innerHTML = `
   <canvas class="map" id="map"></canvas>
-  <header class="top-bar" id="top-bar"></header>
-  <aside class="quests" id="quests" hidden>
-    <button class="quests-toggle" id="quests-toggle" aria-expanded="true" aria-controls="quest-list">
-      <span class="quests-title">任务</span>
-      <span class="quests-count" id="quests-count"></span>
-      <span class="quests-caret" aria-hidden="true">▾</span>
-    </button>
-    <div class="quest-list" id="quest-list"></div>
-  </aside>
-  <aside class="quests people" id="people" hidden>
-    <button class="quests-toggle" id="people-toggle" aria-expanded="true" aria-controls="people-list">
-      <span class="quests-title">故人</span>
-      <span class="quests-count" id="people-count"></span>
-      <span class="quests-caret" aria-hidden="true">▾</span>
-    </button>
-    <div class="quest-list" id="people-list"></div>
-  </aside>
+  <div class="hud-top">
+    <header class="top-bar" id="top-bar"></header>
+    <div class="side-panels">
+      <aside class="quests people" id="people" hidden>
+        <button class="quests-toggle" id="people-toggle" aria-expanded="true" aria-controls="people-list">
+          <span class="quests-title">故人</span>
+          <span class="quests-count" id="people-count"></span>
+          <span class="quests-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="quest-list" id="people-list"></div>
+      </aside>
+      <aside class="quests" id="quests" hidden>
+        <button class="quests-toggle" id="quests-toggle" aria-expanded="true" aria-controls="quest-list">
+          <span class="quests-title">任务</span>
+          <span class="quests-count" id="quests-count"></span>
+          <span class="quests-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="quest-list" id="quest-list"></div>
+      </aside>
+    </div>
+  </div>
   <div class="figure">
     <div class="bubble-stack" id="bubbles" aria-live="polite"></div>
     <button class="figure-button" id="figure-button" aria-expanded="false" aria-controls="stats" aria-label="修仙者状态">${FIGURE_SVG}</button>
@@ -511,18 +498,7 @@ function deathNotices(before: GameState, after: GameState): string[] {
 }
 
 function commit(next: GameState, nextPending: PendingEvent | null): void {
-  state = {
-    ...next,
-    pendingEvent: nextPending
-      ? {
-          eventId: nextPending.def.id,
-          remainingDays: nextPending.remainingDays,
-          pools: nextPending.pools,
-          cultivation: nextPending.cultivation,
-          npcName: nextPending.npcName,
-        }
-      : null,
-  };
+  state = withPending(next, nextPending);
   pending = nextPending;
   persist();
   view.setScene(scene());

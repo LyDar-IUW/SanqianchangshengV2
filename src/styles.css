@@ -43,18 +43,30 @@ body {
   cursor: grab;
 }
 
-.top-bar {
+.hud-top {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 5;
+  pointer-events: none;
+}
+
+.top-bar {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  padding: 0.6rem 0.75rem 1.4rem;
+  padding: 0.6rem 0.75rem 0.8rem;
   background: linear-gradient(180deg, rgba(10, 18, 48, 0.88), rgba(10, 18, 48, 0));
-  pointer-events: none;
+}
+
+.side-panels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 0.75rem;
 }
 
 .chip {
@@ -91,23 +103,21 @@ body {
 }
 
 .quests {
-  position: fixed;
-  top: 3.4rem;
-  right: 0.75rem;
-  z-index: 5;
   width: 14rem;
   padding: 0.5rem 0.8rem 0.6rem;
   border: 1px solid rgba(201, 162, 39, 0.45);
   background: rgba(10, 18, 48, 0.8);
+  pointer-events: auto;
 }
 
 .quests[hidden] {
   display: none;
 }
 
-.people {
-  right: auto;
-  left: 0.75rem;
+@media (max-width: 640px) {
+  .quests {
+    width: 11rem;
+  }
 }
 
 .quests-toggle {

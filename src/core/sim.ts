@@ -106,7 +106,7 @@ export function advance(
   cultivation: number,
   rng: Rng,
 ): AdvanceResult {
-  let current = meetNpcs(state, world.npcs);
+  let current = state;
   const gapFrom = lastEventDay(state);
 
   for (let i = 0; i < days; i++) {
@@ -114,17 +114,15 @@ export function advance(
 
     const hongchen = hongchenEvent(current, world, rng);
     if (hongchen) {
-      return {
-        state: current,
-        pending: {
-          def: hongchen.def,
-          view: hongchen.view,
-          remainingDays: days - i - 1,
-          pools: [...pools],
-          cultivation,
-          npcName: hongchen.npcName,
-        },
+      const pending: PendingEvent = {
+        def: hongchen.def,
+        view: hongchen.view,
+        remainingDays: days - i - 1,
+        pools: [...pools],
+        cultivation,
+        npcName: hongchen.npcName,
       };
+      return { state: withPending(meetNpcs(current, world.npcs), pending), pending };
     }
 
     if (current.day - gapFrom < world.eventMinGapDays) continue;
@@ -134,20 +132,18 @@ export function advance(
     if (!def) continue;
 
     const placeName = world.map.nodes[current.location]?.name ?? current.location;
-    return {
-      state: current,
-      pending: {
-        def,
-        view: presentEvent(current, def, placeName),
-        remainingDays: days - i - 1,
-        pools: [...pools],
-        cultivation,
-        npcName: null,
-      },
+    const pending: PendingEvent = {
+      def,
+      view: presentEvent(current, def, placeName),
+      remainingDays: days - i - 1,
+      pools: [...pools],
+      cultivation,
+      npcName: null,
     };
+    return { state: withPending(meetNpcs(current, world.npcs), pending), pending };
   }
 
-  return { state: current, pending: null };
+  return { state: withPending(meetNpcs(current, world.npcs), null), pending: null };
 }
 
 export type ActionFailure = 'unknown-action' | 'not-available-here' | 'not-enough-qili';
@@ -214,12 +210,51 @@ export function resolvePending(
     nextPending = result.pending;
   }
 
-  return { state: { ...current, rng: rng.snapshot() }, pending: nextPending, deltas: resolved.deltas };
+  return {
+    state: withPending({ ...current, rng: rng.snapshot() }, nextPending),
+    pending: nextPending,
+    deltas: resolved.deltas,
+  };
 }
 
 export type TravelResult =
   | { ok: true; state: GameState; path: string[]; pending: PendingEvent | null }
   | { ok: false; reason: TravelFailure };
+
+/** 把待决事件写入状态，供存档使用 */
+export function withPending(state: GameState, pending: PendingEvent | null): GameState {
+  return {
+    ...state,
+    pendingEvent: pending
+      ? {
+          eventId: pending.def.id,
+          remainingDays: pending.remainingDays,
+          pools: pending.pools,
+          cultivation: pending.cultivation,
+          npcName: pending.npcName,
+        }
+      : null,
+  };
+}
+
+/** 从存档记录重建待决事件；事件已不在内容中时返回 null */
+export function restorePending(state: GameState, world: World): PendingEvent | null {
+  const record = state.pendingEvent;
+  if (!record) return null;
+
+  const def = world.events.find((event) => event.id === record.eventId);
+  if (!def) return null;
+
+  const placeName = world.map.nodes[state.location]?.name ?? state.location;
+  return {
+    def,
+    view: presentEvent(state, def, placeName, record.npcName),
+    remainingDays: record.remainingDays,
+    pools: record.pools,
+    cultivation: record.cultivation,
+    npcName: record.npcName,
+  };
+}
 
 /** 旅行：按跳数消耗修仙日，途中可能触发事件 */
 export function travelTo(state: GameState, world: World, destination: string): TravelResult {
