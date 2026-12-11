@@ -17,15 +17,26 @@ const CENTER_PULL = 0.02;
 
 /**
  * 在渲染期计算地点坐标，不写入内容数据。
+ * 地点只分布在世界中央的区域内，四周留给地形与留白：
+ * 这样世界画布可以放大而不改变有效区域，玩家也能把地图缩得更小。
  * 初始位置用黄金角螺旋展开，再做力导向迭代；全程不使用随机数，因此同一张图每次结果一致。
  */
-export function layoutMap(map: MapGraph, width: number, height: number, iterations = 220): LayoutResult {
+export function layoutMap(
+  map: MapGraph,
+  width: number,
+  height: number,
+  regionWidth = width / 2,
+  regionHeight = height / 2,
+  iterations = 220,
+): LayoutResult {
   const ids = Object.keys(map.nodes);
   const count = ids.length;
-  const padding = Math.min(width, height) * 0.12;
-  const centerX = width / 2;
-  const centerY = height / 2;
-  const spread = Math.min(width, height) * 0.32;
+  const offsetX = (width - regionWidth) / 2;
+  const offsetY = (height - regionHeight) / 2;
+  const padding = Math.min(regionWidth, regionHeight) * 0.12;
+  const centerX = regionWidth / 2;
+  const centerY = regionHeight / 2;
+  const spread = Math.min(regionWidth, regionHeight) * 0.32;
 
   const positions: Record<string, Point> = {};
   ids.forEach((id, index) => {
@@ -44,8 +55,8 @@ export function layoutMap(map: MapGraph, width: number, height: number, iteratio
     }
   }
 
-  const ideal = Math.sqrt((width * height) / Math.max(1, count));
-  let temperature = Math.max(width, height) * 0.12;
+  const ideal = Math.sqrt((regionWidth * regionHeight) / Math.max(1, count));
+  let temperature = Math.max(regionWidth, regionHeight) * 0.12;
 
   for (let step = 0; step < iterations; step++) {
     const displacement: Record<string, Point> = {};
@@ -115,12 +126,17 @@ export function layoutMap(map: MapGraph, width: number, height: number, iteratio
         p.y += (d.y / length) * limit;
       }
 
-      p.x = Math.min(width - padding, Math.max(padding, p.x));
-      p.y = Math.min(height - padding, Math.max(padding, p.y));
+      p.x = Math.min(regionWidth - padding, Math.max(padding, p.x));
+      p.y = Math.min(regionHeight - padding, Math.max(padding, p.y));
     }
 
     temperature *= COOLING;
   }
 
-  return { width, height, positions };
+  const placed: Record<string, Point> = {};
+  for (const [id, point] of Object.entries(positions)) {
+    placed[id] = { x: point.x + offsetX, y: point.y + offsetY };
+  }
+
+  return { width, height, positions: placed };
 }

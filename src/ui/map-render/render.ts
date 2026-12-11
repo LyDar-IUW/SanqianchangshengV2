@@ -1,5 +1,6 @@
 import type { MapGraph, NodeDef, NodeProgress } from '../../core/map';
-import { PALETTE } from '../palette';
+import { PALETTE, fade, mix } from '../palette';
+import type { Ambience } from './ambience';
 import type { LayoutResult, Point } from './layout';
 import { drawTerrain } from './terrain';
 
@@ -7,26 +8,88 @@ const LABEL_FONT = '14px "Noto Serif SC", "Songti SC", SimSun, serif';
 
 export const NODE_RADIUS = 9;
 
-type Glyph = 'gate' | 'market' | 'village' | 'road' | 'library' | 'field' | 'wild' | 'cave' | 'peak' | 'ruin';
+type Glyph =
+  | 'gate'
+  | 'market'
+  | 'village'
+  | 'road'
+  | 'library'
+  | 'field'
+  | 'wild'
+  | 'cave'
+  | 'peak'
+  | 'ruin';
 
 /** 按标签决定地点的图形与点缀色，使不同性质的地点一眼可辨 */
 const TAG_STYLE: { tag: string; glyph: Glyph; color: string }[] = [
-  { tag: 'ruin', glyph: 'ruin', color: PALETTE.ruin },
-  { tag: 'cave', glyph: 'cave', color: PALETTE.spring },
-  { tag: 'peak', glyph: 'peak', color: PALETTE.goldLight },
+  { tag: 'ruin', glyph: 'ruin', color: PALETTE.ink },
+  { tag: 'cave', glyph: 'cave', color: PALETTE.ink },
+  { tag: 'peak', glyph: 'peak', color: PALETTE.deep },
   { tag: 'farm', glyph: 'field', color: PALETTE.jade },
-  { tag: 'market', glyph: 'market', color: PALETTE.goldLight },
-  { tag: 'village', glyph: 'village', color: PALETTE.silver },
-  { tag: 'wild', glyph: 'wild', color: PALETTE.jade },
-  { tag: 'sect', glyph: 'gate', color: PALETTE.gold },
-  { tag: 'road', glyph: 'road', color: PALETTE.silver },
+  { tag: 'market', glyph: 'market', color: PALETTE.deep },
+  { tag: 'village', glyph: 'village', color: PALETTE.ash },
+  { tag: 'wild', glyph: 'wild', color: PALETTE.ink },
+  { tag: 'sect', glyph: 'gate', color: PALETTE.deep },
+  { tag: 'road', glyph: 'road', color: PALETTE.ash },
 ];
 
 function styleOf(node: NodeDef): { glyph: Glyph; color: string } {
   for (const style of TAG_STYLE) {
     if (node.tags.includes(style.tag)) return { glyph: style.glyph, color: style.color };
   }
-  return { glyph: 'road', color: PALETTE.silver };
+  return { glyph: 'road', color: PALETTE.ash };
+}
+
+export interface Camera {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
+export interface MapScene {
+  map: MapGraph;
+  layout: LayoutResult;
+  progress: Record<string, NodeProgress>;
+  location: string;
+  selected: string | null;
+  terrainSeed: number;
+  ambience: Ambience;
+}
+
+export function project(point: Point, camera: Camera, viewWidth: number, viewHeight: number): Point {
+  return {
+    x: (point.x - camera.x) * camera.zoom + viewWidth / 2,
+    y: (point.y - camera.y) * camera.zoom + viewHeight / 2,
+  };
+}
+
+function edgesOf(map: MapGraph): [string, string][] {
+  const edges: [string, string][] = [];
+  const seen = new Set<string>();
+  for (const [a, list] of Object.entries(map.adjacency)) {
+    for (const b of list) {
+      const key = a < b ? `${a}|${b}` : `${b}|${a}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      edges.push([a, b]);
+    }
+  }
+  return edges;
+}
+
+function isVisible(progress: NodeProgress | undefined): boolean {
+  return progress !== undefined && progress.explore !== 'unknown';
+}
+
+function drawSpark(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, color: string): void {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x - size, y);
+  ctx.lineTo(x + size, y);
+  ctx.moveTo(x, y - size);
+  ctx.lineTo(x, y + size);
+  ctx.stroke();
 }
 
 function drawGlyph(ctx: CanvasRenderingContext2D, glyph: Glyph, x: number, y: number, color: string): void {
@@ -129,60 +192,9 @@ function drawGlyph(ctx: CanvasRenderingContext2D, glyph: Glyph, x: number, y: nu
   ctx.restore();
 }
 
-export interface Camera {
-  x: number;
-  y: number;
-  zoom: number;
-}
-
-export interface MapScene {
-  map: MapGraph;
-  layout: LayoutResult;
-  progress: Record<string, NodeProgress>;
-  location: string;
-  selected: string | null;
-  terrainSeed: number;
-}
-
-export function project(point: Point, camera: Camera, viewWidth: number, viewHeight: number): Point {
-  return {
-    x: (point.x - camera.x) * camera.zoom + viewWidth / 2,
-    y: (point.y - camera.y) * camera.zoom + viewHeight / 2,
-  };
-}
-
-function edgesOf(map: MapGraph): [string, string][] {
-  const edges: [string, string][] = [];
-  const seen = new Set<string>();
-  for (const [a, list] of Object.entries(map.adjacency)) {
-    for (const b of list) {
-      const key = a < b ? `${a}|${b}` : `${b}|${a}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      edges.push([a, b]);
-    }
-  }
-  return edges;
-}
-
-function isVisible(progress: NodeProgress | undefined): boolean {
-  return progress !== undefined && progress.explore !== 'unknown';
-}
-
-function drawSpark(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
-  ctx.strokeStyle = PALETTE.goldLight;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(x - size, y);
-  ctx.lineTo(x + size, y);
-  ctx.moveTo(x, y - size);
-  ctx.lineTo(x, y + size);
-  ctx.stroke();
-}
-
-function drawSelection(ctx: CanvasRenderingContext2D, at: Point): void {
+function drawSelection(ctx: CanvasRenderingContext2D, at: Point, color: string): void {
   const ring = NODE_RADIUS + 7;
-  ctx.strokeStyle = PALETTE.goldLight;
+  ctx.strokeStyle = color;
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.arc(at.x, at.y, ring, 0, Math.PI * 2);
@@ -197,8 +209,8 @@ function drawSelection(ctx: CanvasRenderingContext2D, at: Point): void {
   }
 }
 
-function drawKnownNode(ctx: CanvasRenderingContext2D, at: Point, color: string): void {
-  ctx.fillStyle = 'rgba(14, 20, 32, 0.85)';
+function drawKnownNode(ctx: CanvasRenderingContext2D, at: Point, color: string, fill: string): void {
+  ctx.fillStyle = fill;
   ctx.beginPath();
   ctx.arc(at.x, at.y, NODE_RADIUS, 0, Math.PI * 2);
   ctx.fill();
@@ -212,16 +224,22 @@ function drawKnownNode(ctx: CanvasRenderingContext2D, at: Point, color: string):
   ctx.setLineDash([]);
 }
 
-function drawExploredNode(ctx: CanvasRenderingContext2D, at: Point, deep: boolean, color: string): void {
+function drawExploredNode(
+  ctx: CanvasRenderingContext2D,
+  at: Point,
+  deep: boolean,
+  color: string,
+  fill: string,
+): void {
   const glow = ctx.createRadialGradient(at.x, at.y, 0, at.x, at.y, NODE_RADIUS * 2.4);
-  glow.addColorStop(0, 'rgba(232, 199, 102, 0.45)');
-  glow.addColorStop(1, 'rgba(232, 199, 102, 0)');
+  glow.addColorStop(0, fade(PALETTE.jade, 0.55));
+  glow.addColorStop(1, fade(PALETTE.jade, 0));
   ctx.fillStyle = glow;
   ctx.beginPath();
   ctx.arc(at.x, at.y, NODE_RADIUS * 2.4, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = PALETTE.nightDeep;
+  ctx.fillStyle = fill;
   ctx.beginPath();
   ctx.arc(at.x, at.y, NODE_RADIUS, 0, Math.PI * 2);
   ctx.fill();
@@ -232,38 +250,38 @@ function drawExploredNode(ctx: CanvasRenderingContext2D, at: Point, deep: boolea
   ctx.arc(at.x, at.y, NODE_RADIUS, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.fillStyle = color;
+  ctx.fillStyle = PALETTE.jade;
   ctx.beginPath();
   ctx.arc(at.x, at.y, NODE_RADIUS * 0.34, 0, Math.PI * 2);
   ctx.fill();
 
   if (!deep) return;
 
-  ctx.strokeStyle = PALETTE.goldLight;
+  ctx.strokeStyle = color;
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.arc(at.x, at.y, NODE_RADIUS + 4, 0, Math.PI * 2);
   ctx.stroke();
-  drawSpark(ctx, at.x, at.y, NODE_RADIUS + 9);
+  drawSpark(ctx, at.x, at.y, NODE_RADIUS + 9, color);
 }
 
-/** 朱砂法阵：玩家所在地的标记，例外着色 */
+/** 玩家所在地的标记：深青圆心加玉青法阵 */
 function drawHereMarker(ctx: CanvasRenderingContext2D, at: Point): void {
   const glow = ctx.createRadialGradient(at.x, at.y, 0, at.x, at.y, NODE_RADIUS * 2.6);
-  glow.addColorStop(0, 'rgba(224, 86, 63, 0.55)');
-  glow.addColorStop(1, 'rgba(224, 86, 63, 0)');
+  glow.addColorStop(0, fade(PALETTE.jade, 0.7));
+  glow.addColorStop(1, fade(PALETTE.jade, 0));
   ctx.fillStyle = glow;
   ctx.beginPath();
   ctx.arc(at.x, at.y, NODE_RADIUS * 2.6, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = PALETTE.cinnabar;
+  ctx.fillStyle = PALETTE.deep;
   ctx.beginPath();
   ctx.arc(at.x, at.y, NODE_RADIUS * 0.62, 0, Math.PI * 2);
   ctx.fill();
 
   const ring = NODE_RADIUS + 10;
-  ctx.strokeStyle = 'rgba(224, 86, 63, 0.9)';
+  ctx.strokeStyle = PALETTE.deep;
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.arc(at.x, at.y, ring, 0, Math.PI * 2);
@@ -285,12 +303,15 @@ function drawNode(
   at: Point,
   isHere: boolean,
   isSelected: boolean,
+  ambience: Ambience,
 ): void {
-  if (isSelected) drawSelection(ctx, at);
-
   const style = styleOf(node);
-  if (progress.explore === 'known') drawKnownNode(ctx, at, style.color);
-  else drawExploredNode(ctx, at, progress.explore === 'deep', style.color);
+  const fill = mix(PALETTE.dark, PALETTE.paper, ambience.dayness);
+
+  if (isSelected) drawSelection(ctx, at, PALETTE.deep);
+
+  if (progress.explore === 'known') drawKnownNode(ctx, at, style.color, fill);
+  else drawExploredNode(ctx, at, progress.explore === 'deep', style.color, fill);
 
   if (isHere) drawHereMarker(ctx, at);
 
@@ -300,27 +321,10 @@ function drawNode(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   ctx.lineWidth = 3;
-  ctx.strokeStyle = 'rgba(10, 18, 48, 0.9)';
+  ctx.strokeStyle = fade(mix(PALETTE.dark, PALETTE.paper, ambience.dayness), 0.9);
   ctx.strokeText(node.name, at.x, at.y + NODE_RADIUS + 8);
-  ctx.fillStyle = progress.explore === 'known' ? PALETTE.silver : PALETTE.goldLight;
+  ctx.fillStyle = progress.explore === 'known' ? PALETTE.ash : mix(PALETTE.ice, PALETTE.ink, ambience.dayness);
   ctx.fillText(node.name, at.x, at.y + NODE_RADIUS + 8);
-}
-
-function drawVignette(ctx: CanvasRenderingContext2D, viewWidth: number, viewHeight: number): void {
-  const center = Math.min(viewWidth, viewHeight) * 0.35;
-  const edge = Math.max(viewWidth, viewHeight) * 0.75;
-  const vignette = ctx.createRadialGradient(
-    viewWidth / 2,
-    viewHeight / 2,
-    center,
-    viewWidth / 2,
-    viewHeight / 2,
-    edge,
-  );
-  vignette.addColorStop(0, 'rgba(4, 6, 14, 0)');
-  vignette.addColorStop(1, 'rgba(4, 6, 14, 0.35)');
-  ctx.fillStyle = vignette;
-  ctx.fillRect(0, 0, viewWidth, viewHeight);
 }
 
 /**
@@ -334,14 +338,21 @@ export function drawMap(
   viewWidth: number,
   viewHeight: number,
 ): void {
-  ctx.fillStyle = PALETTE.nightDeep;
+  const { ambience } = scene;
+
+  ctx.fillStyle = mix(PALETTE.dark, PALETTE.paper, ambience.dayness);
   ctx.fillRect(0, 0, viewWidth, viewHeight);
 
   ctx.save();
   ctx.translate(viewWidth / 2, viewHeight / 2);
   ctx.scale(camera.zoom, camera.zoom);
   ctx.translate(-camera.x, -camera.y);
-  drawTerrain(ctx, { seed: scene.terrainSeed, width: scene.layout.width, height: scene.layout.height });
+  drawTerrain(ctx, {
+    seed: scene.terrainSeed,
+    width: scene.layout.width,
+    height: scene.layout.height,
+    ambience,
+  });
   ctx.restore();
 
   for (const [a, b] of edgesOf(scene.map)) {
@@ -354,7 +365,7 @@ export function drawMap(
     const to = project(worldB, camera, viewWidth, viewHeight);
     const solid = scene.progress[a]?.explore !== 'known' && scene.progress[b]?.explore !== 'known';
 
-    ctx.strokeStyle = solid ? 'rgba(201, 162, 39, 0.78)' : 'rgba(143, 166, 217, 0.55)';
+    ctx.strokeStyle = solid ? fade(PALETTE.ink, 0.7) : fade(PALETTE.ash, 0.6);
     ctx.lineWidth = solid ? 1.6 : 1.2;
     ctx.setLineDash(solid ? [] : [5, 5]);
     ctx.beginPath();
@@ -377,8 +388,7 @@ export function drawMap(
       project(world, camera, viewWidth, viewHeight),
       node.id === scene.location,
       node.id === scene.selected,
+      ambience,
     );
   }
-
-  drawVignette(ctx, viewWidth, viewHeight);
 }

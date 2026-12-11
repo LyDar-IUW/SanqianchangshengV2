@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { loadWorld } from '../src/content';
 import { hitTestNode } from '../src/ui/map-render/hit';
+import { ambienceAt } from '../src/ui/map-render/ambience';
 import { layoutMap } from '../src/ui/map-render/layout';
 import { project, type MapScene } from '../src/ui/map-render/render';
 
 const world = loadWorld();
-const layout = layoutMap(world.map, 1600, 1000);
-const camera = { x: 800, y: 500, zoom: 1 };
+const layout = layoutMap(world.map, 3200, 2000);
+const camera = { x: 1600, y: 1000, zoom: 1 };
 const VIEW_WIDTH = 1200;
 const VIEW_HEIGHT = 800;
 
@@ -20,6 +21,7 @@ const scene: MapScene = {
   location: 'node_gate',
   selected: null,
   terrainSeed: 1,
+  ambience: ambienceAt(0),
 };
 
 function screenOf(nodeId: string): { x: number; y: number } {

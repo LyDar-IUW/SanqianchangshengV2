@@ -6,13 +6,13 @@ const world = loadWorld();
 
 describe('地图布局', () => {
   it('同一张图两次布局结果一致', () => {
-    const a = layoutMap(world.map, 1200, 800);
-    const b = layoutMap(world.map, 1200, 800);
+    const a = layoutMap(world.map, 2400, 1600);
+    const b = layoutMap(world.map, 2400, 1600);
     expect(a.positions).toEqual(b.positions);
   });
 
   it('所有地点都落在画布内', () => {
-    const { positions, width, height } = layoutMap(world.map, 1200, 800);
+    const { positions, width, height } = layoutMap(world.map, 2400, 1600);
     for (const [id, point] of Object.entries(positions)) {
       expect(point.x, id).toBeGreaterThan(0);
       expect(point.x, id).toBeLessThan(width);
@@ -22,7 +22,7 @@ describe('地图布局', () => {
   });
 
   it('地点之间保持最小间距', () => {
-    const { positions } = layoutMap(world.map, 1200, 800);
+    const { positions } = layoutMap(world.map, 2400, 1600);
     const ids = Object.keys(positions);
     for (let i = 0; i < ids.length; i++) {
       for (let j = i + 1; j < ids.length; j++) {
