@@ -248,6 +248,48 @@
         },
         { "label": "留给后来人", "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }] }
       ]
+    },
+    {
+      "id": "ev_hongchen_news",
+      "title": "故人音讯",
+      "pools": ["hongchen"],
+      "weight": 10,
+      "cooldown": 3600,
+      "text": "一封没有署名的信辗转送到{place}。信里只有寥寥数语，落款处写着{npc}的名字。",
+      "choices": [
+        {
+          "label": "回信",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
+            { "target": "g.attrs.lingshi", "op": "sub", "value": 5 }
+          ]
+        },
+        { "label": "收好信笺", "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }] }
+      ]
+    },
+    {
+      "id": "ev_hongchen_passing",
+      "title": "故人凋零",
+      "pools": ["hongchen_death"],
+      "weight": 10,
+      "cooldown": 3600,
+      "text": "有人捎来消息：{npc}走了。{place}的风照旧吹着，只是再没有那个人。",
+      "choices": [
+        {
+          "label": "焚香祭奠",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 4 },
+            { "target": "g.attrs.xinmo", "op": "sub", "value": 6 }
+          ]
+        },
+        {
+          "label": "默然不语",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 3 },
+            { "target": "g.attrs.xinmo", "op": "add", "value": 5 }
+          ]
+        }
+      ]
     }
   ]
 }

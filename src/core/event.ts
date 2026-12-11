@@ -81,13 +81,18 @@ export interface EventView {
   choices: { index: number; label: string }[];
 }
 
-export function presentEvent(state: GameState, def: EventDef, placeName: string): EventView {
+export function presentEvent(
+  state: GameState,
+  def: EventDef,
+  placeName: string,
+  npcName: string | null = null,
+): EventView {
   const context = stateContext(state);
 
   return {
     id: def.id,
     title: def.title,
-    text: def.text.replaceAll('{place}', placeName),
+    text: def.text.replaceAll('{place}', placeName).replaceAll('{npc}', npcName ?? '故人'),
     choices: def.choices
       .map((choice, index) => ({
         index,

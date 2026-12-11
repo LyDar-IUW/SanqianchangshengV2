@@ -5,6 +5,7 @@ import { offlineDays } from './core/clock';
 import type { EffectDelta } from './core/effects';
 import { presentEvent } from './core/event';
 import { neighbors, type ExploreState } from './core/map';
+import { npcView, type NpcView } from './core/npc';
 import { questView, syncQuests } from './core/quest';
 import { Rng } from './core/rng';
 import { readSave, writeSave } from './core/save';
@@ -115,10 +116,11 @@ function restorePending(current: GameState): PendingEvent | null {
   const placeName = world.map.nodes[current.location]?.name ?? current.location;
   return {
     def,
-    view: presentEvent(current, def, placeName),
+    view: presentEvent(current, def, placeName, record.npcName),
     remainingDays: record.remainingDays,
     pools: record.pools,
     cultivation: record.cultivation,
+    npcName: record.npcName,
   };
 }
 
@@ -127,6 +129,8 @@ let selected: string | null = state.location;
 let pending: PendingEvent | null = restorePending(state);
 let resultView: { title: string; deltas: EffectDelta[]; notices: string[] } | null = null;
 let statsPinned = false;
+let questsCollapsed = false;
+let peopleCollapsed = false;
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('找不到 #app 容器');
@@ -134,7 +138,22 @@ if (!app) throw new Error('找不到 #app 容器');
 app.innerHTML = `
   <canvas class="map" id="map"></canvas>
   <header class="top-bar" id="top-bar"></header>
-  <aside class="quests" id="quests" hidden></aside>
+  <aside class="quests" id="quests" hidden>
+    <button class="quests-toggle" id="quests-toggle" aria-expanded="true" aria-controls="quest-list">
+      <span class="quests-title">任务</span>
+      <span class="quests-count" id="quests-count"></span>
+      <span class="quests-caret" aria-hidden="true">▾</span>
+    </button>
+    <div class="quest-list" id="quest-list"></div>
+  </aside>
+  <aside class="quests people" id="people" hidden>
+    <button class="quests-toggle" id="people-toggle" aria-expanded="true" aria-controls="people-list">
+      <span class="quests-title">故人</span>
+      <span class="quests-count" id="people-count"></span>
+      <span class="quests-caret" aria-hidden="true">▾</span>
+    </button>
+    <div class="quest-list" id="people-list"></div>
+  </aside>
   <div class="figure">
     <div class="bubble-stack" id="bubbles" aria-live="polite"></div>
     <button class="figure-button" id="figure-button" aria-expanded="false" aria-controls="stats" aria-label="修仙者状态">${FIGURE_SVG}</button>
@@ -169,6 +188,13 @@ function requireElement<T extends Element>(selector: string): T {
 const canvas = requireElement<HTMLCanvasElement>('#map');
 const topBarEl = requireElement<HTMLElement>('#top-bar');
 const questsEl = requireElement<HTMLElement>('#quests');
+const questsToggle = requireElement<HTMLButtonElement>('#quests-toggle');
+const questsCountEl = requireElement<HTMLElement>('#quests-count');
+const questListEl = requireElement<HTMLElement>('#quest-list');
+const peopleEl = requireElement<HTMLElement>('#people');
+const peopleToggle = requireElement<HTMLButtonElement>('#people-toggle');
+const peopleCountEl = requireElement<HTMLElement>('#people-count');
+const peopleListEl = requireElement<HTMLElement>('#people-list');
 const bubblesEl = requireElement<HTMLElement>('#bubbles');
 const figureButton = requireElement<HTMLButtonElement>('#figure-button');
 const statsEl = requireElement<HTMLElement>('#stats');
@@ -312,10 +338,13 @@ function renderStats(): void {
 function renderQuests(): void {
   const active = world.quests.filter((def) => state.quests[def.id]?.status === 'active');
   questsEl.hidden = active.length === 0;
-  questsEl.replaceChildren();
+  questListEl.replaceChildren();
   if (active.length === 0) return;
 
-  questsEl.append(el('h2', 'quests-title', '任务'));
+  questsCountEl.textContent = String(active.length);
+  questListEl.hidden = questsCollapsed;
+  questsToggle.setAttribute('aria-expanded', String(!questsCollapsed));
+
   for (const def of active) {
     const view = questView(def, state.quests[def.id]?.progress);
     const item = el('div', 'quest');
@@ -328,7 +357,35 @@ function renderQuests(): void {
       );
       item.append(line);
     }
-    questsEl.append(item);
+    questListEl.append(item);
+  }
+}
+
+function renderPeople(): void {
+  const views = world.npcs
+    .map((def) => npcView(def, state.npcs[def.id]))
+    .filter((view): view is NpcView => view !== null);
+
+  peopleEl.hidden = views.length === 0;
+  peopleListEl.replaceChildren();
+  if (views.length === 0) return;
+
+  peopleCountEl.textContent = String(views.length);
+  peopleListEl.hidden = peopleCollapsed;
+  peopleToggle.setAttribute('aria-expanded', String(!peopleCollapsed));
+
+  for (const view of views) {
+    const item = el('div', 'quest');
+    item.append(el('h3', 'quest-title', `${view.name} · ${view.role}`));
+
+    const line = el('div', view.alive ? 'quest-task' : 'quest-task done');
+    line.append(
+      el('span', 'quest-mark', view.alive ? '◇' : '◆'),
+      el('span', 'quest-label', `${realmName(view.realm)} · ${view.alive ? '健在' : '已坐化'}`),
+    );
+    item.append(line);
+    item.append(el('div', 'quest-task', `最后相见：第 ${view.lastSeenDay} 日`));
+    peopleListEl.append(item);
   }
 }
 
@@ -437,9 +494,20 @@ function renderEvent(): void {
 function renderHud(): void {
   renderTopBar();
   renderQuests();
+  renderPeople();
   renderStats();
   renderNodeMenu();
   renderEvent();
+}
+
+function deathNotices(before: GameState, after: GameState): string[] {
+  const notices: string[] = [];
+  for (const def of world.npcs) {
+    if (before.npcs[def.id]?.alive === true && after.npcs[def.id]?.alive === false) {
+      notices.push(`故人凋零：${def.name}`);
+    }
+  }
+  return notices;
 }
 
 function commit(next: GameState, nextPending: PendingEvent | null): void {
@@ -451,6 +519,7 @@ function commit(next: GameState, nextPending: PendingEvent | null): void {
           remainingDays: nextPending.remainingDays,
           pools: nextPending.pools,
           cultivation: nextPending.cultivation,
+          npcName: nextPending.npcName,
         }
       : null,
   };
@@ -470,13 +539,17 @@ function runAction(actionId: string): void {
 
   const synced = syncQuests(result.state, world.quests, { kind: 'none' });
   pushBubbles([...diffState(before, synced.state), ...synced.rewards]);
-  pushNotices(synced.completed.map((def) => `任务完成：${def.title}`));
+  pushNotices([
+    ...synced.completed.map((def) => `任务完成：${def.title}`),
+    ...deathNotices(before, synced.state),
+  ]);
   commit(synced.state, result.pending);
 }
 
 function choose(choiceIndex: number): void {
   if (!pending) return;
 
+  const before = state;
   const label = pending.view.choices.find((choice) => choice.index === choiceIndex)?.label ?? '';
   const result = resolvePending(state, world, pending, choiceIndex);
   const synced = syncQuests(result.state, world.quests, { kind: 'event', eventId: pending.def.id });
@@ -484,7 +557,10 @@ function choose(choiceIndex: number): void {
   resultView = {
     title: `${pending.view.title} · ${label}`,
     deltas: [...result.deltas, ...synced.rewards],
-    notices: synced.completed.map((def) => `任务完成：${def.title}`),
+    notices: [
+      ...synced.completed.map((def) => `任务完成：${def.title}`),
+      ...deathNotices(before, synced.state),
+    ],
   };
 
   pushBubbles(resultView.deltas);
@@ -509,7 +585,10 @@ function goToSelected(): void {
 
   const synced = syncQuests(result.state, world.quests, { kind: 'travel', node: selected });
   pushBubbles([...diffState(before, synced.state), ...synced.rewards]);
-  pushNotices(synced.completed.map((def) => `任务完成：${def.title}`));
+  pushNotices([
+    ...synced.completed.map((def) => `任务完成：${def.title}`),
+    ...deathNotices(before, synced.state),
+  ]);
 
   selected = synced.state.location;
   commit(synced.state, result.pending);
@@ -534,6 +613,14 @@ figureButton.addEventListener('pointerleave', () => {
   if (!statsPinned) setStatsVisible(false);
 });
 continueButton.addEventListener('click', continueEvent);
+questsToggle.addEventListener('click', () => {
+  questsCollapsed = !questsCollapsed;
+  renderQuests();
+});
+peopleToggle.addEventListener('click', () => {
+  peopleCollapsed = !peopleCollapsed;
+  renderPeople();
+});
 
 const view = new MapView(
   canvas,

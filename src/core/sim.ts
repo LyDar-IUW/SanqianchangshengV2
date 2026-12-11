@@ -1,6 +1,7 @@
 import { REALM_COUNT, cultivationPerDay, faliMax, xianliMax, xiuweiNeed } from './balance';
 import type { EffectDelta } from './effects';
 import { presentEvent, resolveChoice, selectEvent, type EventDef, type EventView } from './event';
+import { ageNpcs, meetNpcs } from './npc';
 import { Rng } from './rng';
 import type { GameState } from './state';
 import { travel, type TravelFailure } from './travel';
@@ -9,6 +10,8 @@ import type { World } from './world';
 const QILI_RECOVERY_DAYS = 60;
 const FALI_RECOVERY_DAYS = 30;
 const TRAVEL_DAYS_PER_HOP = 2;
+/** 红尘劫：每 10 修仙年一次 */
+const HONGCHEN_INTERVAL = 3600;
 
 export interface PendingEvent {
   def: EventDef;
@@ -17,6 +20,7 @@ export interface PendingEvent {
   remainingDays: number;
   pools: string[];
   cultivation: number;
+  npcName: string | null;
 }
 
 export interface AdvanceResult {
@@ -70,8 +74,28 @@ function lastEventDay(state: GameState): number {
   return last;
 }
 
+/** 红尘劫：每 10 修仙年一次，只在结识过故人后触发；有已故故人时改用悼亡事件池 */
+function hongchenEvent(
+  state: GameState,
+  world: World,
+  rng: Rng,
+): { def: EventDef; view: EventView; npcName: string } | null {
+  if (state.day === 0 || state.day % HONGCHEN_INTERVAL !== 0) return null;
+
+  const met = world.npcs.filter((def) => state.npcs[def.id] !== undefined);
+  if (met.length === 0) return null;
+
+  const dead = met.filter((def) => state.npcs[def.id]?.alive === false);
+  const def = selectEvent(state, world.events, [dead.length > 0 ? 'hongchen_death' : 'hongchen'], rng);
+  if (!def) return null;
+
+  const npc = rng.pick('npc', dead.length > 0 ? dead : met);
+  const placeName = world.map.nodes[state.location]?.name ?? state.location;
+  return { def, view: presentEvent(state, def, placeName, npc.name), npcName: npc.name };
+}
+
 /**
- * 推进修仙日：恢复气力与法力、累积修为并判定突破，逐日检定事件。
+ * 推进修仙日：恢复气力与法力、累积修为并判定突破、判定故人寿元，逐日检定事件。
  * 触发需决策的事件时立即暂停，返回剩余天数，由调用方在结算后继续推进。
  */
 export function advance(
@@ -82,11 +106,26 @@ export function advance(
   cultivation: number,
   rng: Rng,
 ): AdvanceResult {
-  let current = state;
+  let current = meetNpcs(state, world.npcs);
   const gapFrom = lastEventDay(state);
 
   for (let i = 0; i < days; i++) {
-    current = stepDay(current, cultivation);
+    current = ageNpcs(stepDay(current, cultivation), world.npcs);
+
+    const hongchen = hongchenEvent(current, world, rng);
+    if (hongchen) {
+      return {
+        state: current,
+        pending: {
+          def: hongchen.def,
+          view: hongchen.view,
+          remainingDays: days - i - 1,
+          pools: [...pools],
+          cultivation,
+          npcName: hongchen.npcName,
+        },
+      };
+    }
 
     if (current.day - gapFrom < world.eventMinGapDays) continue;
     if (!rng.chance('event', world.eventChancePerDay)) continue;
@@ -103,6 +142,7 @@ export function advance(
         remainingDays: days - i - 1,
         pools: [...pools],
         cultivation,
+        npcName: null,
       },
     };
   }
@@ -190,7 +230,14 @@ export function travelTo(state: GameState, world: World, destination: string): T
   const node = world.map.nodes[destination];
   const rng = new Rng(state.rng);
 
-  const result = advance(moved.state, world, days, node ? [...node.eventPools, 'travel'] : ['travel'], 0, rng);
+  const result = advance(
+    moved.state,
+    world,
+    days,
+    node ? [...node.eventPools, 'travel'] : ['travel'],
+    0,
+    rng,
+  );
 
   return {
     ok: true,

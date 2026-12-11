@@ -96,7 +96,7 @@ body {
   right: 0.75rem;
   z-index: 5;
   width: 14rem;
-  padding: 0.6rem 0.8rem 0.7rem;
+  padding: 0.5rem 0.8rem 0.6rem;
   border: 1px solid rgba(201, 162, 39, 0.45);
   background: rgba(10, 18, 48, 0.8);
 }
@@ -105,11 +105,48 @@ body {
   display: none;
 }
 
+.people {
+  right: auto;
+  left: 0.75rem;
+}
+
+.quests-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .quests-title {
-  margin: 0 0 0.35rem;
   color: var(--gold-light);
   font-size: 0.875rem;
   letter-spacing: 0.3em;
+}
+
+.quests-count {
+  margin-left: auto;
+  color: var(--silver);
+  font-size: 0.8125rem;
+}
+
+.quests-caret {
+  color: var(--gold-light);
+  transition: transform 0.15s ease;
+}
+
+.quests-toggle[aria-expanded='false'] .quests-caret {
+  transform: rotate(-90deg);
+}
+
+.quest-list[hidden] {
+  display: none;
 }
 
 .quest {

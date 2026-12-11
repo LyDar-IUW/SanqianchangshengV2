@@ -4,12 +4,14 @@ import type { World } from '../core/world';
 import actionsFile from './actions.json';
 import eventsFile from './events.json';
 import mapFile from './map/lingshan.json';
+import npcsFile from './npcs.json';
 import questsFile from './quests.json';
 import realmsFile from './realms.json';
 import {
   ActionsFileSchema,
   EventsFileSchema,
   MapFileSchema,
+  NpcsFileSchema,
   QuestsFileSchema,
   RealmsFileSchema,
 } from './schema';
@@ -30,6 +32,7 @@ export function loadWorld(): World {
   const actions = ActionsFileSchema.parse(actionsFile);
   const events = EventsFileSchema.parse(eventsFile);
   const quests = QuestsFileSchema.parse(questsFile);
+  const npcs = NpcsFileSchema.parse(npcsFile);
 
   const actionMap: Record<string, ActionDef> = {};
   for (const action of actions.actions) {
@@ -45,6 +48,7 @@ export function loadWorld(): World {
     actions: actionMap,
     events: events.events,
     quests: quests.quests,
+    npcs: npcs.npcs,
     eventChancePerDay: EVENT_CHANCE_PER_DAY,
     eventMinGapDays: EVENT_MIN_GAP_DAYS,
   };

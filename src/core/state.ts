@@ -50,11 +50,19 @@ export const PendingEventRecordSchema = z.object({
   remainingDays: z.number().int().min(0),
   pools: z.array(z.string()),
   cultivation: z.number().min(0),
+  npcName: z.string().nullable(),
 });
 
 export const QuestProgressSchema = z.object({
   status: z.enum(['active', 'done']),
   progress: z.record(z.string(), z.number()),
+});
+
+export const NpcRecordSchema = z.object({
+  relation: z.number().int(),
+  lastSeenDay: z.number().int().min(0),
+  alive: z.boolean(),
+  deathDay: z.number().int().min(0).nullable(),
 });
 
 export type PendingEventRecord = z.infer<typeof PendingEventRecordSchema>;
@@ -81,6 +89,7 @@ export const GameStateSchema = z.object({
   eventLog: z.record(z.string(), z.number()),
   pendingEvent: PendingEventRecordSchema.nullable(),
   quests: z.record(z.string(), QuestProgressSchema),
+  npcs: z.record(z.string(), NpcRecordSchema),
   rng: RngStateSchema,
 });
 
@@ -134,6 +143,7 @@ export function createInitialState(params: NewGameParams): GameState {
     eventLog: {},
     pendingEvent: null,
     quests: {},
+    npcs: {},
     rng: { seed, streams: {} },
   };
 }

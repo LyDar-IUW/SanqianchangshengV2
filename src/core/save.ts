@@ -44,6 +44,18 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     const record = payload as Record<string, unknown>;
     return { ...record, quests: record.quests ?? {} };
   },
+  3: (payload) => {
+    const record = payload as Record<string, unknown>;
+    const pending = record.pendingEvent;
+    return {
+      ...record,
+      npcs: record.npcs ?? {},
+      pendingEvent:
+        pending && typeof pending === 'object'
+          ? { ...(pending as object), npcName: (pending as { npcName?: string }).npcName ?? null }
+          : null,
+    };
+  },
 };
 
 /** FNV-1a 32 位校验和，用于拦截存档被截断或手工改动 */

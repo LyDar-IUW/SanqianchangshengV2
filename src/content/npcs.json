@@ -1,0 +1,64 @@
+{
+  "npcs": [
+    {
+      "id": "npc_chen",
+      "name": "陈执事",
+      "role": "外门执事",
+      "realm": 6,
+      "lifespan": 220,
+      "node": "node_gate",
+      "relation": 10,
+      "note": "掌管外门差事多年，说话总带着三分审视。"
+    },
+    {
+      "id": "npc_su",
+      "name": "苏师姐",
+      "role": "内门弟子",
+      "realm": 9,
+      "lifespan": 260,
+      "node": "node_library",
+      "relation": 5,
+      "note": "常在藏经阁抄经，字写得极好。"
+    },
+    {
+      "id": "npc_he",
+      "name": "何老丈",
+      "role": "邻村猎户",
+      "realm": 0,
+      "lifespan": 80,
+      "node": "node_village",
+      "relation": 15,
+      "note": "年轻时也曾想过上山求道，终究没去。"
+    },
+    {
+      "id": "npc_zhou",
+      "name": "货郎周",
+      "role": "行商",
+      "realm": 1,
+      "lifespan": 90,
+      "node": "node_market",
+      "relation": 0,
+      "note": "走南闯北，消息比谁都灵。"
+    },
+    {
+      "id": "npc_quan",
+      "name": "泉下客",
+      "role": "守洞散修",
+      "realm": 12,
+      "lifespan": 400,
+      "node": "node_cave",
+      "relation": -5,
+      "note": "独居灵泉洞，不喜与人往来。"
+    },
+    {
+      "id": "npc_bei",
+      "name": "守碑人",
+      "role": "遗迹看守",
+      "realm": 4,
+      "lifespan": 150,
+      "node": "node_ruin",
+      "relation": 0,
+      "note": "自称只是替人看守一块残碑。"
+    }
+  ]
+}
