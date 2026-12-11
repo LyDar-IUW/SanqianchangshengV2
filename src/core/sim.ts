@@ -15,6 +15,8 @@ const TRAVEL_DAYS_PER_HOP = 2;
 const HONGCHEN_INTERVAL = 3600;
 /** 行动时长超过此值时，事件概率按比例衰减，避免长时间跳跃被事件淹没 */
 const REFERENCE_ACTION_DAYS = 30;
+/** 一次行动最多触发的事件数；事件间隔随行动时长放大，使事件均匀分布而非扎堆 */
+const MAX_EVENTS_PER_ACTION = 3;
 
 export interface PendingEvent {
   def: EventDef;
@@ -24,12 +26,18 @@ export interface PendingEvent {
   pools: string[];
   cultivation: number;
   eventChance: number;
+  minGap: number;
   npcName: string | null;
 }
 
 export interface AdvanceResult {
   state: GameState;
   pending: PendingEvent | null;
+}
+
+export interface AdvanceOptions {
+  eventChance?: number;
+  minGap?: number;
 }
 
 /** 小境自动突破；大境之末需手动突破，修为封顶在需求值 */
@@ -136,13 +144,18 @@ export function advance(
   pools: readonly string[],
   cultivation: number,
   rng: Rng,
-  eventChance: number = world.eventChancePerDay,
+  options: AdvanceOptions = {},
 ): AdvanceResult {
+  const eventChance = options.eventChance ?? world.eventChancePerDay;
+  const minGap = options.minGap ?? world.eventMinGapDays;
+
   let current = state;
   const gapFrom = lastEventDay(state);
 
   for (let i = 0; i < days; i++) {
     current = ageNpcs(stepDay(current, cultivation), world.npcs);
+
+    if (current.day - gapFrom < minGap) continue;
 
     const hongchen = hongchenEvent(current, world, rng);
     if (hongchen) {
@@ -156,12 +169,12 @@ export function advance(
         pools: [...pools],
         cultivation,
         eventChance,
+        minGap,
         npcName: hongchen.npcName,
       };
       return { state: withPending(meetNpcs(marked, world.npcs), pending), pending };
     }
 
-    if (current.day - gapFrom < world.eventMinGapDays) continue;
     if (!rng.chance('event', eventChance)) continue;
 
     const def = selectEvent(current, world.events, pools, rng);
@@ -175,6 +188,7 @@ export function advance(
       pools: [...pools],
       cultivation,
       eventChance,
+      minGap,
       npcName: null,
     };
     return { state: withPending(meetNpcs(current, world.npcs), pending), pending };
@@ -207,8 +221,9 @@ export function advanceBackground(
   const rng = new Rng(state.rng);
   const node = world.map.nodes[base.location];
   const pools = allowEvents && node ? [...node.eventPools] : [];
-  const chance = allowEvents ? world.backgroundEventChancePerDay : 0;
-  const result = advance(base, world, wholeDays, pools, 0, rng, chance);
+  const result = advance(base, world, wholeDays, pools, 0, rng, {
+    eventChance: allowEvents ? world.backgroundEventChancePerDay : 0,
+  });
 
   return { state: { ...result.state, rng: rng.snapshot() }, pending: result.pending };
 }
@@ -232,6 +247,7 @@ export function performAction(state: GameState, world: World, actionId: string):
   };
 
   const chance = world.eventChancePerDay * Math.min(1, REFERENCE_ACTION_DAYS / Math.max(1, action.days));
+  const minGap = Math.max(world.eventMinGapDays, action.days / MAX_EVENTS_PER_ACTION);
   const result = advance(
     start,
     world,
@@ -239,7 +255,7 @@ export function performAction(state: GameState, world: World, actionId: string):
     [...node.eventPools, ...action.eventPools],
     action.cultivation,
     rng,
-    chance,
+    { eventChance: chance, minGap },
   );
 
   return { ok: true, state: { ...result.state, rng: rng.snapshot() }, pending: result.pending };
@@ -265,15 +281,10 @@ export function resolvePending(
   let nextPending: PendingEvent | null = null;
 
   if (pending.remainingDays > 0) {
-    const result = advance(
-      current,
-      world,
-      pending.remainingDays,
-      pending.pools,
-      pending.cultivation,
-      rng,
-      pending.eventChance,
-    );
+    const result = advance(current, world, pending.remainingDays, pending.pools, pending.cultivation, rng, {
+      eventChance: pending.eventChance,
+      minGap: pending.minGap,
+    });
     current = result.state;
     nextPending = result.pending;
   }
@@ -326,6 +337,7 @@ export function withPending(state: GameState, pending: PendingEvent | null): Gam
           pools: pending.pools,
           cultivation: pending.cultivation,
           eventChance: pending.eventChance,
+          minGap: pending.minGap,
           npcName: pending.npcName,
         }
       : null,
@@ -348,6 +360,7 @@ export function restorePending(state: GameState, world: World): PendingEvent | n
     pools: record.pools,
     cultivation: record.cultivation,
     eventChance: record.eventChance,
+    minGap: record.minGap,
     npcName: record.npcName,
   };
 }

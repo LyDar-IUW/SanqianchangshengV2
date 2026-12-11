@@ -51,6 +51,7 @@ export const PendingEventRecordSchema = z.object({
   pools: z.array(z.string()),
   cultivation: z.number().min(0),
   eventChance: z.number().min(0).max(1),
+  minGap: z.number().min(0),
   npcName: z.string().nullable(),
 });
 

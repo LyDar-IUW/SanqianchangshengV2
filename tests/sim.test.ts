@@ -63,6 +63,27 @@ describe('行动与时间', () => {
     performAction(state, world, 'visit');
     expect(JSON.stringify(state)).toBe(before);
   });
+
+  it('长时间跳跃一次行动最多触发三个事件', () => {
+    const start = { ...stateAt(), attrs: { ...stateAt().attrs, qili: 50 } };
+    const first = performAction(start, world, 'seclude_century');
+    if (!first.ok) throw new Error('应成功');
+
+    let current = first.state;
+    let pending = first.pending;
+    let events = 0;
+
+    while (pending) {
+      events += 1;
+      const choice = pending.view.choices[0];
+      if (!choice) break;
+      const resolved = resolvePending(current, world, pending, choice.index);
+      current = resolved.state;
+      pending = resolved.pending;
+    }
+
+    expect(events).toBeLessThanOrEqual(3);
+  });
 });
 
 describe('突破', () => {
