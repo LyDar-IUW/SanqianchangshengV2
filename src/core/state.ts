@@ -1,0 +1,117 @@
+import { z } from 'zod';
+import {
+  INITIAL_FALI,
+  INITIAL_LINGSHI,
+  INITIAL_QILI,
+  INITIAL_XIANLI,
+  INITIAL_XINJING,
+  QILI_MAX,
+  REALM_COUNT,
+  faliMax,
+  xianliMax,
+} from './balance';
+import { SPEED_TIERS, type SpeedTier } from './clock';
+import type { NodeProgress } from './map';
+import { SCHEMA_VERSION } from './version';
+
+export const ExploreStateSchema = z.enum(['unknown', 'known', 'explored', 'deep']);
+
+export const NodeProgressSchema = z.object({
+  explore: ExploreStateSchema,
+  visits: z.number().int().min(0),
+});
+
+export const AttributesSchema = z.object({
+  xianli: z.number().min(0),
+  xianliMax: z.number().positive(),
+  fali: z.number().min(0),
+  faliMax: z.number().positive(),
+  qili: z.number().min(0),
+  qiliMax: z.number().positive(),
+  lingshi: z.number().min(0),
+  xinjing: z.number().min(0).max(100),
+  xinmo: z.number().min(0).max(100),
+});
+
+export const Sfc32StateSchema = z.object({
+  a: z.number().int(),
+  b: z.number().int(),
+  c: z.number().int(),
+  d: z.number().int(),
+});
+
+export const RngStateSchema = z.object({
+  seed: z.number().int().min(0),
+  streams: z.record(z.string(), Sfc32StateSchema),
+});
+
+export const SpeedTierSchema = z.custom<SpeedTier>(
+  (value) => typeof value === 'number' && (SPEED_TIERS as readonly number[]).includes(value),
+  { message: '倍速档必须是 1 / 4 / 16' },
+);
+
+export const GameStateSchema = z.object({
+  version: z.number().int().min(1),
+  seed: z.number().int().min(0),
+  day: z.number().min(0),
+  savedAt: z.number().int().min(0),
+  speed: SpeedTierSchema,
+  pathId: z.string().min(1),
+  daotuId: z.string().min(1),
+  realm: z.number().int().min(0).max(REALM_COUNT - 1),
+  attrs: AttributesSchema,
+  location: z.string().min(1),
+  nodes: z.record(z.string(), NodeProgressSchema),
+  flags: z.record(z.string(), z.number()),
+  rng: RngStateSchema,
+});
+
+export type Attributes = z.infer<typeof AttributesSchema>;
+export type GameState = z.infer<typeof GameStateSchema>;
+
+export interface NewGameParams {
+  seed: number;
+  pathId: string;
+  daotuId: string;
+  startNode: string;
+  knownNodes?: readonly string[];
+  now: number;
+}
+
+export function createInitialState(params: NewGameParams): GameState {
+  const seed = params.seed >>> 0;
+  const realm = 0;
+
+  const nodes: Record<string, NodeProgress> = {
+    [params.startNode]: { explore: 'explored', visits: 1 },
+  };
+  for (const nodeId of params.knownNodes ?? []) {
+    if (nodeId !== params.startNode) nodes[nodeId] = { explore: 'known', visits: 0 };
+  }
+
+  return {
+    version: SCHEMA_VERSION,
+    seed,
+    day: 0,
+    savedAt: params.now,
+    speed: 1,
+    pathId: params.pathId,
+    daotuId: params.daotuId,
+    realm,
+    attrs: {
+      xianli: INITIAL_XIANLI,
+      xianliMax: xianliMax(realm),
+      fali: INITIAL_FALI,
+      faliMax: faliMax(realm),
+      qili: INITIAL_QILI,
+      qiliMax: QILI_MAX,
+      lingshi: INITIAL_LINGSHI,
+      xinjing: INITIAL_XINJING,
+      xinmo: 0,
+    },
+    location: params.startNode,
+    nodes,
+    flags: {},
+    rng: { seed, streams: {} },
+  };
+}

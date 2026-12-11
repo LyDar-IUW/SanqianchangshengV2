@@ -1,0 +1,123 @@
+import { describe, expect, it } from 'vitest';
+import {
+  SAVE_KEY,
+  SAVE_MAGIC,
+  checksumOf,
+  decodeSave,
+  encodeSave,
+  readSave,
+  writeSave,
+  type KeyValueStore,
+} from '../src/core/save';
+import { createInitialState } from '../src/core/state';
+
+function newState() {
+  return createInitialState({
+    seed: 20261211,
+    pathId: 'sect',
+    daotuId: 'lianqi',
+    startNode: 'node_gate',
+    knownNodes: ['node_market'],
+    now: 1000,
+  });
+}
+
+function envelopeOf(version: number, payload: unknown): string {
+  const text = JSON.stringify(payload);
+  return JSON.stringify({ magic: SAVE_MAGIC, version, checksum: checksumOf(text), payload: text });
+}
+
+function memoryStore(): KeyValueStore & { data: Map<string, string> } {
+  const data = new Map<string, string>();
+  return {
+    data,
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => void data.set(key, value),
+    removeItem: (key) => void data.delete(key),
+  };
+}
+
+describe('存档', () => {
+  it('编码解码往返一致', () => {
+    const state = newState();
+    const result = decodeSave(encodeSave(state, 2000));
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.state).toEqual({ ...state, savedAt: 2000 });
+  });
+
+  it('通过存储读写往返一致', () => {
+    const store = memoryStore();
+    const state = newState();
+    writeSave(store, state, 3000);
+    expect(store.data.has(SAVE_KEY)).toBe(true);
+
+    const result = readSave(store);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.state).toEqual({ ...state, savedAt: 3000 });
+  });
+
+  it('空存档返回 empty', () => {
+    expect(decodeSave('')).toEqual({ ok: false, reason: 'empty' });
+    expect(decodeSave('   ')).toEqual({ ok: false, reason: 'empty' });
+    expect(readSave(memoryStore())).toEqual({ ok: false, reason: 'empty' });
+  });
+
+  it('非法 JSON 返回 malformed', () => {
+    expect(decodeSave('这不是 JSON')).toEqual({ ok: false, reason: 'malformed' });
+  });
+
+  it('非存档结构返回 not-a-save', () => {
+    expect(decodeSave(JSON.stringify({ magic: 'other' }))).toEqual({ ok: false, reason: 'not-a-save' });
+    expect(decodeSave(JSON.stringify([1, 2, 3]))).toEqual({ ok: false, reason: 'not-a-save' });
+  });
+
+  it('信封字段缺失返回 malformed', () => {
+    expect(decodeSave(JSON.stringify({ magic: SAVE_MAGIC }))).toEqual({ ok: false, reason: 'malformed' });
+  });
+
+  it('载荷被篡改时校验和不匹配', () => {
+    const text = encodeSave(newState(), 2000);
+    const envelope = JSON.parse(text) as { payload: string };
+    envelope.payload = envelope.payload.replace('"day":0', '"day":999');
+    expect(decodeSave(JSON.stringify(envelope))).toEqual({ ok: false, reason: 'checksum-mismatch' });
+  });
+
+  it('未来版本返回 unsupported-version', () => {
+    const result = decodeSave(envelopeOf(99, newState()));
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.reason).toBe('unsupported-version');
+  });
+
+  it('结构不合法返回 invalid-payload', () => {
+    const result = decodeSave(envelopeOf(1, { hello: 'world' }));
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.reason).toBe('invalid-payload');
+      expect(result.detail).toBeTruthy();
+    }
+  });
+
+  it('迁移链按版本顺序执行', () => {
+    const state = newState();
+    const result = decodeSave(envelopeOf(1, state), {
+      targetVersion: 2,
+      migrations: {
+        1: (payload) => ({ ...(payload as object), version: 2, flags: { migrated: 1 } }),
+      },
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.state.version).toBe(2);
+      expect(result.state.flags.migrated).toBe(1);
+    }
+  });
+
+  it('缺少迁移函数时返回 unsupported-version', () => {
+    const result = decodeSave(envelopeOf(1, newState()), { targetVersion: 2, migrations: {} });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.reason).toBe('unsupported-version');
+      expect(result.detail).toContain('缺少 1 → 2');
+    }
+  });
+});
