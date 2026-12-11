@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "validate": "vite-node tools/validate.ts",
-    "balance": "vite-node tools/balance.ts"
+    "balance": "vite-node tools/balance.ts",
+    "dev:lan": "vite --host"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
