@@ -64,6 +64,12 @@ function stepDay(state: GameState, cultivation: number): GameState {
   return breakthroughIfReady(next);
 }
 
+function lastEventDay(state: GameState): number {
+  let last = Number.NEGATIVE_INFINITY;
+  for (const day of Object.values(state.eventLog)) last = Math.max(last, day);
+  return last;
+}
+
 /**
  * 推进修仙日：恢复气力与法力、累积修为并判定突破，逐日检定事件。
  * 触发需决策的事件时立即暂停，返回剩余天数，由调用方在结算后继续推进。
@@ -77,10 +83,12 @@ export function advance(
   rng: Rng,
 ): AdvanceResult {
   let current = state;
+  const gapFrom = lastEventDay(state);
 
   for (let i = 0; i < days; i++) {
     current = stepDay(current, cultivation);
 
+    if (current.day - gapFrom < world.eventMinGapDays) continue;
     if (!rng.chance('event', world.eventChancePerDay)) continue;
 
     const def = selectEvent(current, world.events, pools, rng);

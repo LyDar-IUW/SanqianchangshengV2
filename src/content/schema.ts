@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { EventDefSchema } from '../core/event';
+import { QuestDefSchema } from '../core/quest';
 
 export const NodeDefSchema = z.object({
   id: z.string().min(1),
@@ -38,6 +39,10 @@ export const EventsFileSchema = z.object({
 export const RealmsFileSchema = z.object({
   bigRealms: z.array(z.string()).length(10),
   smallRealms: z.array(z.string()).length(4),
+});
+
+export const QuestsFileSchema = z.object({
+  quests: z.array(QuestDefSchema).min(1),
 });
 
 export type MapFile = z.infer<typeof MapFileSchema>;

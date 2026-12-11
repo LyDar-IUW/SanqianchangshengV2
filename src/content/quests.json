@@ -1,0 +1,36 @@
+{
+  "quests": [
+    {
+      "id": "q_trial",
+      "title": "外门试炼",
+      "summary": "执事说后山近来不太平。你若能去看一眼，就算过了这关。",
+      "tasks": [
+        { "id": "reach_backhill", "type": "reach", "node": "node_backhill", "count": 1, "label": "前往后山" },
+        { "id": "beast", "type": "event", "event": "ev_wild_beast", "count": 1, "label": "遭遇山中妖兽" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 30 },
+        { "target": "g.xiuwei", "op": "add", "value": 40 }
+      ]
+    },
+    {
+      "id": "q_market",
+      "title": "坊市见闻",
+      "summary": "山下坊市最近流言四起，去听一听也无妨。",
+      "tasks": [
+        { "id": "reach_market", "type": "reach", "node": "node_market", "count": 1, "label": "前往山下坊市" },
+        { "id": "rumor", "type": "flag", "flag": "heard_rumor", "count": 1, "label": "打听流言" }
+      ],
+      "rewards": [{ "target": "g.attrs.xinjing", "op": "add", "value": 3 }]
+    },
+    {
+      "id": "q_farm",
+      "title": "灵田初耕",
+      "summary": "灵田的灵谷熟了半亩，总该有人去收。",
+      "tasks": [
+        { "id": "harvest", "type": "event", "event": "ev_farm_harvest", "count": 1, "label": "收割一次灵谷" }
+      ],
+      "rewards": [{ "target": "g.attrs.lingshi", "op": "add", "value": 20 }]
+    }
+  ]
+}

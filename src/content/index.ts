@@ -4,10 +4,18 @@ import type { World } from '../core/world';
 import actionsFile from './actions.json';
 import eventsFile from './events.json';
 import mapFile from './map/lingshan.json';
+import questsFile from './quests.json';
 import realmsFile from './realms.json';
-import { ActionsFileSchema, EventsFileSchema, MapFileSchema, RealmsFileSchema } from './schema';
+import {
+  ActionsFileSchema,
+  EventsFileSchema,
+  MapFileSchema,
+  QuestsFileSchema,
+  RealmsFileSchema,
+} from './schema';
 
 const EVENT_CHANCE_PER_DAY = 0.06;
+const EVENT_MIN_GAP_DAYS = 15;
 
 const realms = RealmsFileSchema.parse(realmsFile);
 
@@ -21,6 +29,7 @@ export function loadWorld(): World {
   const map = MapFileSchema.parse(mapFile);
   const actions = ActionsFileSchema.parse(actionsFile);
   const events = EventsFileSchema.parse(eventsFile);
+  const quests = QuestsFileSchema.parse(questsFile);
 
   const actionMap: Record<string, ActionDef> = {};
   for (const action of actions.actions) {
@@ -35,6 +44,8 @@ export function loadWorld(): World {
     map: buildMap(map.nodes),
     actions: actionMap,
     events: events.events,
+    quests: quests.quests,
     eventChancePerDay: EVENT_CHANCE_PER_DAY,
+    eventMinGapDays: EVENT_MIN_GAP_DAYS,
   };
 }

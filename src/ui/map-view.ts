@@ -9,7 +9,6 @@ const MAX_FRAME_ZOOM = 1.2;
 const FRAME_PADDING = 90;
 const TAP_SLOP = 8;
 const TAP_MS = 500;
-
 interface Gesture {
   startX: number;
   startY: number;
@@ -29,6 +28,7 @@ export class MapView {
   private readonly canvas: HTMLCanvasElement;
   private scene: MapScene;
   private readonly onSelect: (nodeId: string | null) => void;
+  private readonly onViewChange: () => void;
   private readonly camera: Camera = { x: 0, y: 0, zoom: 1 };
   private readonly pointers = new Map<number, { x: number; y: number }>();
   private gesture: Gesture | null = null;
@@ -36,10 +36,16 @@ export class MapView {
   private viewHeight = 1;
   private pendingFrame: readonly string[] | null = null;
 
-  constructor(canvas: HTMLCanvasElement, scene: MapScene, onSelect: (nodeId: string | null) => void) {
+  constructor(
+    canvas: HTMLCanvasElement,
+    scene: MapScene,
+    onSelect: (nodeId: string | null) => void,
+    onViewChange: () => void = () => {},
+  ) {
     this.canvas = canvas;
     this.scene = scene;
     this.onSelect = onSelect;
+    this.onViewChange = onViewChange;
 
     canvas.addEventListener('pointerdown', this.handlePointerDown);
     canvas.addEventListener('pointermove', this.handlePointerMove);
@@ -82,6 +88,14 @@ export class MapView {
     const ctx = this.canvas.getContext('2d');
     if (!ctx) return;
     drawMap(ctx, this.scene, this.camera, this.viewWidth, this.viewHeight);
+    this.onViewChange();
+  }
+
+  /** 缩放下限随视口变化：保证世界始终铺满视口，不会拖出空白 */
+  private zoomBounds(): { min: number; max: number } {
+    const { width, height } = this.scene.layout;
+    const cover = Math.max(this.viewWidth / width, this.viewHeight / height);
+    return { min: Math.max(MIN_ZOOM, cover), max: Math.max(MAX_ZOOM, cover) };
   }
 
   private applyFrame(): void {
@@ -109,7 +123,7 @@ export class MapView {
     const boxHeight = maxY - minY + FRAME_PADDING * 2;
     const zoom = Math.min(this.viewWidth / boxWidth, this.viewHeight / boxHeight);
 
-    this.camera.zoom = clamp(zoom, MIN_ZOOM, MAX_FRAME_ZOOM);
+    this.camera.zoom = Math.min(zoom, MAX_FRAME_ZOOM);
     this.camera.x = (minX + maxX) / 2;
     this.camera.y = (minY + maxY) / 2;
     this.clampCamera();
@@ -118,9 +132,16 @@ export class MapView {
 
   private clampCamera(): void {
     const { width, height } = this.scene.layout;
-    this.camera.x = clamp(this.camera.x, 0, width);
-    this.camera.y = clamp(this.camera.y, 0, height);
-    this.camera.zoom = clamp(this.camera.zoom, MIN_ZOOM, MAX_ZOOM);
+    const { min, max } = this.zoomBounds();
+    this.camera.zoom = clamp(this.camera.zoom, min, max);
+
+    const halfWidth = this.viewWidth / (2 * this.camera.zoom);
+    const halfHeight = this.viewHeight / (2 * this.camera.zoom);
+
+    this.camera.x =
+      halfWidth * 2 >= width ? width / 2 : clamp(this.camera.x, halfWidth, width - halfWidth);
+    this.camera.y =
+      halfHeight * 2 >= height ? height / 2 : clamp(this.camera.y, halfHeight, height - halfHeight);
   }
 
   private pinchDistance(): number {

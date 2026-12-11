@@ -52,6 +52,11 @@ export const PendingEventRecordSchema = z.object({
   cultivation: z.number().min(0),
 });
 
+export const QuestProgressSchema = z.object({
+  status: z.enum(['active', 'done']),
+  progress: z.record(z.string(), z.number()),
+});
+
 export type PendingEventRecord = z.infer<typeof PendingEventRecordSchema>;
 
 export const SpeedTierSchema = z.custom<SpeedTier>(
@@ -75,6 +80,7 @@ export const GameStateSchema = z.object({
   flags: z.record(z.string(), z.number()),
   eventLog: z.record(z.string(), z.number()),
   pendingEvent: PendingEventRecordSchema.nullable(),
+  quests: z.record(z.string(), QuestProgressSchema),
   rng: RngStateSchema,
 });
 
@@ -127,6 +133,7 @@ export function createInitialState(params: NewGameParams): GameState {
     flags: {},
     eventLog: {},
     pendingEvent: null,
+    quests: {},
     rng: { seed, streams: {} },
   };
 }
