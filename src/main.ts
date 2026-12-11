@@ -1,12 +1,20 @@
 import './styles.css';
 import { loadWorld, realmName } from './content';
+import { artLevel, craft, harvest, plant, type CraftFailure, type FarmFailure, type RecipeDef } from './core/art';
 import { xiuweiNeed } from './core/balance';
 import { attemptBreakthrough, breakthroughOdds } from './core/breakthrough';
 import { backgroundDays, maxSpeedFor, offlineDays, type SpeedTier } from './core/clock';
 import type { EffectDelta } from './core/effects';
+import {
+  QUALITY_LABEL,
+  equipItem,
+  useItem,
+  type ItemFailure,
+} from './core/item';
 import { neighbors, type ExploreState } from './core/map';
 import { npcView, type NpcView } from './core/npc';
 import { questView, syncQuests } from './core/quest';
+import { Rng } from './core/rng';
 import { readSave, writeSave } from './core/save';
 import {
   advanceBackground,
@@ -57,6 +65,25 @@ const TARGET_LABEL: Record<string, string> = {
   'g.xiuwei': '修为',
   'g.day': '岁月',
   'g.realm': '境界',
+};
+
+const CRAFT_REASON: Record<CraftFailure, string> = {
+  'unknown-recipe': '没有这个丹方',
+  'missing-material': '材料不足',
+  'not-enough-qili': '气力不足',
+};
+
+const FARM_REASON: Record<FarmFailure, string> = {
+  'unknown-crop': '没有这种灵种',
+  'no-empty-plot': '灵田已满',
+  'empty-plot': '这块地是空的',
+  'not-mature': '尚未成熟',
+};
+
+const ITEM_REASON: Record<ItemFailure, string> = {
+  'not-found': '找不到这件物品',
+  'not-usable': '此物不可服用',
+  'not-equippable': '此物不可装备',
 };
 
 const TRACKED_TARGETS = [
@@ -224,6 +251,10 @@ function row(label: string, value: string): HTMLElement {
   return line;
 }
 
+function sectionTitle(text: string): HTMLElement {
+  return el('h2', 'section-title', text);
+}
+
 function fmt(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(1);
 }
@@ -305,7 +336,7 @@ function renderTopBar(): void {
     speedChip(),
   );
 
-  if (breakthroughOdds(state).eligible) {
+  if (breakthroughOdds(state, world).eligible) {
     const button = el('button', 'chip chip-button chip-ready');
     button.type = 'button';
     button.append(el('span', 'chip-label', '突破'), el('span', 'chip-value', '可冲击'));
@@ -351,6 +382,47 @@ function renderStats(): void {
     row('心魔', fmt(attrs.xinmo)),
     row('岁月', `第 ${state.day} 日`),
   );
+
+  statsEl.append(sectionTitle('百艺'));
+  for (const art of world.arts) {
+    statsEl.append(row(art.name, `Lv.${artLevel(state, art.id)}`));
+  }
+
+  statsEl.append(sectionTitle('行囊'));
+  if (state.inventory.length === 0) {
+    statsEl.append(el('div', 'row', '空'));
+    return;
+  }
+
+  for (const item of state.inventory) {
+    const def = world.items[item.defId];
+    if (!def) continue;
+
+    const line = el('div', 'item');
+    const name = el('span', 'item-name', `${QUALITY_LABEL[item.quality]}·${def.name}`);
+    const affixes = item.affixes
+      .map((picked) => world.affixes.find((affix) => affix.id === picked.id)?.name)
+      .filter((affixName): affixName is string => affixName !== undefined)
+      .join(' ');
+    line.append(name);
+    if (affixes) line.append(el('small', 'item-affix', affixes));
+
+    if (def.kind === 'pill') {
+      const button = el('button', 'mini', '服用');
+      button.addEventListener('click', () => runUseItem(item.uid));
+      line.append(button);
+    }
+
+    if (def.kind === 'weapon') {
+      const equipped = state.equipment.weapon === item.uid;
+      const button = el('button', 'mini', equipped ? '已装备' : '装备');
+      button.disabled = equipped;
+      button.addEventListener('click', () => runEquip(item.uid));
+      line.append(button);
+    }
+
+    statsEl.append(line);
+  }
 }
 
 function renderQuests(): void {
@@ -434,6 +506,62 @@ function renderNodeMenu(): void {
       actions.append(button);
     }
     menuEl.append(actions);
+
+    if (node.facilities.includes('alchemy')) {
+      menuEl.append(sectionTitle('炼丹'));
+      const list = el('div', 'actions');
+      for (const recipe of world.recipes) {
+        const button = el('button', 'action');
+        button.dataset.recipeId = recipe.id;
+        button.disabled = !canCraft(recipe);
+
+        const inputs = recipe.inputs
+          .map((input) => `${world.items[input.itemId]?.name ?? input.itemId}×${input.count}`)
+          .join(' ');
+        button.append(
+          el('span', 'action-name', recipe.name),
+          el('small', 'action-meta', `${inputs} · ${recipe.days} 日 · 气力 ${recipe.qili}`),
+        );
+        button.addEventListener('click', () => runCraft(recipe.id));
+        list.append(button);
+      }
+      menuEl.append(list);
+    }
+
+    if (node.facilities.includes('farming')) {
+      menuEl.append(sectionTitle('灵田'));
+      const list = el('div', 'actions');
+
+      state.plots.forEach((plot, index) => {
+        if (plot.cropId === null) {
+          for (const crop of world.crops) {
+            const button = el('button', 'action');
+            button.dataset.plotIndex = String(index);
+            button.append(
+              el('span', 'action-name', `播种 ${crop.name}`),
+              el('small', 'action-meta', `${crop.growDays} 日成熟`),
+            );
+            button.addEventListener('click', () => runPlant(crop.id));
+            list.append(button);
+          }
+          return;
+        }
+
+        const crop = world.crops.find((candidate) => candidate.id === plot.cropId);
+        const mature = state.day >= plot.readyDay;
+        const button = el('button', 'action');
+        button.dataset.plotIndex = String(index);
+        button.disabled = !mature;
+        button.append(
+          el('span', 'action-name', `收获 ${crop?.name ?? ''}`),
+          el('small', 'action-meta', mature ? '已成熟' : `还需 ${plot.readyDay - state.day} 日`),
+        );
+        button.addEventListener('click', () => runHarvest(index));
+        list.append(button);
+      });
+
+      menuEl.append(list);
+    }
   } else {
     const progress = state.nodes[node.id];
     menuEl.append(
@@ -453,11 +581,29 @@ function renderNodeMenu(): void {
 
 /** 背景推进后只更新行动按钮的可用状态，不重建菜单，避免打断正在进行的点击 */
 function refreshActionButtons(): void {
-  for (const button of menuEl.querySelectorAll<HTMLButtonElement>('.action')) {
+  for (const button of menuEl.querySelectorAll<HTMLButtonElement>('.action[data-action-id]')) {
     const actionId = button.dataset.actionId;
     const action = actionId ? world.actions[actionId] : undefined;
     if (action) button.disabled = state.attrs.qili < action.qili;
   }
+
+  for (const button of menuEl.querySelectorAll<HTMLButtonElement>('.action[data-recipe-id]')) {
+    const recipe = world.recipes.find((candidate) => candidate.id === button.dataset.recipeId);
+    if (recipe) button.disabled = !canCraft(recipe);
+  }
+
+  for (const button of menuEl.querySelectorAll<HTMLButtonElement>('.action[data-plot-index]')) {
+    const plot = state.plots[Number(button.dataset.plotIndex)];
+    if (plot && plot.cropId !== null) button.disabled = state.day < plot.readyDay;
+  }
+}
+
+function canCraft(recipe: RecipeDef): boolean {
+  const counts = new Map<string, number>();
+  for (const item of state.inventory) counts.set(item.defId, (counts.get(item.defId) ?? 0) + 1);
+
+  const hasMaterials = recipe.inputs.every((input) => (counts.get(input.itemId) ?? 0) >= input.count);
+  return hasMaterials && state.attrs.qili >= recipe.qili;
 }
 
 function positionMenu(): void {
@@ -521,7 +667,7 @@ function renderEvent(): void {
   }
 
   if (breakthroughDialog) {
-    const odds = breakthroughOdds(state);
+    const odds = breakthroughOdds(state, world);
     eventEl.hidden = false;
     eventChoicesEl.hidden = false;
     eventResultEl.hidden = true;
@@ -547,7 +693,7 @@ function renderEvent(): void {
 
 function attemptNow(): void {
   const before = state;
-  const result = attemptBreakthrough(state);
+  const result = attemptBreakthrough(state, world);
   const synced = syncQuests(result.state, world.quests, { kind: 'none' });
 
   breakthroughDialog = false;
@@ -634,6 +780,73 @@ function choose(choiceIndex: number): void {
 function continueEvent(): void {
   resultView = null;
   renderEvent();
+}
+
+function runCraft(recipeId: string): void {
+  const before = state;
+  const result = craft(state, world, recipeId);
+  if (!result.ok) {
+    pushBubble(CRAFT_REASON[result.reason], 'notice');
+    return;
+  }
+
+  const synced = syncQuests(result.state, world.quests, { kind: 'none' });
+  pushBubbles(diffState(before, synced.state));
+
+  if (result.success && result.item) {
+    const name = world.items[result.item.defId]?.name ?? '';
+    pushBubble(`炼成 ${QUALITY_LABEL[result.item.quality]}·${name}`, 'gain');
+  } else {
+    pushBubble('炼丹失败', 'loss');
+  }
+
+  pushNotices([
+    ...synced.completed.map((def) => `任务完成：${def.title}`),
+    ...deathNotices(before, synced.state),
+  ]);
+  commit(synced.state, null);
+}
+
+function runPlant(cropId: string): void {
+  const result = plant(state, world, cropId);
+  if (!result.ok) {
+    pushBubble(FARM_REASON[result.reason], 'notice');
+    return;
+  }
+  commit(result.state, null);
+}
+
+function runHarvest(index: number): void {
+  const result = harvest(state, world, index);
+  if (!result.ok) {
+    pushBubble(FARM_REASON[result.reason], 'notice');
+    return;
+  }
+
+  const synced = syncQuests(result.state, world.quests, { kind: 'none' });
+  pushBubble(`收获 ${result.items.length} 株`, 'gain');
+  commit(synced.state, null);
+}
+
+function runUseItem(uid: string): void {
+  const rng = new Rng(state.rng);
+  const result = useItem(state, world.items, uid, rng);
+  if (!result.ok) {
+    pushBubble(ITEM_REASON[result.reason], 'notice');
+    return;
+  }
+
+  pushBubbles(result.deltas);
+  commit({ ...result.state, rng: rng.snapshot() }, null);
+}
+
+function runEquip(uid: string): void {
+  const result = equipItem(state, world.items, uid);
+  if (!result.ok) {
+    pushBubble(ITEM_REASON[result.reason], 'notice');
+    return;
+  }
+  commit(result.state, null);
 }
 
 function goToSelected(): void {

@@ -1,5 +1,7 @@
 import type { ActionDef } from './action';
+import type { ArtDef, CropDef, RecipeDef } from './art';
 import type { EventDef } from './event';
+import type { AffixDef, ItemDef } from './item';
 import type { MapGraph } from './map';
 import type { NpcDef } from './npc';
 import type { QuestDef } from './quest';
@@ -13,6 +15,11 @@ export interface World {
   events: EventDef[];
   quests: QuestDef[];
   npcs: NpcDef[];
+  arts: ArtDef[];
+  items: Record<string, ItemDef>;
+  affixes: AffixDef[];
+  recipes: RecipeDef[];
+  crops: CropDef[];
   /** 每日触发一次事件检定的概率（主动行动） */
   eventChancePerDay: number;
   /** 背景时钟每日触发事件的概率；在线挂机时事件应远少于主动行动 */

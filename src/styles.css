@@ -493,3 +493,45 @@ body {
   letter-spacing: 0.35em;
   text-indent: 0.35em;
 }
+
+.section-title {
+  margin: 0.7rem 0 0.3rem;
+  padding-bottom: 0.15rem;
+  border-bottom: 1px solid rgba(122, 95, 18, 0.35);
+  color: #8a2f22;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+
+.item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.15rem 0;
+  font-size: 0.875rem;
+}
+
+.item-name {
+  flex: 1;
+}
+
+.item-affix {
+  color: #6b5a3a;
+  font-size: 0.75rem;
+}
+
+.mini {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--gold-dark);
+  background: rgba(201, 162, 39, 0.14);
+  color: var(--paper-text);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.mini:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

@@ -1,0 +1,39 @@
+{
+  "affixes": [
+    {
+      "id": "af_spirit",
+      "name": "聚灵",
+      "slot": "prefix",
+      "only": ["weapon"],
+      "group": "cultivation",
+      "tiers": [
+        { "tier": 1, "weight": 50, "modifiers": [{ "target": "cultivation", "value": 0.03 }] },
+        { "tier": 2, "weight": 30, "modifiers": [{ "target": "cultivation", "value": 0.06 }] },
+        { "tier": 3, "weight": 10, "modifiers": [{ "target": "cultivation", "value": 0.1 }] }
+      ]
+    },
+    {
+      "id": "af_steady",
+      "name": "稳固",
+      "slot": "suffix",
+      "only": ["weapon"],
+      "group": "breakthrough",
+      "tiers": [
+        { "tier": 1, "weight": 50, "modifiers": [{ "target": "breakthrough", "value": 0.02 }] },
+        { "tier": 2, "weight": 30, "modifiers": [{ "target": "breakthrough", "value": 0.04 }] },
+        { "tier": 3, "weight": 10, "modifiers": [{ "target": "breakthrough", "value": 0.07 }] }
+      ]
+    },
+    {
+      "id": "af_clear",
+      "name": "澄明",
+      "slot": "prefix",
+      "only": ["weapon"],
+      "group": "breakthrough",
+      "tiers": [
+        { "tier": 1, "weight": 40, "modifiers": [{ "target": "breakthrough", "value": 0.01 }] },
+        { "tier": 2, "weight": 25, "modifiers": [{ "target": "breakthrough", "value": 0.03 }] }
+      ]
+    }
+  ]
+}

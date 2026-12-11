@@ -4,11 +4,11 @@ import { createInitialState, type GameState } from '../src/core/state';
 import { travel } from '../src/core/travel';
 
 const defs: NodeDef[] = [
-  { id: 'a', name: '甲', tags: [], links: ['b', 'c'], danger: 0, actions: [], eventPools: [] },
-  { id: 'b', name: '乙', tags: [], links: ['d'], danger: 0, actions: [], eventPools: [] },
-  { id: 'c', name: '丙', tags: [], links: [], danger: 0, actions: [], eventPools: [] },
-  { id: 'd', name: '丁', tags: [], links: [], danger: 0, actions: [], eventPools: [] },
-  { id: 'e', name: '戊', tags: [], links: [], danger: 0, actions: [], eventPools: [] },
+  { id: 'a', name: '甲', tags: [], links: ['b', 'c'], danger: 0, actions: [], eventPools: [], facilities: [] },
+  { id: 'b', name: '乙', tags: [], links: ['d'], danger: 0, actions: [], eventPools: [], facilities: [] },
+  { id: 'c', name: '丙', tags: [], links: [], danger: 0, actions: [], eventPools: [], facilities: [] },
+  { id: 'd', name: '丁', tags: [], links: [], danger: 0, actions: [], eventPools: [], facilities: [] },
+  { id: 'e', name: '戊', tags: [], links: [], danger: 0, actions: [], eventPools: [], facilities: [] },
 ];
 
 const map = buildMap(defs);

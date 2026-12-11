@@ -11,6 +11,7 @@ import {
   xianliMax,
 } from './balance';
 import { SPEED_TIERS, type SpeedTier } from './clock';
+import { ItemInstanceSchema } from './item';
 import type { NodeProgress } from './map';
 import { SCHEMA_VERSION } from './version';
 
@@ -67,6 +68,16 @@ export const NpcRecordSchema = z.object({
   deathDay: z.number().int().min(0).nullable(),
 });
 
+export const ArtProgressSchema = z.object({
+  level: z.number().int().min(1),
+  exp: z.number().min(0),
+});
+
+export const PlotSchema = z.object({
+  cropId: z.string().nullable(),
+  readyDay: z.number().int().min(0),
+});
+
 export type PendingEventRecord = z.infer<typeof PendingEventRecordSchema>;
 
 export const SpeedTierSchema = z.custom<SpeedTier>(
@@ -92,6 +103,11 @@ export const GameStateSchema = z.object({
   pendingEvent: PendingEventRecordSchema.nullable(),
   quests: z.record(z.string(), QuestProgressSchema),
   npcs: z.record(z.string(), NpcRecordSchema),
+  inventory: z.array(ItemInstanceSchema),
+  equipment: z.object({ weapon: z.string().nullable() }),
+  arts: z.record(z.string(), ArtProgressSchema),
+  plots: z.array(PlotSchema),
+  nextUid: z.number().int().min(1),
   /** 背景时钟累积的不足一日的余数 */
   timeCarry: z.number().min(0),
   rng: RngStateSchema,
@@ -148,6 +164,15 @@ export function createInitialState(params: NewGameParams): GameState {
     pendingEvent: null,
     quests: {},
     npcs: {},
+    inventory: [],
+    equipment: { weapon: null },
+    arts: {},
+    plots: [
+      { cropId: null, readyDay: 0 },
+      { cropId: null, readyDay: 0 },
+      { cropId: null, readyDay: 0 },
+    ],
+    nextUid: 1,
     timeCarry: 0,
     rng: { seed, streams: {} },
   };

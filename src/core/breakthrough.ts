@@ -1,7 +1,9 @@
 import { REALM_COUNT, faliMax, xianliMax, xiuweiNeed } from './balance';
 import type { EffectDelta } from './effects';
+import { collectModifiers } from './item';
 import { Rng } from './rng';
 import type { GameState } from './state';
+import type { World } from './world';
 
 /** 从各大境圆满冲击下一大境的基准成功率 */
 const BASE_CHANCE = [0.85, 0.75, 0.65, 0.55, 0.45, 0.35, 0.25, 0.15, 0.08];
@@ -32,7 +34,7 @@ export interface BreakthroughResult {
 }
 
 /** 大境突破的成功率与修正明细；修正明细用于在界面上明示判定过程 */
-export function breakthroughOdds(state: GameState): BreakthroughOdds {
+export function breakthroughOdds(state: GameState, world: World): BreakthroughOdds {
   if (state.realm >= REALM_COUNT - 1) {
     return { eligible: false, reason: '已至最高境界', chance: 0, modifiers: [] };
   }
@@ -49,6 +51,9 @@ export function breakthroughOdds(state: GameState): BreakthroughOdds {
     { label: '心魔', value: -state.attrs.xinmo / 250 },
   ];
 
+  const gear = collectModifiers(state, world.items, world.affixes);
+  if (gear.breakthrough !== 0) modifiers.push({ label: '法宝', value: gear.breakthrough });
+
   const total = modifiers.reduce((sum, modifier) => sum + modifier.value, 0);
   return {
     eligible: true,
@@ -58,8 +63,8 @@ export function breakthroughOdds(state: GameState): BreakthroughOdds {
   };
 }
 
-export function attemptBreakthrough(state: GameState): BreakthroughResult {
-  const odds = breakthroughOdds(state);
+export function attemptBreakthrough(state: GameState, world: World): BreakthroughResult {
+  const odds = breakthroughOdds(state, world);
   if (!odds.eligible) throw new Error(`当前不可突破：${odds.reason}`);
 
   const rng = new Rng(state.rng);

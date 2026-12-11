@@ -8,6 +8,8 @@ export interface NodeDef {
   danger: number;
   actions: string[];
   eventPools: string[];
+  /** 该地点可用的百艺设施，例如炼丹炉、灵田 */
+  facilities: string[];
 }
 
 export interface NodeProgress {

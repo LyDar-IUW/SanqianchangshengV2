@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { loadWorld } from '../src/content';
 import { xiuweiNeed } from '../src/core/balance';
 import { attemptBreakthrough, breakthroughOdds } from '../src/core/breakthrough';
 import { createInitialState, type GameState } from '../src/core/state';
+
+const world = loadWorld();
 
 function at(realm: number, xiuwei = xiuweiNeed(realm)): GameState {
   const state = createInitialState({
@@ -16,46 +19,48 @@ function at(realm: number, xiuwei = xiuweiNeed(realm)): GameState {
 
 describe('大境突破', () => {
   it('未到本境圆满不可突破', () => {
-    const odds = breakthroughOdds(at(2));
+    const odds = breakthroughOdds(at(2), world);
     expect(odds.eligible).toBe(false);
     expect(odds.reason).toBe('需先修至本境圆满');
   });
 
   it('修为未圆满不可突破', () => {
-    const odds = breakthroughOdds(at(3, 10));
+    const odds = breakthroughOdds(at(3, 10), world);
     expect(odds.eligible).toBe(false);
     expect(odds.reason).toBe('修为尚未圆满');
   });
 
   it('圆满且修为足够时可突破', () => {
-    const odds = breakthroughOdds(at(3));
+    const odds = breakthroughOdds(at(3), world);
     expect(odds.eligible).toBe(true);
     expect(odds.chance).toBeGreaterThan(0);
     expect(odds.modifiers.map((modifier) => modifier.label)).toEqual(['境界基准', '心境', '心魔']);
   });
 
   it('心境越高成功率越高，心魔越重成功率越低', () => {
-    const calm = breakthroughOdds({ ...at(3), attrs: { ...at(3).attrs, xinjing: 100, xinmo: 0 } });
-    const troubled = breakthroughOdds({ ...at(3), attrs: { ...at(3).attrs, xinjing: 0, xinmo: 100 } });
+    const base = at(3);
+    const calm = breakthroughOdds({ ...base, attrs: { ...base.attrs, xinjing: 100, xinmo: 0 } }, world);
+    const troubled = breakthroughOdds({ ...base, attrs: { ...base.attrs, xinjing: 0, xinmo: 100 } }, world);
     expect(calm.chance).toBeGreaterThan(troubled.chance);
   });
 
   it('成功率被限制在合理区间', () => {
-    const best = breakthroughOdds({ ...at(3), attrs: { ...at(3).attrs, xinjing: 100, xinmo: 0 } });
-    const worst = breakthroughOdds({ ...at(35), attrs: { ...at(35).attrs, xinjing: 0, xinmo: 100 } });
+    const low = at(3);
+    const high = at(35);
+    const best = breakthroughOdds({ ...low, attrs: { ...low.attrs, xinjing: 100, xinmo: 0 } }, world);
+    const worst = breakthroughOdds({ ...high, attrs: { ...high.attrs, xinjing: 0, xinmo: 100 } }, world);
     expect(best.chance).toBeLessThanOrEqual(0.95);
     expect(worst.chance).toBeGreaterThanOrEqual(0.05);
   });
 
   it('不可突破时尝试会抛错', () => {
-    expect(() => attemptBreakthrough(at(2))).toThrow();
+    expect(() => attemptBreakthrough(at(2), world)).toThrow();
   });
 
   it('成功时境界提升、上限提高并回满', () => {
-    let state = at(3);
     for (let seed = 1; seed <= 200; seed++) {
-      state = { ...at(3), rng: { seed, streams: {} } };
-      const result = attemptBreakthrough(state);
+      const state = { ...at(3), rng: { seed, streams: {} } };
+      const result = attemptBreakthrough(state, world);
       if (!result.success) continue;
 
       expect(result.state.realm).toBe(4);
@@ -68,10 +73,9 @@ describe('大境突破', () => {
   });
 
   it('失败时损失修为与仙力并滋生心魔', () => {
-    let state = at(3);
     for (let seed = 1; seed <= 200; seed++) {
-      state = { ...at(3), rng: { seed, streams: {} } };
-      const result = attemptBreakthrough(state);
+      const state = { ...at(3), rng: { seed, streams: {} } };
+      const result = attemptBreakthrough(state, world);
       if (result.success) continue;
 
       expect(result.state.realm).toBe(3);
@@ -85,13 +89,13 @@ describe('大境突破', () => {
 
   it('相同状态与种子结果可复现', () => {
     const state = at(3);
-    expect(attemptBreakthrough(state)).toEqual(attemptBreakthrough(state));
+    expect(attemptBreakthrough(state, world)).toEqual(attemptBreakthrough(state, world));
   });
 
   it('不修改传入的状态', () => {
     const state = at(3);
     const before = JSON.stringify(state);
-    attemptBreakthrough(state);
+    attemptBreakthrough(state, world);
     expect(JSON.stringify(state)).toBe(before);
   });
 });

@@ -1,0 +1,12 @@
+{
+  "crops": [
+    {
+      "id": "crop_qi_grass",
+      "name": "凝气草",
+      "artId": "farming",
+      "output": "item_qi_grass",
+      "growDays": 30,
+      "yield": 2
+    }
+  ]
+}

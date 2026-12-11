@@ -2,6 +2,7 @@ import { REALM_COUNT, cultivationPerDay, faliMax, xianliMax, xiuweiNeed } from '
 import { accumulateDays } from './clock';
 import type { EffectDelta } from './effects';
 import { presentEvent, resolveChoice, selectEvent, type EventDef, type EventView } from './event';
+import { collectModifiers } from './item';
 import { ageNpcs, meetNpcs } from './npc';
 import { Rng } from './rng';
 import type { GameState } from './state';
@@ -241,6 +242,7 @@ export function performAction(state: GameState, world: World, actionId: string):
   if (state.attrs.qili < action.qili) return { ok: false, reason: 'not-enough-qili' };
 
   const rng = new Rng(state.rng);
+  const modifiers = collectModifiers(state, world.items, world.affixes);
   const start: GameState = {
     ...state,
     attrs: { ...state.attrs, qili: state.attrs.qili - action.qili },
@@ -253,7 +255,7 @@ export function performAction(state: GameState, world: World, actionId: string):
     world,
     action.days,
     [...node.eventPools, ...action.eventPools],
-    action.cultivation,
+    action.cultivation * (1 + modifiers.cultivation),
     rng,
     { eventChance: chance, minGap },
   );

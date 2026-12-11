@@ -1,0 +1,16 @@
+{
+  "arts": [
+    {
+      "id": "alchemy",
+      "name": "炼丹",
+      "description": "以灵草入炉，火候与丹方决定成丹。等级越高，成丹率与品质越高。",
+      "maxLevel": 10
+    },
+    {
+      "id": "farming",
+      "name": "灵植",
+      "description": "在灵田播种灵草，等级越高产量越多。",
+      "maxLevel": 10
+    }
+  ]
+}

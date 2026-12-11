@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "id": "item_qi_grass",
+      "name": "凝气草",
+      "kind": "material",
+      "description": "最寻常的灵草，蕴含微弱灵气，是炼丹的基础材料。",
+      "useEffects": [],
+      "equipModifiers": []
+    },
+    {
+      "id": "item_qi_pill",
+      "name": "聚气丹",
+      "kind": "pill",
+      "description": "服之可增进修为，品质越高药力越足。",
+      "useEffects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 30, "max": 50 } }],
+      "equipModifiers": []
+    },
+    {
+      "id": "item_calm_pill",
+      "name": "静心丹",
+      "kind": "pill",
+      "description": "服之可平复心绪，提高心境，间接利于突破。",
+      "useEffects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 4 }],
+      "equipModifiers": []
+    },
+    {
+      "id": "item_heal_pill",
+      "name": "回春丹",
+      "kind": "pill",
+      "description": "服之可恢复仙力。",
+      "useEffects": [{ "target": "g.attrs.xianli", "op": "add", "value": { "min": 20, "max": 40 } }],
+      "equipModifiers": []
+    },
+    {
+      "id": "item_bronze_sword",
+      "name": "青铜剑",
+      "kind": "weapon",
+      "description": "外门弟子人手一柄的制式飞剑，佩戴可略增修炼效率。",
+      "useEffects": [],
+      "equipModifiers": [{ "target": "cultivation", "value": 0.05 }]
+    }
+  ]
+}

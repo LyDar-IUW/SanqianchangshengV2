@@ -25,6 +25,9 @@
       ],
       "eventPools": [
         "sect_daily"
+      ],
+      "facilities": [
+        "alchemy"
       ]
     },
     {
@@ -44,7 +47,8 @@
       ],
       "eventPools": [
         "market_rumor"
-      ]
+      ],
+      "facilities": []
     },
     {
       "id": "node_village",
@@ -59,7 +63,8 @@
       ],
       "eventPools": [
         "village_life"
-      ]
+      ],
+      "facilities": []
     },
     {
       "id": "node_road",
@@ -77,7 +82,8 @@
       ],
       "eventPools": [
         "road_encounter"
-      ]
+      ],
+      "facilities": []
     },
     {
       "id": "node_library",
@@ -94,7 +100,8 @@
       ],
       "eventPools": [
         "sect_daily"
-      ]
+      ],
+      "facilities": []
     },
     {
       "id": "node_field",
@@ -112,6 +119,9 @@
       ],
       "eventPools": [
         "farm_daily"
+      ],
+      "facilities": [
+        "farming"
       ]
     },
     {
@@ -130,7 +140,8 @@
       ],
       "eventPools": [
         "wild_encounter"
-      ]
+      ],
+      "facilities": []
     },
     {
       "id": "node_cave",
@@ -150,7 +161,8 @@
       ],
       "eventPools": [
         "cave_discovery"
-      ]
+      ],
+      "facilities": []
     },
     {
       "id": "node_peak",
@@ -171,7 +183,8 @@
       ],
       "eventPools": [
         "sect_daily"
-      ]
+      ],
+      "facilities": []
     },
     {
       "id": "node_ruin",
@@ -187,7 +200,8 @@
       ],
       "eventPools": [
         "ruin_discovery"
-      ]
+      ],
+      "facilities": []
     }
   ]
 }

@@ -82,6 +82,21 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
           : null,
     };
   },
+  7: (payload) => {
+    const record = payload as Record<string, unknown>;
+    return {
+      ...record,
+      inventory: record.inventory ?? [],
+      equipment: record.equipment ?? { weapon: null },
+      arts: record.arts ?? {},
+      plots: record.plots ?? [
+        { cropId: null, readyDay: 0 },
+        { cropId: null, readyDay: 0 },
+        { cropId: null, readyDay: 0 },
+      ],
+      nextUid: record.nextUid ?? 1,
+    };
+  },
 };
 
 /** FNV-1a 32 位校验和，用于拦截存档被截断或手工改动 */

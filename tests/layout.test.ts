@@ -40,6 +40,7 @@ describe('地图布局', () => {
         'actions',
         'danger',
         'eventPools',
+        'facilities',
         'id',
         'links',
         'name',
