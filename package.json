@@ -13,9 +13,11 @@
     "test:watch": "vitest",
     "validate": "vite-node tools/validate.ts",
     "balance": "vite-node tools/balance.ts",
-    "dev:lan": "vite --host"
+    "dev:lan": "vite --host",
+    "art": "vite-node tools/art.ts"
   },
   "devDependencies": {
+    "sharp": "^0.35.6",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"

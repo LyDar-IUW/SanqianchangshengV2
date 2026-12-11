@@ -317,6 +317,8 @@ body {
   z-index: 6;
   min-width: 11rem;
   max-width: 15rem;
+  max-height: 55vh;
+  overflow-y: auto;
 }
 
 .menu-title {
@@ -559,4 +561,15 @@ body {
 .persistent {
   flex-direction: row;
   flex-wrap: wrap;
+}
+
+.node-art {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--gold-dark);
+  border-radius: 2px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--night);
 }

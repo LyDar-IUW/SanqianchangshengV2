@@ -34,6 +34,7 @@ import { isRevealed, type TravelFailure } from './core/travel';
 import { MapView } from './ui/map-view';
 import { layoutMap } from './ui/map-render/layout';
 import type { MapScene } from './ui/map-render/render';
+import { audio } from './ui/audio';
 import { browserStore } from './ui/storage';
 
 const TERRAIN_SEED = 20261211;
@@ -198,6 +199,7 @@ const narrowScreen = window.innerWidth < 720;
 let questsCollapsed = narrowScreen;
 let peopleCollapsed = narrowScreen;
 let codexCollapsed = true;
+let endingShown = false;
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('找不到 #app 容器');
@@ -435,6 +437,7 @@ function renderTopBar(): void {
     chip('灵石', fmt(attrs.lingshi)),
     chip('岁月', `第 ${state.day} 日`),
     speedChip(),
+    soundChip(),
   );
 
   if (breakthroughOdds(state, world).eligible) {
@@ -447,6 +450,19 @@ function renderTopBar(): void {
     });
     topBarEl.append(button);
   }
+}
+
+function soundChip(): HTMLElement {
+  const button = el('button', 'chip chip-button');
+  button.type = 'button';
+  button.title = '切换音效';
+  button.append(el('span', 'chip-label', '音效'), el('span', 'chip-value', audio.isMuted() ? '关' : '开'));
+  button.addEventListener('click', () => {
+    audio.unlock();
+    audio.setMuted(!audio.isMuted());
+    renderTopBar();
+  });
+  return button;
 }
 
 function speedChip(): HTMLElement {
@@ -623,7 +639,13 @@ function renderCodex(): void {
 function renderEnding(): void {
   if (!isDead(state)) {
     endingEl.hidden = true;
+    endingShown = false;
     return;
+  }
+
+  if (!endingShown) {
+    audio.play('death');
+    endingShown = true;
   }
 
   endingEl.hidden = false;
@@ -685,7 +707,16 @@ function renderNodeMenu(): void {
   }
 
   menuEl.hidden = false;
-  menuEl.replaceChildren(el('h2', 'menu-title', node.name));
+  menuEl.replaceChildren();
+
+  const art = document.createElement('img');
+  art.className = 'node-art';
+  art.src = `./art/nodes/${node.id}.webp`;
+  art.alt = '';
+  art.addEventListener('error', () => art.remove());
+  menuEl.append(art);
+
+  menuEl.append(el('h2', 'menu-title', node.name));
 
   if (node.id === state.location) {
     const actions = el('div', 'actions');
@@ -947,6 +978,7 @@ function attemptNow(): void {
 
   pushBubbles(resultView.deltas);
   pushNotices(resultView.notices);
+  audio.play(result.success ? 'breakthrough' : 'failure');
   commit(synced.state, null);
 }
 
@@ -974,6 +1006,7 @@ function deathNotices(before: GameState, after: GameState): string[] {
 function commit(next: GameState, nextPending: PendingEvent | null): void {
   state = withPending(next, nextPending);
   pending = nextPending;
+  if (nextPending) audio.play('event');
   persist();
   view.setScene(scene());
   renderHud();
@@ -1016,6 +1049,7 @@ function choose(choiceIndex: number): void {
 
   pushBubbles(resultView.deltas);
   pushNotices(resultView.notices);
+  audio.play(result.check ? (result.check.success ? 'success' : 'failure') : 'tap');
   commit(synced.state, result.pending);
 }
 
@@ -1072,6 +1106,7 @@ function runHarvest(index: number): void {
   }
 
   const synced = syncQuests(result.state, world.quests, { kind: 'none' }, world);
+  audio.play('harvest');
   pushBubble(`收获 ${result.items.length} 株`, 'gain');
   commit(synced.state, null);
 }
@@ -1154,12 +1189,15 @@ const view = new MapView(
   canvas,
   scene(),
   (nodeId) => {
+    audio.play('tap');
     selected = nodeId;
     view.setScene(scene());
     renderNodeMenu();
   },
   positionMenu,
 );
+
+window.addEventListener('pointerdown', () => audio.unlock());
 
 view.frame(revealed());
 renderHud();
