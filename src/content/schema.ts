@@ -40,6 +40,10 @@ export const EventsFileSchema = z.object({
   events: z.array(EventDefSchema).min(1),
 });
 
+export const ConflictsFileSchema = z.object({
+  conflicts: z.array(EventDefSchema).min(1),
+});
+
 export const RealmsFileSchema = z.object({
   bigRealms: z.array(z.string()).length(10),
   smallRealms: z.array(z.string()).length(4),

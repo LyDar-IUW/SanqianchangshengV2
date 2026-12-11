@@ -535,3 +535,14 @@ body {
   opacity: 0.5;
   cursor: default;
 }
+
+.choice-label {
+  display: block;
+}
+
+.choice-check {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--silver);
+  font-size: 0.75rem;
+}

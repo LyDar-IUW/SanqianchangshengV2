@@ -4,14 +4,29 @@ import { evaluate, type ExprContext } from './expr';
 import type { Rng } from './rng';
 import type { GameState } from './state';
 
+export const CheckSchema = z.object({
+  attr: z.enum(['xianli', 'fali', 'qili', 'xinjing']),
+  dc: z.number().int().min(1).max(100),
+});
+
+export type Check = z.infer<typeof CheckSchema>;
+
 export const EventChoiceSchema = z.object({
   label: z.string().min(1),
   cond: z.string().optional(),
+  /** 检定：掷百面骰加属性修正，与难度比较 */
+  check: CheckSchema.optional(),
+  /** 无论成败都要支付的代价 */
+  cost: z.array(EffectSchema).optional(),
+  /** 无检定时直接生效的效果 */
   effects: z.array(EffectSchema).optional(),
+  success: z.array(EffectSchema).optional(),
+  failure: z.array(EffectSchema).optional(),
 });
 
 export const EventDefSchema = z.object({
   id: z.string().min(1),
+  kind: z.enum(['event', 'conflict']).default('event'),
   title: z.string().min(1),
   pools: z.array(z.string()).min(1),
   weight: z.number().positive(),
@@ -44,6 +59,7 @@ export function stateContext(state: GameState): ExprContext {
       }
 
       if (path.startsWith('flag.')) return state.flags[path.slice(5)] ?? null;
+      if (path.startsWith('art.')) return state.arts[path.slice(4)]?.level ?? 1;
 
       return null;
     },
@@ -74,11 +90,37 @@ export function selectEvent(
   return candidates[index] ?? null;
 }
 
+/** 属性修正：该属性当前值占上限的比例，换算为 0–40 */
+export function checkModifier(state: GameState, attr: Check['attr']): number {
+  const attrs = state.attrs;
+  const ratio =
+    attr === 'xianli'
+      ? attrs.xianli / attrs.xianliMax
+      : attr === 'fali'
+        ? attrs.fali / attrs.faliMax
+        : attr === 'qili'
+          ? attrs.qili / attrs.qiliMax
+          : attrs.xinjing / 100;
+
+  return Math.round(Math.max(0, Math.min(1, ratio)) * 40);
+}
+
+/** 检定成功率：掷骰 1–100 均匀分布，修正后需达到难度 */
+export function checkChance(state: GameState, check: Check): number {
+  const need = Math.max(1, check.dc - checkModifier(state, check.attr));
+  return Math.max(0, Math.min(1, (101 - need) / 100));
+}
+
 export interface EventView {
   id: string;
+  kind: 'event' | 'conflict';
   title: string;
   text: string;
-  choices: { index: number; label: string }[];
+  choices: {
+    index: number;
+    label: string;
+    check: { attr: Check['attr']; dc: number; modifier: number; chance: number } | null;
+  }[];
 }
 
 export function presentEvent(
@@ -91,6 +133,7 @@ export function presentEvent(
 
   return {
     id: def.id,
+    kind: def.kind,
     title: def.title,
     text: def.text.replaceAll('{place}', placeName).replaceAll('{npc}', npcName ?? '故人'),
     choices: def.choices
@@ -98,15 +141,32 @@ export function presentEvent(
         index,
         label: choice.label,
         enabled: !choice.cond || evaluate(choice.cond, context),
+        check: choice.check
+          ? {
+              attr: choice.check.attr,
+              dc: choice.check.dc,
+              modifier: checkModifier(state, choice.check.attr),
+              chance: checkChance(state, choice.check),
+            }
+          : null,
       }))
       .filter((choice) => choice.enabled)
-      .map(({ index, label }) => ({ index, label })),
+      .map(({ index, label, check }) => ({ index, label, check })),
   };
+}
+
+export interface CheckOutcome {
+  attr: Check['attr'];
+  roll: number;
+  modifier: number;
+  dc: number;
+  success: boolean;
 }
 
 export interface EventResolution {
   state: GameState;
   deltas: EffectDelta[];
+  check: CheckOutcome | null;
 }
 
 export function resolveChoice(
@@ -121,13 +181,39 @@ export function resolveChoice(
     throw new Error(`事件 ${def.id} 的选项 ${choiceIndex} 当前不可选`);
   }
 
-  const outcome = applyEffects(state, choice.effects ?? [], rng);
+  let next = state;
+  const deltas: EffectDelta[] = [];
+
+  if (choice.cost && choice.cost.length > 0) {
+    const paid = applyEffects(next, choice.cost, rng);
+    next = paid.state;
+    deltas.push(...paid.deltas);
+  }
+
+  let check: CheckOutcome | null = null;
+
+  if (choice.check) {
+    const roll = rng.int('conflict', 1, 100);
+    const modifier = checkModifier(next, choice.check.attr);
+    const success = roll + modifier >= choice.check.dc;
+    check = { attr: choice.check.attr, roll, modifier, dc: choice.check.dc, success };
+
+    const branch = success ? (choice.success ?? []) : (choice.failure ?? []);
+    const outcome = applyEffects(next, branch, rng);
+    next = outcome.state;
+    deltas.push(...outcome.deltas);
+  } else if (choice.effects) {
+    const outcome = applyEffects(next, choice.effects, rng);
+    next = outcome.state;
+    deltas.push(...outcome.deltas);
+  }
 
   return {
     state: {
-      ...outcome.state,
-      eventLog: { ...outcome.state.eventLog, [def.id]: outcome.state.day },
+      ...next,
+      eventLog: { ...next.eventLog, [def.id]: next.day },
     },
-    deltas: outcome.deltas,
+    deltas,
+    check,
   };
 }

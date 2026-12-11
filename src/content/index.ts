@@ -9,6 +9,7 @@ import type { World } from '../core/world';
 import actionsFile from './actions.json';
 import affixesFile from './affixes.json';
 import artsFile from './arts.json';
+import conflictsFile from './conflicts.json';
 import cropsFile from './crops.json';
 import eventsFile from './events.json';
 import itemsFile from './items.json';
@@ -21,6 +22,7 @@ import {
   ActionsFileSchema,
   AffixesFileSchema,
   ArtsFileSchema,
+  ConflictsFileSchema,
   CropsFileSchema,
   EventsFileSchema,
   ItemsFileSchema,
@@ -56,6 +58,7 @@ export function loadWorld(): World {
   const map = MapFileSchema.parse(mapFile);
   const actions = ActionsFileSchema.parse(actionsFile);
   const events = EventsFileSchema.parse(eventsFile);
+  const conflicts = ConflictsFileSchema.parse(conflictsFile);
   const quests = QuestsFileSchema.parse(questsFile);
   const npcs = NpcsFileSchema.parse(npcsFile);
   const arts = ArtsFileSchema.parse(artsFile);
@@ -70,7 +73,7 @@ export function loadWorld(): World {
     startNode: map.startNode,
     map: buildMap(map.nodes),
     actions: indexById(actions.actions, '行动'),
-    events: events.events,
+    events: [...events.events, ...conflicts.conflicts],
     quests: quests.quests,
     npcs: npcs.npcs,
     arts: arts.arts,

@@ -22,16 +22,18 @@ function baseState() {
 const events: EventDef[] = [
   {
     id: 'a',
+    kind: 'event',
     title: '甲',
     pools: ['p1'],
     weight: 10,
     text: '发生在{place}的事',
     choices: [{ label: '应下', effects: [{ target: 'g.attrs.lingshi', op: 'add', value: 5 }] }],
   },
-  { id: 'b', title: '乙', pools: ['p1'], weight: 1, once: true, text: '乙', choices: [{ label: '好' }] },
-  { id: 'c', title: '丙', pools: ['p2'], weight: 5, cooldown: 30, text: '丙', choices: [{ label: '好' }] },
+  { id: 'b', kind: 'event', title: '乙', pools: ['p1'], weight: 1, once: true, text: '乙', choices: [{ label: '好' }] },
+  { id: 'c', kind: 'event', title: '丙', pools: ['p2'], weight: 5, cooldown: 30, text: '丙', choices: [{ label: '好' }] },
   {
     id: 'd',
+    kind: 'event',
     title: '丁',
     pools: ['p1'],
     weight: 5,

@@ -5,6 +5,7 @@ import { xiuweiNeed } from './core/balance';
 import { attemptBreakthrough, breakthroughOdds } from './core/breakthrough';
 import { backgroundDays, maxSpeedFor, offlineDays, type SpeedTier } from './core/clock';
 import type { EffectDelta } from './core/effects';
+import type { CheckOutcome } from './core/event';
 import {
   QUALITY_LABEL,
   equipItem,
@@ -86,6 +87,13 @@ const ITEM_REASON: Record<ItemFailure, string> = {
   'not-equippable': '此物不可装备',
 };
 
+const CHECK_ATTR_LABEL: Record<string, string> = {
+  xianli: '仙力',
+  fali: '法力',
+  qili: '气力',
+  xinjing: '心境',
+};
+
 const TRACKED_TARGETS = [
   'g.xiuwei',
   'g.day',
@@ -134,7 +142,12 @@ function loadGame(): GameState {
 let state = syncQuests(loadGame(), world.quests, { kind: 'none' }).state;
 let selected: string | null = state.location;
 let pending: PendingEvent | null = restorePending(state, world);
-let resultView: { title: string; deltas: EffectDelta[]; notices: string[] } | null = null;
+let resultView: {
+  title: string;
+  deltas: EffectDelta[];
+  notices: string[];
+  check: CheckOutcome | null;
+} | null = null;
 let breakthroughDialog = false;
 let statsPinned = false;
 let questsCollapsed = false;
@@ -639,6 +652,18 @@ function renderEvent(): void {
     eventResultEl.hidden = false;
 
     deltaListEl.replaceChildren();
+
+    const check = resultView.check;
+    if (check) {
+      deltaListEl.append(
+        el(
+          'li',
+          check.success ? 'delta gain' : 'delta loss',
+          `检定：掷骰 ${check.roll} + ${CHECK_ATTR_LABEL[check.attr] ?? ''}修正 ${check.modifier} = ${check.roll + check.modifier}，难度 ${check.dc} → ${check.success ? '成功' : '失败'}`,
+        ),
+      );
+    }
+
     for (const delta of resultView.deltas) {
       const label = TARGET_LABEL[delta.target];
       if (!label) continue;
@@ -654,12 +679,23 @@ function renderEvent(): void {
     eventEl.hidden = false;
     eventChoicesEl.hidden = false;
     eventResultEl.hidden = true;
-    eventTitleEl.textContent = pending.view.title;
+    eventTitleEl.textContent =
+      pending.view.kind === 'conflict' ? `冲突 · ${pending.view.title}` : pending.view.title;
     eventTextEl.textContent = pending.view.text;
     eventChoicesEl.replaceChildren();
 
     for (const choice of pending.view.choices) {
-      const button = el('button', 'choice', choice.label);
+      const button = el('button', 'choice');
+      button.append(el('span', 'choice-label', choice.label));
+      if (choice.check) {
+        button.append(
+          el(
+            'small',
+            'choice-check',
+            `${CHECK_ATTR_LABEL[choice.check.attr] ?? ''}检定 · 难度 ${choice.check.dc} · 成功率 ${(choice.check.chance * 100).toFixed(0)}%`,
+          ),
+        );
+      }
       button.addEventListener('click', () => choose(choice.index));
       eventChoicesEl.append(button);
     }
@@ -704,6 +740,7 @@ function attemptNow(): void {
       ...synced.completed.map((def) => `任务完成：${def.title}`),
       ...deathNotices(before, synced.state),
     ],
+    check: null,
   };
 
   pushBubbles(resultView.deltas);
@@ -770,6 +807,7 @@ function choose(choiceIndex: number): void {
       ...synced.completed.map((def) => `任务完成：${def.title}`),
       ...deathNotices(before, synced.state),
     ],
+    check: result.check,
   };
 
   pushBubbles(resultView.deltas);

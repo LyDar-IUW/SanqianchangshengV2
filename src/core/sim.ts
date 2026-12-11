@@ -1,7 +1,7 @@
 import { REALM_COUNT, cultivationPerDay, faliMax, xianliMax, xiuweiNeed } from './balance';
 import { accumulateDays } from './clock';
 import type { EffectDelta } from './effects';
-import { presentEvent, resolveChoice, selectEvent, type EventDef, type EventView } from './event';
+import { presentEvent, resolveChoice, selectEvent, type CheckOutcome, type EventDef, type EventView } from './event';
 import { collectModifiers } from './item';
 import { ageNpcs, meetNpcs } from './npc';
 import { Rng } from './rng';
@@ -267,6 +267,7 @@ export interface ResolveResult {
   state: GameState;
   pending: PendingEvent | null;
   deltas: EffectDelta[];
+  check: CheckOutcome | null;
 }
 
 /** 结算事件选项，并在必要时继续推进剩余天数（可能再次触发事件） */
@@ -295,6 +296,7 @@ export function resolvePending(
     state: withPending({ ...current, rng: rng.snapshot() }, nextPending),
     pending: nextPending,
     deltas: resolved.deltas,
+    check: resolved.check,
   };
 }
 
