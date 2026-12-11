@@ -1,15 +1,14 @@
 import './styles.css';
 import { loadWorld, realmName } from './content';
 import { xiuweiNeed } from './core/balance';
-import { offlineDays } from './core/clock';
+import { backgroundDays, maxSpeedFor, offlineDays, type SpeedTier } from './core/clock';
 import type { EffectDelta } from './core/effects';
 import { neighbors, type ExploreState } from './core/map';
 import { npcView, type NpcView } from './core/npc';
 import { questView, syncQuests } from './core/quest';
-import { Rng } from './core/rng';
 import { readSave, writeSave } from './core/save';
 import {
-  advance,
+  advanceBackground,
   performAction,
   resolvePending,
   restorePending,
@@ -99,12 +98,8 @@ function loadGame(): GameState {
   if (!loaded.ok || !world.map.nodes[loaded.state.location]) return newGame();
   if (loaded.state.pendingEvent) return loaded.state;
 
-  const days = Math.floor(offlineDays((Date.now() - loaded.state.savedAt) / 1000));
-  if (days < 1) return loaded.state;
-
-  const rng = new Rng(loaded.state.rng);
-  const settled = advance(loaded.state, world, days, [], 0, rng);
-  return { ...settled.state, rng: rng.snapshot() };
+  const seconds = (Date.now() - loaded.state.savedAt) / 1000;
+  return advanceBackground(loaded.state, world, offlineDays(seconds)).state;
 }
 
 let state = syncQuests(loadGame(), world.quests, { kind: 'none' }).state;
@@ -304,7 +299,29 @@ function renderTopBar(): void {
     chip('气力', `${fmt(attrs.qili)}/${fmt(attrs.qiliMax)}`),
     chip('灵石', fmt(attrs.lingshi)),
     chip('岁月', `第 ${state.day} 日`),
+    speedChip(),
   );
+}
+
+function speedChip(): HTMLElement {
+  const max = maxSpeedFor(state.realm);
+  const button = el('button', 'chip chip-button');
+  button.type = 'button';
+  button.title = max > 1 ? '切换倍速' : '突破至筑基后解锁更高倍速';
+  button.append(el('span', 'chip-label', '倍速'), el('span', 'chip-value', `${state.speed}×`));
+  button.addEventListener('click', cycleSpeed);
+  return button;
+}
+
+function cycleSpeed(): void {
+  const tiers: readonly SpeedTier[] = [1, 4, 16];
+  const allowed = tiers.filter((tier) => tier <= maxSpeedFor(state.realm));
+  const index = allowed.indexOf(state.speed);
+  const next = allowed[(index + 1) % allowed.length] ?? 1;
+
+  state = { ...state, speed: next };
+  persist();
+  renderTopBar();
 }
 
 function renderStats(): void {
@@ -393,6 +410,7 @@ function renderNodeMenu(): void {
       if (!action) continue;
 
       const button = el('button', 'action');
+      button.dataset.actionId = actionId;
       button.disabled = state.attrs.qili < action.qili;
       button.append(
         el('span', 'action-name', action.name),
@@ -417,6 +435,15 @@ function renderNodeMenu(): void {
   }
 
   positionMenu();
+}
+
+/** 背景推进后只更新行动按钮的可用状态，不重建菜单，避免打断正在进行的点击 */
+function refreshActionButtons(): void {
+  for (const button of menuEl.querySelectorAll<HTMLButtonElement>('.action')) {
+    const actionId = button.dataset.actionId;
+    const action = actionId ? world.actions[actionId] : undefined;
+    if (action) button.disabled = state.attrs.qili < action.qili;
+  }
 }
 
 function positionMenu(): void {
@@ -612,8 +639,74 @@ const view = new MapView(
 view.frame(revealed());
 renderHud();
 
+let lastTickAt = performance.now();
+let hiddenAt: number | null = null;
+
+function applyBackground(days: number): void {
+  const before = state;
+  const result = advanceBackground(state, world, days);
+  state = result.state;
+  pending = result.pending;
+
+  if (result.pending) {
+    persist();
+    view.setScene(scene());
+    renderHud();
+    return;
+  }
+
+  if (state.day === before.day) return;
+
+  const synced = syncQuests(state, world.quests, { kind: 'none' });
+  state = synced.state;
+  pushNotices([
+    ...synced.completed.map((def) => `任务完成：${def.title}`),
+    ...deathNotices(before, state),
+  ]);
+  persist();
+  renderTopBar();
+  refreshActionButtons();
+}
+
+function tick(): void {
+  const now = performance.now();
+  const elapsed = (now - lastTickAt) / 1000;
+  lastTickAt = now;
+
+  if (document.visibilityState !== 'visible') return;
+  if (pending || resultView) return;
+
+  applyBackground(backgroundDays(elapsed, state.speed));
+}
+
+window.setInterval(tick, 250);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    const now = performance.now();
+    const elapsed = (now - lastTickAt) / 1000;
+    lastTickAt = now;
+    if (!pending && !resultView) applyBackground(backgroundDays(elapsed, state.speed));
+    hiddenAt = Date.now();
+    persist();
+    return;
+  }
+
+  const since = hiddenAt;
+  hiddenAt = null;
+  lastTickAt = performance.now();
+  if (since === null || pending || resultView) return;
+  applyBackground(offlineDays((Date.now() - since) / 1000));
+});
+
 if (import.meta.env.DEV) {
   Object.assign(window, {
-    __sanqian: { view, world, getState: () => state, getPending: () => pending },
+    __sanqian: {
+      view,
+      world,
+      getState: () => state,
+      getPending: () => pending,
+      applyBackground,
+    },
   });
 }

@@ -32,3 +32,25 @@ export function offlineDays(realSeconds: number): number {
 export function yearsOf(days: number): number {
   return days / DAYS_PER_YEAR;
 }
+
+export interface Accumulated {
+  wholeDays: number;
+  carry: number;
+}
+
+/**
+ * 累积不足一日的余数，只把完整修仙日交给逐日模拟。
+ * 若把小数直接传给逐日循环，每次正的小数输入都会至少推进一日，高频调用会严重加速世界时间。
+ */
+export function accumulateDays(carry: number, days: number): Accumulated {
+  const total = carry + days;
+  const wholeDays = Math.floor(total);
+  return { wholeDays, carry: total - wholeDays };
+}
+
+/** 倍速档随境界解锁：筑基解锁 4×，金丹解锁 16× */
+export function maxSpeedFor(realmIndex: number): SpeedTier {
+  if (realmIndex >= 8) return 16;
+  if (realmIndex >= 4) return 4;
+  return 1;
+}

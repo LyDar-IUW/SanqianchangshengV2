@@ -89,6 +89,16 @@ body {
   color: var(--text);
 }
 
+.chip-button {
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.chip-button:hover {
+  border-color: var(--gold);
+}
+
 .bar {
   display: inline-block;
   width: 4.5rem;

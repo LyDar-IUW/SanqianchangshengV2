@@ -90,6 +90,8 @@ export const GameStateSchema = z.object({
   pendingEvent: PendingEventRecordSchema.nullable(),
   quests: z.record(z.string(), QuestProgressSchema),
   npcs: z.record(z.string(), NpcRecordSchema),
+  /** 背景时钟累积的不足一日的余数 */
+  timeCarry: z.number().min(0),
   rng: RngStateSchema,
 });
 
@@ -144,6 +146,7 @@ export function createInitialState(params: NewGameParams): GameState {
     pendingEvent: null,
     quests: {},
     npcs: {},
+    timeCarry: 0,
     rng: { seed, streams: {} },
   };
 }

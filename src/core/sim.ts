@@ -1,4 +1,5 @@
 import { REALM_COUNT, cultivationPerDay, faliMax, xianliMax, xiuweiNeed } from './balance';
+import { accumulateDays } from './clock';
 import type { EffectDelta } from './effects';
 import { presentEvent, resolveChoice, selectEvent, type EventDef, type EventView } from './event';
 import { ageNpcs, meetNpcs } from './npc';
@@ -147,6 +148,27 @@ export function advance(
 }
 
 export type ActionFailure = 'unknown-action' | 'not-available-here' | 'not-enough-qili';
+
+export interface BackgroundResult {
+  state: GameState;
+  pending: PendingEvent | null;
+}
+
+/**
+ * 背景时钟推进：先把不足一日的余数累积起来，只把完整修仙日交给逐日模拟。
+ * 在线与离线都走这里，区别只在传入的修仙日数由谁换算。
+ */
+export function advanceBackground(state: GameState, world: World, days: number): BackgroundResult {
+  const { wholeDays, carry } = accumulateDays(state.timeCarry, days);
+  const base: GameState = { ...state, timeCarry: carry };
+  if (wholeDays <= 0) return { state: base, pending: null };
+
+  const rng = new Rng(state.rng);
+  const node = world.map.nodes[base.location];
+  const result = advance(base, world, wholeDays, node ? [...node.eventPools] : [], 0, rng);
+
+  return { state: { ...result.state, rng: rng.snapshot() }, pending: result.pending };
+}
 
 export type PerformResult =
   | { ok: true; state: GameState; pending: PendingEvent | null }

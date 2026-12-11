@@ -56,6 +56,10 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
           : null,
     };
   },
+  4: (payload) => {
+    const record = payload as Record<string, unknown>;
+    return { ...record, timeCarry: record.timeCarry ?? 0 };
+  },
 };
 
 /** FNV-1a 32 位校验和，用于拦截存档被截断或手工改动 */
