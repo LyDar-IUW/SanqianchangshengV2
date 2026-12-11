@@ -143,7 +143,7 @@ function loadGame(): GameState {
   return advanceBackground(loaded.state, world, offlineDays(seconds), false).state;
 }
 
-let state = syncQuests(loadGame(), world.quests, { kind: 'none' }).state;
+let state = syncQuests(loadGame(), world.quests, { kind: 'none' }, world).state;
 let selected: string | null = state.location;
 let pending: PendingEvent | null = restorePending(state, world);
 let resultView: {
@@ -336,13 +336,31 @@ function pushBubble(text: string, kind: 'gain' | 'loss' | 'notice'): void {
   bubble.addEventListener('animationend', () => bubble.remove());
 }
 
+function itemName(target: string): string | null {
+  if (!target.startsWith('item.')) return null;
+  return world.items[target.slice(5)]?.name ?? null;
+}
+
+/** 把一条数值变化写成可读文本；大道印记与物品奖励有各自的写法 */
+function describeDelta(delta: EffectDelta): string {
+  if (delta.target.startsWith('mark.')) {
+    const name = world.marks.find((mark) => mark.id === delta.target.slice(5))?.name;
+    return name ? `领悟 ${name}` : '';
+  }
+
+  const label = TARGET_LABEL[delta.target] ?? itemName(delta.target);
+  if (!label) return '';
+
+  const diff = delta.after - delta.before;
+  if (diff === 0) return '';
+  return `${label} ${diff > 0 ? '+' : ''}${fmt(diff)}`;
+}
+
 function pushBubbles(deltas: readonly EffectDelta[]): void {
   for (const delta of deltas) {
-    const label = TARGET_LABEL[delta.target];
-    if (!label) continue;
-    const diff = delta.after - delta.before;
-    if (diff === 0) continue;
-    pushBubble(`${label} ${diff > 0 ? '+' : ''}${fmt(diff)}`, diff > 0 ? 'gain' : 'loss');
+    const text = describeDelta(delta);
+    if (!text) continue;
+    pushBubble(text, delta.after >= delta.before ? 'gain' : 'loss');
   }
 }
 
@@ -428,6 +446,14 @@ function renderStats(): void {
   statsEl.append(sectionTitle('百艺'));
   for (const art of world.arts) {
     statsEl.append(row(art.name, `Lv.${artLevel(state, art.id)}`));
+  }
+
+  if (state.marks.length > 0) {
+    statsEl.append(sectionTitle('大道印记'));
+    for (const markId of state.marks) {
+      const mark = world.marks.find((candidate) => candidate.id === markId);
+      if (mark) statsEl.append(row(mark.name, ''));
+    }
   }
 
   statsEl.append(sectionTitle('行囊'));
@@ -589,7 +615,7 @@ function renderEnding(): void {
 }
 
 function resetSession(next: GameState): void {
-  state = syncQuests(next, world.quests, { kind: 'none' }).state;
+  state = syncQuests(next, world.quests, { kind: 'none' }, world).state;
   selected = state.location;
   pending = null;
   resultView = null;
@@ -802,11 +828,9 @@ function renderEvent(): void {
     }
 
     for (const delta of resultView.deltas) {
-      const label = TARGET_LABEL[delta.target];
-      if (!label) continue;
-      const diff = delta.after - delta.before;
-      if (diff === 0) continue;
-      deltaListEl.append(el('li', diff > 0 ? 'delta gain' : 'delta loss', `${label} ${diff > 0 ? '+' : ''}${fmt(diff)}`));
+      const text = describeDelta(delta);
+      if (!text) continue;
+      deltaListEl.append(el('li', delta.after >= delta.before ? 'delta gain' : 'delta loss', text));
     }
     if (deltaListEl.childElementCount === 0) deltaListEl.append(el('li', 'delta', '无事发生'));
     return;
@@ -867,7 +891,7 @@ function renderEvent(): void {
 function attemptNow(): void {
   const before = state;
   const result = attemptBreakthrough(state, world);
-  const synced = syncQuests(result.state, world.quests, { kind: 'none' });
+  const synced = syncQuests(result.state, world.quests, { kind: 'none' }, world);
 
   breakthroughDialog = false;
   resultView = {
@@ -922,7 +946,7 @@ function runAction(actionId: string): void {
     return;
   }
 
-  const synced = syncQuests(result.state, world.quests, { kind: 'none' });
+  const synced = syncQuests(result.state, world.quests, { kind: 'none' }, world);
   pushBubbles([...diffState(before, synced.state), ...synced.rewards]);
   pushNotices([
     ...synced.completed.map((def) => `任务完成：${def.title}`),
@@ -937,7 +961,7 @@ function choose(choiceIndex: number): void {
   const before = state;
   const label = pending.view.choices.find((choice) => choice.index === choiceIndex)?.label ?? '';
   const result = resolvePending(state, world, pending, choiceIndex);
-  const synced = syncQuests(result.state, world.quests, { kind: 'event', eventId: pending.def.id });
+  const synced = syncQuests(result.state, world.quests, { kind: 'event', eventId: pending.def.id }, world);
 
   resultView = {
     title: `${pending.view.title} · ${label}`,
@@ -973,7 +997,7 @@ function runCraft(recipeId: string): void {
     return;
   }
 
-  const synced = syncQuests(result.state, world.quests, { kind: 'none' });
+  const synced = syncQuests(result.state, world.quests, { kind: 'none' }, world);
   pushBubbles(diffState(before, synced.state));
 
   if (result.success && result.item) {
@@ -1006,7 +1030,7 @@ function runHarvest(index: number): void {
     return;
   }
 
-  const synced = syncQuests(result.state, world.quests, { kind: 'none' });
+  const synced = syncQuests(result.state, world.quests, { kind: 'none' }, world);
   pushBubble(`收获 ${result.items.length} 株`, 'gain');
   commit(synced.state, null);
 }
@@ -1042,7 +1066,7 @@ function goToSelected(): void {
     return;
   }
 
-  const synced = syncQuests(result.state, world.quests, { kind: 'travel', node: selected });
+  const synced = syncQuests(result.state, world.quests, { kind: 'travel', node: selected }, world);
   pushBubbles([...diffState(before, synced.state), ...synced.rewards]);
   pushNotices([
     ...synced.completed.map((def) => `任务完成：${def.title}`),
@@ -1117,7 +1141,7 @@ function applyBackground(days: number, allowEvents: boolean): void {
 
   if (state.day === before.day) return;
 
-  const synced = syncQuests(state, world.quests, { kind: 'none' });
+  const synced = syncQuests(state, world.quests, { kind: 'none' }, world);
   state = synced.state;
   pushNotices([
     ...synced.completed.map((def) => `任务完成：${def.title}`),

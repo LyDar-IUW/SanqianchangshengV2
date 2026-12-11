@@ -111,6 +111,10 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     const record = payload as Record<string, unknown>;
     return { ...record, persistentAction: record.persistentAction ?? null };
   },
+  10: (payload) => {
+    const record = payload as Record<string, unknown>;
+    return { ...record, marks: record.marks ?? [] };
+  },
 };
 
 /** FNV-1a 32 位校验和，用于拦截存档被截断或手工改动 */

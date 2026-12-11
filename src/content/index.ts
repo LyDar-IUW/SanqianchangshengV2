@@ -14,6 +14,7 @@ import cropsFile from './crops.json';
 import eventsFile from './events.json';
 import itemsFile from './items.json';
 import mapFile from './map/lingshan.json';
+import marksFile from './marks.json';
 import npcsFile from './npcs.json';
 import questsFile from './quests.json';
 import realmsFile from './realms.json';
@@ -27,6 +28,7 @@ import {
   EventsFileSchema,
   ItemsFileSchema,
   MapFileSchema,
+  MarksFileSchema,
   NpcsFileSchema,
   QuestsFileSchema,
   RealmsFileSchema,
@@ -67,6 +69,7 @@ export function loadWorld(): World {
   const affixes = AffixesFileSchema.parse(affixesFile);
   const recipes = RecipesFileSchema.parse(recipesFile);
   const crops = CropsFileSchema.parse(cropsFile);
+  const marks = MarksFileSchema.parse(marksFile);
 
   return {
     realmId: map.id,
@@ -80,6 +83,7 @@ export function loadWorld(): World {
     arts: arts.arts,
     items: indexById(items.items, '物品'),
     affixes: affixes.affixes,
+    marks: marks.marks,
     recipes: recipes.recipes,
     crops: crops.crops,
     eventChancePerDay: EVENT_CHANCE_PER_DAY,

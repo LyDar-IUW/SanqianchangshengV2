@@ -1,0 +1,31 @@
+{
+  "marks": [
+    {
+      "id": "mark_space",
+      "name": "空间大道",
+      "description": "洞悉空间之理，修炼与恢复皆有所得。",
+      "modifiers": [
+        { "target": "cultivation", "value": 0.1 },
+        { "target": "recovery", "value": 0.2 }
+      ]
+    },
+    {
+      "id": "mark_nature",
+      "name": "自然大道",
+      "description": "与草木同息，百艺产出更丰。",
+      "modifiers": [{ "target": "yield", "value": 0.15 }]
+    },
+    {
+      "id": "mark_five",
+      "name": "五行大道",
+      "description": "五行流转，突破时更添把握。",
+      "modifiers": [{ "target": "breakthrough", "value": 0.05 }]
+    },
+    {
+      "id": "mark_cycle",
+      "name": "轮回大道",
+      "description": "洞见轮回，修炼进境更快。",
+      "modifiers": [{ "target": "cultivation", "value": 0.15 }]
+    }
+  ]
+}

@@ -1,9 +1,11 @@
 import { z } from 'zod';
-import { EffectSchema, applyEffects, type EffectDelta } from './effects';
+import { EffectSchema, applyEffects, type EffectContext, type EffectDelta } from './effects';
 import { stateContext } from './event';
 import { evaluate } from './expr';
+import { grantItems } from './item';
 import { Rng } from './rng';
 import type { GameState } from './state';
+import type { World } from './world';
 
 export const QuestTaskSchema = z.object({
   id: z.string().min(1),
@@ -62,6 +64,7 @@ export function syncQuests(
   state: GameState,
   defs: readonly QuestDef[],
   signal: QuestSignal,
+  world?: World,
 ): SyncResult {
   const quests = { ...state.quests };
 
@@ -89,9 +92,12 @@ export function syncQuests(
   const rng = new Rng(state.rng);
   let next: GameState = { ...state, quests };
   const rewards: EffectDelta[] = [];
+  const context: EffectContext = world
+    ? { grantItem: (current, defId, count, roll) => grantItems(current, world, defId, count, roll) }
+    : {};
 
   for (const def of completed) {
-    const outcome = applyEffects(next, def.rewards, rng);
+    const outcome = applyEffects(next, def.rewards, rng, context);
     next = outcome.state;
     rewards.push(...outcome.deltas);
   }

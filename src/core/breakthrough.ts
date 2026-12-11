@@ -53,7 +53,7 @@ export function breakthroughOdds(state: GameState, world: World): BreakthroughOd
     { label: '心魔', value: -state.attrs.xinmo / 250 },
   ];
 
-  const gear = collectModifiers(state, world.items, world.affixes);
+  const gear = collectModifiers(state, world);
   if (gear.breakthrough !== 0) modifiers.push({ label: '法宝', value: gear.breakthrough });
 
   const total = modifiers.reduce((sum, modifier) => sum + modifier.value, 0);

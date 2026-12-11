@@ -41,28 +41,28 @@ function drawStars(ctx: CanvasRenderingContext2D, seed: number, width: number, h
   for (let i = 0; i < STAR_COUNT; i++) {
     const x = hash01(i * 3 + 1, seed) * width;
     const y = hash01(i * 3 + 2, seed) * height;
-    const size = 0.6 + hash01(i * 3 + 3, seed) * 1.5;
-    const alpha = 0.2 + hash01(i * 7 + 5, seed) * 0.55;
+    const size = 0.7 + hash01(i * 3 + 3, seed) * 1.6;
+    const alpha = 0.35 + hash01(i * 7 + 5, seed) * 0.55;
     ctx.fillStyle = `rgba(216, 222, 238, ${alpha.toFixed(3)})`;
     ctx.beginPath();
     ctx.arc(x, y, size, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 20; i++) {
     const x = hash01(i * 11 + 101, seed) * width;
     const y = hash01(i * 11 + 202, seed) * height;
-    const glow = ctx.createRadialGradient(x, y, 0, x, y, 9);
-    glow.addColorStop(0, 'rgba(143, 166, 217, 0.55)');
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, 11);
+    glow.addColorStop(0, 'rgba(143, 166, 217, 0.7)');
     glow.addColorStop(1, 'rgba(143, 166, 217, 0)');
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(x, y, 9, 0, Math.PI * 2);
+    ctx.arc(x, y, 11, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = PALETTE.starWhite;
     ctx.beginPath();
-    ctx.arc(x, y, 1.6, 0, Math.PI * 2);
+    ctx.arc(x, y, 1.8, 0, Math.PI * 2);
     ctx.fill();
   }
 }
@@ -132,8 +132,8 @@ function drawMountains(ctx: CanvasRenderingContext2D, seed: number, width: numbe
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = `rgba(201, 162, 39, ${(0.55 - layer * 0.13).toFixed(3)})`;
-    ctx.lineWidth = Math.max(0.9, 1.5 - layer * 0.2);
+    ctx.strokeStyle = `rgba(201, 162, 39, ${(0.75 - layer * 0.15).toFixed(3)})`;
+    ctx.lineWidth = Math.max(1, 1.8 - layer * 0.2);
     ctx.beginPath();
     ridge.forEach((point, index) => {
       if (index === 0) ctx.moveTo(point.x, point.y);

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadWorld } from '../src/content';
+import { applyEffects } from '../src/core/effects';
+import { resolveChoice } from '../src/core/event';
 import {
   QUALITY_IDS,
   collectModifiers,
@@ -10,6 +12,7 @@ import {
   rollAffixes,
   useItem,
 } from '../src/core/item';
+import { syncQuests } from '../src/core/quest';
 import { Rng } from '../src/core/rng';
 import { createInitialState } from '../src/core/state';
 
@@ -105,19 +108,66 @@ describe('行囊', () => {
     expect(equipped.ok).toBe(true);
     if (!equipped.ok) return;
 
-    const modifiers = collectModifiers(equipped.state, world.items, world.affixes);
+    const modifiers = collectModifiers(equipped.state, world);
     expect(modifiers.cultivation).toBeCloseTo(0.05 + 0.06, 10);
     expect(modifiers.breakthrough).toBeCloseTo(0.02, 10);
   });
 
   it('未装备时没有修正', () => {
-    expect(collectModifiers(base(), world.items, world.affixes)).toEqual({
+    expect(collectModifiers(base(), world)).toEqual({
       cultivation: 0,
       breakthrough: 0,
+      recovery: 0,
+      yield: 0,
     });
   });
 
   it('品质枚举顺序固定', () => {
     expect(QUALITY_IDS).toEqual(['lower', 'middle', 'upper', 'supreme', 'immortal']);
+  });
+});
+
+describe('大道印记', () => {
+  it('印记修正计入汇总', () => {
+    const modifiers = collectModifiers({ ...base(), marks: ['mark_space'] }, world);
+    expect(modifiers.cultivation).toBeCloseTo(0.1, 10);
+    expect(modifiers.recovery).toBeCloseTo(0.2, 10);
+  });
+
+  it('效果目标可领悟印记且不重复', () => {
+    const first = applyEffects(base(), [{ target: 'mark.mark_five', op: 'set', value: 1 }], Rng.create(1));
+    expect(first.state.marks).toEqual(['mark_five']);
+
+    const second = applyEffects(first.state, [{ target: 'mark.mark_five', op: 'set', value: 1 }], Rng.create(1));
+    expect(second.state.marks).toEqual(['mark_five']);
+    expect(second.deltas).toHaveLength(0);
+  });
+});
+
+describe('物品奖励', () => {
+  it('事件选项可发放物品并登记图鉴', () => {
+    const def = world.events.find((event) => event.id === 'ev_farm_harvest');
+    if (!def) throw new Error('缺少事件 ev_farm_harvest');
+
+    const index = def.choices.findIndex((choice) => choice.label === '收割');
+    const result = resolveChoice(base(), def, index, Rng.create(1), world);
+
+    expect(result.state.inventory.some((item) => item.defId === 'item_qi_grass')).toBe(true);
+    expect(result.state.codex.items.item_qi_grass).toBeDefined();
+  });
+
+  it('任务奖励可发放物品', () => {
+    const def = world.quests.find((quest) => quest.id === 'q_farm');
+    if (!def) throw new Error('缺少任务 q_farm');
+
+    const result = syncQuests(
+      { ...base(), flags: {}, quests: { q_farm: { status: 'active', progress: {} } } },
+      [def],
+      { kind: 'event', eventId: 'ev_farm_harvest' },
+      world,
+    );
+
+    expect(result.completed.map((quest) => quest.id)).toEqual(['q_farm']);
+    expect(result.state.inventory.some((item) => item.defId === 'item_qi_grass')).toBe(true);
   });
 });

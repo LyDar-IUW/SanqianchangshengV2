@@ -4,34 +4,115 @@
       "id": "cf_beast_ambush",
       "kind": "conflict",
       "title": "妖兽伏击",
-      "pools": ["wild_encounter", "explore"],
+      "pools": [
+        "wild_encounter",
+        "explore"
+      ],
       "weight": 8,
       "cooldown": 90,
       "text": "{place}的草丛骤然分开，一头青背山魈直扑而来，退路已被截断。",
       "choices": [
         {
           "label": "正面强攻",
-          "check": { "attr": "xianli", "dc": 55 },
-          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }],
-          "success": [
-            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 8, "max": 16 } },
-            { "target": "flag.beast_slain", "op": "add", "value": 1 }
+          "check": {
+            "attr": "xianli",
+            "dc": 55
+          },
+          "cost": [
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 3
+            }
           ],
-          "failure": [{ "target": "g.attrs.xianli", "op": "sub", "value": { "min": 15, "max": 30 } }]
+          "success": [
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 8,
+                "max": 16
+              }
+            },
+            {
+              "target": "flag.beast_slain",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "mark.mark_five",
+              "op": "set",
+              "value": 1
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xianli",
+              "op": "sub",
+              "scale": "max",
+              "value": {
+                "min": 0.15,
+                "max": 0.3
+              }
+            }
+          ]
         },
         {
           "label": "借地形遁走",
-          "check": { "attr": "qili", "dc": 40 },
-          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
-          "success": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }],
-          "failure": [{ "target": "g.attrs.xianli", "op": "sub", "value": { "min": 8, "max": 16 } }]
+          "check": {
+            "attr": "qili",
+            "dc": 40
+          },
+          "cost": [
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 2
+            }
+          ],
+          "success": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xianli",
+              "op": "sub",
+              "scale": "max",
+              "value": {
+                "min": 0.08,
+                "max": 0.16
+              }
+            }
+          ]
         },
         {
           "label": "以丹引开",
           "cond": "art.alchemy >= 2",
-          "check": { "attr": "xinjing", "dc": 35 },
-          "success": [{ "target": "g.attrs.lingshi", "op": "add", "value": { "min": 4, "max": 8 } }],
-          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 3 }]
+          "check": {
+            "attr": "xinjing",
+            "dc": 35
+          },
+          "success": [
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 4,
+                "max": 8
+              }
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 3
+            }
+          ]
         }
       ]
     },
@@ -39,31 +120,97 @@
       "id": "cf_ruin_ward",
       "kind": "conflict",
       "title": "残阵禁制",
-      "pools": ["ruin_discovery", "explore"],
+      "pools": [
+        "ruin_discovery",
+        "explore"
+      ],
       "weight": 8,
       "cooldown": 120,
       "text": "{place}的地面上亮起一道残缺阵纹，灵气如刀锋般刮过，逼得你不得不后退半步。",
       "choices": [
         {
           "label": "以法力强破",
-          "check": { "attr": "fali", "dc": 60 },
-          "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 10, "max": 20 } }],
-          "success": [
-            { "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 50 } },
-            { "target": "flag.ward_broken", "op": "set", "value": 1 }
+          "check": {
+            "attr": "fali",
+            "dc": 60
+          },
+          "cost": [
+            {
+              "target": "g.attrs.fali",
+              "op": "sub",
+              "value": {
+                "min": 10,
+                "max": 20
+              }
+            }
           ],
-          "failure": [{ "target": "g.attrs.xianli", "op": "sub", "value": { "min": 20, "max": 40 } }]
+          "success": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 25,
+                "max": 50
+              }
+            },
+            {
+              "target": "flag.ward_broken",
+              "op": "set",
+              "value": 1
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xianli",
+              "op": "sub",
+              "scale": "max",
+              "value": {
+                "min": 0.2,
+                "max": 0.4
+              }
+            }
+          ]
         },
         {
           "label": "静心推演阵理",
-          "check": { "attr": "xinjing", "dc": 50 },
-          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 4 }],
-          "success": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } }],
-          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 6 }]
+          "check": {
+            "attr": "xinjing",
+            "dc": 50
+          },
+          "cost": [
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 4
+            }
+          ],
+          "success": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 15,
+                "max": 30
+              }
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 6
+            }
+          ]
         },
         {
           "label": "绕行而过",
-          "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }]
+          "effects": [
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 2
+            }
+          ]
         }
       ]
     },
@@ -71,34 +218,95 @@
       "id": "cf_road_robber",
       "kind": "conflict",
       "title": "同道劫掠",
-      "pools": ["road_encounter", "travel"],
+      "pools": [
+        "road_encounter",
+        "travel"
+      ],
       "weight": 7,
       "cooldown": 150,
       "text": "{place}上有人拦住去路，目光在你身上打量了一圈，手按在储物袋上。",
       "choices": [
         {
           "label": "出手震慑",
-          "check": { "attr": "xianli", "dc": 50 },
-          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }],
-          "success": [
-            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 6, "max": 14 } },
-            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          "check": {
+            "attr": "xianli",
+            "dc": 50
+          },
+          "cost": [
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 3
+            }
           ],
-          "failure": [{ "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 10, "max": 25 } }]
+          "success": [
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 6,
+                "max": 14
+              }
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.lingshi",
+              "op": "sub",
+              "value": {
+                "min": 10,
+                "max": 25
+              }
+            }
+          ]
         },
         {
           "label": "破财免灾",
           "effects": [
-            { "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 8, "max": 15 } },
-            { "target": "g.attrs.xinmo", "op": "add", "value": 2 }
+            {
+              "target": "g.attrs.lingshi",
+              "op": "sub",
+              "value": {
+                "min": 8,
+                "max": 15
+              }
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 2
+            }
           ]
         },
         {
           "label": "报出宗门名号",
           "cond": "g.location == \"node_gate\" || flag.sect_member == 1",
-          "check": { "attr": "xinjing", "dc": 30 },
-          "success": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }],
-          "failure": [{ "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 5, "max": 10 } }]
+          "check": {
+            "attr": "xinjing",
+            "dc": 30
+          },
+          "success": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.lingshi",
+              "op": "sub",
+              "value": {
+                "min": 5,
+                "max": 10
+              }
+            }
+          ]
         }
       ]
     }

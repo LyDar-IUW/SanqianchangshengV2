@@ -1,7 +1,9 @@
 import { z } from 'zod';
+import { registerItem } from './codex';
 import { EffectSchema, applyEffects, type Effect, type EffectDelta } from './effects';
 import type { Rng } from './rng';
 import type { GameState } from './state';
+import type { World } from './world';
 
 export const QUALITY_IDS = ['lower', 'middle', 'upper', 'supreme', 'immortal'] as const;
 export type QualityId = (typeof QUALITY_IDS)[number];
@@ -36,11 +38,20 @@ export const ItemKindSchema = z.enum(['material', 'pill', 'weapon']);
 export type ItemKind = z.infer<typeof ItemKindSchema>;
 
 export const ModifierSchema = z.object({
-  target: z.enum(['cultivation', 'breakthrough']),
+  target: z.enum(['cultivation', 'breakthrough', 'recovery', 'yield']),
   value: z.number(),
 });
 
 export type Modifier = z.infer<typeof ModifierSchema>;
+
+export const MarkDefSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  description: z.string().min(1),
+  modifiers: z.array(ModifierSchema),
+});
+
+export type MarkDef = z.infer<typeof MarkDefSchema>;
 
 export const ItemDefSchema = z.object({
   id: z.string().min(1),
@@ -84,6 +95,8 @@ export type ItemInstance = z.infer<typeof ItemInstanceSchema>;
 export interface Modifiers {
   cultivation: number;
   breakthrough: number;
+  recovery: number;
+  yield: number;
 }
 
 /** 按品质槽位抽取词条：同组互斥，前缀与后缀各自不超过槽位上限 */
@@ -150,28 +163,30 @@ export function createInstance(
   return { state: addItem(state, item), item };
 }
 
-/** 汇总装备与词条带来的修正；丹药用完即消失，不参与修正 */
-export function collectModifiers(
-  state: GameState,
-  items: Record<string, ItemDef>,
-  affixes: readonly AffixDef[],
-): Modifiers {
-  const total: Modifiers = { cultivation: 0, breakthrough: 0 };
+/** 汇总装备、词条与大道印记带来的修正；丹药用完即消失，不参与修正 */
+export function collectModifiers(state: GameState, world: World): Modifiers {
+  const total: Modifiers = { cultivation: 0, breakthrough: 0, recovery: 0, yield: 0 };
+
+  const add = (modifiers: readonly Modifier[]): void => {
+    for (const modifier of modifiers) total[modifier.target] += modifier.value;
+  };
+
+  for (const markId of state.marks) {
+    const mark = world.marks.find((candidate) => candidate.id === markId);
+    if (mark) add(mark.modifiers);
+  }
 
   const uid = state.equipment.weapon;
   const equipped = uid ? findItem(state, uid) : undefined;
   if (!equipped) return total;
 
-  const def = items[equipped.defId];
-  if (def) {
-    for (const modifier of def.equipModifiers) total[modifier.target] += modifier.value;
-  }
+  const def = world.items[equipped.defId];
+  if (def) add(def.equipModifiers);
 
   for (const picked of equipped.affixes) {
-    const affix = affixes.find((candidate) => candidate.id === picked.id);
+    const affix = world.affixes.find((candidate) => candidate.id === picked.id);
     const tier = affix?.tiers.find((candidate) => candidate.tier === picked.tier);
-    if (!tier) continue;
-    for (const modifier of tier.modifiers) total[modifier.target] += modifier.value;
+    if (tier) add(tier.modifiers);
   }
 
   return total;
@@ -182,6 +197,42 @@ export type ItemFailure = 'not-found' | 'not-usable' | 'not-equippable';
 export type ItemResult =
   | { ok: true; state: GameState; deltas: EffectDelta[] }
   | { ok: false; reason: ItemFailure };
+
+/** 按境界上限与加成抽取品质；百艺等级等加成越高越容易出高品 */
+export function rollQuality(realm: number, rng: Rng, bonus = 0): QualityId {
+  const capIndex = QUALITY_IDS.indexOf(qualityCap(realm));
+  const roll = rng.next('item') + bonus;
+
+  let index = 0;
+  if (roll > 0.95) index = 4;
+  else if (roll > 0.85) index = 3;
+  else if (roll > 0.65) index = 2;
+  else if (roll > 0.4) index = 1;
+
+  return QUALITY_IDS[Math.min(index, capIndex)] ?? 'lower';
+}
+
+/** 发放物品：按境界抽取品质与词条，并登记图鉴 */
+export function grantItems(
+  state: GameState,
+  world: World,
+  defId: string,
+  count: number,
+  rng: Rng,
+): GameState {
+  const def = world.items[defId];
+  if (!def) return state;
+
+  let next = state;
+  for (let i = 0; i < count; i++) {
+    const quality = rollQuality(state.realm, rng);
+    const affixes = rollAffixes(def.kind, quality, world.affixes, rng);
+    const created = createInstance(next, defId, quality, affixes);
+    next = registerItem(created.state, created.item);
+  }
+
+  return next;
+}
 
 export function useItem(
   state: GameState,

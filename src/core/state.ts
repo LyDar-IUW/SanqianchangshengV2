@@ -1,9 +1,7 @@
 import { z } from 'zod';
 import {
-  INITIAL_FALI,
   INITIAL_LINGSHI,
   INITIAL_QILI,
-  INITIAL_XIANLI,
   INITIAL_XINJING,
   QILI_MAX,
   REALM_COUNT,
@@ -133,6 +131,8 @@ export const GameStateSchema = z.object({
   life: z.number().int().min(1),
   pastLives: z.array(PastLifeSchema),
   codex: CodexSchema,
+  /** 已领悟的大道印记；跨轮回保留 */
+  marks: z.array(z.string()),
   /** 背景时钟累积的不足一日的余数 */
   timeCarry: z.number().min(0),
   rng: RngStateSchema,
@@ -172,9 +172,9 @@ export function createInitialState(params: NewGameParams): GameState {
     realm,
     xiuwei: 0,
     attrs: {
-      xianli: INITIAL_XIANLI,
+      xianli: xianliMax(realm),
       xianliMax: xianliMax(realm),
-      fali: INITIAL_FALI,
+      fali: faliMax(realm),
       faliMax: faliMax(realm),
       qili: INITIAL_QILI,
       qiliMax: QILI_MAX,
@@ -203,6 +203,7 @@ export function createInitialState(params: NewGameParams): GameState {
     life: 1,
     pastLives: [],
     codex: { items: {}, nodes: [], events: [] },
+    marks: [],
     timeCarry: 0,
     rng: { seed, streams: {} },
   };

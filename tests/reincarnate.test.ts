@@ -107,6 +107,13 @@ describe('死亡与转世', () => {
     });
   });
 
+  it('转世保留大道印记', () => {
+    const state = { ...base(), marks: ['mark_cycle'] };
+    const result = reincarnate(state, world, '仙力枯竭', 1000);
+    if (!result.ok) throw new Error('应可转世');
+    expect(result.state.marks).toEqual(['mark_cycle']);
+  });
+
   it('本源耗尽时无法转世', () => {
     const state = { ...base(), origin: 0 };
     expect(reincarnate(state, world, '仙力枯竭', 1000)).toEqual({ ok: false, reason: 'no-origin' });

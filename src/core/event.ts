@@ -1,9 +1,16 @@
 import { z } from 'zod';
 import { registerEvent } from './codex';
-import { EffectSchema, applyEffects, type EffectDelta } from './effects';
+import {
+  EffectSchema,
+  applyEffects,
+  type EffectContext,
+  type EffectDelta,
+} from './effects';
 import { evaluate, type ExprContext } from './expr';
+import { grantItems } from './item';
 import type { Rng } from './rng';
 import type { GameState } from './state';
+import type { World } from './world';
 
 export const CheckSchema = z.object({
   attr: z.enum(['xianli', 'fali', 'qili', 'xinjing']),
@@ -175,6 +182,7 @@ export function resolveChoice(
   def: EventDef,
   choiceIndex: number,
   rng: Rng,
+  world?: World,
 ): EventResolution {
   const choice = def.choices[choiceIndex];
   if (!choice) throw new Error(`事件 ${def.id} 不存在选项 ${choiceIndex}`);
@@ -182,11 +190,15 @@ export function resolveChoice(
     throw new Error(`事件 ${def.id} 的选项 ${choiceIndex} 当前不可选`);
   }
 
+  const context: EffectContext = world
+    ? { grantItem: (current, defId, count, roll) => grantItems(current, world, defId, count, roll) }
+    : {};
+
   let next = state;
   const deltas: EffectDelta[] = [];
 
   if (choice.cost && choice.cost.length > 0) {
-    const paid = applyEffects(next, choice.cost, rng);
+    const paid = applyEffects(next, choice.cost, rng, context);
     next = paid.state;
     deltas.push(...paid.deltas);
   }
@@ -200,11 +212,11 @@ export function resolveChoice(
     check = { attr: choice.check.attr, roll, modifier, dc: choice.check.dc, success };
 
     const branch = success ? (choice.success ?? []) : (choice.failure ?? []);
-    const outcome = applyEffects(next, branch, rng);
+    const outcome = applyEffects(next, branch, rng, context);
     next = outcome.state;
     deltas.push(...outcome.deltas);
   } else if (choice.effects) {
-    const outcome = applyEffects(next, choice.effects, rng);
+    const outcome = applyEffects(next, choice.effects, rng, context);
     next = outcome.state;
     deltas.push(...outcome.deltas);
   }

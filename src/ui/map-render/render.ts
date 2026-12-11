@@ -7,6 +7,128 @@ const LABEL_FONT = '14px "Noto Serif SC", "Songti SC", SimSun, serif';
 
 export const NODE_RADIUS = 9;
 
+type Glyph = 'gate' | 'market' | 'village' | 'road' | 'library' | 'field' | 'wild' | 'cave' | 'peak' | 'ruin';
+
+/** 按标签决定地点的图形与点缀色，使不同性质的地点一眼可辨 */
+const TAG_STYLE: { tag: string; glyph: Glyph; color: string }[] = [
+  { tag: 'ruin', glyph: 'ruin', color: PALETTE.ruin },
+  { tag: 'cave', glyph: 'cave', color: PALETTE.spring },
+  { tag: 'peak', glyph: 'peak', color: PALETTE.goldLight },
+  { tag: 'farm', glyph: 'field', color: PALETTE.jade },
+  { tag: 'market', glyph: 'market', color: PALETTE.goldLight },
+  { tag: 'village', glyph: 'village', color: PALETTE.silver },
+  { tag: 'wild', glyph: 'wild', color: PALETTE.jade },
+  { tag: 'sect', glyph: 'gate', color: PALETTE.gold },
+  { tag: 'road', glyph: 'road', color: PALETTE.silver },
+];
+
+function styleOf(node: NodeDef): { glyph: Glyph; color: string } {
+  for (const style of TAG_STYLE) {
+    if (node.tags.includes(style.tag)) return { glyph: style.glyph, color: style.color };
+  }
+  return { glyph: 'road', color: PALETTE.silver };
+}
+
+function drawGlyph(ctx: CanvasRenderingContext2D, glyph: Glyph, x: number, y: number, color: string): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 1.4;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+
+  switch (glyph) {
+    case 'gate':
+      ctx.moveTo(-6, 6);
+      ctx.lineTo(-6, -3);
+      ctx.moveTo(6, 6);
+      ctx.lineTo(6, -3);
+      ctx.moveTo(-8, -3);
+      ctx.lineTo(8, -3);
+      ctx.moveTo(-7, -6);
+      ctx.lineTo(7, -6);
+      break;
+    case 'market':
+      ctx.moveTo(-8, -1);
+      ctx.lineTo(-6, -6);
+      ctx.lineTo(6, -6);
+      ctx.lineTo(8, -1);
+      ctx.closePath();
+      ctx.moveTo(-6, -1);
+      ctx.lineTo(-6, 6);
+      ctx.moveTo(6, -1);
+      ctx.lineTo(6, 6);
+      break;
+    case 'village':
+      ctx.moveTo(-7, 0);
+      ctx.lineTo(0, -7);
+      ctx.lineTo(7, 0);
+      ctx.moveTo(-5, 0);
+      ctx.lineTo(-5, 6);
+      ctx.lineTo(5, 6);
+      ctx.lineTo(5, 0);
+      break;
+    case 'road':
+      ctx.moveTo(-8, 5);
+      ctx.bezierCurveTo(-3, 5, -3, -5, 0, -5);
+      ctx.bezierCurveTo(3, -5, 3, 5, 8, 5);
+      break;
+    case 'library':
+      ctx.moveTo(-7, -6);
+      ctx.lineTo(7, -6);
+      ctx.moveTo(-8, -1);
+      ctx.lineTo(8, -1);
+      ctx.moveTo(-8, 6);
+      ctx.lineTo(8, 6);
+      ctx.moveTo(-5, -6);
+      ctx.lineTo(-5, 6);
+      ctx.moveTo(5, -6);
+      ctx.lineTo(5, 6);
+      break;
+    case 'field':
+      ctx.moveTo(-8, -4);
+      ctx.lineTo(8, -4);
+      ctx.moveTo(-8, 1);
+      ctx.lineTo(8, 1);
+      ctx.moveTo(-8, 6);
+      ctx.lineTo(8, 6);
+      break;
+    case 'wild':
+      ctx.moveTo(-8, 6);
+      ctx.lineTo(-2, -6);
+      ctx.lineTo(2, 1);
+      ctx.lineTo(5, -3);
+      ctx.lineTo(8, 6);
+      ctx.closePath();
+      break;
+    case 'cave':
+      ctx.moveTo(-7, 6);
+      ctx.lineTo(-7, -1);
+      ctx.arc(0, -1, 7, Math.PI, 0);
+      ctx.lineTo(7, 6);
+      break;
+    case 'peak':
+      ctx.moveTo(-7, 6);
+      ctx.lineTo(0, -8);
+      ctx.lineTo(7, 6);
+      ctx.closePath();
+      break;
+    case 'ruin':
+      ctx.moveTo(-3, 6);
+      ctx.lineTo(-3, -3);
+      ctx.lineTo(-1, -6);
+      ctx.lineTo(3, -4);
+      ctx.lineTo(3, 6);
+      ctx.moveTo(-6, 6);
+      ctx.lineTo(6, 6);
+      break;
+  }
+
+  ctx.stroke();
+  ctx.restore();
+}
+
 export interface Camera {
   x: number;
   y: number;
@@ -75,14 +197,14 @@ function drawSelection(ctx: CanvasRenderingContext2D, at: Point): void {
   }
 }
 
-function drawKnownNode(ctx: CanvasRenderingContext2D, at: Point): void {
+function drawKnownNode(ctx: CanvasRenderingContext2D, at: Point, color: string): void {
   ctx.fillStyle = 'rgba(14, 20, 32, 0.85)';
   ctx.beginPath();
   ctx.arc(at.x, at.y, NODE_RADIUS, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.setLineDash([3, 3]);
-  ctx.strokeStyle = PALETTE.silver;
+  ctx.strokeStyle = color;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.arc(at.x, at.y, NODE_RADIUS, 0, Math.PI * 2);
@@ -90,9 +212,9 @@ function drawKnownNode(ctx: CanvasRenderingContext2D, at: Point): void {
   ctx.setLineDash([]);
 }
 
-function drawExploredNode(ctx: CanvasRenderingContext2D, at: Point, deep: boolean): void {
+function drawExploredNode(ctx: CanvasRenderingContext2D, at: Point, deep: boolean, color: string): void {
   const glow = ctx.createRadialGradient(at.x, at.y, 0, at.x, at.y, NODE_RADIUS * 2.4);
-  glow.addColorStop(0, 'rgba(232, 199, 102, 0.5)');
+  glow.addColorStop(0, 'rgba(232, 199, 102, 0.45)');
   glow.addColorStop(1, 'rgba(232, 199, 102, 0)');
   ctx.fillStyle = glow;
   ctx.beginPath();
@@ -104,13 +226,13 @@ function drawExploredNode(ctx: CanvasRenderingContext2D, at: Point, deep: boolea
   ctx.arc(at.x, at.y, NODE_RADIUS, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.strokeStyle = PALETTE.gold;
+  ctx.strokeStyle = color;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(at.x, at.y, NODE_RADIUS, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.fillStyle = PALETTE.goldLight;
+  ctx.fillStyle = color;
   ctx.beginPath();
   ctx.arc(at.x, at.y, NODE_RADIUS * 0.34, 0, Math.PI * 2);
   ctx.fill();
@@ -166,10 +288,13 @@ function drawNode(
 ): void {
   if (isSelected) drawSelection(ctx, at);
 
-  if (progress.explore === 'known') drawKnownNode(ctx, at);
-  else drawExploredNode(ctx, at, progress.explore === 'deep');
+  const style = styleOf(node);
+  if (progress.explore === 'known') drawKnownNode(ctx, at, style.color);
+  else drawExploredNode(ctx, at, progress.explore === 'deep', style.color);
 
   if (isHere) drawHereMarker(ctx, at);
+
+  drawGlyph(ctx, style.glyph, at.x, at.y - NODE_RADIUS - 16, style.color);
 
   ctx.font = LABEL_FONT;
   ctx.textAlign = 'center';
@@ -193,7 +318,7 @@ function drawVignette(ctx: CanvasRenderingContext2D, viewWidth: number, viewHeig
     edge,
   );
   vignette.addColorStop(0, 'rgba(4, 6, 14, 0)');
-  vignette.addColorStop(1, 'rgba(4, 6, 14, 0.6)');
+  vignette.addColorStop(1, 'rgba(4, 6, 14, 0.35)');
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, viewWidth, viewHeight);
 }

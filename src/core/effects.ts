@@ -6,6 +6,8 @@ export const EffectSchema = z.object({
   target: z.string().min(1),
   op: z.enum(['add', 'sub', 'set', 'mul']),
   value: z.union([z.number(), z.object({ min: z.number(), max: z.number() })]),
+  /** 取值按目标属性上限的比例解释，用于伤害类效果随境界缩放 */
+  scale: z.enum(['max']).optional(),
   chance: z.number().min(0).max(1).optional(),
   order: z.number().int().optional(),
   onFail: z.enum(['skip', 'abort']).optional(),
@@ -17,6 +19,11 @@ export interface EffectDelta {
   target: string;
   before: number;
   after: number;
+}
+
+export interface EffectContext {
+  /** 发放物品的回调；未提供时 item.* 目标会被跳过 */
+  grantItem?: (state: GameState, defId: string, count: number, rng: Rng) => GameState;
 }
 
 export interface EffectOutcome {
@@ -39,23 +46,23 @@ function resolveAmount(value: Effect['value'], rng: Rng): number {
   return rng.int('event', value.min, value.max);
 }
 
-function applyOne(state: GameState, effect: Effect, amount: number): EffectDelta | null {
+function applyOne(state: GameState, effect: Effect, raw: number, rng: Rng): EffectDelta | null {
   if (effect.target === 'g.day') {
     const before = state.day;
-    state.day = Math.max(0, before + amount);
+    state.day = Math.max(0, before + raw);
     return { target: effect.target, before, after: state.day };
   }
 
   if (effect.target === 'g.xiuwei') {
     const before = state.xiuwei;
-    state.xiuwei = Math.max(0, before + amount);
+    state.xiuwei = Math.max(0, before + raw);
     return { target: effect.target, before, after: state.xiuwei };
   }
 
   if (effect.target.startsWith('flag.')) {
     const name = effect.target.slice(5);
     const before = state.flags[name] ?? 0;
-    const after = effect.op === 'set' ? amount : before + amount;
+    const after = effect.op === 'set' ? raw : before + raw;
     state.flags[name] = after;
     return { target: effect.target, before, after };
   }
@@ -64,6 +71,7 @@ function applyOne(state: GameState, effect: Effect, amount: number): EffectDelta
   if (!bound) return null;
 
   const before = state.attrs[bound.key];
+  const amount = effect.scale === 'max' ? resolveAmount(effect.value, rng) * bound.max(state) : raw;
   let next: number;
   switch (effect.op) {
     case 'add':
@@ -88,7 +96,12 @@ function applyOne(state: GameState, effect: Effect, amount: number): EffectDelta
  * 按结构化效果修改状态。返回新状态与实际发生的数值变化，不修改传入的状态。
  * 目标不存在时按 onFail 处理：skip 跳过该条，abort 中止后续效果。
  */
-export function applyEffects(state: GameState, effects: readonly Effect[], rng: Rng): EffectOutcome {
+export function applyEffects(
+  state: GameState,
+  effects: readonly Effect[],
+  rng: Rng,
+  context: EffectContext = {},
+): EffectOutcome {
   const next: GameState = {
     ...state,
     attrs: { ...state.attrs },
@@ -103,7 +116,32 @@ export function applyEffects(state: GameState, effects: readonly Effect[], rng: 
   for (const effect of ordered) {
     if (effect.chance !== undefined && !rng.chance('event', effect.chance)) continue;
 
-    const delta = applyOne(next, effect, resolveAmount(effect.value, rng));
+    const amount = resolveAmount(effect.value, rng);
+
+    if (effect.target.startsWith('mark.')) {
+      const id = effect.target.slice(5);
+      if (next.marks.includes(id)) continue;
+      next.marks = [...next.marks, id];
+      deltas.push({ target: effect.target, before: 0, after: 1 });
+      continue;
+    }
+
+    if (effect.target.startsWith('item.')) {
+      const defId = effect.target.slice(5);
+      const count = Math.max(1, Math.round(amount));
+      if (!context.grantItem) {
+        skipped.push(effect.target);
+        continue;
+      }
+      const granted = context.grantItem(next, defId, count, rng);
+      next.inventory = granted.inventory;
+      next.nextUid = granted.nextUid;
+      next.codex = granted.codex;
+      deltas.push({ target: effect.target, before: 0, after: count });
+      continue;
+    }
+
+    const delta = applyOne(next, effect, amount, rng);
     if (delta) {
       deltas.push(delta);
       continue;

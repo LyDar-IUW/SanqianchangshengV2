@@ -23,13 +23,28 @@ function isValidTarget(target: string): boolean {
   return (
     ATTR_TARGETS.includes(target) ||
     SCALAR_TARGETS.includes(target) ||
-    /^flag\.[A-Za-z_][A-Za-z0-9_]*$/.test(target)
+    /^flag\.[A-Za-z_][A-Za-z0-9_]*$/.test(target) ||
+    /^mark\.[A-Za-z_][A-Za-z0-9_]*$/.test(target) ||
+    /^item\.[A-Za-z_][A-Za-z0-9_]*$/.test(target)
   );
 }
 
 function checkEffects(effects: readonly Effect[] | undefined, where: string): void {
   for (const effect of effects ?? []) {
     check(isValidTarget(effect.target), `${where} 的效果目标非法：${effect.target}`);
+
+    if (effect.target.startsWith('mark.')) {
+      const id = effect.target.slice(5);
+      check(
+        world.marks.some((mark) => mark.id === id),
+        `${where} 引用了不存在的大道印记 ${id}`,
+      );
+    }
+
+    if (effect.target.startsWith('item.')) {
+      const id = effect.target.slice(5);
+      check(Boolean(world.items[id]), `${where} 引用了不存在的物品 ${id}`);
+    }
   }
 }
 

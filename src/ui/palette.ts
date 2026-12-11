@@ -11,4 +11,8 @@ export const PALETTE = {
   silver: '#8FA6D9',
   silverDim: '#4A5A80',
   starWhite: '#D8DEEE',
+  /** 地域点缀色：用于区分不同性质的地点 */
+  jade: '#7FA89A',
+  spring: '#6FA8C8',
+  ruin: '#9A86C4',
 } as const;

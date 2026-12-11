@@ -67,21 +67,21 @@ function breakthroughIfReady(state: GameState): GameState {
   };
 }
 
-function stepDay(state: GameState, cultivation: number): GameState {
+function stepDay(state: GameState, cultivation: number, recovery = 1): GameState {
   const next: GameState = { ...state, attrs: { ...state.attrs } };
 
   next.day += 1;
   next.attrs.qili = Math.min(
     next.attrs.qiliMax,
-    next.attrs.qili + next.attrs.qiliMax / QILI_RECOVERY_DAYS,
+    next.attrs.qili + (next.attrs.qiliMax / QILI_RECOVERY_DAYS) * recovery,
   );
   next.attrs.fali = Math.min(
     next.attrs.faliMax,
-    next.attrs.fali + next.attrs.faliMax / FALI_RECOVERY_DAYS,
+    next.attrs.fali + (next.attrs.faliMax / FALI_RECOVERY_DAYS) * recovery,
   );
   next.attrs.xianli = Math.min(
     next.attrs.xianliMax,
-    next.attrs.xianli + next.attrs.xianliMax / XIANLI_RECOVERY_DAYS,
+    next.attrs.xianli + (next.attrs.xianliMax / XIANLI_RECOVERY_DAYS) * recovery,
   );
   if (cultivation > 0) next.xiuwei += cultivation * cultivationPerDay(next.realm);
 
@@ -159,13 +159,14 @@ export function advance(
 
   let current = state;
   const gapFrom = lastEventDay(state);
+  const recovery = 1 + collectModifiers(state, world).recovery;
 
   for (let i = 0; i < days; i++) {
     if (current.attrs.xianli <= 0) {
       return { state: withPending(meetNpcs(current, world.npcs), null), pending: null };
     }
 
-    current = ageNpcs(stepDay(current, cultivation), world.npcs);
+    current = ageNpcs(stepDay(current, cultivation, recovery), world.npcs);
 
     if (current.day - gapFrom < minGap) continue;
 
@@ -236,7 +237,7 @@ export function advanceBackground(
   const persistent = state.persistentAction ? world.actions[state.persistentAction] : undefined;
   const available = persistent && node?.actions.includes(persistent.id) ? persistent : undefined;
 
-  const modifiers = collectModifiers(base, world.items, world.affixes);
+  const modifiers = collectModifiers(base, world);
   const cultivation = available ? available.cultivation * (1 + modifiers.cultivation) : 0;
   const pools = allowEvents
     ? [...(node?.eventPools ?? []), ...(available?.eventPools ?? [])]
@@ -263,7 +264,7 @@ export function performAction(state: GameState, world: World, actionId: string):
   if (state.attrs.qili < action.qili) return { ok: false, reason: 'not-enough-qili' };
 
   const rng = new Rng(state.rng);
-  const modifiers = collectModifiers(state, world.items, world.affixes);
+  const modifiers = collectModifiers(state, world);
   const start: GameState = {
     ...state,
     attrs: { ...state.attrs, qili: state.attrs.qili - action.qili },
@@ -299,7 +300,7 @@ export function resolvePending(
   choiceIndex: number,
 ): ResolveResult {
   const rng = new Rng(state.rng);
-  const resolved = resolveChoice(state, pending.def, choiceIndex, rng);
+  const resolved = resolveChoice(state, pending.def, choiceIndex, rng, world);
 
   let current = resolved.state;
   let nextPending: PendingEvent | null = null;

@@ -3,8 +3,6 @@ export const REALM_COUNT = 40;
 
 export const QILI_MAX = 50;
 export const INITIAL_QILI = 8;
-export const INITIAL_XIANLI = 10;
-export const INITIAL_FALI = 10;
 export const INITIAL_LINGSHI = 20;
 export const INITIAL_XINJING = 1;
 

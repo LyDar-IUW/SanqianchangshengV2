@@ -1,14 +1,14 @@
 import { z } from 'zod';
 import { registerItem } from './codex';
-import { advance } from './sim';
 import {
   QUALITY_IDS,
+  collectModifiers,
   createInstance,
-  qualityCap,
   rollAffixes,
+  rollQuality,
   type ItemInstance,
-  type QualityId,
 } from './item';
+import { advance } from './sim';
 import { Rng } from './rng';
 import type { GameState } from './state';
 import type { World } from './world';
@@ -66,17 +66,8 @@ export function gainArtExp(state: GameState, artId: string, exp: number, maxLeve
 }
 
 /** 百艺等级越高，越容易炼出高品；品质上限受境界约束 */
-function rollQuality(level: number, realm: number, rng: Rng): QualityId {
-  const capIndex = QUALITY_IDS.indexOf(qualityCap(realm));
-  const roll = rng.next('item') + (level - 1) * 0.03;
-
-  let index = 0;
-  if (roll > 0.95) index = 4;
-  else if (roll > 0.85) index = 3;
-  else if (roll > 0.65) index = 2;
-  else if (roll > 0.4) index = 1;
-
-  return QUALITY_IDS[Math.min(index, capIndex)] ?? 'lower';
+function qualityBonus(level: number): number {
+  return (level - 1) * 0.03;
 }
 
 function consumeInputs(state: GameState, inputs: readonly { itemId: string; count: number }[]): GameState {
@@ -123,6 +114,7 @@ export function craft(state: GameState, world: World, recipeId: string): CraftRe
   const rng = new Rng(state.rng);
   const art = world.arts.find((candidate) => candidate.id === recipe.artId);
   const level = artLevel(state, recipe.artId);
+  const modifiers = collectModifiers(state, world);
 
   let next = consumeInputs(
     { ...state, attrs: { ...state.attrs, qili: state.attrs.qili - recipe.qili } },
@@ -130,12 +122,15 @@ export function craft(state: GameState, world: World, recipeId: string): CraftRe
   );
   next = advance(next, world, recipe.days, [], 0, rng, { eventChance: 0 }).state;
 
-  const success = rng.chance('craft', Math.min(0.95, recipe.baseSuccess + (level - 1) * 0.04));
+  const success = rng.chance(
+    'craft',
+    Math.min(0.95, recipe.baseSuccess + (level - 1) * 0.04 + modifiers.yield),
+  );
 
   let item: ItemInstance | null = null;
   if (success) {
     const def = world.items[recipe.output];
-    const quality = rollQuality(level, next.realm, rng);
+    const quality = rollQuality(next.realm, rng, qualityBonus(level));
     const affixes = def ? rollAffixes(def.kind, quality, world.affixes, rng) : [];
     const created = createInstance(next, recipe.output, quality, affixes);
     next = registerItem(created.state, created.item);
@@ -187,14 +182,15 @@ export function harvest(state: GameState, world: World, plotIndex: number): Farm
   const rng = new Rng(state.rng);
   const art = world.arts.find((candidate) => candidate.id === crop.artId);
   const level = artLevel(state, crop.artId);
-  const count = crop.yield + Math.floor((level - 1) / 2);
+  const modifiers = collectModifiers(state, world);
+  const count = crop.yield + Math.floor((level - 1) / 2 + crop.yield * modifiers.yield);
 
   let next = state;
   const items: ItemInstance[] = [];
   const def = world.items[crop.output];
 
   for (let i = 0; i < count; i++) {
-    const quality = rollQuality(level, next.realm, rng);
+    const quality = rollQuality(next.realm, rng, qualityBonus(level));
     const affixes = def ? rollAffixes(def.kind, quality, world.affixes, rng) : [];
     const created = createInstance(next, crop.output, quality, affixes);
     next = registerItem(created.state, created.item);

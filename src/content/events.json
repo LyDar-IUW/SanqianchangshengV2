@@ -3,7 +3,9 @@
     {
       "id": "ev_sect_errand",
       "title": "外门差事",
-      "pools": ["sect_daily"],
+      "pools": [
+        "sect_daily"
+      ],
       "weight": 10,
       "cooldown": 90,
       "text": "执事在{place}点卯，见你来得早，便把一桩跑腿的差事派给了你：把一匣丹药送去山腰的丹房。",
@@ -11,17 +13,39 @@
         {
           "label": "应下差事",
           "effects": [
-            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 6, "max": 14 } },
-            { "target": "g.attrs.qili", "op": "sub", "value": 2 }
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 6,
+                "max": 14
+              }
+            },
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 2
+            }
           ]
         },
-        { "label": "推说身体不适", "effects": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }] }
+        {
+          "label": "推说身体不适",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 1
+            }
+          ]
+        }
       ]
     },
     {
       "id": "ev_sect_lecture",
       "title": "长老讲道",
-      "pools": ["sect_daily"],
+      "pools": [
+        "sect_daily"
+      ],
       "weight": 8,
       "cooldown": 180,
       "text": "{place}的钟声响了三下，讲堂里早已坐满了人。长老讲的是最浅的吐纳，字句却沉得很。",
@@ -29,17 +53,39 @@
         {
           "label": "静心听讲",
           "effects": [
-            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 45 } },
-            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 20,
+                "max": 45
+              }
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            }
           ]
         },
-        { "label": "借故离席", "effects": [{ "target": "g.attrs.xinmo", "op": "add", "value": 3 }] }
+        {
+          "label": "借故离席",
+          "effects": [
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 3
+            }
+          ]
+        }
       ]
     },
     {
       "id": "ev_market_rumor",
       "title": "坊市流言",
-      "pools": ["market_rumor"],
+      "pools": [
+        "market_rumor"
+      ],
       "weight": 10,
       "cooldown": 60,
       "text": "{place}的茶棚里，几个修士压低了声音说话。有人说后山近来夜里有金光，也有人说那不过是磷火。",
@@ -47,17 +93,36 @@
         {
           "label": "凑过去听",
           "effects": [
-            { "target": "flag.heard_rumor", "op": "set", "value": 1 },
-            { "target": "g.attrs.lingshi", "op": "sub", "value": 2 }
+            {
+              "target": "flag.heard_rumor",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.lingshi",
+              "op": "sub",
+              "value": 2
+            }
           ]
         },
-        { "label": "不理会", "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }] }
+        {
+          "label": "不理会",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
       ]
     },
     {
       "id": "ev_market_stall",
       "title": "旧货摊",
-      "pools": ["market_rumor"],
+      "pools": [
+        "market_rumor"
+      ],
       "weight": 7,
       "cooldown": 120,
       "text": "{place}角落有个旧货摊，摆的多是残破的法器。摊主抬眼看你一下，又低头拨弄他的铜钱。",
@@ -66,18 +131,40 @@
           "label": "花些灵石买下",
           "cond": "g.attrs.lingshi >= 10",
           "effects": [
-            { "target": "g.attrs.lingshi", "op": "sub", "value": 10 },
-            { "target": "flag.bought_relic", "op": "set", "value": 1 },
-            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+            {
+              "target": "g.attrs.lingshi",
+              "op": "sub",
+              "value": 10
+            },
+            {
+              "target": "flag.bought_relic",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            },
+            {
+              "target": "item.item_bronze_sword",
+              "op": "add",
+              "value": 1
+            }
           ]
         },
-        { "label": "只是看看", "effects": [] }
+        {
+          "label": "只是看看",
+          "effects": []
+        }
       ]
     },
     {
       "id": "ev_village_festival",
       "title": "村中社日",
-      "pools": ["village_life"],
+      "pools": [
+        "village_life"
+      ],
       "weight": 10,
       "cooldown": 360,
       "text": "{place}今日社日，村里人把新蒸的糕摆在祠堂前。孩子们追着跑过田埂，笑声传得很远。",
@@ -85,17 +172,37 @@
         {
           "label": "留下看一会儿",
           "effects": [
-            { "target": "g.attrs.xinjing", "op": "add", "value": 4 },
-            { "target": "g.attrs.xinmo", "op": "sub", "value": 4 }
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 4
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "sub",
+              "value": 4
+            }
           ]
         },
-        { "label": "悄然离去", "effects": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 2 }] }
+        {
+          "label": "悄然离去",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 2
+            }
+          ]
+        }
       ]
     },
     {
       "id": "ev_road_traveler",
       "title": "路上的行商",
-      "pools": ["road_encounter", "travel"],
+      "pools": [
+        "road_encounter",
+        "travel"
+      ],
       "weight": 10,
       "cooldown": 45,
       "text": "{place}上有个行商赶着骡子过来，货箱上盖着油布。他停下来，问你要不要换些山里的东西。",
@@ -103,17 +210,33 @@
         {
           "label": "与他交易",
           "effects": [
-            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 4, "max": 10 } },
-            { "target": "g.attrs.qili", "op": "sub", "value": 1 }
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 4,
+                "max": 10
+              }
+            },
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 1
+            }
           ]
         },
-        { "label": "摇头走开", "effects": [] }
+        {
+          "label": "摇头走开",
+          "effects": []
+        }
       ]
     },
     {
       "id": "ev_wild_beast",
       "title": "山中妖兽",
-      "pools": ["wild_encounter"],
+      "pools": [
+        "wild_encounter"
+      ],
       "weight": 9,
       "cooldown": 90,
       "text": "{place}的灌木忽然静了下来。一头青背山魈从岩后转出，盯着你手里的东西。",
@@ -121,16 +244,43 @@
         {
           "label": "出手驱赶",
           "effects": [
-            { "target": "g.attrs.xianli", "op": "sub", "value": { "min": 8, "max": 20 } },
-            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 8, "max": 16 } },
-            { "target": "flag.beast_slain", "op": "add", "value": 1 }
+            {
+              "target": "g.attrs.xianli",
+              "op": "sub",
+              "scale": "max",
+              "value": {
+                "min": 0.08,
+                "max": 0.2
+              }
+            },
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 8,
+                "max": 16
+              }
+            },
+            {
+              "target": "flag.beast_slain",
+              "op": "add",
+              "value": 1
+            }
           ]
         },
         {
           "label": "敛息退走",
           "effects": [
-            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
-            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 3
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 1
+            }
           ]
         }
       ]
@@ -138,7 +288,9 @@
     {
       "id": "ev_cave_spring",
       "title": "灵泉异象",
-      "pools": ["cave_discovery"],
+      "pools": [
+        "cave_discovery"
+      ],
       "weight": 8,
       "cooldown": 240,
       "text": "{place}深处的泉水比往日亮了些，水面浮着一层极薄的雾。你俯身去看，雾里有细碎的光。",
@@ -146,17 +298,47 @@
         {
           "label": "引泉入体",
           "effects": [
-            { "target": "g.xiuwei", "op": "add", "value": { "min": 30, "max": 60 } },
-            { "target": "g.attrs.fali", "op": "add", "value": { "min": 10, "max": 30 } }
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 30,
+                "max": 60
+              }
+            },
+            {
+              "target": "g.attrs.fali",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 30
+              }
+            },
+            {
+              "target": "mark.mark_nature",
+              "op": "set",
+              "value": 1
+            }
           ]
         },
-        { "label": "取一葫芦泉水", "effects": [{ "target": "flag.spring_water", "op": "set", "value": 1 }] }
+        {
+          "label": "取一葫芦泉水",
+          "effects": [
+            {
+              "target": "flag.spring_water",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        }
       ]
     },
     {
       "id": "ev_farm_harvest",
       "title": "灵田收成",
-      "pools": ["farm_daily"],
+      "pools": [
+        "farm_daily"
+      ],
       "weight": 10,
       "cooldown": 120,
       "text": "{place}的灵谷熟了半亩。穗子沉得压弯了秆，风过时沙沙地响。",
@@ -164,17 +346,45 @@
         {
           "label": "收割",
           "effects": [
-            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 22 } },
-            { "target": "g.attrs.qili", "op": "sub", "value": 2 }
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 22
+              }
+            },
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 2
+            },
+            {
+              "target": "item.item_qi_grass",
+              "op": "add",
+              "value": 2
+            }
           ]
         },
-        { "label": "留一部分作种", "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }] }
+        {
+          "label": "留一部分作种",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        }
       ]
     },
     {
       "id": "ev_ruin_inscription",
       "title": "残碑",
-      "pools": ["ruin_discovery", "explore"],
+      "pools": [
+        "ruin_discovery",
+        "explore"
+      ],
       "weight": 8,
       "cooldown": 300,
       "text": "{place}的乱石间立着半截残碑，碑文被风雨磨得只剩几道笔画。你伸手拂去苔痕。",
@@ -182,17 +392,44 @@
         {
           "label": "拓下碑文",
           "effects": [
-            { "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 50 } },
-            { "target": "flag.stele_rubbing", "op": "set", "value": 1 }
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 25,
+                "max": 50
+              }
+            },
+            {
+              "target": "flag.stele_rubbing",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "mark.mark_space",
+              "op": "set",
+              "value": 1
+            }
           ]
         },
-        { "label": "默然离开", "effects": [{ "target": "g.attrs.xinmo", "op": "add", "value": 2 }] }
+        {
+          "label": "默然离开",
+          "effects": [
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        }
       ]
     },
     {
       "id": "ev_seclude_demon",
       "title": "闭关心魔",
-      "pools": ["seclude"],
+      "pools": [
+        "seclude"
+      ],
       "weight": 7,
       "cooldown": 200,
       "text": "静坐久了，{place}的窗外渐渐听不见声音。你想起很多年前的人与事，它们一件件浮上来。",
@@ -200,15 +437,37 @@
         {
           "label": "任由它来",
           "effects": [
-            { "target": "g.attrs.xinmo", "op": "add", "value": { "min": 6, "max": 12 } },
-            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 40 } }
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": {
+                "min": 6,
+                "max": 12
+              }
+            },
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 20,
+                "max": 40
+              }
+            }
           ]
         },
         {
           "label": "收摄心神",
           "effects": [
-            { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
-            { "target": "g.attrs.xinmo", "op": "sub", "value": 5 }
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 3
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "sub",
+              "value": 5
+            }
           ]
         }
       ]
@@ -216,25 +475,44 @@
     {
       "id": "ev_study_insight",
       "title": "读书偶得",
-      "pools": ["study"],
+      "pools": [
+        "study"
+      ],
       "weight": 9,
       "cooldown": 150,
       "text": "{place}的旧卷上有一行小注，与正文的意思恰好相反。你反复读了三遍，忽然明白注者为何这样写。",
       "choices": [
         {
           "label": "顺着小注想下去",
-          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 35 } }]
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 15,
+                "max": 35
+              }
+            }
+          ]
         },
         {
           "label": "合上书卷",
-          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
         }
       ]
     },
     {
       "id": "ev_gather_herb",
       "title": "崖上灵草",
-      "pools": ["gather"],
+      "pools": [
+        "gather"
+      ],
       "weight": 10,
       "cooldown": 60,
       "text": "{place}背阴的崖缝里长着一丛紫叶草，根须扎得很深。风从崖下吹上来，带着湿气。",
@@ -242,17 +520,39 @@
         {
           "label": "小心采下",
           "effects": [
-            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 5, "max": 12 } },
-            { "target": "g.attrs.qili", "op": "sub", "value": 1 }
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 5,
+                "max": 12
+              }
+            },
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 1
+            }
           ]
         },
-        { "label": "留给后来人", "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }] }
+        {
+          "label": "留给后来人",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        }
       ]
     },
     {
       "id": "ev_hongchen_news",
       "title": "故人音讯",
-      "pools": ["hongchen"],
+      "pools": [
+        "hongchen"
+      ],
       "weight": 10,
       "cooldown": 3600,
       "text": "一封没有署名的信辗转送到{place}。信里只有寥寥数语，落款处写着{npc}的名字。",
@@ -260,17 +560,41 @@
         {
           "label": "回信",
           "effects": [
-            { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
-            { "target": "g.attrs.lingshi", "op": "sub", "value": 5 }
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 3
+            },
+            {
+              "target": "g.attrs.lingshi",
+              "op": "sub",
+              "value": 5
+            },
+            {
+              "target": "mark.mark_cycle",
+              "op": "set",
+              "value": 1
+            }
           ]
         },
-        { "label": "收好信笺", "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }] }
+        {
+          "label": "收好信笺",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
       ]
     },
     {
       "id": "ev_hongchen_passing",
       "title": "故人凋零",
-      "pools": ["hongchen_death"],
+      "pools": [
+        "hongchen_death"
+      ],
       "weight": 10,
       "cooldown": 3600,
       "text": "有人捎来消息：{npc}走了。{place}的风照旧吹着，只是再没有那个人。",
@@ -278,15 +602,31 @@
         {
           "label": "焚香祭奠",
           "effects": [
-            { "target": "g.attrs.xinjing", "op": "add", "value": 4 },
-            { "target": "g.attrs.xinmo", "op": "sub", "value": 6 }
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 4
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "sub",
+              "value": 6
+            }
           ]
         },
         {
           "label": "默然不语",
           "effects": [
-            { "target": "g.attrs.xinjing", "op": "sub", "value": 3 },
-            { "target": "g.attrs.xinmo", "op": "add", "value": 5 }
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 3
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 5
+            }
           ]
         }
       ]

@@ -1,7 +1,7 @@
 import type { ActionDef } from './action';
 import type { ArtDef, CropDef, RecipeDef } from './art';
 import type { EventDef } from './event';
-import type { AffixDef, ItemDef } from './item';
+import type { AffixDef, ItemDef, MarkDef } from './item';
 import type { MapGraph } from './map';
 import type { NpcDef } from './npc';
 import type { QuestDef } from './quest';
@@ -18,6 +18,7 @@ export interface World {
   arts: ArtDef[];
   items: Record<string, ItemDef>;
   affixes: AffixDef[];
+  marks: MarkDef[];
   recipes: RecipeDef[];
   crops: CropDef[];
   /** 每日触发一次事件检定的概率（主动行动） */

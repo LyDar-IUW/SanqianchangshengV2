@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ArtDefSchema, CropDefSchema, RecipeDefSchema } from '../core/art';
 import { EventDefSchema } from '../core/event';
-import { AffixDefSchema, ItemDefSchema } from '../core/item';
+import { AffixDefSchema, ItemDefSchema, MarkDefSchema } from '../core/item';
 import { NpcDefSchema } from '../core/npc';
 import { QuestDefSchema } from '../core/quest';
 
@@ -75,6 +75,10 @@ export const RecipesFileSchema = z.object({
 
 export const CropsFileSchema = z.object({
   crops: z.array(CropDefSchema).min(1),
+});
+
+export const MarksFileSchema = z.object({
+  marks: z.array(MarkDefSchema).min(1),
 });
 
 export type MapFile = z.infer<typeof MapFileSchema>;

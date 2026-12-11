@@ -63,6 +63,7 @@ export function reincarnate(
       life: state.life + 1,
       pastLives: [...state.pastLives, summary],
       codex: state.codex,
+      marks: state.marks,
       rng: state.rng,
     },
   };
