@@ -9,6 +9,8 @@ export interface ActionDef {
   days: number;
   /** 气力消耗 */
   qili: number;
+  /** 修炼倍率：每日修为 = cultivation × cultivationPerDay(境界)，非修炼行动为 0 */
+  cultivation: number;
   /** 行动期间可触发的事件池 */
   eventPools: string[];
 }

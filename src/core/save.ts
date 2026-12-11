@@ -29,8 +29,18 @@ export interface KeyValueStore {
   removeItem(key: string): void;
 }
 
-/** 迁移函数表，键为「从哪一版迁移到下一版」。当前版本为 1，暂无迁移。 */
-export const MIGRATIONS: Readonly<Record<number, Migration>> = {};
+/** 迁移函数表，键为「从哪一版迁移到下一版」。 */
+export const MIGRATIONS: Readonly<Record<number, Migration>> = {
+  1: (payload) => {
+    const record = payload as Record<string, unknown>;
+    return {
+      ...record,
+      xiuwei: record.xiuwei ?? 0,
+      eventLog: record.eventLog ?? {},
+      pendingEvent: record.pendingEvent ?? null,
+    };
+  },
+};
 
 /** FNV-1a 32 位校验和，用于拦截存档被截断或手工改动 */
 export function checksumOf(text: string): string {
@@ -110,6 +120,10 @@ export function decodeSave(text: string, options: DecodeOptions = {}): LoadResul
     }
     data = migrate(data);
     current += 1;
+  }
+
+  if (typeof data === 'object' && data !== null && !Array.isArray(data)) {
+    data = { ...(data as Record<string, unknown>), version: targetVersion };
   }
 
   const parsed = GameStateSchema.safeParse(data);

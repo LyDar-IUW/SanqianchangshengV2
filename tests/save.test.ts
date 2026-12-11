@@ -120,4 +120,18 @@ describe('存档', () => {
       expect(result.detail).toContain('缺少 1 → 2');
     }
   });
+
+  it('第一版存档经内置迁移补齐新字段', () => {
+    const legacy = { ...newState() } as Record<string, unknown>;
+    delete legacy.xiuwei;
+    delete legacy.eventLog;
+    delete legacy.pendingEvent;
+
+    const result = decodeSave(envelopeOf(1, legacy));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.xiuwei).toBe(0);
+    expect(result.state.eventLog).toEqual({});
+    expect(result.state.pendingEvent).toBeNull();
+  });
 });

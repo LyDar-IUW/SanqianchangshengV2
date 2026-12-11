@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { EventDefSchema } from '../core/event';
 
 export const NodeDefSchema = z.object({
   id: z.string().min(1),
@@ -15,6 +16,28 @@ export const MapFileSchema = z.object({
   name: z.string().min(1),
   startNode: z.string().min(1),
   nodes: z.array(NodeDefSchema).min(1),
+});
+
+export const ActionDefSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  days: z.number().int().min(0),
+  qili: z.number().min(0),
+  cultivation: z.number().min(0),
+  eventPools: z.array(z.string()),
+});
+
+export const ActionsFileSchema = z.object({
+  actions: z.array(ActionDefSchema).min(1),
+});
+
+export const EventsFileSchema = z.object({
+  events: z.array(EventDefSchema).min(1),
+});
+
+export const RealmsFileSchema = z.object({
+  bigRealms: z.array(z.string()).length(10),
+  smallRealms: z.array(z.string()).length(4),
 });
 
 export type MapFile = z.infer<typeof MapFileSchema>;

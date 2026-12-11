@@ -45,6 +45,15 @@ export const RngStateSchema = z.object({
   streams: z.record(z.string(), Sfc32StateSchema),
 });
 
+export const PendingEventRecordSchema = z.object({
+  eventId: z.string().min(1),
+  remainingDays: z.number().int().min(0),
+  pools: z.array(z.string()),
+  cultivation: z.number().min(0),
+});
+
+export type PendingEventRecord = z.infer<typeof PendingEventRecordSchema>;
+
 export const SpeedTierSchema = z.custom<SpeedTier>(
   (value) => typeof value === 'number' && (SPEED_TIERS as readonly number[]).includes(value),
   { message: '倍速档必须是 1 / 4 / 16' },
@@ -59,10 +68,13 @@ export const GameStateSchema = z.object({
   pathId: z.string().min(1),
   daotuId: z.string().min(1),
   realm: z.number().int().min(0).max(REALM_COUNT - 1),
+  xiuwei: z.number().min(0),
   attrs: AttributesSchema,
   location: z.string().min(1),
   nodes: z.record(z.string(), NodeProgressSchema),
   flags: z.record(z.string(), z.number()),
+  eventLog: z.record(z.string(), z.number()),
+  pendingEvent: PendingEventRecordSchema.nullable(),
   rng: RngStateSchema,
 });
 
@@ -98,6 +110,7 @@ export function createInitialState(params: NewGameParams): GameState {
     pathId: params.pathId,
     daotuId: params.daotuId,
     realm,
+    xiuwei: 0,
     attrs: {
       xianli: INITIAL_XIANLI,
       xianliMax: xianliMax(realm),
@@ -112,6 +125,8 @@ export function createInitialState(params: NewGameParams): GameState {
     location: params.startNode,
     nodes,
     flags: {},
+    eventLog: {},
+    pendingEvent: null,
     rng: { seed, streams: {} },
   };
 }

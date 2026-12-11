@@ -20,3 +20,13 @@ export function xianliMax(realmIndex: number, daotuFactor = 1): number {
 export function faliMax(realmIndex: number, daotuFactor = 1): number {
   return 100 * realmBase(realmIndex) * daotuFactor;
 }
+
+/** 突破到下一小境所需修为，约等于一整年的修炼量 */
+export function xiuweiNeed(realmIndex: number): number {
+  return 360 * realmBase(realmIndex);
+}
+
+/** 修炼倍率为 1 时每日获得的修为 */
+export function cultivationPerDay(realmIndex: number): number {
+  return 2 * realmBase(realmIndex);
+}

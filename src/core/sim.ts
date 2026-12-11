@@ -1,0 +1,193 @@
+import { REALM_COUNT, cultivationPerDay, faliMax, xianliMax, xiuweiNeed } from './balance';
+import type { EffectDelta } from './effects';
+import { presentEvent, resolveChoice, selectEvent, type EventDef, type EventView } from './event';
+import { Rng } from './rng';
+import type { GameState } from './state';
+import { travel, type TravelFailure } from './travel';
+import type { World } from './world';
+
+const QILI_RECOVERY_DAYS = 60;
+const FALI_RECOVERY_DAYS = 30;
+const TRAVEL_DAYS_PER_HOP = 2;
+
+export interface PendingEvent {
+  def: EventDef;
+  view: EventView;
+  /** 事件暂停后尚未推进的剩余天数 */
+  remainingDays: number;
+  pools: string[];
+  cultivation: number;
+}
+
+export interface AdvanceResult {
+  state: GameState;
+  pending: PendingEvent | null;
+}
+
+/** 小境自动突破；大境之末需手动突破（待 M1 实现），修为封顶在需求值 */
+function breakthroughIfReady(state: GameState): GameState {
+  const need = xiuweiNeed(state.realm);
+  if (state.xiuwei < need) return state;
+
+  const atBigRealmEdge = state.realm % 4 === 3 || state.realm >= REALM_COUNT - 1;
+  if (atBigRealmEdge) return { ...state, xiuwei: need };
+
+  const realm = state.realm + 1;
+  return {
+    ...state,
+    realm,
+    xiuwei: state.xiuwei - need,
+    attrs: {
+      ...state.attrs,
+      xianliMax: xianliMax(realm),
+      faliMax: faliMax(realm),
+      xianli: xianliMax(realm),
+      fali: faliMax(realm),
+    },
+  };
+}
+
+function stepDay(state: GameState, cultivation: number): GameState {
+  const next: GameState = { ...state, attrs: { ...state.attrs } };
+
+  next.day += 1;
+  next.attrs.qili = Math.min(
+    next.attrs.qiliMax,
+    next.attrs.qili + next.attrs.qiliMax / QILI_RECOVERY_DAYS,
+  );
+  next.attrs.fali = Math.min(
+    next.attrs.faliMax,
+    next.attrs.fali + next.attrs.faliMax / FALI_RECOVERY_DAYS,
+  );
+  if (cultivation > 0) next.xiuwei += cultivation * cultivationPerDay(next.realm);
+
+  return breakthroughIfReady(next);
+}
+
+/**
+ * 推进修仙日：恢复气力与法力、累积修为并判定突破，逐日检定事件。
+ * 触发需决策的事件时立即暂停，返回剩余天数，由调用方在结算后继续推进。
+ */
+export function advance(
+  state: GameState,
+  world: World,
+  days: number,
+  pools: readonly string[],
+  cultivation: number,
+  rng: Rng,
+): AdvanceResult {
+  let current = state;
+
+  for (let i = 0; i < days; i++) {
+    current = stepDay(current, cultivation);
+
+    if (!rng.chance('event', world.eventChancePerDay)) continue;
+
+    const def = selectEvent(current, world.events, pools, rng);
+    if (!def) continue;
+
+    const placeName = world.map.nodes[current.location]?.name ?? current.location;
+    return {
+      state: current,
+      pending: {
+        def,
+        view: presentEvent(current, def, placeName),
+        remainingDays: days - i - 1,
+        pools: [...pools],
+        cultivation,
+      },
+    };
+  }
+
+  return { state: current, pending: null };
+}
+
+export type ActionFailure = 'unknown-action' | 'not-available-here' | 'not-enough-qili';
+
+export type PerformResult =
+  | { ok: true; state: GameState; pending: PendingEvent | null }
+  | { ok: false; reason: ActionFailure };
+
+export function performAction(state: GameState, world: World, actionId: string): PerformResult {
+  const action = world.actions[actionId];
+  if (!action) return { ok: false, reason: 'unknown-action' };
+
+  const node = world.map.nodes[state.location];
+  if (!node || !node.actions.includes(actionId)) return { ok: false, reason: 'not-available-here' };
+  if (state.attrs.qili < action.qili) return { ok: false, reason: 'not-enough-qili' };
+
+  const rng = new Rng(state.rng);
+  const start: GameState = {
+    ...state,
+    attrs: { ...state.attrs, qili: state.attrs.qili - action.qili },
+  };
+
+  const result = advance(
+    start,
+    world,
+    action.days,
+    [...node.eventPools, ...action.eventPools],
+    action.cultivation,
+    rng,
+  );
+
+  return { ok: true, state: { ...result.state, rng: rng.snapshot() }, pending: result.pending };
+}
+
+export interface ResolveResult {
+  state: GameState;
+  pending: PendingEvent | null;
+  deltas: EffectDelta[];
+}
+
+/** 结算事件选项，并在必要时继续推进剩余天数（可能再次触发事件） */
+export function resolvePending(
+  state: GameState,
+  world: World,
+  pending: PendingEvent,
+  choiceIndex: number,
+): ResolveResult {
+  const rng = new Rng(state.rng);
+  const resolved = resolveChoice(state, pending.def, choiceIndex, rng);
+
+  let current = resolved.state;
+  let nextPending: PendingEvent | null = null;
+
+  if (pending.remainingDays > 0) {
+    const result = advance(
+      current,
+      world,
+      pending.remainingDays,
+      pending.pools,
+      pending.cultivation,
+      rng,
+    );
+    current = result.state;
+    nextPending = result.pending;
+  }
+
+  return { state: { ...current, rng: rng.snapshot() }, pending: nextPending, deltas: resolved.deltas };
+}
+
+export type TravelResult =
+  | { ok: true; state: GameState; path: string[]; pending: PendingEvent | null }
+  | { ok: false; reason: TravelFailure };
+
+/** 旅行：按跳数消耗修仙日，途中可能触发事件 */
+export function travelTo(state: GameState, world: World, destination: string): TravelResult {
+  const moved = travel(state, world.map, destination);
+  if (!moved.ok) return moved;
+
+  const days = Math.max(1, (moved.path.length - 1) * TRAVEL_DAYS_PER_HOP);
+  const node = world.map.nodes[destination];
+  const rng = new Rng(state.rng);
+
+  const result = advance(moved.state, world, days, node ? [...node.eventPools, 'travel'] : ['travel'], 0, rng);
+
+  return {
+    ok: true,
+    state: { ...result.state, rng: rng.snapshot() },
+    path: moved.path,
+    pending: result.pending,
+  };
+}

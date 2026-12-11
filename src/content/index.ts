@@ -1,20 +1,40 @@
-import { buildMap, type MapGraph } from '../core/map';
+import type { ActionDef } from '../core/action';
+import { buildMap } from '../core/map';
+import type { World } from '../core/world';
+import actionsFile from './actions.json';
+import eventsFile from './events.json';
 import mapFile from './map/lingshan.json';
-import { MapFileSchema } from './schema';
+import realmsFile from './realms.json';
+import { ActionsFileSchema, EventsFileSchema, MapFileSchema, RealmsFileSchema } from './schema';
 
-export interface World {
-  realmId: string;
-  realmName: string;
-  startNode: string;
-  map: MapGraph;
+const EVENT_CHANCE_PER_DAY = 0.06;
+
+const realms = RealmsFileSchema.parse(realmsFile);
+
+export function realmName(realmIndex: number): string {
+  const big = realms.bigRealms[Math.floor(realmIndex / 4)] ?? '';
+  const small = realms.smallRealms[realmIndex % 4] ?? '';
+  return `${big}${small}`;
 }
 
 export function loadWorld(): World {
-  const parsed = MapFileSchema.parse(mapFile);
+  const map = MapFileSchema.parse(mapFile);
+  const actions = ActionsFileSchema.parse(actionsFile);
+  const events = EventsFileSchema.parse(eventsFile);
+
+  const actionMap: Record<string, ActionDef> = {};
+  for (const action of actions.actions) {
+    if (actionMap[action.id]) throw new Error(`行动 id 重复：${action.id}`);
+    actionMap[action.id] = action;
+  }
+
   return {
-    realmId: parsed.id,
-    realmName: parsed.name,
-    startNode: parsed.startNode,
-    map: buildMap(parsed.nodes),
+    realmId: map.id,
+    realmName: map.name,
+    startNode: map.startNode,
+    map: buildMap(map.nodes),
+    actions: actionMap,
+    events: events.events,
+    eventChancePerDay: EVENT_CHANCE_PER_DAY,
   };
 }
