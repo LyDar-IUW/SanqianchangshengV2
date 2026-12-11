@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { registerItem } from './codex';
 import { advance } from './sim';
 import {
   QUALITY_IDS,
@@ -135,7 +136,7 @@ export function craft(state: GameState, world: World, recipeId: string): CraftRe
     const quality = rollQuality(level, next.realm, rng);
     const affixes = def ? rollAffixes(def.kind, quality, world.affixes, rng) : [];
     const created = createInstance(next, recipe.output, quality, affixes);
-    next = created.state;
+    next = registerItem(created.state, created.item);
     item = created.item;
   }
 
@@ -183,7 +184,7 @@ export function harvest(state: GameState, world: World, plotIndex: number): Farm
     const quality = rollQuality(level, next.realm, rng);
     const affixes = def ? rollAffixes(def.kind, quality, world.affixes, rng) : [];
     const created = createInstance(next, crop.output, quality, affixes);
-    next = created.state;
+    next = registerItem(created.state, created.item);
     items.push(created.item);
   }
 

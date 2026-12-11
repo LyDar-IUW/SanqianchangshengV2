@@ -1,0 +1,69 @@
+import { neighbors } from './map';
+import { createInitialState, type GameState } from './state';
+import type { World } from './world';
+
+export interface PastLife {
+  life: number;
+  realm: number;
+  days: number;
+  cause: string;
+  events: number;
+  npcs: number;
+}
+
+/** 仙力归零即视为死亡 */
+export function isDead(state: GameState): boolean {
+  return state.attrs.xianli <= 0;
+}
+
+export function summarizeLife(state: GameState, cause: string): PastLife {
+  return {
+    life: state.life,
+    realm: state.realm,
+    days: state.day,
+    cause,
+    events: Object.keys(state.eventLog).length,
+    npcs: Object.keys(state.npcs).length,
+  };
+}
+
+export type ReincarnateResult =
+  | { ok: true; state: GameState }
+  | { ok: false; reason: 'no-origin' };
+
+/**
+ * 转世：消耗一点仙道本源，从头开始。
+ * 保留：本源（减一）、前世录、图鉴、随机种子与仙途道途。
+ * 清除：境界、修为、属性、灵石、行囊、装备、百艺、灵田、任务、事件记录、地图探索、故人录。
+ * 本源耗尽时死亡即轮回中断，由调用方决定如何收场。
+ */
+export function reincarnate(
+  state: GameState,
+  world: World,
+  cause: string,
+  now: number,
+): ReincarnateResult {
+  if (state.origin <= 0) return { ok: false, reason: 'no-origin' };
+
+  const summary = summarizeLife(state, cause);
+  const fresh = createInitialState({
+    seed: state.seed,
+    pathId: state.pathId,
+    daotuId: state.daotuId,
+    startNode: world.startNode,
+    knownNodes: neighbors(world.map, world.startNode),
+    now,
+  });
+
+  return {
+    ok: true,
+    state: {
+      ...fresh,
+      origin: state.origin - 1,
+      life: state.life + 1,
+      pastLives: [...state.pastLives, summary],
+      codex: state.codex,
+      rng: state.rng,
+    },
+  };
+}

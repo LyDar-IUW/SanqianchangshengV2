@@ -11,7 +11,7 @@ import {
   xianliMax,
 } from './balance';
 import { SPEED_TIERS, type SpeedTier } from './clock';
-import { ItemInstanceSchema } from './item';
+import { ItemInstanceSchema, QUALITY_IDS } from './item';
 import type { NodeProgress } from './map';
 import { SCHEMA_VERSION } from './version';
 
@@ -78,6 +78,24 @@ export const PlotSchema = z.object({
   readyDay: z.number().int().min(0),
 });
 
+export const PastLifeSchema = z.object({
+  life: z.number().int().min(1),
+  realm: z.number().int().min(0),
+  days: z.number().min(0),
+  cause: z.string(),
+  events: z.number().int().min(0),
+  npcs: z.number().int().min(0),
+});
+
+export const CodexSchema = z.object({
+  items: z.record(
+    z.string(),
+    z.object({ qualities: z.array(z.enum(QUALITY_IDS)), affixes: z.array(z.string()) }),
+  ),
+  nodes: z.array(z.string()),
+  events: z.array(z.string()),
+});
+
 export type PendingEventRecord = z.infer<typeof PendingEventRecordSchema>;
 
 export const SpeedTierSchema = z.custom<SpeedTier>(
@@ -108,6 +126,11 @@ export const GameStateSchema = z.object({
   arts: z.record(z.string(), ArtProgressSchema),
   plots: z.array(PlotSchema),
   nextUid: z.number().int().min(1),
+  /** 仙道本源：每点代表一条命 */
+  origin: z.number().int().min(0),
+  life: z.number().int().min(1),
+  pastLives: z.array(PastLifeSchema),
+  codex: CodexSchema,
   /** 背景时钟累积的不足一日的余数 */
   timeCarry: z.number().min(0),
   rng: RngStateSchema,
@@ -173,6 +196,10 @@ export function createInitialState(params: NewGameParams): GameState {
       { cropId: null, readyDay: 0 },
     ],
     nextUid: 1,
+    origin: 1,
+    life: 1,
+    pastLives: [],
+    codex: { items: {}, nodes: [], events: [] },
     timeCarry: 0,
     rng: { seed, streams: {} },
   };

@@ -4,6 +4,7 @@ import { artLevel, craft, harvest, plant, type CraftFailure, type FarmFailure, t
 import { xiuweiNeed } from './core/balance';
 import { attemptBreakthrough, breakthroughOdds } from './core/breakthrough';
 import { backgroundDays, maxSpeedFor, offlineDays, type SpeedTier } from './core/clock';
+import { codexProgress } from './core/codex';
 import type { EffectDelta } from './core/effects';
 import type { CheckOutcome } from './core/event';
 import {
@@ -15,6 +16,7 @@ import {
 import { neighbors, type ExploreState } from './core/map';
 import { npcView, type NpcView } from './core/npc';
 import { questView, syncQuests } from './core/quest';
+import { isDead, reincarnate } from './core/reincarnate';
 import { Rng } from './core/rng';
 import { readSave, writeSave } from './core/save';
 import {
@@ -152,6 +154,7 @@ let breakthroughDialog = false;
 let statsPinned = false;
 let questsCollapsed = false;
 let peopleCollapsed = false;
+let codexCollapsed = true;
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('找不到 #app 容器');
@@ -177,6 +180,14 @@ app.innerHTML = `
         </button>
         <div class="quest-list" id="quest-list"></div>
       </aside>
+      <aside class="quests" id="codex">
+        <button class="quests-toggle" id="codex-toggle" aria-expanded="false" aria-controls="codex-list">
+          <span class="quests-title">图鉴</span>
+          <span class="quests-count" id="codex-count"></span>
+          <span class="quests-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="quest-list" id="codex-list" hidden></div>
+      </aside>
     </div>
   </div>
   <div class="figure">
@@ -194,6 +205,14 @@ app.innerHTML = `
         <ul class="delta-list" id="delta-list"></ul>
         <button class="choice" id="event-continue">继续</button>
       </div>
+    </div>
+  </div>
+  <div class="event ending" id="ending" hidden>
+    <div class="event-card" role="dialog" aria-modal="true">
+      <h2 class="event-title" id="ending-title"></h2>
+      <p class="event-text" id="ending-text"></p>
+      <ul class="delta-list" id="ending-list"></ul>
+      <div class="event-choices" id="ending-choices"></div>
     </div>
   </div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -220,6 +239,14 @@ const peopleEl = requireElement<HTMLElement>('#people');
 const peopleToggle = requireElement<HTMLButtonElement>('#people-toggle');
 const peopleCountEl = requireElement<HTMLElement>('#people-count');
 const peopleListEl = requireElement<HTMLElement>('#people-list');
+const codexToggle = requireElement<HTMLButtonElement>('#codex-toggle');
+const codexCountEl = requireElement<HTMLElement>('#codex-count');
+const codexListEl = requireElement<HTMLElement>('#codex-list');
+const endingEl = requireElement<HTMLElement>('#ending');
+const endingTitleEl = requireElement<HTMLElement>('#ending-title');
+const endingTextEl = requireElement<HTMLElement>('#ending-text');
+const endingListEl = requireElement<HTMLElement>('#ending-list');
+const endingChoicesEl = requireElement<HTMLElement>('#ending-choices');
 const bubblesEl = requireElement<HTMLElement>('#bubbles');
 const figureButton = requireElement<HTMLButtonElement>('#figure-button');
 const statsEl = requireElement<HTMLElement>('#stats');
@@ -492,6 +519,95 @@ function renderPeople(): void {
   }
 }
 
+function renderCodex(): void {
+  const progress = codexProgress(state, world);
+  const found =
+    progress.items.found + progress.affixes.found + progress.nodes.found + progress.events.found;
+  const total =
+    progress.items.total + progress.affixes.total + progress.nodes.total + progress.events.total;
+
+  codexCountEl.textContent = `${found}/${total}`;
+  codexListEl.hidden = codexCollapsed;
+  codexToggle.setAttribute('aria-expanded', String(!codexCollapsed));
+  codexListEl.replaceChildren();
+  if (codexCollapsed) return;
+
+  const line = (label: string, value: string, done: boolean): void => {
+    const row = el('div', done ? 'quest-task done' : 'quest-task');
+    row.append(el('span', 'quest-mark', done ? '◆' : '◇'), el('span', 'quest-label', `${label} ${value}`));
+    codexListEl.append(row);
+  };
+
+  line('物品', `${progress.items.found}/${progress.items.total}`, progress.items.found > 0);
+  line('词条', `${progress.affixes.found}/${progress.affixes.total}`, progress.affixes.found > 0);
+  line('地点', `${progress.nodes.found}/${progress.nodes.total}`, progress.nodes.found > 0);
+  line('事件', `${progress.events.found}/${progress.events.total}`, progress.events.found > 0);
+
+  if (state.pastLives.length > 0) {
+    codexListEl.append(el('h3', 'quest-title', '前世录'));
+    for (const life of state.pastLives) {
+      line(`第 ${life.life} 世`, `${realmName(life.realm)} · ${life.days} 日 · ${life.cause}`, true);
+    }
+  }
+}
+
+function renderEnding(): void {
+  if (!isDead(state)) {
+    endingEl.hidden = true;
+    return;
+  }
+
+  endingEl.hidden = false;
+  endingTitleEl.textContent = state.origin > 0 ? '道躯崩解' : '轮回中断';
+  endingTextEl.textContent =
+    state.origin > 0
+      ? '仙力枯竭，道躯崩解。仙道本源尚存一线，可再入轮回，从头修起。'
+      : '仙道本源已尽，轮回中断。这一世就此落幕。';
+
+  endingListEl.replaceChildren(
+    el('li', 'delta', `第 ${state.life} 世 · ${realmName(state.realm)} · 活了 ${state.day} 日`),
+    el(
+      'li',
+      'delta',
+      `经历事件 ${Object.keys(state.eventLog).length} 次 · 结识故人 ${Object.keys(state.npcs).length} 位`,
+    ),
+  );
+
+  endingChoicesEl.replaceChildren();
+  if (state.origin > 0) {
+    const button = el('button', 'choice', `再入轮回（消耗一点本源，剩余 ${state.origin}）`);
+    button.addEventListener('click', doReincarnate);
+    endingChoicesEl.append(button);
+    return;
+  }
+
+  const button = el('button', 'choice', '重新开始');
+  button.addEventListener('click', restart);
+  endingChoicesEl.append(button);
+}
+
+function resetSession(next: GameState): void {
+  state = syncQuests(next, world.quests, { kind: 'none' }).state;
+  selected = state.location;
+  pending = null;
+  resultView = null;
+  breakthroughDialog = false;
+  persist();
+  view.setScene(scene());
+  view.frame(revealed());
+  renderHud();
+}
+
+function doReincarnate(): void {
+  const result = reincarnate(state, world, '仙力枯竭', Date.now());
+  if (!result.ok) return;
+  resetSession(result.state);
+}
+
+function restart(): void {
+  resetSession(newGame());
+}
+
 function renderNodeMenu(): void {
   const node = selected ? world.map.nodes[selected] : undefined;
   if (!node) {
@@ -752,9 +868,11 @@ function renderHud(): void {
   renderTopBar();
   renderQuests();
   renderPeople();
+  renderCodex();
   renderStats();
   renderNodeMenu();
   renderEvent();
+  renderEnding();
 }
 
 function deathNotices(before: GameState, after: GameState): string[] {
@@ -934,6 +1052,10 @@ questsToggle.addEventListener('click', () => {
 peopleToggle.addEventListener('click', () => {
   peopleCollapsed = !peopleCollapsed;
   renderPeople();
+});
+codexToggle.addEventListener('click', () => {
+  codexCollapsed = !codexCollapsed;
+  renderCodex();
 });
 
 const view = new MapView(

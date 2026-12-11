@@ -546,3 +546,7 @@ body {
   color: var(--silver);
   font-size: 0.75rem;
 }
+
+.ending {
+  z-index: 20;
+}

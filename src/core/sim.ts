@@ -1,5 +1,6 @@
 import { REALM_COUNT, cultivationPerDay, faliMax, xianliMax, xiuweiNeed } from './balance';
 import { accumulateDays } from './clock';
+import { registerNode } from './codex';
 import type { EffectDelta } from './effects';
 import { presentEvent, resolveChoice, selectEvent, type CheckOutcome, type EventDef, type EventView } from './event';
 import { collectModifiers } from './item';
@@ -154,6 +155,10 @@ export function advance(
   const gapFrom = lastEventDay(state);
 
   for (let i = 0; i < days; i++) {
+    if (current.attrs.xianli <= 0) {
+      return { state: withPending(meetNpcs(current, world.npcs), null), pending: null };
+    }
+
     current = ageNpcs(stepDay(current, cultivation), world.npcs);
 
     if (current.day - gapFrom < minGap) continue;
@@ -314,7 +319,7 @@ export function travelTo(state: GameState, world: World, destination: string): T
   const rng = new Rng(state.rng);
 
   const result = advance(
-    moved.state,
+    registerNode(moved.state, destination),
     world,
     days,
     node ? [...node.eventPools, 'travel'] : ['travel'],

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { registerEvent } from './codex';
 import { EffectSchema, applyEffects, type EffectDelta } from './effects';
 import { evaluate, type ExprContext } from './expr';
 import type { Rng } from './rng';
@@ -209,10 +210,10 @@ export function resolveChoice(
   }
 
   return {
-    state: {
-      ...next,
-      eventLog: { ...next.eventLog, [def.id]: next.day },
-    },
+    state: registerEvent(
+      { ...next, eventLog: { ...next.eventLog, [def.id]: next.day } },
+      def.id,
+    ),
     deltas,
     check,
   };
