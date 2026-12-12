@@ -128,6 +128,10 @@ export const GameStateSchema = z.object({
   dandu: z.number().min(0).max(100),
   /** 药性：短期内连服同一种丹药会递减效果 */
   pillStreak: z.object({ defId: z.string().nullable(), count: z.number().int().min(0) }),
+  /** 当前所在子图（秘境）；null 表示在界域主图上 */
+  submapId: z.string().nullable(),
+  /** 进入子图前所在地点，离开时回到这里 */
+  submapReturn: z.string().nullable(),
   plots: z.array(PlotSchema),
   nextUid: z.number().int().min(1),
   /** 常驻行动：在线挂机与离线补算期间持续执行的行动 */
@@ -205,6 +209,8 @@ export function createInitialState(params: NewGameParams): GameState {
     techniques: [],
     dandu: 0,
     pillStreak: { defId: null, count: 0 },
+    submapId: null,
+    submapReturn: null,
     plots: [
       { cropId: null, readyDay: 0 },
       { cropId: null, readyDay: 0 },

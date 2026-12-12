@@ -14,7 +14,8 @@ import {
   useItem,
   type ItemFailure,
 } from './core/item';
-import { neighbors, type ExploreState } from './core/map';
+import { neighbors, type ExploreState, type MapGraph } from './core/map';
+import { activeMap, activeWorld, enterSubmap, exitSubmap, visibleNodes } from './core/region';
 import { npcView, type NpcView } from './core/npc';
 import { questView, syncQuests } from './core/quest';
 import { isDead, reincarnate } from './core/reincarnate';
@@ -197,7 +198,15 @@ function resolvePathId(): string {
 
 const world = loadWorld(resolvePathId());
 /** 世界画布是节点区域的两倍，四周留给地形与留白，方便把地图整体缩小查看 */
-const layout = layoutMap(world.map, 3200, 2000);
+const layouts = new Map<string, ReturnType<typeof layoutMap>>();
+function layoutFor(id: string, graph: MapGraph): ReturnType<typeof layoutMap> {
+  let cached = layouts.get(id);
+  if (!cached) {
+    cached = layoutMap(graph, 3200, 2000);
+    layouts.set(id, cached);
+  }
+  return cached;
+}
 const style = styleFor(world.realmId);
 
 function newGame(): GameState {
@@ -224,7 +233,7 @@ function loadGame(): GameState {
 
 let state = syncQuests(loadGame(), world.quests, { kind: 'none' }, world).state;
 let selected: string | null = state.location;
-let pending: PendingEvent | null = restorePending(state, world);
+let pending: PendingEvent | null = restorePending(state, activeWorld(world, state));
 let resultView: {
   title: string;
   deltas: EffectDelta[];
@@ -356,9 +365,10 @@ const pathIntroEl = requireElement<HTMLElement>('#path-intro');
 const pathGridEl = requireElement<HTMLElement>('#path-grid');
 
 function scene(): MapScene {
+  const active = activeMap(world, state);
   return {
-    map: world.map,
-    layout,
+    map: active.graph,
+    layout: layoutFor(active.id, active.graph),
     progress: state.nodes,
     location: state.location,
     selected,
@@ -369,7 +379,10 @@ function scene(): MapScene {
 }
 
 function revealed(): string[] {
-  return Object.keys(state.nodes).filter((nodeId) => state.nodes[nodeId]?.explore !== 'unknown');
+  const allowed = visibleNodes(world, state);
+  return Object.keys(state.nodes).filter(
+    (nodeId) => allowed.has(nodeId) && state.nodes[nodeId]?.explore !== 'unknown',
+  );
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -840,7 +853,7 @@ function closePathPicker(): void {
 }
 
 function renderNodeMenu(): void {
-  const node = selected ? world.map.nodes[selected] : undefined;
+  const node = selected ? activeMap(world, state).graph.nodes[selected] : undefined;
   if (!node) {
     menuEl.hidden = true;
     return;
@@ -857,6 +870,18 @@ function renderNodeMenu(): void {
   menuEl.append(art);
 
   menuEl.append(el('h2', 'menu-title', node.name));
+
+  /** 秘境：进入 / 离开。离开回到进入前的地点 */
+  if (state.submapId) {
+    const exit = el('button', 'go', '离开秘境');
+    exit.addEventListener('click', leaveSubmap);
+    menuEl.append(exit);
+  } else if (node.submap) {
+    const submapId = node.submap;
+    const enter = el('button', 'go', '进入秘境');
+    enter.addEventListener('click', () => enterSubmapNow(submapId));
+    menuEl.append(enter);
+  }
 
   if (node.id === state.location) {
     const actions = el('div', 'actions');
@@ -1227,9 +1252,20 @@ function commit(next: GameState, nextPending: PendingEvent | null): void {
   renderHud();
 }
 
-function runAction(actionId: string): void {
-  const before = state;
-  const result = performAction(state, world, actionId);
+function enterSubmapNow(submapId: string): void {
+  const next = enterSubmap(state, world, submapId);
+  if (!next) return;
+  resetSession(next);
+}
+
+function leaveSubmap(): void {
+  const next = exitSubmap(state, world);
+  if (!next) return;
+  resetSession(next);
+}
+
+function runAction(actionId: string): void {  const before = state;
+  const result = performAction(state, activeWorld(world, state), actionId);
   if (!result.ok) {
     pushBubble(ACTION_REASON[result.reason], 'notice');
     return;
@@ -1249,7 +1285,7 @@ function choose(choiceIndex: number): void {
 
   const before = state;
   const label = pending.view.choices.find((choice) => choice.index === choiceIndex)?.label ?? '';
-  const result = resolvePending(state, world, pending, choiceIndex);
+  const result = resolvePending(state, activeWorld(world, state), pending, choiceIndex);
   const synced = syncQuests(result.state, world.quests, { kind: 'event', eventId: pending.def.id }, world);
 
   resultView = {
@@ -1406,7 +1442,7 @@ function goToSelected(): void {
   if (!selected) return;
 
   const before = state;
-  const result = travelTo(state, world, selected);
+  const result = travelTo(state, activeWorld(world, state), selected);
   if (!result.ok) {
     pushBubble(TRAVEL_REASON[result.reason], 'notice');
     return;
@@ -1492,7 +1528,7 @@ let hiddenAt: number | null = null;
 
 function applyBackground(days: number, allowEvents: boolean): void {
   const before = state;
-  const result = advanceBackground(state, world, days, allowEvents);
+  const result = advanceBackground(state, activeWorld(world, state), days, allowEvents);
   state = result.state;
   pending = result.pending;
 

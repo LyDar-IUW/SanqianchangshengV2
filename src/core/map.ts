@@ -38,6 +38,28 @@ export interface NodeDef {
   landform?: LandformKind | undefined;
   /** 坊市货架；只有写了这项的地点才出现买卖界面 */
   shop?: ShopEntry[] | undefined;
+  /** 所属区域；缺省视为始终开放 */
+  region?: string | undefined;
+  /** 进入后切换到的子图 id（秘境） */
+  submap?: string | undefined;
+}
+
+/** 区域：只决定"这片地方开没开"，不参与渲染 */
+export interface RegionDef {
+  id: string;
+  name: string;
+  summary: string;
+  /** 解锁条件表达式；缺省表示开局即可进入 */
+  unlock?: string | undefined;
+}
+
+/** 子图（秘境）：与界域同构的节点集合，事件与任务沿用所属界域的 */
+export interface SubmapDef {
+  id: string;
+  name: string;
+  startNode: string;
+  nodes: NodeDef[];
+  graph: MapGraph;
 }
 
 export interface NodeProgress {

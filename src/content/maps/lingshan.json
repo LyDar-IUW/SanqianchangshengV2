@@ -29,7 +29,8 @@
       ],
       "facilities": [
         "alchemy"
-      ]
+      ],
+      "region": "waimen"
     },
     {
       "id": "node_market",
@@ -75,7 +76,8 @@
           "itemId": "item_manual_still_water",
           "price": 160
         }
-      ]
+      ],
+      "region": "fangshi"
     },
     {
       "id": "node_village",
@@ -91,7 +93,8 @@
       "eventPools": [
         "village_life"
       ],
-      "facilities": []
+      "facilities": [],
+      "region": "fangshi"
     },
     {
       "id": "node_road",
@@ -110,7 +113,8 @@
       "eventPools": [
         "road_encounter"
       ],
-      "facilities": []
+      "facilities": [],
+      "region": "waimen"
     },
     {
       "id": "node_library",
@@ -128,7 +132,8 @@
       "eventPools": [
         "sect_daily"
       ],
-      "facilities": []
+      "facilities": [],
+      "region": "waimen"
     },
     {
       "id": "node_field",
@@ -149,7 +154,8 @@
       ],
       "facilities": [
         "farming"
-      ]
+      ],
+      "region": "danfang"
     },
     {
       "id": "node_backhill",
@@ -168,7 +174,8 @@
       "eventPools": [
         "wild_encounter"
       ],
-      "facilities": []
+      "facilities": [],
+      "region": "houshan"
     },
     {
       "id": "node_cave",
@@ -189,7 +196,9 @@
       "eventPools": [
         "cave_discovery"
       ],
-      "facilities": []
+      "facilities": [],
+      "region": "houshan",
+      "submap": "lingshan_mijing"
     },
     {
       "id": "node_peak",
@@ -211,7 +220,8 @@
       "eventPools": [
         "sect_daily"
       ],
-      "facilities": []
+      "facilities": [],
+      "region": "waimen"
     },
     {
       "id": "node_ruin",
@@ -228,7 +238,100 @@
       "eventPools": [
         "ruin_discovery"
       ],
-      "facilities": []
+      "facilities": [],
+      "region": "houshan"
+    }
+  ],
+  "regions": [
+    {
+      "id": "waimen",
+      "name": "外门",
+      "summary": "山门、藏经阁与主峰，杂役与记名弟子日常走动的地方。"
+    },
+    {
+      "id": "fangshi",
+      "name": "山下坊市",
+      "summary": "凡人、散修与行商混杂，灵石在这里才像灵石。"
+    },
+    {
+      "id": "danfang",
+      "name": "丹房灵田",
+      "summary": "炉火与灵田，宗门最实在的一处产业。"
+    },
+    {
+      "id": "houshan",
+      "name": "后山",
+      "summary": "山道、荒山与灵泉洞，出了事都在这儿。"
+    }
+  ],
+  "submaps": [
+    {
+      "id": "lingshan_mijing",
+      "name": "灵泉秘境",
+      "startNode": "node_mijing_spring",
+      "nodes": [
+        {
+          "id": "node_mijing_spring",
+          "name": "灵泉",
+          "tags": [
+            "cave",
+            "spirit"
+          ],
+          "links": [
+            "node_mijing_altar"
+          ],
+          "danger": 1,
+          "actions": [
+            "gather",
+            "seclude"
+          ],
+          "eventPools": [
+            "cave_discovery"
+          ],
+          "facilities": [],
+          "landform": "cave"
+        },
+        {
+          "id": "node_mijing_altar",
+          "name": "石台",
+          "tags": [
+            "ruin",
+            "spirit"
+          ],
+          "links": [
+            "node_mijing_deep"
+          ],
+          "danger": 2,
+          "actions": [
+            "explore"
+          ],
+          "eventPools": [
+            "ruin_discovery",
+            "explore"
+          ],
+          "facilities": [],
+          "landform": "ruin"
+        },
+        {
+          "id": "node_mijing_deep",
+          "name": "泉底",
+          "tags": [
+            "danger",
+            "spirit"
+          ],
+          "links": [],
+          "danger": 2,
+          "actions": [
+            "explore",
+            "seclude_year"
+          ],
+          "eventPools": [
+            "explore"
+          ],
+          "facilities": [],
+          "landform": "peak"
+        }
+      ]
     }
   ]
 }

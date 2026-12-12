@@ -127,6 +127,10 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
       pillStreak: record.pillStreak ?? { defId: null, count: 0 },
     };
   },
+  13: (payload) => {
+    const record = payload as Record<string, unknown>;
+    return { ...record, submapId: record.submapId ?? null, submapReturn: record.submapReturn ?? null };
+  },
 };
 
 /** FNV-1a 32 位校验和，用于拦截存档被截断或手工改动 */

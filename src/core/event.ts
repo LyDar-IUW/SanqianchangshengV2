@@ -68,6 +68,9 @@ export function stateContext(state: GameState): ExprContext {
 
       if (path.startsWith('flag.')) return state.flags[path.slice(5)] ?? null;
       if (path.startsWith('art.')) return state.arts[path.slice(4)]?.level ?? 1;
+      /** 主线与区域解锁用：任务是否已完成、地点是否已抵达 */
+      if (path.startsWith('quest.')) return state.quests[path.slice(6)]?.status === 'done' ? 1 : null;
+      if (path.startsWith('node.')) return state.nodes[path.slice(5)] !== undefined ? 1 : null;
 
       return null;
     },

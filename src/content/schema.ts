@@ -14,6 +14,13 @@ export const ShopEntrySchema = z.object({
   quality: z.enum(QUALITY_IDS).optional(),
 });
 
+export const RegionDefSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  summary: z.string().min(1),
+  unlock: z.string().optional(),
+});
+
 export const NodeDefSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -25,6 +32,16 @@ export const NodeDefSchema = z.object({
   facilities: z.array(z.string()),
   landform: z.enum(LANDFORM_KINDS).optional(),
   shop: z.array(ShopEntrySchema).optional(),
+  region: z.string().optional(),
+  submap: z.string().optional(),
+});
+
+/** 子图（秘境）：节点集与界域同构，事件/任务沿用所属界域 */
+export const SubmapSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  startNode: z.string().min(1),
+  nodes: z.array(NodeDefSchema).min(1),
 });
 
 export const MapFileSchema = z.object({
@@ -33,6 +50,8 @@ export const MapFileSchema = z.object({
   /** 地图样式；缺省时与地图 id 相同 */
   style: z.string().min(1).optional(),
   startNode: z.string().min(1),
+  regions: z.array(RegionDefSchema).optional(),
+  submaps: z.array(SubmapSchema).optional(),
   nodes: z.array(NodeDefSchema).min(1),
 });
 

@@ -2,7 +2,7 @@ import type { ActionDef } from './action';
 import type { ArtDef, CropDef, RecipeDef } from './art';
 import type { EventDef } from './event';
 import type { AffixDef, ItemDef, MarkDef } from './item';
-import type { MapGraph } from './map';
+import type { MapGraph, RegionDef, SubmapDef } from './map';
 import type { NpcDef } from './npc';
 import type { QuestDef } from './quest';
 import type { TechniqueDef } from './technique';
@@ -19,6 +19,10 @@ export interface World {
   /** 开局属性：仙力与法力已按上限比例折算成绝对值 */
   initial: { xianli: number; fali: number; lingshi: number };
   map: MapGraph;
+  /** 区域清单；节点通过 region 字段归属 */
+  regions: RegionDef[];
+  /** 秘境子图 */
+  submaps: SubmapDef[];
   actions: Record<string, ActionDef>;
   events: EventDef[];
   quests: QuestDef[];

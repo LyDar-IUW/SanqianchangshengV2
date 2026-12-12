@@ -90,6 +90,31 @@ function validateWorld(pathId: string): WorldReport {
   // 样式：地图声明的 style 必须已注册，否则渲染时会静默回落到灵山样式
   check(Boolean(STYLES[world.styleId]), `地图 ${world.realmId} 引用了未注册的地图样式 ${world.styleId}`);
 
+  // 区域与子图：引用必须存在，解锁条件必须可解析
+  const regionIds = new Set(world.regions.map((region) => region.id));
+  for (const region of world.regions) {
+    if (!region.unlock) continue;
+    const error = validateExpression(region.unlock);
+    check(error === null, `区域 ${region.id} 的解锁条件无法解析：${error ?? ''}`);
+  }
+  for (const node of Object.values(world.map.nodes)) {
+    if (node.region) {
+      check(regionIds.has(node.region), `地点 ${node.id} 引用了不存在的区域 ${node.region}`);
+    }
+    if (node.submap) {
+      check(
+        world.submaps.some((submap) => submap.id === node.submap),
+        `地点 ${node.id} 引用了不存在的子图 ${node.submap}`,
+      );
+    }
+  }
+  for (const submap of world.submaps) {
+    check(
+      Boolean(submap.graph.nodes[submap.startNode]),
+      `子图 ${submap.id} 的起始地点 ${submap.startNode} 不存在`,
+    );
+  }
+
   // 地点
   check(Boolean(world.map.nodes[world.startNode]), `起始地点 ${world.startNode} 不存在`);
   const usedActions = new Set<string>();
