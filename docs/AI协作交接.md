@@ -61,7 +61,7 @@ git push origin main
 | 2 | 对话与故人录（对话=绑定 NPC 的事件卡、关系分级） | Trae | 契约已广播 | C-006 字段冻结，实现进行中；见 `docs/collab/contract.md` |
 | 3 | 任务链（objectives / next / craft / talk） | Trae | 契约已广播 | C-007 字段冻结，实现进行中 |
 | 4 | 术语表 `lexicon.json` + 内容生成 Skill | Qoder | 已完成（`8e6a348`） | `.qoder/skills/sanqian-content`；禁词/术语接入校验见任务 6 |
-| 5 | 灵山样板内容（5 区域 20–25 地点、五章主线、6 条 once、对话） | Qoder | 待开始 | 依据《灵山主线骨架》；依赖 1–3 的 schema |
+| 5 | 灵山样板内容（5 区域 20–25 地点、五章主线、6 条 once、对话） | Qoder | 蓝图已出 | `docs/灵山样板蓝图-v1.md`（22 地点 / 15 任务 / 13 池）；等任务 2/3 实现落 JSON，对话与任务链先草稿 |
 | 6 | 校验升级（池密度、once 占比、禁词、术语一致性） | Trae | 待开始 | 内容开始后尽快补；对照 `src/content/lexicon.json` |
 | 7 | 其余五图按样板铺开 | Qoder | 未排期 | 样板验收后 |
 | 8 | 灵山 `landform` 补齐与专名巡检 | Qoder | 待开始 | 不依赖 schema，可先做 |

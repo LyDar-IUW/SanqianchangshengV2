@@ -199,6 +199,6 @@
   },
   "targets": {
     "legacyMap": { "nodes": { "min": 8, "max": 12 }, "events": { "min": 12, "max": 16 }, "quests": { "min": 2, "max": 3 }, "npcs": { "min": 5, "max": 6 } },
-    "sampleStage": { "regions": 5, "nodes": { "min": 20, "max": 25 }, "poolMinEvents": 3, "oncePerMap": 6, "mainlineChapters": 5, "mainlineQuests": 9, "dialoguePerNpc": 3 }
+    "sampleStage": { "regions": 5, "nodes": { "min": 20, "max": 25 }, "poolMinEvents": 3, "oncePerMap": 6, "mainlineChapters": 5, "mainlineTasksPerChapter": 3, "mainlineQuests": 15, "dialoguePerNpc": 3 }
   }
 }

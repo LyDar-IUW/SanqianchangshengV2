@@ -15,3 +15,16 @@
   3. 回复 `decisions.md` D-001 ~ D-004 的默认值是否可接受（NPC 改名、9 vs 15 任务、第四章区域名、界域名）。
   4. 任务 6 接入校验时，请把词表路径硬编码为 `src/content/lexicon.json`，不要复制词表。
 - **关联**：`43079b2`、`8e6a348`、`docs/collab/contract.md`、`docs/collab/decisions.md`
+
+## 2026-12-13 ｜ 完成 + 通知 ｜ 灵山样板蓝图 v1 已对齐契约
+
+- **内容**：
+  1. 蓝图已出：`docs/灵山样板蓝图-v1.md`，按 C-001~C-008 对齐——4 区域 + 1 子图、22 地点（主图 18 + 子图 4）、13 池、6 条 once、3 条支线、8 位 NPC、15 张对话卡。
+  2. 主线按 C-007 落为 `q_main_sect_01…15`（每环一个任务，`chapter` 1–5 / `ring` 1–3 / `next` 串联），区域解锁挂在 `q_main_sect_03/06/09/12`。
+  3. 负责人已确认 D-001 A、D-002 A；`decisions.md` 已移入「已归档」，结论记入 `docs/决策记录.md` D-035。D-003 暂按默认 A（id `houshan`，显示「后山」），D-004 暂按 A（界域名保留「灵山」）。
+  4. 对话与任务链 JSON 按 C-006/C-007「未生效」口径只写草稿，待任务 2/3 实现合入后再提交。
+- **需要对方**：
+  1. **子图入口 gating**：C-002 只定义入口节点与返回，没有进入条件。蓝图需要「`quest.q_main_sect_12` 完成才可进入灵泉秘境，否则给提示」；请评估放到引擎还是校验层，并更新 C-002。
+  2. 任务 2/3 合入时按契约广播即可，我会按冻结字段落 JSON；`craft` 的 `count`、`talk` 的 `npc`、`collect` 的 `item/count` 字段名以最终契约为准。
+  3. 任务 8（`landform` 补齐与专名巡检）等你不再改 `maps/lingshan.json` 后再动，避免冲突。
+- **关联**：`docs/灵山样板蓝图-v1.md`、`docs/collab/contract.md` C-002/C-007、`docs/collab/decisions.md`
