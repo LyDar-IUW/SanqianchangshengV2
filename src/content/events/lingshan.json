@@ -2139,6 +2139,221 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ev_ls_ash_slag",
+      "title": "渣堆下的药包",
+      "pools": [
+        "danfang_daily"
+      ],
+      "weight": 8,
+      "cooldown": 180,
+      "cond": "flag.ls_met_su == 1",
+      "text": "药渣场深处的渣堆被人翻过，底下埋着一小包用油纸裹好的药材，包角压着苏执役的记号。四周没有别人，炉灰还在冒热气。",
+      "choices": [
+        {
+          "label": "替她遮过去",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            },
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": 10
+            },
+            {
+              "target": "flag.ls_su_covered",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "拿去向执事禀报",
+          "effects": [
+            {
+              "target": "flag.ls_su_left",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 20
+              }
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_inn_debt",
+      "title": "脚店的旧账",
+      "pools": [
+        "market_rumor"
+      ],
+      "weight": 9,
+      "cooldown": 300,
+      "cond": "flag.ls_liu_debt == 1",
+      "text": "脚店的通铺只点一盏灯。欠账的人坐在最里侧，桌上摆着两只空碗。你把那枚铜钱放到他手边，他看了一眼，没有伸手。",
+      "choices": [
+        {
+          "label": "把话带到就好",
+          "check": {
+            "attr": "xinjing",
+            "dc": 50
+          },
+          "success": [
+            {
+              "target": "flag.ls_debt_settled",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "label": "替柳三把账讨清",
+          "check": {
+            "attr": "qili",
+            "dc": 55
+          },
+          "success": [
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 15,
+                "max": 25
+              }
+            },
+            {
+              "target": "flag.ls_debt_settled",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "mark.mark_five",
+              "op": "set",
+              "value": 1
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xianli",
+              "op": "sub",
+              "scale": "max",
+              "value": {
+                "min": 0.2,
+                "max": 0.3
+              }
+            },
+            {
+              "target": "g.attrs.lingshi",
+              "op": "sub",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "label": "留句话就走",
+          "effects": [
+            {
+              "target": "flag.ls_debt_deferred",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_sword_test",
+      "title": "第二次问话",
+      "pools": [
+        "neimen_daily"
+      ],
+      "weight": 9,
+      "cooldown": 300,
+      "cond": "flag.ls_met_shen == 1",
+      "text": "沈师姐在剑坪上又问了那三个问题，措辞和上次一字不差。她问得很慢，眼睛一直看着你，像在等一个自己也不确定的答案。",
+      "choices": [
+        {
+          "label": "照旧答一遍",
+          "check": {
+            "attr": "xinjing",
+            "dc": 55
+          },
+          "success": [
+            {
+              "target": "flag.ls_shen_trusted",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 20,
+                "max": 35
+              }
+            }
+          ],
+          "failure": [
+            {
+              "target": "flag.ls_shen_doubt",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "label": "反问她在核对什么",
+          "effects": [
+            {
+              "target": "flag.ls_shen_doubt",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
     }
   ]
 }

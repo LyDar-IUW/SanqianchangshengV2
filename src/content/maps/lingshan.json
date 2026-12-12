@@ -62,7 +62,9 @@
         "safe"
       ],
       "links": [
-        "node_village"
+        "node_village",
+        "node_inn",
+        "node_blackmarket"
       ],
       "danger": 0,
       "actions": [
@@ -121,6 +123,47 @@
       "region": "fangshi"
     },
     {
+      "id": "node_inn",
+      "name": "脚店",
+      "tags": [
+        "village"
+      ],
+      "links": [
+        "node_market"
+      ],
+      "danger": 0,
+      "actions": [
+        "travel_rest",
+        "visit"
+      ],
+      "eventPools": [
+        "market_rumor"
+      ],
+      "facilities": [],
+      "landform": "village",
+      "region": "fangshi"
+    },
+    {
+      "id": "node_herb",
+      "name": "药圃",
+      "tags": [
+        "farm"
+      ],
+      "links": [
+        "node_danfang"
+      ],
+      "danger": 0,
+      "actions": [
+        "gather"
+      ],
+      "eventPools": [
+        "gather"
+      ],
+      "facilities": [],
+      "landform": "field",
+      "region": "danfang"
+    },
+    {
       "id": "node_road",
       "name": "山道",
       "tags": [
@@ -168,7 +211,9 @@
         "sect"
       ],
       "links": [
-        "node_field"
+        "node_field",
+        "node_herb",
+        "node_ash"
       ],
       "danger": 0,
       "actions": [
@@ -205,6 +250,57 @@
       "facilities": [
         "farming"
       ],
+      "landform": "field",
+      "region": "danfang"
+    },
+    {
+      "id": "node_blackmarket",
+      "name": "鬼市",
+      "tags": [
+        "market"
+      ],
+      "links": [
+        "node_market"
+      ],
+      "danger": 1,
+      "actions": [
+        "trade",
+        "visit"
+      ],
+      "eventPools": [
+        "market_rumor"
+      ],
+      "facilities": [],
+      "landform": "market",
+      "shop": [
+        {
+          "itemId": "item_manual_still_water",
+          "price": 150
+        },
+        {
+          "itemId": "item_heal_pill",
+          "price": 40
+        }
+      ],
+      "region": "fangshi"
+    },
+    {
+      "id": "node_ash",
+      "name": "药渣场",
+      "tags": [
+        "wild"
+      ],
+      "links": [
+        "node_danfang"
+      ],
+      "danger": 0,
+      "actions": [
+        "gather"
+      ],
+      "eventPools": [
+        "danfang_daily"
+      ],
+      "facilities": [],
       "landform": "field",
       "region": "danfang"
     },

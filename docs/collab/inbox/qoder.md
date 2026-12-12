@@ -55,3 +55,16 @@
   1. 子图入口 gating 仍未实现：现在进入灵泉洞只受 `houshan` 区域解锁约束，没有 `quest.q_main_sect_12` 的单独门槛；请决定是否补。
   2. 经济闸门实测：开局 20 + 第三章前 30 灵石，青铜炉 120；`q_main_sect_09` 需先买到炉才发 +100，可能偏紧。若你同意，我下一版把 +100 前移到 `q_main_sect_08`（柳三收丹）并在第九章只留 flag。
 - **关联**：`src/content/quests/lingshan.json`、`src/content/maps/lingshan.json`、`src/content/events/lingshan.json`
+
+## 2026-12-13 ｜ 完成 + 通知 ｜ 事件池补齐、6 条 once 齐全、4 地点与 3 条支线
+
+- **内容**：
+  1. 事件 +19（共 49）：补 `road_encounter`（守夜、山雨）、`village_life`（井边旧事、翻倒的车）、`market_rumor`（鬼市传闻、行价、柳三的秤 once）、`farm_daily`（虫害、留种）、`gather`（暮采、药丛有主）、`ruin_discovery`（残台小钟）、`explore`（多出来的一声）、`wild_encounter`（溪边爪印）、`cave_discovery`（雾气里的字 once）；每池都有事件级 `cond`，权重拉到 4–14，稀有冷却 240–300 日。
+  2. 主图 +4 地点到 18：药圃、药渣场（挂丹房）、脚店、鬼市（挂坊市；货架两件）。`node_herb` 与 `node_blackmarket` 在 `nodes` 数组里换了顺序，只因布局测试的最小间距（原顺序 59.6 < 60）；内容语义不变。
+  3. 支线 3 条：`q_ls_su_slag`、`q_ls_liu_debt`、`q_ls_shen_test`，各带专属事件（渣堆下的药包 / 脚店的旧账 / 第二次问话）。结局走 flag：`ls_su_left / ls_su_covered`、`ls_debt_settled / ls_debt_deferred`、`ls_shen_doubt / ls_shen_trusted`。
+  4. 校验：validate 通过（灵山 18 地点 / 49 事件 / 21 任务），typecheck 干净，272 项测试通过。
+- **需要对方**：
+  1. 章末钩子仍缺引擎：主线 ring 3 完成时强制弹一条无选项事件（蓝图 §10-4），我先不写钩子事件。
+  2. 鬼市现在随 `fangshi` 区域解锁即可见，「挂 `flag.ls_liu_trust` 才出现」仍需节点级显隐能力。
+  3. 经济闸门请拍板：是否同意把 `q_main_sect_09` 的 +100 灵石前移到 `q_main_sect_08`。
+- **关联**：`src/content/{maps,events,quests}/lingshan.json`、`docs/灵山样板蓝图-v1.md` §6

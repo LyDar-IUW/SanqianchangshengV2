@@ -610,6 +610,113 @@
           "value": 120
         }
       ]
+    },
+    {
+      "id": "q_ls_su_slag",
+      "title": "苏执役的药渣",
+      "summary": "药渣场里埋着不该出现的东西。苏执役什么都没说，可她的手总是在抖。",
+      "cond": "flag.ls_met_su == 1",
+      "tasks": [
+        {
+          "id": "reach_ash",
+          "type": "reach",
+          "node": "node_ash",
+          "count": 1,
+          "label": "去药渣场翻一翻"
+        },
+        {
+          "id": "slag",
+          "type": "event",
+          "event": "ev_ls_ash_slag",
+          "count": 1,
+          "label": "处置渣堆下的药包"
+        }
+      ],
+      "rewards": [
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 15
+        },
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 30
+        },
+        {
+          "target": "flag.ls_su_slag_done",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "q_ls_liu_debt",
+      "title": "柳三的旧账",
+      "summary": "一枚铜钱压在桌上。柳三说这账他不方便去讨，也不催你，去不去都由你。",
+      "cond": "flag.ls_met_liu == 1",
+      "tasks": [
+        {
+          "id": "reach_inn",
+          "type": "reach",
+          "node": "node_inn",
+          "count": 1,
+          "label": "到脚店找欠账的人"
+        },
+        {
+          "id": "debt",
+          "type": "event",
+          "event": "ev_ls_inn_debt",
+          "count": 1,
+          "label": "了结这桩旧账"
+        }
+      ],
+      "rewards": [
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 20
+        },
+        {
+          "target": "flag.ls_liu_debt_done",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "q_ls_shen_test",
+      "title": "沈师姐的试探",
+      "summary": "同样三个问题，她问了两遍。第二遍问得更慢，像在等你答错。",
+      "cond": "flag.ls_met_shen == 1",
+      "tasks": [
+        {
+          "id": "reach_sword",
+          "type": "reach",
+          "node": "node_sword",
+          "count": 1,
+          "label": "去剑坪找沈师姐"
+        },
+        {
+          "id": "test",
+          "type": "event",
+          "event": "ev_ls_sword_test",
+          "count": 1,
+          "label": "应答她的第二次问话"
+        }
+      ],
+      "rewards": [
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 30
+        },
+        {
+          "target": "flag.ls_shen_test_done",
+          "op": "set",
+          "value": 1
+        }
+      ]
     }
   ]
 }
