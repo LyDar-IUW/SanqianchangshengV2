@@ -1,0 +1,104 @@
+# schema 契约
+
+> 维护人：**Trae**（改 schema 必须先改这里，再广播）
+> 最后更新：2026-12-13 ｜ 存档版本：14 ｜ 依据：D-034、`43079b2`
+> 内容侧（Qoder）只按本文件写数据；未列入「已生效」的字段不要写进提交。
+
+## 1. 所有权
+
+| 区域 | 所有者 |
+|---|---|
+| `src/core/**`、`src/main.ts`、`src/ui/**`、`tools/**`、`tests/**` | Trae |
+| `src/content/schema.ts`、`src/content/index.ts` | Trae |
+| `src/content/**` 的数据文件与文案 | Qoder |
+| `docs/**` | 按任务；同一文件不并行 |
+
+## 2. 已生效契约
+
+### C-001 区域层（`43079b2`，存档 14）
+
+```jsonc
+// maps/<id>.json
+{
+  "regions": [
+    { "id": "waimen", "name": "外门", "summary": "一句话，20–40 字。", "unlock": "quest.q_main_sect_01" }
+  ],
+  "nodes": [
+    { "id": "node_gate", "region": "waimen" }
+  ]
+}
+```
+
+- `RegionDef = { id, name, summary, unlock? }`；`unlock` 是条件表达式，**缺省表示开局开放**。
+- 节点 `region` 可缺省，缺省视为始终开放。
+- 未解锁区域的节点由 `visibleNodes()` 过滤，不渲染、不可点选。
+- 校验：节点引用的区域必须存在；`unlock` 表达式必须可解析。
+- 区域状态目前只有「开放 / 未开放」两态，**传闻态未实现**。
+
+### C-002 子图 / 地图栈（`43079b2`，存档 14）
+
+```jsonc
+{
+  "nodes": [
+    { "id": "node_cave", "submap": "lingshan_mijing" }
+  ],
+  "submaps": [
+    { "id": "lingshan_mijing", "name": "灵泉秘境", "startNode": "node_mijing_spring", "nodes": [ /* NodeDef[] */ ] }
+  ]
+}
+```
+
+- `Submap = { id, name, startNode, nodes[] }`；节点字段与界域节点同构。
+- **子图内不支持 `regions`**；`nodes[].region` 在子图里不生效，不要写。
+- 进入：带 `submap` 的节点作为入口；离开回到 `submapReturn` 记录的地点。
+- 子图事件池、任务、人物沿用所属界域，不另建内容包。
+- 进度按节点 id 记；进入时自动把 `startNode` 记为已探索。
+- 校验：入口引用的子图必须存在；子图 `startNode` 必须存在。
+- **约定（待校验补齐）**：界域与子图的节点 id 在同一个地图文件内全局唯一。当前 validate 尚未检查重复，写内容时自行保证。
+
+### C-003 条件表达式新增前缀（`43079b2`）
+
+| 前缀 | 语义 | 实现细节 |
+|---|---|---|
+| `quest.<id>` | 该任务已完成 | `status === 'done'` 时为 1，否则 null |
+| `node.<id>` | 该地点已知 | `state.nodes` 中存在记录即为 1；**仅"传闻"（known）也算**，不要求实地到过 |
+| `g.*` / `flag.*` / `art.*` | 原有前缀不变 | — |
+
+区域解锁建议写法：`quest.q_main_sect_02`、`node.node_backhill`、`g.realm>=4`，可用 `&&` / `||` 组合。
+
+### C-004 存档 v14
+
+- 新增 `submapId: string | null`、`submapReturn: string | null`。
+- 迁移：旧档补 `null`；`save.test.ts` 全版本链必须通过。
+- 规则：改动 `GameState` 必须升版本并在 `save.ts` 补迁移。
+
+### C-005 校验（当前）
+
+`npm run validate` 会检查：地点可达、行动 / 事件池 / 百艺 / 物品 / 印记 / 地点引用、事件与选项条件可解析、效果目标白名单、任务引用、丹方与作物、人物地点、区域与子图引用、解锁表达式。
+
+**尚未接入**：禁词、术语一致性、池密度、`once` 占比、节点 id 重复（任务 6）。
+
+## 3. 未生效（等 Trae 合入后才可写）
+
+| 字段 / 能力 | 状态 | 内容侧动作 |
+|---|---|---|
+| `src/content/dialogues/<地图 id>.json`（对话卡，按 NPC 组织） | 未实现 | 先写设计与文案草稿，不提交 JSON |
+| 任务 `objectives` / `next` / `chapter` / `ring` | 未实现 | 主线先按现有扁平 `tasks` 设计，等新字段 |
+| 任务类型 `craft` / `talk` / `collect` | 未实现 | 同上 |
+| 关系分级（陌生 / 相识 / 故交 / 生死之交） | 未实现 | 先按数值 `relation` 写 NPC |
+| 跨界域传送阵 / 渡口 | 未实现 | 不写跨图节点 |
+| 区域「传闻态」 | 未实现 | 只写开放 / 未开放 |
+| `lexicon.json` 接入校验 | 任务 6 | 词表已就绪，路径 `src/content/lexicon.json` |
+
+## 4. 变更流程
+
+1. Trae 在 `inbox/trae.md` 发「广播」：字段草案、生效的存档版本、迁移方式、对内容的影响。
+2. 合入 schema + validate + 测试后，更新本文件对应条目与「最后更新」。
+3. Qoder 拉到新版本后再写对应内容；未广播的字段一律不写。
+
+## 5. 内容侧承诺
+
+- 不修改 `schema.ts` / `index.ts` / `core` / `main` / `ui` / `tools` / `tests`。
+- 新增字段未在 §2 生效前，不写进提交。
+- 同一地图文件内所有 id（节点、事件、任务、人物、flag、池）带地图前缀且全局唯一；灵山历史 id 例外沿用。
+- 数值、禁词、命名以 `src/content/lexicon.json` 为准。
