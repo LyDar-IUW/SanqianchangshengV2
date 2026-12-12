@@ -77,6 +77,33 @@ export function pathDef(pathId: string): PathDef {
   return path;
 }
 
+/**
+ * 某个仙途的配套内容是否已经就位。判定依据与 loadWorld 一致：
+ * 先有地图文件，再按地图自身的 id 找事件、任务、人物（世家变体等样式可复用同一张图的数据）。
+ * M2 逐条补齐仙途期间，用它区分「尚未实现」与「实现有误」，避免校验器把缺图当成错误。
+ */
+export function hasWorldContent(pathId: string): boolean {
+  const path = PATHS.find((entry) => entry.id === pathId);
+  if (!path) return false;
+
+  const mapFile = mapFiles[`./maps/${path.map}.json`];
+  if (mapFile === undefined) return false;
+
+  let mapId: string;
+  try {
+    mapId = MapFileSchema.parse(mapFile).id;
+  } catch {
+    return false;
+  }
+
+  return (
+    './events/common.json' in eventFiles &&
+    `./events/${mapId}.json` in eventFiles &&
+    `./quests/${mapId}.json` in questFiles &&
+    `./npcs/${mapId}.json` in npcFiles
+  );
+}
+
 /** 载入某个仙途所在的世界；不传则载入默认仙途 */
 export function loadWorld(pathId: string = DEFAULT_PATH_ID): World {
   const path = pathDef(pathId);

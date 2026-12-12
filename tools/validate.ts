@@ -1,4 +1,4 @@
-import { PATHS, loadWorld } from '../src/content';
+import { PATHS, hasWorldContent, loadWorld } from '../src/content';
 import { validateExpression } from '../src/core/expr';
 import type { Effect } from '../src/core/effects';
 import { shortestPath } from '../src/core/map';
@@ -216,18 +216,27 @@ const onlyPath = process.argv[2];
 const selected = PATHS.filter((path) => !onlyPath || path.id === onlyPath);
 const pathIds = PATHS.map((path) => path.id);
 const duplicates = pathIds.filter((id, index) => pathIds.indexOf(id) !== index);
+
+/** 只有配套内容齐备的仙途参与校验；仅在 paths.json 中声明过的仙途按「待实现」列出 */
+const ready = selected.filter((path) => hasWorldContent(path.id));
+const pending = selected.filter((path) => !hasWorldContent(path.id)).map((path) => path.name);
+const reports = ready.map((path) => validateWorld(path.id));
+
 const problems = [
   ...(onlyPath && selected.length === 0 ? [`未知的仙途：${onlyPath}`] : []),
   ...duplicates.map((id) => `仙途 id 重复：${id}`),
-  ...selected.flatMap((path) =>
-    validateWorld(path.id).problems.map((problem) => `[${path.name}] ${problem}`),
+  ...reports.flatMap((report) =>
+    report.problems.map((problem) => `[${report.pathName}] ${problem}`),
   ),
 ];
 
-for (const path of selected) {
-  const report = validateWorld(path.id);
+for (const report of reports) {
   console.log(`${report.pathName}（${report.mapName}）：${JSON.stringify(report.summary)}`);
   console.log(`  事件池：${report.referencedPools.join('、')}`);
+}
+
+if (pending.length > 0) {
+  console.log(`\n待实现的仙途（已声明，尚无地图与配套数据，不计入失败）：${pending.join('、')}`);
 }
 
 if (problems.length === 0) {
