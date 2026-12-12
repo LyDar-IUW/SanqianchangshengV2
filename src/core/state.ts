@@ -147,12 +147,16 @@ export interface NewGameParams {
   daotuId: string;
   startNode: string;
   knownNodes?: readonly string[];
+  /** 开局仙力、法力与灵石；缺省时仙力与法力取上限，灵石取基准值 */
+  initial?: { xianli?: number; fali?: number; lingshi?: number };
   now: number;
 }
 
 export function createInitialState(params: NewGameParams): GameState {
   const seed = params.seed >>> 0;
   const realm = 0;
+  const xianliCap = xianliMax(realm);
+  const faliCap = faliMax(realm);
 
   const nodes: Record<string, NodeProgress> = {
     [params.startNode]: { explore: 'explored', visits: 1 },
@@ -172,13 +176,13 @@ export function createInitialState(params: NewGameParams): GameState {
     realm,
     xiuwei: 0,
     attrs: {
-      xianli: xianliMax(realm),
-      xianliMax: xianliMax(realm),
-      fali: faliMax(realm),
-      faliMax: faliMax(realm),
+      xianli: Math.min(xianliCap, params.initial?.xianli ?? xianliCap),
+      xianliMax: xianliCap,
+      fali: Math.min(faliCap, params.initial?.fali ?? faliCap),
+      faliMax: faliCap,
       qili: INITIAL_QILI,
       qiliMax: QILI_MAX,
-      lingshi: INITIAL_LINGSHI,
+      lingshi: params.initial?.lingshi ?? INITIAL_LINGSHI,
       xinjing: INITIAL_XINJING,
       xinmo: 0,
     },

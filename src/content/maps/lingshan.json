@@ -1,6 +1,7 @@
 {
   "id": "lingshan",
   "name": "灵山",
+  "style": "lingshan",
   "startNode": "node_gate",
   "nodes": [
     {

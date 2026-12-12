@@ -21,8 +21,29 @@ export const NodeDefSchema = z.object({
 export const MapFileSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
+  /** 地图样式；缺省时与地图 id 相同 */
+  style: z.string().min(1).optional(),
   startNode: z.string().min(1),
   nodes: z.array(NodeDefSchema).min(1),
+});
+
+/**
+ * 仙途：决定开局身份、所在地图与初始资源。
+ * 仙力与法力是开局占上限的比例：设定文档的初始值以宗门外门弟子（10）为基准折算，
+ * 10 → 1，5 → 0.5，20 → 1（不超过上限）。
+ */
+export const PathDefSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  map: z.string().min(1),
+  summary: z.string().min(1),
+  xianli: z.number().min(0).max(1),
+  fali: z.number().min(0).max(1),
+  lingshi: z.number().int().min(0),
+});
+
+export const PathsFileSchema = z.object({
+  paths: z.array(PathDefSchema).min(1),
 });
 
 export const ActionDefSchema = z.object({
@@ -84,3 +105,4 @@ export const MarksFileSchema = z.object({
 });
 
 export type MapFile = z.infer<typeof MapFileSchema>;
+export type PathDef = z.infer<typeof PathDefSchema>;

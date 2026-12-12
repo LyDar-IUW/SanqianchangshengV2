@@ -28,15 +28,20 @@ export interface LandformSpec {
 export interface MapStyle {
   id: string;
   name: string;
-  /** 白昼天空，自上而下三段；入夜由色调压暗 */
+  /** 白昼底色，自上而下三段；入夜由色调压暗 */
   sky: readonly [string, string, string];
+  /** 入夜后的底色；缺省用统一的墨蓝 */
+  nightSky?: readonly [string, string, string] | undefined;
   /** 云与雾的颜色 */
   mist: string;
+  /** 是否绘制星辰与月轮：只有天空可见的样式才画 */
+  stars: boolean;
+  moon: boolean;
   /** 云海团数（画进缓存层） */
   cloudCount: number;
   /** 漂移云团数（逐帧绘制） */
   driftCount: number;
-  /** 远景：横贯世界的淡色山影 */
+  /** 远景：横贯世界的底纹与远山 */
   drawFar(ctx: CanvasRenderingContext2D, width: number, height: number, seed: number): void;
   /** 地点地貌：画进缓存层，返回需要在夜间点亮的灯火 */
   drawLandform(ctx: CanvasRenderingContext2D, spec: LandformSpec): Light[];

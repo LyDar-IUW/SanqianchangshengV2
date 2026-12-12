@@ -45,53 +45,92 @@ export interface Shape {
   tipX: number;
 }
 
+/**
+ * 地貌主体轮廓。
+ * - cone：浮岛，顶面之下收成倒锥
+ * - mound：土丘，两侧向外铺开，底部落在地面上
+ * - mesa：台地，陡壁之后才向外摊出坡脚
+ * - shard：晶簇，棱角分明
+ */
+export type Profile = 'cone' | 'mound' | 'mesa' | 'shard';
+
 export function islandShape(
   cx: number,
   topY: number,
   width: number,
   depth: number,
   seed: number,
+  profile: Profile = 'cone',
   jag = 1,
 ): Shape {
   const half = width / 2;
   const top: Point[] = [];
-  const steps = 12;
+  const steps = profile === 'shard' ? 4 : 12;
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const edge = Math.abs(t - 0.5) * 2;
+    const rough = profile === 'shard' ? 16 : 4;
     top.push({
       x: cx - half + width * t,
-      y: topY + edge * edge * 9 + (hash01(i * 7 + 1, seed) - 0.5) * 4,
+      y: topY + edge * edge * (profile === 'shard' ? 6 : 9) + (hash01(i * 7 + 1, seed) - 0.5) * rough,
     });
   }
 
-  const tipX = cx + (hash01(91, seed) - 0.5) * width * 0.26;
+  const tipX = cx + (hash01(91, seed) - 0.5) * width * (profile === 'cone' ? 0.26 : 0.1);
   const bottomY = topY + depth;
-  const links = 9;
-  const chain = (side: 0 | 1): Point[] => {
-    const fromX = side === 0 ? cx + half : cx - half;
-    const points: Point[] = [];
-    for (let i = 1; i <= links; i++) {
-      const t = i / links;
-      const wobble = (1 - t) * jag;
-      points.push({
-        x:
-          fromX +
-          (tipX - fromX) * Math.pow(t, 0.8) +
-          (hash01(i * 13 + side * 31 + 3, seed) - 0.5) * width * 0.1 * wobble,
-        y:
-          topY +
-          10 +
-          (depth - 10) * Math.pow(t, 1.3) +
-          (hash01(i * 17 + side * 5 + 9, seed) - 0.5) * depth * 0.14 * wobble,
-      });
-    }
-    return points;
-  };
+  const links = profile === 'shard' ? 3 : 9;
 
-  const right = chain(0);
-  const left = chain(1).reverse().slice(1);
-  return { top, under: [...right, ...left], left: cx - half, right: cx + half, topY, bottomY, tipX };
+  if (profile === 'cone' || profile === 'shard') {
+    const chain = (side: 0 | 1): Point[] => {
+      const fromX = side === 0 ? cx + half : cx - half;
+      const points: Point[] = [];
+      for (let i = 1; i <= links; i++) {
+        const t = i / links;
+        const wobble = (1 - t) * jag;
+        points.push({
+          x:
+            fromX +
+            (tipX - fromX) * Math.pow(t, 0.8) +
+            (hash01(i * 13 + side * 31 + 3, seed) - 0.5) * width * 0.1 * wobble,
+          y:
+            topY +
+            10 +
+            (depth - 10) * Math.pow(t, profile === 'shard' ? 1 : 1.3) +
+            (hash01(i * 17 + side * 5 + 9, seed) - 0.5) * depth * 0.14 * wobble,
+        });
+      }
+      return points;
+    };
+
+    const right = chain(0);
+    const left = chain(1).reverse().slice(1);
+    return { top, under: [...right, ...left], left: cx - half, right: cx + half, topY, bottomY, tipX };
+  }
+
+  // mound 与 mesa：两侧向下向外铺开，底边是一条平线
+  const foot = half * (profile === 'mesa' ? 1.18 : 1.3 + hash01(57, seed) * 0.18);
+  const right: Point[] = [];
+  const left: Point[] = [];
+  const slope = profile === 'mesa' ? 2.4 : 0.7;
+  for (let i = 1; i <= links; i++) {
+    const t = i / links;
+    const x =
+      cx + half + (foot - half) * Math.pow(t, slope) + (hash01(i * 13 + 3, seed) - 0.5) * width * 0.05 * jag;
+    const y =
+      topY + 10 + (depth - 10) * Math.pow(t, profile === 'mesa' ? 0.9 : 1.15) + (hash01(i * 17 + 9, seed) - 0.5) * depth * 0.08 * jag;
+    right.push({ x, y });
+    left.push({ x: 2 * cx - x, y });
+  }
+
+  return {
+    top,
+    under: [...right, ...left.reverse()],
+    left: cx - half,
+    right: cx + half,
+    topY,
+    bottomY,
+    tipX: cx,
+  };
 }
 
 function traceShape(ctx: CanvasRenderingContext2D, shape: Shape): void {
@@ -110,6 +149,7 @@ export function fillRock(
   shape: Shape,
   colors: RockColors,
   seed: number,
+  facets: 'cone' | 'bands' = 'cone',
 ): void {
   const width = shape.right - shape.left;
 
@@ -130,12 +170,19 @@ export function fillRock(
   ctx.fillStyle = shade;
   ctx.fillRect(shape.left - 4, shape.topY - 4, width + 8, shape.bottomY - shape.topY + 8);
 
-  const facets = 7;
-  for (let i = 0; i < facets; i++) {
-    const t = (i + 0.5) / facets;
+  const count = 7;
+  for (let i = 0; i < count; i++) {
+    const t = (i + 0.5) / count;
     const x = shape.left + width * t;
-    const spread = width / facets;
+    const spread = width / count;
     const lit = t < 0.45;
+
+    if (facets === 'bands') {
+      ctx.fillStyle = fade(i % 2 === 0 ? colors.rim : colors.dark, i % 2 === 0 ? 0.06 : 0.13);
+      ctx.fillRect(x - spread / 2, shape.topY, spread, shape.bottomY - shape.topY);
+      continue;
+    }
+
     ctx.fillStyle = fade(lit ? colors.rim : colors.dark, lit ? 0.09 : 0.24);
     ctx.beginPath();
     ctx.moveTo(x - spread * 0.5, shape.topY);

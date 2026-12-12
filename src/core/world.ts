@@ -7,9 +7,15 @@ import type { NpcDef } from './npc';
 import type { QuestDef } from './quest';
 
 export interface World {
+  pathId: string;
+  pathName: string;
   realmId: string;
   realmName: string;
+  /** 地图样式 id；缺省时与地图 id 相同 */
+  styleId: string;
   startNode: string;
+  /** 开局属性：仙力与法力已按上限比例折算成绝对值 */
+  initial: { xianli: number; fali: number; lingshi: number };
   map: MapGraph;
   actions: Record<string, ActionDef>;
   events: EventDef[];

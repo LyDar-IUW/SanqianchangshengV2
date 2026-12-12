@@ -1,0 +1,211 @@
+{
+  "events": [
+    {
+      "id": "ev_seclude_demon",
+      "title": "闭关心魔",
+      "pools": [
+        "seclude"
+      ],
+      "weight": 7,
+      "cooldown": 200,
+      "text": "静坐久了，{place}的窗外渐渐听不见声音。你想起很多年前的人与事，它们一件件浮上来。",
+      "choices": [
+        {
+          "label": "任由它来",
+          "effects": [
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": {
+                "min": 6,
+                "max": 12
+              }
+            },
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 20,
+                "max": 40
+              }
+            }
+          ]
+        },
+        {
+          "label": "收摄心神",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 3
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "sub",
+              "value": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_study_insight",
+      "title": "读书偶得",
+      "pools": [
+        "study"
+      ],
+      "weight": 9,
+      "cooldown": 150,
+      "text": "{place}的旧卷上有一行小注，与正文的意思恰好相反。你反复读了三遍，忽然明白注者为何这样写。",
+      "choices": [
+        {
+          "label": "顺着小注想下去",
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 15,
+                "max": 35
+              }
+            }
+          ]
+        },
+        {
+          "label": "合上书卷",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_gather_herb",
+      "title": "崖上灵草",
+      "pools": [
+        "gather"
+      ],
+      "weight": 10,
+      "cooldown": 60,
+      "text": "{place}背阴的崖缝里长着一丛紫叶草，根须扎得很深。风从崖下吹上来，带着湿气。",
+      "choices": [
+        {
+          "label": "小心采下",
+          "effects": [
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 5,
+                "max": 12
+              }
+            },
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "留给后来人",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_hongchen_news",
+      "title": "故人音讯",
+      "pools": [
+        "hongchen"
+      ],
+      "weight": 10,
+      "cooldown": 3600,
+      "text": "一封没有署名的信辗转送到{place}。信里只有寥寥数语，落款处写着{npc}的名字。",
+      "choices": [
+        {
+          "label": "回信",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 3
+            },
+            {
+              "target": "g.attrs.lingshi",
+              "op": "sub",
+              "value": 5
+            },
+            {
+              "target": "mark.mark_cycle",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "收好信笺",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_hongchen_passing",
+      "title": "故人凋零",
+      "pools": [
+        "hongchen_death"
+      ],
+      "weight": 10,
+      "cooldown": 3600,
+      "text": "有人捎来消息：{npc}走了。{place}的风照旧吹着，只是再没有那个人。",
+      "choices": [
+        {
+          "label": "焚香祭奠",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 4
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "sub",
+              "value": 6
+            }
+          ]
+        },
+        {
+          "label": "默然不语",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 3
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 5
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

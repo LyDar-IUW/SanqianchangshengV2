@@ -1,0 +1,58 @@
+{
+  "paths": [
+    {
+      "id": "sect",
+      "name": "宗门外门弟子",
+      "map": "lingshan",
+      "summary": "拜入青云宗外门，差事清苦，却有宗门庇护。最安全稳妥的身份。",
+      "xianli": 1,
+      "fali": 1,
+      "lingshi": 20
+    },
+    {
+      "id": "shijia",
+      "name": "修仙大家子弟",
+      "map": "lingshan_shijia",
+      "summary": "生于灵山脚下的修仙世家，灵石不缺，护身之力却比旁人薄些。",
+      "xianli": 0.5,
+      "fali": 0.5,
+      "lingshi": 100
+    },
+    {
+      "id": "yinshi",
+      "name": "凡人王朝隐士",
+      "map": "renjian",
+      "summary": "隐于王朝山野，两手空空，看遍人间兴衰。",
+      "xianli": 1,
+      "fali": 1,
+      "lingshi": 0
+    },
+    {
+      "id": "sanxiu",
+      "name": "逍遥散修",
+      "map": "huangyuan",
+      "summary": "无门无派，独行荒原。危险与机遇并存。",
+      "xianli": 0.5,
+      "fali": 0.5,
+      "lingshi": 10
+    },
+    {
+      "id": "xiandao",
+      "name": "仙岛修士",
+      "map": "cangming",
+      "summary": "仙人坐镇的海外仙岛，与世无争，也可入大世历练。",
+      "xianli": 1,
+      "fali": 1,
+      "lingshi": 50
+    },
+    {
+      "id": "xingmo",
+      "name": "域外星魔",
+      "map": "xingxu",
+      "summary": "来自大世界之外的神秘存在，修的是不一样的道。",
+      "xianli": 1,
+      "fali": 1,
+      "lingshi": 0
+    }
+  ]
+}

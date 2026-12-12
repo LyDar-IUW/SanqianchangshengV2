@@ -52,6 +52,7 @@ export function reincarnate(
     daotuId: state.daotuId,
     startNode: world.startNode,
     knownNodes: neighbors(world.map, world.startNode),
+    initial: world.initial,
     now,
   });
 

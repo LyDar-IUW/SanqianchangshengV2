@@ -1,7 +1,8 @@
 import type { ActionDef } from '../core/action';
 import type { ArtDef, CropDef, RecipeDef } from '../core/art';
+import { faliMax, xianliMax } from '../core/balance';
 import type { EventDef } from '../core/event';
-import type { AffixDef, ItemDef } from '../core/item';
+import type { AffixDef, ItemDef, MarkDef } from '../core/item';
 import { buildMap } from '../core/map';
 import type { NpcDef } from '../core/npc';
 import type { QuestDef } from '../core/quest';
@@ -9,30 +10,27 @@ import type { World } from '../core/world';
 import actionsFile from './actions.json';
 import affixesFile from './affixes.json';
 import artsFile from './arts.json';
-import conflictsFile from './conflicts.json';
 import cropsFile from './crops.json';
-import eventsFile from './events.json';
 import itemsFile from './items.json';
-import mapFile from './map/lingshan.json';
 import marksFile from './marks.json';
-import npcsFile from './npcs.json';
-import questsFile from './quests.json';
+import pathsFile from './paths.json';
 import realmsFile from './realms.json';
 import recipesFile from './recipes.json';
 import {
   ActionsFileSchema,
   AffixesFileSchema,
   ArtsFileSchema,
-  ConflictsFileSchema,
   CropsFileSchema,
   EventsFileSchema,
   ItemsFileSchema,
   MapFileSchema,
   MarksFileSchema,
   NpcsFileSchema,
+  PathsFileSchema,
   QuestsFileSchema,
   RealmsFileSchema,
   RecipesFileSchema,
+  type PathDef,
 } from './schema';
 
 const EVENT_CHANCE_PER_DAY = 0.06;
@@ -57,14 +55,37 @@ function indexById<T extends { id: string }>(list: readonly T[], label: string):
   return result;
 }
 
-export function loadWorld(): World {
-  const map = MapFileSchema.parse(mapFile);
+/** 内容按地图分文件：世界按仙途挑选对应的地图与该地图专属的事件、任务、人物 */
+const mapFiles = import.meta.glob('./maps/*.json', { eager: true, import: 'default' });
+const eventFiles = import.meta.glob('./events/*.json', { eager: true, import: 'default' });
+const questFiles = import.meta.glob('./quests/*.json', { eager: true, import: 'default' });
+const npcFiles = import.meta.glob('./npcs/*.json', { eager: true, import: 'default' });
+
+function pick(files: Record<string, unknown>, key: string, label: string): unknown {
+  const file = files[key];
+  if (file === undefined) throw new Error(`缺少${label}：${key}`);
+  return file;
+}
+
+export const DEFAULT_PATH_ID = 'sect';
+
+export const PATHS: readonly PathDef[] = PathsFileSchema.parse(pathsFile).paths;
+
+export function pathDef(pathId: string): PathDef {
+  const path = PATHS.find((entry) => entry.id === pathId);
+  if (!path) throw new Error(`未知的仙途：${pathId}`);
+  return path;
+}
+
+/** 载入某个仙途所在的世界；不传则载入默认仙途 */
+export function loadWorld(pathId: string = DEFAULT_PATH_ID): World {
+  const path = pathDef(pathId);
+  const map = MapFileSchema.parse(pick(mapFiles, `./maps/${path.map}.json`, `地图 ${path.map}`));
   const actions = ActionsFileSchema.parse(actionsFile);
-  const events = EventsFileSchema.parse(eventsFile);
-  const conflicts = ConflictsFileSchema.parse(conflictsFile);
-  const quests = QuestsFileSchema.parse(questsFile);
-  const npcs = NpcsFileSchema.parse(npcsFile);
-  const arts = ArtsFileSchema.parse(artsFile);
+  const common = EventsFileSchema.parse(pick(eventFiles, './events/common.json', '通用事件'));
+  const own = EventsFileSchema.parse(pick(eventFiles, `./events/${map.id}.json`, `地图 ${map.id} 的事件`));
+  const quests = QuestsFileSchema.parse(pick(questFiles, `./quests/${map.id}.json`, `地图 ${map.id} 的任务`));
+  const npcs = NpcsFileSchema.parse(pick(npcFiles, `./npcs/${map.id}.json`, `地图 ${map.id} 的人物`));
   const items = ItemsFileSchema.parse(itemsFile);
   const affixes = AffixesFileSchema.parse(affixesFile);
   const recipes = RecipesFileSchema.parse(recipesFile);
@@ -72,15 +93,23 @@ export function loadWorld(): World {
   const marks = MarksFileSchema.parse(marksFile);
 
   return {
+    pathId: path.id,
+    pathName: path.name,
     realmId: map.id,
     realmName: map.name,
+    styleId: map.style ?? map.id,
     startNode: map.startNode,
+    initial: {
+      xianli: xianliMax(0) * path.xianli,
+      fali: faliMax(0) * path.fali,
+      lingshi: path.lingshi,
+    },
     map: buildMap(map.nodes),
     actions: indexById(actions.actions, '行动'),
-    events: [...events.events, ...conflicts.conflicts],
+    events: [...common.events, ...own.events],
     quests: quests.quests,
     npcs: npcs.npcs,
-    arts: arts.arts,
+    arts: ArtsFileSchema.parse(artsFile).arts,
     items: indexById(items.items, '物品'),
     affixes: affixes.affixes,
     marks: marks.marks,

@@ -139,7 +139,7 @@ function drawLandform(ctx: CanvasRenderingContext2D, spec: LandformSpec): Light[
   }
 
   const jagged = kind === 'ruin' || kind === 'wild' ? 1.4 : 1;
-  const shape = islandShape(at.x, baseY, size * WIDTH[kind], depth, seed, jagged);
+  const shape = islandShape(at.x, baseY, size * WIDTH[kind], depth, seed, 'cone', jagged);
   fillRock(ctx, shape, rock, seed);
 
   switch (kind) {
@@ -212,6 +212,8 @@ export const lingshan: MapStyle = {
   name: '灵山',
   sky: DAY_SKY,
   mist: MIST,
+  stars: true,
+  moon: true,
   cloudCount: 32,
   driftCount: 14,
   drawFar,
