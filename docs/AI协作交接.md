@@ -58,8 +58,8 @@ git push origin main
 | # | 任务 | 负责 | 状态 | 备注 |
 |---|---|---|---|---|
 | 1 | 区域层 + 地图栈（秘境子图、界域传送阵），存档 v14 | Trae | 已完成 | 区域层、子图、存档 14 已落地（D-034）；跨界域传送阵仍待做 |
-| 2 | 对话与故人录（对话=绑定 NPC 的事件卡、关系分级） | Trae | 待开始 | 依赖 1 |
-| 3 | 任务链（objectives / next / craft / talk） | Trae | 待开始 | 依赖 1 |
+| 2 | 对话与故人录（对话=绑定 NPC 的事件卡、关系分级） | Trae | 契约已广播 | C-006 字段冻结，实现进行中；见 `docs/collab/contract.md` |
+| 3 | 任务链（objectives / next / craft / talk） | Trae | 契约已广播 | C-007 字段冻结，实现进行中 |
 | 4 | 术语表 `lexicon.json` + 内容生成 Skill | Qoder | 已完成（`8e6a348`） | `.qoder/skills/sanqian-content`；禁词/术语接入校验见任务 6 |
 | 5 | 灵山样板内容（5 区域 20–25 地点、五章主线、6 条 once、对话） | Qoder | 待开始 | 依据《灵山主线骨架》；依赖 1–3 的 schema |
 | 6 | 校验升级（池密度、once 占比、禁词、术语一致性） | Trae | 待开始 | 内容开始后尽快补；对照 `src/content/lexicon.json` |

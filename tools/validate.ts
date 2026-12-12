@@ -115,6 +115,15 @@ function validateWorld(pathId: string): WorldReport {
     );
   }
 
+  /** 同一地图文件内，主图与所有子图的节点 id 必须全局唯一（进度按 nodeId 记） */
+  const seenNodeIds = new Set<string>(Object.keys(world.map.nodes));
+  for (const submap of world.submaps) {
+    for (const nodeId of Object.keys(submap.graph.nodes)) {
+      check(!seenNodeIds.has(nodeId), `节点 id 在同一地图文件内重复：${nodeId}`);
+      seenNodeIds.add(nodeId);
+    }
+  }
+
   // 地点
   check(Boolean(world.map.nodes[world.startNode]), `起始地点 ${world.startNode} 不存在`);
   const usedActions = new Set<string>();

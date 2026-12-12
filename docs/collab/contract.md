@@ -1,7 +1,7 @@
 # schema 契约
 
 > 维护人：**Trae**（改 schema 必须先改这里，再广播）
-> 最后更新：2026-12-13 ｜ 存档版本：14 ｜ 依据：D-034、`43079b2`
+> 最后更新：2026-12-13 ｜ 存档版本：14 ｜ 依据：D-034、`43079b2`、`909b533`
 > 内容侧（Qoder）只按本文件写数据；未列入「已生效」的字段不要写进提交。
 
 ## 1. 所有权
@@ -74,18 +74,66 @@
 
 ### C-005 校验（当前）
 
-`npm run validate` 会检查：地点可达、行动 / 事件池 / 百艺 / 物品 / 印记 / 地点引用、事件与选项条件可解析、效果目标白名单、任务引用、丹方与作物、人物地点、区域与子图引用、解锁表达式。
+`npm run validate` 会检查：地点可达、行动 / 事件池 / 百艺 / 物品 / 印记 / 地点引用、事件与选项条件可解析、效果目标白名单、任务引用、丹方与作物、人物地点、区域与子图引用、解锁表达式、**同一地图文件内节点 id 全局唯一**。
 
-**尚未接入**：禁词、术语一致性、池密度、`once` 占比、节点 id 重复（任务 6）。
+**尚未接入**：禁词、术语一致性、池密度、`once` 占比（任务 6）。
+
+### C-006 对话卡（**已广播，实现未合入**）
+
+文件：`src/content/dialogues/<地图 id>.json`
+
+```jsonc
+{
+  "dialogues": [
+    {
+      "id": "dlg_ls_chen_01",
+      "npc": "elder_chen",
+      "title": "陈执事",
+      "text": "……",
+      "weight": 10,
+      "once": true,
+      "cond": "flag.sect_trial",
+      "choices": [ { "label": "递上腰牌", "effects": [{ "target": "flag.met_chen", "op": "set", "value": 1 }] } ]
+    }
+  ]
+}
+```
+
+- `choices` 复用 `EventChoiceSchema`（`label` / `cond` / `check` / `cost` / `effects` / `success` / `failure`），效果目标仍走现有白名单。
+- **没有 `pools` 字段**：对话按 `npc` 索引，引擎自动建池 `talk:<npcId>`。
+- `npc` 必须存在于 `npcs/<地图 id>.json`；`id` 用 `dlg_<地图前缀>_<npc>_<序号>`。
+- `weight` 缺省 10；`once` / `cond` 语义与事件一致。
+- 触发：故人录点该 NPC → 按权重抽一条当前可用的对话。
+- 关系分级（只读展示）：`<20` 陌生、`20–49` 相识、`50–79` 故交、`≥80` 生死之交。
+- **一期关系变化用 flag 承载**（如 `flag.su_helped`），暂不支持 `npc.<id>.relation` 效果目标。
+
+### C-007 任务链字段（**已广播，实现未合入**）
+
+`QuestDef` 新增可选字段，旧任务不受影响：
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `chapter` | number | 第几卷/章（从 1 起） |
+| `ring` | number | 章内第几环（1–3） |
+| `objectives` | `{ id, tasks: QuestTask[] }[]` | 有它时**忽略顶层 `tasks`** |
+| `next` | string | 下一任务 id；必须存在且不成环 |
+
+任务类型新增：`craft { item, count }`、`talk { npc, count }`、`collect { item, count }`（与原 `reach` / `event` / `flag` / `realm` 并存）。
+
+约定：每章 3 环；主线 id 用 `q_main_<地图前缀>_01…15`；校验会查 `next` 存在性与环。
+
+### C-008 节点 id 唯一（已生效，`43079b2` 之后补入）
+
+同一地图文件内，主图与所有子图的节点 id 必须全局唯一——进度按 `nodeId` 记，重名会串档。`validate` 已检查。
 
 ## 3. 未生效（等 Trae 合入后才可写）
 
 | 字段 / 能力 | 状态 | 内容侧动作 |
 |---|---|---|
-| `src/content/dialogues/<地图 id>.json`（对话卡，按 NPC 组织） | 未实现 | 先写设计与文案草稿，不提交 JSON |
-| 任务 `objectives` / `next` / `chapter` / `ring` | 未实现 | 主线先按现有扁平 `tasks` 设计，等新字段 |
-| 任务类型 `craft` / `talk` / `collect` | 未实现 | 同上 |
-| 关系分级（陌生 / 相识 / 故交 / 生死之交） | 未实现 | 先按数值 `relation` 写 NPC |
+| `src/content/dialogues/<地图 id>.json`（对话卡） | 已广播（C-006），实现未合入 | 可写草稿，**暂不提交 JSON** |
+| 任务 `objectives` / `next` / `chapter` / `ring` | 已广播（C-007），实现未合入 | 可写草稿，暂不提交 |
+| 任务类型 `craft` / `talk` / `collect` | 已广播（C-007），实现未合入 | 同上 |
+| 关系分级展示 | 已定形态，实现未合入 | 先按数值 `relation` 写 NPC |
 | 跨界域传送阵 / 渡口 | 未实现 | 不写跨图节点 |
 | 区域「传闻态」 | 未实现 | 只写开放 / 未开放 |
 | `lexicon.json` 接入校验 | 任务 6 | 词表已就绪，路径 `src/content/lexicon.json` |
