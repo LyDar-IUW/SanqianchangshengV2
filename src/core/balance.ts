@@ -36,3 +36,15 @@ export function xiuweiNeed(realmIndex: number): number {
 export function cultivationPerDay(realmIndex: number): number {
   return 2 * realmBase(realmIndex);
 }
+
+/**
+ * 早期境界的仙力伤害衰减。
+ * 练气期仙力上限只有 100，事件里一次 30% 上限的伤害就接近三分之一条命；
+ * 叠加短行动带来的高频事件，会出现"反复身死、无法成长"。
+ * 金丹之后不再衰减，保持高境界的威胁感。
+ */
+export function earlyRealmDamageScale(realmIndex: number): number {
+  if (realmIndex < 4) return 0.5;
+  if (realmIndex < 8) return 0.75;
+  return 1;
+}

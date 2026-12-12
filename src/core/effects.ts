@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { earlyRealmDamageScale } from './balance';
 import type { Rng } from './rng';
 import type { GameState } from './state';
 
@@ -71,7 +72,11 @@ function applyOne(state: GameState, effect: Effect, raw: number, rng: Rng): Effe
   if (!bound) return null;
 
   const before = state.attrs[bound.key];
-  const amount = effect.scale === 'max' ? resolveAmount(effect.value, rng) * bound.max(state) : raw;
+  let amount = effect.scale === 'max' ? resolveAmount(effect.value, rng) * bound.max(state) : raw;
+  /** 早期境界仙力偏薄：扣仙力的效果按境界衰减，避免练气期被单次重击抹掉 */
+  if (bound.key === 'xianli' && effect.op === 'sub') {
+    amount *= earlyRealmDamageScale(state.realm);
+  }
   let next: number;
   switch (effect.op) {
     case 'add':

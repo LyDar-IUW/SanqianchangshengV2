@@ -6,6 +6,7 @@ import { syncQuests } from '../src/core/quest';
 import { isDead, reincarnate } from '../src/core/reincarnate';
 import { performAction, resolvePending, restorePending, advanceBackground, withPending } from '../src/core/sim';
 import { createInitialState, type GameState } from '../src/core/state';
+import type { EventDef, EventView } from '../src/core/event';
 import type { World } from '../src/core/world';
 
 const SECLUDE_ORDER = ['seclude_century', 'seclude_decade', 'seclude_year', 'seclude'] as const;
@@ -53,6 +54,45 @@ interface Report {
   finalDay: number;
 }
 
+/**
+ * 估一个选项对仙力的净消耗（正数为扣血）。
+ * 模拟器原先固定点第一个选项，只要该选项带代价就会一路自损；
+ * 这里改成优先选择不扣仙力的选项，更接近真人。
+ */
+function xianliCost(def: EventDef, index: number): number {
+  const choice = def.choices[index];
+  if (!choice) return 0;
+
+  let total = 0;
+  for (const effect of [
+    ...(choice.cost ?? []),
+    ...(choice.effects ?? []),
+    ...(choice.success ?? []),
+    ...(choice.failure ?? []),
+  ]) {
+    if (effect.target !== 'g.attrs.xianli') continue;
+    const value = typeof effect.value === 'number' ? effect.value : (effect.value.min + effect.value.max) / 2;
+    const amount = effect.scale === 'max' ? value * 100 : value;
+    total += effect.op === 'sub' ? amount : effect.op === 'add' ? -amount : 0;
+  }
+  return total;
+}
+
+/** 在可选选项里挑仙力代价最低的一个；同代价时保留靠前的 */
+function pickSafestChoice(def: EventDef, view: EventView): number {
+  let best = view.choices[0]?.index ?? 0;
+  let bestCost = Number.POSITIVE_INFINITY;
+
+  for (const item of view.choices) {
+    const cost = xianliCost(def, item.index);
+    if (cost < bestCost) {
+      bestCost = cost;
+      best = item.index;
+    }
+  }
+  return best;
+}
+
 function settle(state: GameState, world: World): { state: GameState; events: number } {
   let current = state;
   let events = 0;
@@ -65,7 +105,7 @@ function settle(state: GameState, world: World): { state: GameState; events: num
     if (!choice) break;
 
     events += 1;
-    const result = resolvePending(current, world, pending, choice.index);
+    const result = resolvePending(current, world, pending, pickSafestChoice(pending.def, pending.view));
     const synced = syncQuests(result.state, world.quests, { kind: 'event', eventId: pending.def.id });
     current = withPending(synced.state, result.pending);
   }
@@ -133,6 +173,13 @@ function simulate(
     }
 
     const picked = performAction(state, world, strategy.pick(state, world));
+    if (!picked.ok && picked.reason === 'not-enough-qili') {
+      // 气力不足时真人会歇一阵再动，而不是硬顶着去游历；不休息会让短行动地图被事件淹没
+      state = advanceBackground(state, world, 30, false).state;
+      actions += 1;
+      continue;
+    }
+
     const result = picked.ok ? picked : performAction(state, world, 'visit');
     if (!result.ok) break;
 

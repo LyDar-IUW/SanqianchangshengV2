@@ -112,3 +112,39 @@ describe('结构化效果', () => {
     expect(JSON.stringify(state)).toBe(before);
   });
 });
+
+describe('早期境界的仙力伤害衰减', () => {
+  it('练气期扣仙力减半', () => {
+    const state = base();
+    const outcome = applyEffects(state, [{ target: 'g.attrs.xianli', op: 'sub', value: 20 }], Rng.create(1));
+    expect(state.attrs.xianli - outcome.state.attrs.xianli).toBe(10);
+  });
+
+  it('筑基期七五折，金丹后不再衰减', () => {
+    const zhu = { ...base(), realm: 4 };
+    const jin = { ...base(), realm: 8 };
+    const effect: Effect = { target: 'g.attrs.xianli', op: 'sub', value: 20 };
+
+    const zhuOut = applyEffects(zhu, [effect], Rng.create(1));
+    const jinOut = applyEffects(jin, [effect], Rng.create(1));
+
+    expect(zhu.attrs.xianli - zhuOut.state.attrs.xianli).toBe(15);
+    expect(jin.attrs.xianli - jinOut.state.attrs.xianli).toBe(20);
+  });
+
+  it('按上限比例计算的伤害同样衰减', () => {
+    const state = base();
+    const outcome = applyEffects(
+      state,
+      [{ target: 'g.attrs.xianli', op: 'sub', value: 0.3, scale: 'max' }],
+      Rng.create(1),
+    );
+    expect(state.attrs.xianli - outcome.state.attrs.xianli).toBe(15);
+  });
+
+  it('其他属性的扣除不受影响', () => {
+    const state = base();
+    const outcome = applyEffects(state, [{ target: 'g.attrs.qili', op: 'sub', value: 5 }], Rng.create(1));
+    expect(state.attrs.qili - outcome.state.attrs.qili).toBe(5);
+  });
+});
