@@ -58,10 +58,11 @@ git push origin main
 | 1 | 区域层 + 地图栈（秘境子图、界域传送阵），存档 v14 | Trae | 待开始 | 依据《世界与剧情架构》§3 / §3.6 |
 | 2 | 对话与故人录（对话=绑定 NPC 的事件卡、关系分级） | Trae | 待开始 | 依赖 1 |
 | 3 | 任务链（objectives / next / craft / talk） | Trae | 待开始 | 依赖 1 |
-| 4 | 术语表 `lexicon.json` + 内容生成 Skill | Qoder | 待开始 | 先于批量内容 |
-| 5 | 灵山样板内容（5 区域 20–25 地点、五章主线、6 条 once、对话） | Qoder | 待开始 | 依据《灵山主线骨架》 |
-| 6 | 校验升级（池密度、once 占比、禁词、术语一致性） | Trae | 待开始 | 内容开始后尽快补 |
+| 4 | 术语表 `lexicon.json` + 内容生成 Skill | Qoder | 已完成（`8e6a348`） | `.qoder/skills/sanqian-content`；禁词/术语接入校验见任务 6 |
+| 5 | 灵山样板内容（5 区域 20–25 地点、五章主线、6 条 once、对话） | Qoder | 待开始 | 依据《灵山主线骨架》；依赖 1–3 的 schema |
+| 6 | 校验升级（池密度、once 占比、禁词、术语一致性） | Trae | 待开始 | 内容开始后尽快补；对照 `src/content/lexicon.json` |
 | 7 | 其余五图按样板铺开 | Qoder | 未排期 | 样板验收后 |
+| 8 | 灵山 `landform` 补齐与专名巡检 | Qoder | 待开始 | 不依赖 schema，可先做 |
 
 完成一项就把状态改为"已完成 + 提交号"，并在下一行补上新的待办。
 
