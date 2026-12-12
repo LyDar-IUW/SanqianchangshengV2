@@ -1234,6 +1234,137 @@
           ]
         }
       ]
+    },
+    {
+      "id": "cf_ls_trial_beast",
+      "kind": "conflict",
+      "title": "后山妖兽",
+      "pools": [
+        "wild_encounter",
+        "neimen_daily"
+      ],
+      "weight": 6,
+      "cooldown": 240,
+      "text": "后山的林子忽然静了。石后有东西伏着，呼吸一下一下，带着血腥气。教习说过，试炼里的妖兽，退一步就是认输。",
+      "choices": [
+        {
+          "label": "提剑上前",
+          "check": {
+            "attr": "qili",
+            "dc": 65
+          },
+          "success": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 60,
+                "max": 100
+              }
+            },
+            {
+              "target": "flag.ls_beast_slain",
+              "op": "set",
+              "value": 1
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xianli",
+              "op": "sub",
+              "scale": "max",
+              "value": {
+                "min": 0.25,
+                "max": 0.35
+              }
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "label": "退到路口",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_spring_water",
+      "title": "取灵泉",
+      "pools": [
+        "cave_discovery"
+      ],
+      "weight": 10,
+      "cooldown": 60,
+      "cond": "flag.ls_mijing_entered == 1",
+      "text": "泉眼在石缝里，水色很淡，看不出深浅。你把玉瓶放下去，水声却比想象中轻。泉边有人写过字，被水汽泡得只剩半个笔画。",
+      "choices": [
+        {
+          "label": "只取一瓶",
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 30,
+                "max": 60
+              }
+            },
+            {
+              "target": "flag.ls_water_taken",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "先探泉眼",
+          "check": {
+            "attr": "xinjing",
+            "dc": 60
+          },
+          "success": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 40,
+                "max": 70
+              }
+            },
+            {
+              "target": "flag.ls_spring_look",
+              "op": "set",
+              "value": 1
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xianli",
+              "op": "sub",
+              "scale": "max",
+              "value": {
+                "min": 0.1,
+                "max": 0.2
+              }
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        }
+      ]
     }
   ]
 }

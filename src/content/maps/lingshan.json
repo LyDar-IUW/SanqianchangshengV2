@@ -352,17 +352,20 @@
     {
       "id": "fangshi",
       "name": "山下坊市",
-      "summary": "凡人、散修与行商混杂，灵石在这里才像灵石。"
+      "summary": "凡人、散修与行商混杂，灵石在这里才像灵石。",
+      "unlock": "quest.q_main_sect_06"
     },
     {
       "id": "danfang",
       "name": "丹房灵田",
-      "summary": "炉火与灵田，宗门最实在的一处产业。"
+      "summary": "炉火与灵田，宗门最实在的一处产业。",
+      "unlock": "quest.q_main_sect_03"
     },
     {
       "id": "houshan",
       "name": "后山",
-      "summary": "山道、荒山与灵泉洞，出了事都在这儿。"
+      "summary": "山道、荒山与灵泉洞，出了事都在这儿。",
+      "unlock": "quest.q_main_sect_09"
     }
   ],
   "submaps": [

@@ -42,3 +42,16 @@
   2. 任务 3（C-007）合入广播后，我落 15 个主线任务与区域 `unlock`（`quest.q_main_sect_03/06/09/12`）；在那之前区域保持全开放。
   3. 鬼市需要「按 flag 出现节点」的能力，当前只有区域级显隐；第三章前请评估是否做，或把鬼市并入坊市池。
 - **关联**：`src/content/{maps,npcs,events,dialogues}/lingshan.json`、`docs/灵山样板蓝图-v1.md`
+
+## 2026-12-13 ｜ 完成 + 通知 ｜ 15 个主线任务与区域解锁已落盘
+
+- **内容**：
+  1. `quests/lingshan.json` 新增 `q_main_sect_01…15`：五章 × 三环，`chapter` / `ring` / `objectives` / `next` 全链；类型用 `reach / talk / event / craft / collect / realm`。
+  2. 区域解锁按蓝图接上：`danfang` ← `quest.q_main_sect_03`、`fangshi` ← `06`、`houshan` ← `09`；未解锁区域只剩云雾。
+  3. 新增两条主线依赖事件：`cf_ls_trial_beast`（后山妖兽，冲突）与 `ev_ls_spring_water`（泉边取水）。
+  4. 首环从「抵达山门」改为「到杂役院认路（`node_duty`）」：开局就在 `node_gate`，`reach` 只认移动信号，原写法会卡死整条链；蓝图已同步。
+  5. 校验与测试：validate 通过（灵山 18 任务 / 31 事件 / 18 对话），272 项测试通过。
+- **需要对方**：
+  1. 子图入口 gating 仍未实现：现在进入灵泉洞只受 `houshan` 区域解锁约束，没有 `quest.q_main_sect_12` 的单独门槛；请决定是否补。
+  2. 经济闸门实测：开局 20 + 第三章前 30 灵石，青铜炉 120；`q_main_sect_09` 需先买到炉才发 +100，可能偏紧。若你同意，我下一版把 +100 前移到 `q_main_sect_08`（柳三收丹）并在第九章只留 flag。
+- **关联**：`src/content/quests/lingshan.json`、`src/content/maps/lingshan.json`、`src/content/events/lingshan.json`

@@ -96,6 +96,520 @@
           "value": 3
         }
       ]
+    },
+    {
+      "id": "q_main_sect_01",
+      "title": "抵达山门",
+      "summary": "山门在云里，门在石阶尽头。你带着一身风尘走到这里，总得先认一认路。",
+      "chapter": 1,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "认路",
+          "tasks": [
+            {
+              "id": "reach_duty",
+              "type": "reach",
+              "node": "node_duty",
+              "count": 1,
+              "label": "到杂役院认一认路"
+            }
+          ]
+        }
+      ],
+      "next": "q_main_sect_02",
+      "rewards": [
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 10
+        },
+        {
+          "target": "flag.ls_arrived",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "q_main_sect_02",
+      "title": "拜见执事",
+      "summary": "山门里的规矩都攥在陈执事手里。先把自己的名字报到明处，再谈旁的。",
+      "chapter": 1,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            {
+              "id": "talk_chen",
+              "type": "talk",
+              "npc": "npc_chen",
+              "count": 1,
+              "label": "与陈执事说话"
+            }
+          ]
+        }
+      ],
+      "next": "q_main_sect_03",
+      "rewards": [
+        {
+          "target": "flag.ls_met_chen",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "g.attrs.xinjing",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "q_main_sect_03",
+      "title": "领一块腰牌",
+      "summary": "杂役院的木牌上总有干不完的活。领一块腰牌，才算真正站进这道门。",
+      "chapter": 1,
+      "ring": 3,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "做差事",
+          "tasks": [
+            {
+              "id": "errand",
+              "type": "event",
+              "event": "ev_ls_menial_errand",
+              "count": 1,
+              "label": "到杂役院领差事"
+            }
+          ]
+        }
+      ],
+      "next": "q_main_sect_04",
+      "rewards": [
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 20
+        },
+        {
+          "target": "flag.ls_menial_badge",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "q_main_sect_04",
+      "title": "山下丹房",
+      "summary": "执事指着山腰说，先去丹房把手养粗。炉火不等人，规矩也不等人。",
+      "chapter": 2,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "去丹房",
+          "tasks": [
+            {
+              "id": "reach_danfang",
+              "type": "reach",
+              "node": "node_danfang",
+              "count": 1,
+              "label": "抵达丹房"
+            }
+          ]
+        }
+      ],
+      "next": "q_main_sect_05",
+      "rewards": [
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 15
+        },
+        {
+          "target": "flag.ls_danfang",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "q_main_sect_05",
+      "title": "见苏执役",
+      "summary": "丹房里管杂役的是苏执役。她手总是湿的，话不多，开口先讲规矩。",
+      "chapter": 2,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            {
+              "id": "talk_su",
+              "type": "talk",
+              "npc": "npc_su",
+              "count": 1,
+              "label": "与苏执役说话"
+            }
+          ]
+        }
+      ],
+      "next": "q_main_sect_06",
+      "rewards": [
+        {
+          "target": "flag.ls_met_su",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "g.attrs.xinjing",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "q_main_sect_06",
+      "title": "一炉聚气丹",
+      "summary": "头一炉丹要自己看火。炼成之后交到案上，这一关才算过。",
+      "chapter": 2,
+      "ring": 3,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "交差",
+          "tasks": [
+            {
+              "id": "craft_pill",
+              "type": "craft",
+              "item": "item_qi_pill",
+              "count": 1,
+              "label": "炼成一枚聚气丹"
+            }
+          ]
+        }
+      ],
+      "next": "q_main_sect_07",
+      "rewards": [
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 30
+        },
+        {
+          "target": "flag.ls_dan_delivered",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "q_main_sect_07",
+      "title": "山下坊市",
+      "summary": "丹炼成了，总得换成灵石。山下的坊市什么人都来，也什么话都有。",
+      "chapter": 3,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "下山",
+          "tasks": [
+            {
+              "id": "reach_market",
+              "type": "reach",
+              "node": "node_market",
+              "count": 1,
+              "label": "抵达山下坊市"
+            }
+          ]
+        }
+      ],
+      "next": "q_main_sect_08",
+      "rewards": [
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 20
+        },
+        {
+          "target": "flag.ls_market",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "q_main_sect_08",
+      "title": "见柳三",
+      "summary": "坊市里收丹的柳三眼最毒。他先眯眼，再压价，压得很有分寸。",
+      "chapter": 3,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            {
+              "id": "talk_liu",
+              "type": "talk",
+              "npc": "npc_liu",
+              "count": 1,
+              "label": "与柳三说话"
+            }
+          ]
+        }
+      ],
+      "next": "q_main_sect_09",
+      "rewards": [
+        {
+          "target": "flag.ls_met_liu",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "q_main_sect_09",
+      "title": "卖丹换炉",
+      "summary": "一炉丹换不来一只好炉子。可炉子若到手，往后的日子就不一样了。",
+      "chapter": 3,
+      "ring": 3,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "换炉",
+          "tasks": [
+            {
+              "id": "buy_furnace",
+              "type": "collect",
+              "item": "item_alchemy_furnace",
+              "count": 1,
+              "label": "买下青铜丹炉"
+            }
+          ]
+        }
+      ],
+      "next": "q_main_sect_10",
+      "rewards": [
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 100
+        },
+        {
+          "target": "flag.ls_furnace_bought",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "q_main_sect_10",
+      "title": "试炼报名",
+      "summary": "外门弟子三年一试。名册挂在木廊下，报不报名，全看这一笔。",
+      "chapter": 4,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "报名",
+          "tasks": [
+            {
+              "id": "reach_trial",
+              "type": "reach",
+              "node": "node_trial",
+              "count": 1,
+              "label": "到试炼场报名"
+            }
+          ]
+        }
+      ],
+      "next": "q_main_sect_11",
+      "rewards": [
+        {
+          "target": "flag.ls_trial_signed",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "q_main_sect_11",
+      "title": "见沈师姐",
+      "summary": "剑坪上有个语速很快的沈师姐。她问的问题不多，每一句都像在核对什么。",
+      "chapter": 4,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            {
+              "id": "talk_shen",
+              "type": "talk",
+              "npc": "npc_shen",
+              "count": 1,
+              "label": "与沈师姐说话"
+            }
+          ]
+        }
+      ],
+      "next": "q_main_sect_12",
+      "rewards": [
+        {
+          "target": "flag.ls_met_shen",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "g.attrs.xinjing",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "q_main_sect_12",
+      "title": "后山除妖",
+      "summary": "试炼的最后一关在后山。妖兽藏在林子里，退一步就是认输。",
+      "chapter": 4,
+      "ring": 3,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "除妖",
+          "tasks": [
+            {
+              "id": "slay_beast",
+              "type": "event",
+              "event": "cf_ls_trial_beast",
+              "count": 1,
+              "label": "在后山遭遇试炼妖兽"
+            }
+          ]
+        }
+      ],
+      "next": "q_main_sect_13",
+      "rewards": [
+        {
+          "target": "flag.ls_inner_badge",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 80
+        }
+      ]
+    },
+    {
+      "id": "q_main_sect_13",
+      "title": "入灵泉秘境",
+      "summary": "灵泉洞的深处另有一处天地。雾气散开时，脚下的路已经不是原来的路。",
+      "chapter": 5,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "入秘境",
+          "tasks": [
+            {
+              "id": "reach_spring",
+              "type": "reach",
+              "node": "node_mijing_spring",
+              "count": 1,
+              "label": "抵达灵泉"
+            }
+          ]
+        }
+      ],
+      "next": "q_main_sect_14",
+      "rewards": [
+        {
+          "target": "flag.ls_mijing_entered",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "q_main_sect_14",
+      "title": "取灵泉",
+      "summary": "泉眼藏在石缝里，水色很淡。取一瓶回去，才谈得上后头的路。",
+      "chapter": 5,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "取水",
+          "tasks": [
+            {
+              "id": "take_water",
+              "type": "event",
+              "event": "ev_ls_spring_water",
+              "count": 1,
+              "label": "在泉边取一瓶灵泉"
+            }
+          ]
+        }
+      ],
+      "next": "q_main_sect_15",
+      "rewards": [
+        {
+          "target": "flag.ls_spring_water",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 50
+        }
+      ]
+    },
+    {
+      "id": "q_main_sect_15",
+      "title": "筑成基",
+      "summary": "灵泉入腹，气海翻涌。撑过去，就是另一重天地；撑不过去，也还有退路。",
+      "chapter": 5,
+      "ring": 3,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "突破",
+          "tasks": [
+            {
+              "id": "breakthrough",
+              "type": "realm",
+              "realm": 4,
+              "count": 1,
+              "label": "突破至筑基"
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "target": "flag.ls_foundation",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 120
+        }
+      ]
     }
   ]
 }
