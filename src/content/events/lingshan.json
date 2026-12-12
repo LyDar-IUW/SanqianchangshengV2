@@ -733,6 +733,507 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ev_ls_menial_errand",
+      "title": "杂役院的差事",
+      "pools": [
+        "sect_daily"
+      ],
+      "weight": 12,
+      "cooldown": 90,
+      "text": "杂役院的木牌上又添了一行小字：扫阶、挑水、送药。管事的把旧笔搁在名册上，说今日只缺一个人。你若不站出来，这行字就记到别人名下。",
+      "choices": [
+        {
+          "label": "应下这桩差事",
+          "effects": [
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 4,
+                "max": 8
+              }
+            },
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 2
+            },
+            {
+              "target": "flag.ls_errand_taken",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "说手头还有活",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_sect_rule",
+      "title": "山门的规矩",
+      "pools": [
+        "sect_daily"
+      ],
+      "weight": 8,
+      "cooldown": 150,
+      "cond": "flag.ls_arrived == 1",
+      "text": "山门前有人被拦下。陈执事没有抬眼，只说了一句：入门的，先把自己的名字写正。那人写了三遍，笔尖发抖，第三遍才勉强过关。",
+      "choices": [
+        {
+          "label": "站到一旁看完",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "上前帮着研墨",
+          "effects": [
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            },
+            {
+              "target": "flag.ls_ink",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_once_mud",
+      "title": "门槛上的泥",
+      "pools": [
+        "sect_daily"
+      ],
+      "weight": 15,
+      "once": true,
+      "text": "你在山门前停下。门槛上有半枚泥印，鞋底的花纹很旧，不是山里的样式。风一过，守门的人把它扫了，扫得很仔细，像怕人看见。",
+      "choices": [
+        {
+          "label": "低头记住那道花纹",
+          "effects": [
+            {
+              "target": "flag.ls_mud",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "flag.ls_arrived",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "当作没看见",
+          "effects": [
+            {
+              "target": "flag.ls_arrived",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_once_face",
+      "title": "不会老的人",
+      "pools": [
+        "sect_daily"
+      ],
+      "weight": 12,
+      "once": true,
+      "cond": "g.realm >= 4",
+      "text": "山门前来了个撑伞的人。雨不大，他的伞却一直没合。守门弟子与他见了礼，他也没还。你多看了一眼，那张脸上没有一点被岁月碰过的痕迹。",
+      "choices": [
+        {
+          "label": "问他从哪里来",
+          "effects": [
+            {
+              "target": "flag.ls_face_seen",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "label": "低头让开路",
+          "effects": [
+            {
+              "target": "flag.ls_face_seen",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_dan_fire",
+      "title": "炉前看火",
+      "pools": [
+        "danfang_daily"
+      ],
+      "weight": 12,
+      "cooldown": 120,
+      "text": "丹房的炉子刚起火，火色偏青。苏执役把蒲扇递给你：按规矩，头一遍火要自己看着。火大一分，药性就散一分，这话她说了三遍。",
+      "choices": [
+        {
+          "label": "守着火把第一遍看完",
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 12,
+                "max": 26
+              }
+            },
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "label": "问她火为何偏青",
+          "cond": "art.alchemy >= 1",
+          "effects": [
+            {
+              "target": "flag.ls_fire_asked",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 8,
+                "max": 16
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_dan_nature",
+      "title": "药性",
+      "pools": [
+        "danfang_daily"
+      ],
+      "weight": 9,
+      "cooldown": 240,
+      "cond": "art.alchemy >= 1",
+      "text": "药柜最下层有一格是空的。苏执役说那味药性烈，按规矩不开给新来的人看。她说完又补一句：规矩是死的，药性不是。",
+      "choices": [
+        {
+          "label": "记下她说的药性",
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 20
+              }
+            },
+            {
+              "target": "flag.ls_drug_note",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "追问那味药叫什么",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_dan_rule",
+      "title": "丹房的规矩",
+      "pools": [
+        "danfang_daily"
+      ],
+      "weight": 7,
+      "cooldown": 180,
+      "cond": "g.day >= 10",
+      "text": "有人在丹房里打翻了药盏。苏执役没有骂，只让人把地擦干，再把碎盏一片片收进木匣。她说碎的东西不能留在炉边，不然下一次炸的就是人。",
+      "choices": [
+        {
+          "label": "帮着收拾",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            },
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "站着看完",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_once_recipe",
+      "title": "炉底的旧方",
+      "pools": [
+        "danfang_daily"
+      ],
+      "weight": 14,
+      "once": true,
+      "cond": "art.alchemy >= 1",
+      "text": "炉火熄了以后，你在炉底发现半张纸。纸被火气烘得发黄，字迹只剩一半，末尾压着一个小小的印记。苏执役进来，看了一眼，把纸重新压回炉底。",
+      "choices": [
+        {
+          "label": "装作没看见",
+          "effects": [
+            {
+              "target": "flag.ls_old_recipe",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "开口问她",
+          "effects": [
+            {
+              "target": "flag.ls_recipe_asked",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_trial_roster",
+      "title": "名录",
+      "pools": [
+        "neimen_daily"
+      ],
+      "weight": 13,
+      "once": true,
+      "cond": "flag.ls_trial_signed == 1",
+      "text": "试炼场的名录挂在木廊下。你的名字写在最后一行，墨迹还新。往上数第七行，有个同姓的名字被划掉，划得很重，纸都破了。",
+      "choices": [
+        {
+          "label": "伸手把那一页抚平",
+          "effects": [
+            {
+              "target": "flag.ls_roster",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "label": "转身走开",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_trial_drill",
+      "title": "试炼",
+      "pools": [
+        "neimen_daily"
+      ],
+      "weight": 10,
+      "cooldown": 120,
+      "text": "试炼场上，内门弟子两两对练。木剑撞在一起的声音一下比一下沉。有人在你边上低声说，撑过三息，就算没白来。",
+      "choices": [
+        {
+          "label": "下场试三息",
+          "check": {
+            "attr": "qili",
+            "dc": 55
+          },
+          "success": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 25,
+                "max": 45
+              }
+            },
+            {
+              "target": "flag.ls_drill_win",
+              "op": "set",
+              "value": 1
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xianli",
+              "op": "sub",
+              "scale": "max",
+              "value": {
+                "min": 0.15,
+                "max": 0.2
+              }
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "在场边看",
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 8,
+                "max": 16
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_trial_scold",
+      "title": "申斥",
+      "pools": [
+        "neimen_daily"
+      ],
+      "weight": 8,
+      "cooldown": 200,
+      "cond": "flag.ls_trial_signed == 1",
+      "text": "教习在阶上训人。说的无非是站姿、呼吸、收剑，一句比一句快。被训的人低着头，直到最后一句落下，才敢应一声是。",
+      "choices": [
+        {
+          "label": "跟着听完整段",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            },
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 6,
+                "max": 12
+              }
+            }
+          ]
+        },
+        {
+          "label": "绕开阶前",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 1
+            }
+          ]
+        }
+      ]
     }
   ]
 }

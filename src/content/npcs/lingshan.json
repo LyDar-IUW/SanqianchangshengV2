@@ -3,22 +3,52 @@
     {
       "id": "npc_chen",
       "name": "陈执事",
-      "role": "外门执事",
+      "role": "外门管事",
       "realm": 6,
       "lifespan": 220,
       "node": "node_gate",
       "relation": 10,
-      "note": "掌管外门差事多年，说话总带着三分审视。"
+      "note": "掌管外门差事多年，说话总只说半句，下巴一挑就是路。"
     },
     {
       "id": "npc_su",
-      "name": "苏师姐",
+      "name": "苏执役",
+      "role": "丹房杂役",
+      "realm": 5,
+      "lifespan": 200,
+      "node": "node_danfang",
+      "relation": 0,
+      "note": "手总是湿的，指缝里沾着药末，开口先讲规矩。"
+    },
+    {
+      "id": "npc_liu",
+      "name": "柳三",
+      "role": "坊市散修",
+      "realm": 3,
+      "lifespan": 140,
+      "node": "node_market",
+      "relation": 0,
+      "note": "收货前先眯眼，报价永远比市面低两成。"
+    },
+    {
+      "id": "npc_shen",
+      "name": "沈师姐",
       "role": "内门弟子",
-      "realm": 9,
+      "realm": 8,
       "lifespan": 260,
-      "node": "node_library",
-      "relation": 5,
-      "note": "常在藏经阁抄经，字写得极好。"
+      "node": "node_sword",
+      "relation": 0,
+      "note": "句子长，语速快，问完一句总要再反问一句。"
+    },
+    {
+      "id": "npc_quan",
+      "name": "泉底人",
+      "role": "秘境守墓者",
+      "realm": 12,
+      "lifespan": 400,
+      "node": "node_mijing_deep",
+      "relation": -5,
+      "note": "守在泉底，不与人说话，只在地上和石壁上写字。"
     },
     {
       "id": "npc_he",
@@ -39,16 +69,6 @@
       "node": "node_market",
       "relation": 0,
       "note": "走南闯北，消息比谁都灵。"
-    },
-    {
-      "id": "npc_quan",
-      "name": "泉下客",
-      "role": "守洞散修",
-      "realm": 12,
-      "lifespan": 400,
-      "node": "node_cave",
-      "relation": -5,
-      "note": "独居灵泉洞，不喜与人往来。"
     },
     {
       "id": "npc_bei",

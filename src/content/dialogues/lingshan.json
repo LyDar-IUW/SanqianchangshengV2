@@ -277,6 +277,483 @@
           ]
         }
       ]
+    },
+    {
+      "id": "dlg_ls_chen_03",
+      "npc": "npc_chen",
+      "title": "手",
+      "weight": 8,
+      "cond": "flag.ls_errand_taken == 1",
+      "text": "陈执事把腰牌递回来，目光在你的虎口停了一停。那里没有茧，也没有旧伤。他把手收回袖里，只说：去丹房，先把手养粗。",
+      "choices": [
+        {
+          "label": "应声退下",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "问他为何要看手",
+          "effects": [
+            {
+              "target": "flag.ls_chen_hand",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_ls_su_02",
+      "npc": "npc_su",
+      "title": "药渣",
+      "weight": 9,
+      "cond": "flag.ls_fire_asked == 1",
+      "text": "苏执役让你把药渣送去药渣场。走到半路，你又看见她蹲在渣堆边，把几块成色好的根茎捡进袖里。她抬头看见你，也没把手拿出来。",
+      "choices": [
+        {
+          "label": "当作没看见",
+          "effects": [
+            {
+              "target": "flag.ls_su_slag_hidden",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "上前问她在做什么",
+          "effects": [
+            {
+              "target": "flag.ls_su_slag_asked",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_ls_su_03",
+      "npc": "npc_su",
+      "title": "丹方",
+      "weight": 7,
+      "cond": "art.alchemy >= 2",
+      "text": "苏执役把一张新抄的丹方推给你，纸上的字一半是她写的。她说方子可以给你，山下的药市却不要再提她的名字。说完又低头去洗手。",
+      "choices": [
+        {
+          "label": "收下方子",
+          "effects": [
+            {
+              "target": "flag.ls_su_recipe",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 20
+              }
+            }
+          ]
+        },
+        {
+          "label": "问她为何提药市",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_ls_liu_01",
+      "npc": "npc_liu",
+      "title": "称丹",
+      "weight": 12,
+      "once": true,
+      "text": "柳三接过你的丹瓶，先眯起眼，再对着光看一眼，才把秤提起来。秤砣压得很低。他说这炉火候欠半分，价钱得低两成，语气却不像在商量。",
+      "choices": [
+        {
+          "label": "认了这个价",
+          "effects": [
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 8,
+                "max": 14
+              }
+            },
+            {
+              "target": "flag.ls_liu_deal",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "把丹瓶收回来",
+          "effects": [
+            {
+              "target": "flag.ls_liu_cold",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_ls_liu_02",
+      "npc": "npc_liu",
+      "title": "旧账",
+      "weight": 9,
+      "cond": "g.attrs.lingshi >= 20",
+      "text": "柳三收摊时叫住你，说脚店那边有人欠他一笔旧账，欠了三年。他自己不方便去，问你敢不敢替他把话带到。说完把一枚铜钱压在桌上。",
+      "choices": [
+        {
+          "label": "应下这趟",
+          "effects": [
+            {
+              "target": "flag.ls_liu_debt",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "问他为何自己不去",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_ls_liu_03",
+      "npc": "npc_liu",
+      "title": "来历",
+      "weight": 7,
+      "cond": "art.alchemy >= 2",
+      "text": "柳三把炉子擦了一遍，忽然说，三年前也有人拿过一样的丹方来卖。那人出手很大，谈起价钱却不看灵石。他顿了顿：你身上那股药味，和那人有点像。",
+      "choices": [
+        {
+          "label": "追问他那人是谁",
+          "effects": [
+            {
+              "target": "flag.ls_liu_oldcase",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "label": "说只是巧合",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_ls_shen_01",
+      "npc": "npc_shen",
+      "title": "三个问题",
+      "weight": 12,
+      "once": true,
+      "text": "沈师姐在剑坪拦住你，语速很快，一口气问了三个问题：你今年多大，家里还有什么人，上山前最后住在哪里。问完她自己先笑了，说只是随口。",
+      "choices": [
+        {
+          "label": "一一答了",
+          "effects": [
+            {
+              "target": "flag.ls_shen_answered",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "反问她为何问",
+          "effects": [
+            {
+              "target": "flag.ls_shen_asked",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_ls_shen_02",
+      "npc": "npc_shen",
+      "title": "试炼考核",
+      "weight": 9,
+      "cond": "flag.ls_trial_signed == 1",
+      "text": "沈师姐把一柄木剑丢给你，说试炼不看你赢几场，只看你输的时候退不退。她退开三步，等你先动。剑坪上的风把她的袖子吹得很直。",
+      "choices": [
+        {
+          "label": "抢先出手",
+          "check": {
+            "attr": "qili",
+            "dc": 60
+          },
+          "success": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 20,
+                "max": 40
+              }
+            },
+            {
+              "target": "flag.ls_shen_pass",
+              "op": "set",
+              "value": 1
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xianli",
+              "op": "sub",
+              "scale": "max",
+              "value": {
+                "min": 0.15,
+                "max": 0.25
+              }
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "先守三息",
+          "check": {
+            "attr": "xinjing",
+            "dc": 55
+          },
+          "success": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 15,
+                "max": 30
+              }
+            },
+            {
+              "target": "flag.ls_shen_pass",
+              "op": "set",
+              "value": 1
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xianli",
+              "op": "sub",
+              "scale": "max",
+              "value": {
+                "min": 0.1,
+                "max": 0.2
+              }
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_ls_shen_03",
+      "npc": "npc_shen",
+      "title": "按住不报",
+      "weight": 7,
+      "cond": "flag.ls_shen_doubt == 1",
+      "text": "沈师姐在剑坪等到夜里。她说名录上那个被划掉的名字，她去问过，没人肯讲。她看着你，说这件事她先按下不报，但只按这一次。",
+      "choices": [
+        {
+          "label": "谢她这一次",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "label": "问她为何帮你",
+          "effects": [
+            {
+              "target": "flag.ls_shen_why",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_ls_quan_02",
+      "npc": "npc_quan",
+      "title": "刻字",
+      "weight": 9,
+      "cond": "flag.ls_quan_wrote == 1",
+      "text": "泉底人又来了。他在石壁下站了很久，才抬手补上一笔。你凑近看，那行字歪歪斜斜，写的是：等一个不会老的人。他写完，把石块塞进袖子里。",
+      "choices": [
+        {
+          "label": "把字记在心里",
+          "effects": [
+            {
+              "target": "flag.ls_wall_words",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "问他等的是谁",
+          "effects": [
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 2
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_ls_quan_03",
+      "npc": "npc_quan",
+      "title": "背影",
+      "weight": 7,
+      "cond": "g.realm >= 4",
+      "text": "你走出灵泉时回头，泉底人还站在原处。水汽漫上来，把那道背影遮了一半。他没有挥手，也没有说话，只是抬起手，在地上慢慢写了一个字。",
+      "choices": [
+        {
+          "label": "记住那个字",
+          "effects": [
+            {
+              "target": "flag.ls_quan_ending",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "转身离开",
+          "effects": [
+            {
+              "target": "flag.ls_quan_ending",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
     }
   ]
 }

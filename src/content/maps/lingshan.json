@@ -14,7 +14,8 @@
       "links": [
         "node_market",
         "node_road",
-        "node_library"
+        "node_library",
+        "node_duty"
       ],
       "danger": 0,
       "actions": [
@@ -30,6 +31,27 @@
       "facilities": [
         "alchemy"
       ],
+      "landform": "gate",
+      "region": "waimen"
+    },
+    {
+      "id": "node_duty",
+      "name": "杂役院",
+      "tags": [
+        "sect"
+      ],
+      "links": [
+        "node_gate"
+      ],
+      "danger": 0,
+      "actions": [
+        "visit"
+      ],
+      "eventPools": [
+        "sect_daily"
+      ],
+      "facilities": [],
+      "landform": "hall",
       "region": "waimen"
     },
     {
@@ -51,6 +73,7 @@
         "market_rumor"
       ],
       "facilities": [],
+      "landform": "market",
       "shop": [
         {
           "itemId": "item_qi_grass",
@@ -94,6 +117,7 @@
         "village_life"
       ],
       "facilities": [],
+      "landform": "village",
       "region": "fangshi"
     },
     {
@@ -114,6 +138,7 @@
         "road_encounter"
       ],
       "facilities": [],
+      "landform": "road",
       "region": "waimen"
     },
     {
@@ -133,7 +158,31 @@
         "sect_daily"
       ],
       "facilities": [],
+      "landform": "hall",
       "region": "waimen"
+    },
+    {
+      "id": "node_danfang",
+      "name": "丹房",
+      "tags": [
+        "sect"
+      ],
+      "links": [
+        "node_field"
+      ],
+      "danger": 0,
+      "actions": [
+        "study",
+        "visit"
+      ],
+      "eventPools": [
+        "danfang_daily"
+      ],
+      "facilities": [
+        "alchemy"
+      ],
+      "landform": "hall",
+      "region": "danfang"
     },
     {
       "id": "node_field",
@@ -143,7 +192,8 @@
         "sect"
       ],
       "links": [
-        "node_cave"
+        "node_cave",
+        "node_danfang"
       ],
       "danger": 0,
       "actions": [
@@ -155,6 +205,7 @@
       "facilities": [
         "farming"
       ],
+      "landform": "field",
       "region": "danfang"
     },
     {
@@ -175,6 +226,7 @@
         "wild_encounter"
       ],
       "facilities": [],
+      "landform": "wild",
       "region": "houshan"
     },
     {
@@ -197,6 +249,7 @@
         "cave_discovery"
       ],
       "facilities": [],
+      "landform": "cave",
       "region": "houshan",
       "submap": "lingshan_mijing"
     },
@@ -208,7 +261,8 @@
         "peak"
       ],
       "links": [
-        "node_ruin"
+        "node_ruin",
+        "node_trial"
       ],
       "danger": 1,
       "actions": [
@@ -221,7 +275,51 @@
         "sect_daily"
       ],
       "facilities": [],
+      "landform": "peak",
       "region": "waimen"
+    },
+    {
+      "id": "node_trial",
+      "name": "试炼场",
+      "tags": [
+        "sect"
+      ],
+      "links": [
+        "node_peak",
+        "node_sword",
+        "node_ruin"
+      ],
+      "danger": 1,
+      "actions": [
+        "explore"
+      ],
+      "eventPools": [
+        "neimen_daily"
+      ],
+      "facilities": [],
+      "landform": "wild",
+      "region": "houshan"
+    },
+    {
+      "id": "node_sword",
+      "name": "剑坪",
+      "tags": [
+        "sect"
+      ],
+      "links": [
+        "node_trial"
+      ],
+      "danger": 0,
+      "actions": [
+        "study",
+        "visit"
+      ],
+      "eventPools": [
+        "neimen_daily"
+      ],
+      "facilities": [],
+      "landform": "peak",
+      "region": "houshan"
     },
     {
       "id": "node_ruin",
@@ -230,7 +328,9 @@
         "ruin",
         "danger"
       ],
-      "links": [],
+      "links": [
+        "node_trial"
+      ],
       "danger": 2,
       "actions": [
         "explore"
@@ -239,6 +339,7 @@
         "ruin_discovery"
       ],
       "facilities": [],
+      "landform": "ruin",
       "region": "houshan"
     }
   ],
@@ -299,7 +400,8 @@
             "spirit"
           ],
           "links": [
-            "node_mijing_deep"
+            "node_mijing_deep",
+            "node_mijing_wall"
           ],
           "danger": 2,
           "actions": [
@@ -308,6 +410,26 @@
           "eventPools": [
             "ruin_discovery",
             "explore"
+          ],
+          "facilities": [],
+          "landform": "ruin"
+        },
+        {
+          "id": "node_mijing_wall",
+          "name": "刻壁",
+          "tags": [
+            "ruin",
+            "spirit"
+          ],
+          "links": [
+            "node_mijing_altar"
+          ],
+          "danger": 2,
+          "actions": [
+            "explore"
+          ],
+          "eventPools": [
+            "ruin_discovery"
           ],
           "facilities": [],
           "landform": "ruin"

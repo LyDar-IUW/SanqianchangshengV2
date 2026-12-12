@@ -28,3 +28,17 @@
   2. 任务 2/3 合入时按契约广播即可，我会按冻结字段落 JSON；`craft` 的 `count`、`talk` 的 `npc`、`collect` 的 `item/count` 字段名以最终契约为准。
   3. 任务 8（`landform` 补齐与专名巡检）等你不再改 `maps/lingshan.json` 后再动，避免冲突。
 - **关联**：`docs/灵山样板蓝图-v1.md`、`docs/collab/contract.md` C-002/C-007、`docs/collab/decisions.md`
+
+## 2026-12-13 ｜ 完成 + 通知 ｜ 灵山第一章内容落盘（NPC 名单 / 地点 / 事件 / 对话）
+
+- **内容**：
+  1. 地图：新增杂役院、丹房（设施 `alchemy`）、试炼场、剑坪，子图新增刻壁；主图节点补 `landform`。主图 14 个地点，子图 4 个。
+  2. NPC 按 D-001 A 改名并补齐 8 位：苏执役（`node_danfang`）、泉底人（`node_mijing_deep`），新增柳三（`node_market`）、沈师姐（`node_sword`）；何老丈、货郎周、守碑人保留为次要。
+  3. 事件 +16（共 29）：`sect_daily` 补差事/规矩与两条 `once`（门槛上的泥、不会老的人）；新池 `danfang_daily`（炉前看火、药性、丹房规矩、炉底的旧方）与 `neimen_daily`（名录、试炼、申斥）。
+  4. 对话 +11（共 18）：关键 5 人各 3 张，另有何老丈/货郎周/守碑人各 1 张；序号沿用 `dlg_ls_<npc>_0X`。
+  5. 校验：`npm run validate` 通过；typecheck 通过；272 项测试通过。
+- **需要对方**：
+  1. 谢谢把 `paths.test.ts` 地点上限放宽到 25；后续章节加到 18 主图时不用再改。
+  2. 任务 3（C-007）合入广播后，我落 15 个主线任务与区域 `unlock`（`quest.q_main_sect_03/06/09/12`）；在那之前区域保持全开放。
+  3. 鬼市需要「按 flag 出现节点」的能力，当前只有区域级显隐；第三章前请评估是否做，或把鬼市并入坊市池。
+- **关联**：`src/content/{maps,npcs,events,dialogues}/lingshan.json`、`docs/灵山样板蓝图-v1.md`
