@@ -34,7 +34,7 @@ export function qualityCap(realmIndex: number): QualityId {
   return 'lower';
 }
 
-export const ItemKindSchema = z.enum(['material', 'pill', 'weapon', 'tool']);
+export const ItemKindSchema = z.enum(['material', 'pill', 'weapon', 'tool', 'manual']);
 export type ItemKind = z.infer<typeof ItemKindSchema>;
 
 /** 工具提供的百艺能力：持有即可使用对应百艺，与身份、地点无关 */
@@ -68,6 +68,8 @@ export const ItemDefSchema = z.object({
   equipModifiers: z.array(ModifierSchema),
   /** 工具提供的百艺能力（丹炉等）；缺省表示只是普通物品 */
   grants: ToolGrantSchema.optional(),
+  /** 功法书所记载的功法 id；研读后学会 */
+  technique: z.string().min(1).optional(),
 });
 
 export type ItemDef = z.infer<typeof ItemDefSchema>;
@@ -180,6 +182,11 @@ export function collectModifiers(state: GameState, world: World): Modifiers {
   for (const markId of state.marks) {
     const mark = world.marks.find((candidate) => candidate.id === markId);
     if (mark) add(mark.modifiers);
+  }
+
+  for (const techniqueId of state.techniques) {
+    const technique = world.techniques.find((candidate) => candidate.id === techniqueId);
+    if (technique) add(technique.modifiers);
   }
 
   const uid = state.equipment.weapon;

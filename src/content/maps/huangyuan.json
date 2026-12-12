@@ -44,6 +44,14 @@
         {
           "itemId": "item_alchemy_furnace",
           "price": 160
+        },
+        {
+          "itemId": "item_manual_iron_bone",
+          "price": 130
+        },
+        {
+          "itemId": "item_manual_star_step",
+          "price": 240
         }
       ]
     },

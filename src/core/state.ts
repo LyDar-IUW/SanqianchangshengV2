@@ -122,6 +122,8 @@ export const GameStateSchema = z.object({
   inventory: z.array(ItemInstanceSchema),
   equipment: z.object({ weapon: z.string().nullable() }),
   arts: z.record(z.string(), ArtProgressSchema),
+  /** 已参悟的功法；上限见 technique.ts 的 TECHNIQUE_SLOTS */
+  techniques: z.array(z.string()),
   plots: z.array(PlotSchema),
   nextUid: z.number().int().min(1),
   /** 常驻行动：在线挂机与离线补算期间持续执行的行动 */
@@ -196,6 +198,7 @@ export function createInitialState(params: NewGameParams): GameState {
     inventory: [],
     equipment: { weapon: null },
     arts: {},
+    techniques: [],
     plots: [
       { cropId: null, readyDay: 0 },
       { cropId: null, readyDay: 0 },

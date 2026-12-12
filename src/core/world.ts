@@ -5,6 +5,7 @@ import type { AffixDef, ItemDef, MarkDef } from './item';
 import type { MapGraph } from './map';
 import type { NpcDef } from './npc';
 import type { QuestDef } from './quest';
+import type { TechniqueDef } from './technique';
 
 export interface World {
   pathId: string;
@@ -25,6 +26,7 @@ export interface World {
   items: Record<string, ItemDef>;
   affixes: AffixDef[];
   marks: MarkDef[];
+  techniques: TechniqueDef[];
   recipes: RecipeDef[];
   crops: CropDef[];
   /** 每日触发一次事件检定的概率（主动行动） */

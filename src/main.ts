@@ -21,6 +21,7 @@ import { isDead, reincarnate } from './core/reincarnate';
 import { Rng } from './core/rng';
 import { readSave, writeSave } from './core/save';
 import { buyItem, sellItem, sellPrice, shopRows, type ShopFailure } from './core/shop';
+import { TECHNIQUE_SLOTS, learnTechnique, type LearnFailure } from './core/technique';
 import {
   advanceBackground,
   performAction,
@@ -94,6 +95,14 @@ const ITEM_REASON: Record<ItemFailure, string> = {
   'not-found': '找不到这件物品',
   'not-usable': '此物不可服用',
   'not-equippable': '此物不可装备',
+};
+
+const LEARN_REASON: Record<LearnFailure, string> = {
+  'not-found': '没有这本功法书',
+  'not-a-manual': '这不是功法书',
+  'already-learned': '这门功法已经学会了',
+  'no-slot': `已学满 ${TECHNIQUE_SLOTS} 门功法`,
+  'not-enough-qili': '气力不足',
 };
 
 const SHOP_REASON: Record<ShopFailure, string> = {
@@ -555,6 +564,13 @@ function renderStats(): void {
     statsEl.append(row(art.name, `Lv.${artLevel(state, art.id)}`));
   }
 
+  statsEl.append(sectionTitle('功法'));
+  statsEl.append(row('已学', `${state.techniques.length} / ${TECHNIQUE_SLOTS}`));
+  for (const techniqueId of state.techniques) {
+    const technique = world.techniques.find((candidate) => candidate.id === techniqueId);
+    if (technique) statsEl.append(row(technique.name, ''));
+  }
+
   if (state.marks.length > 0) {
     statsEl.append(sectionTitle('大道印记'));
     for (const markId of state.marks) {
@@ -593,6 +609,12 @@ function renderStats(): void {
       const button = el('button', 'mini', equipped ? '已装备' : '装备');
       button.disabled = equipped;
       button.addEventListener('click', () => runEquip(item.uid));
+      line.append(button);
+    }
+
+    if (def.kind === 'manual') {
+      const button = el('button', 'mini', '研读');
+      button.addEventListener('click', () => runLearn(item.uid));
       line.append(button);
     }
 
@@ -1270,8 +1292,22 @@ function runSell(nodeId: string, uid: string): void {
   commit(synced.state, null);
 }
 
-function runPlant(cropId: string): void {
-  const result = plant(state, world, cropId);
+function runLearn(uid: string): void {
+  const before = state;
+  const result = learnTechnique(state, world, uid);
+  if (!result.ok) {
+    pushBubble(LEARN_REASON[result.reason], 'notice');
+    return;
+  }
+
+  const synced = syncQuests(result.state, world.quests, { kind: 'none' }, world);
+  pushBubbles(diffState(before, synced.state));
+  pushBubble(`参悟 ${result.technique.name}`, 'gain');
+  audio.play('success');
+  commit(synced.state, null);
+}
+
+function runPlant(cropId: string): void {  const result = plant(state, world, cropId);
   if (!result.ok) {
     pushBubble(FARM_REASON[result.reason], 'notice');
     return;

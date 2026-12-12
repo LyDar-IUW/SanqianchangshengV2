@@ -77,6 +77,60 @@
       "useEffects": [],
       "equipModifiers": [],
       "grants": "alchemy"
+    },
+    {
+      "id": "item_manual_qi_flow",
+      "name": "周天吐纳·手抄本",
+      "kind": "manual",
+      "description": "不知谁人抄下的吐纳口诀，纸页泛黄，字迹却极稳。",
+      "useEffects": [],
+      "equipModifiers": [],
+      "technique": "tech_qi_flow"
+    },
+    {
+      "id": "item_manual_sword_heart",
+      "name": "剑心通明·残卷",
+      "kind": "manual",
+      "description": "半卷剑诀，讲的是临劫时如何不惧。",
+      "useEffects": [],
+      "equipModifiers": [],
+      "technique": "tech_sword_heart"
+    },
+    {
+      "id": "item_manual_still_water",
+      "name": "止水诀·水纹本",
+      "kind": "manual",
+      "description": "以水纹绘成的功法，翻页时似有涟漪。",
+      "useEffects": [],
+      "equipModifiers": [],
+      "technique": "tech_still_water"
+    },
+    {
+      "id": "item_manual_green_wood",
+      "name": "青木生诀·草木册",
+      "kind": "manual",
+      "description": "夹着一片干枯灵叶的小册，记草木生发之理。",
+      "useEffects": [],
+      "equipModifiers": [],
+      "technique": "tech_green_wood"
+    },
+    {
+      "id": "item_manual_star_step",
+      "name": "踏星步·星图",
+      "kind": "manual",
+      "description": "一张星图，连线处便是步法。",
+      "useEffects": [],
+      "equipModifiers": [],
+      "technique": "tech_star_step"
+    },
+    {
+      "id": "item_manual_iron_bone",
+      "name": "铁骨篇·碑拓",
+      "kind": "manual",
+      "description": "从石碑上拓下的锻体法，墨色粗重。",
+      "useEffects": [],
+      "equipModifiers": [],
+      "technique": "tech_iron_bone"
     }
   ]
 }

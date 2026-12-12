@@ -5,6 +5,7 @@ import { QUALITY_IDS, AffixDefSchema, ItemDefSchema, MarkDefSchema } from '../co
 import { LANDFORM_KINDS } from '../core/map';
 import { NpcDefSchema } from '../core/npc';
 import { QuestDefSchema } from '../core/quest';
+import { TechniqueDefSchema } from '../core/technique';
 
 export const ShopEntrySchema = z.object({
   itemId: z.string().min(1),
@@ -109,6 +110,10 @@ export const CropsFileSchema = z.object({
 
 export const MarksFileSchema = z.object({
   marks: z.array(MarkDefSchema).min(1),
+});
+
+export const TechniquesFileSchema = z.object({
+  techniques: z.array(TechniqueDefSchema).min(1),
 });
 
 export type MapFile = z.infer<typeof MapFileSchema>;

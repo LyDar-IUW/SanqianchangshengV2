@@ -66,6 +66,14 @@
         {
           "itemId": "item_alchemy_furnace",
           "price": 300
+        },
+        {
+          "itemId": "item_manual_iron_bone",
+          "price": 150
+        },
+        {
+          "itemId": "item_manual_green_wood",
+          "price": 170
         }
       ]
     },

@@ -148,6 +148,15 @@ function validateWorld(pathId: string): WorldReport {
     });
   }
 
+  // 功法：功法书必须指向存在的功法
+  for (const item of Object.values(world.items)) {
+    if (!item.technique) continue;
+    check(
+      world.techniques.some((technique) => technique.id === item.technique),
+      `物品 ${item.id} 引用了不存在的功法 ${item.technique}`,
+    );
+  }
+
   // 任务
   for (const quest of world.quests) {
     if (quest.cond) {

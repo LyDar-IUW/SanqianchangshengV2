@@ -165,6 +165,14 @@
         {
           "itemId": "item_alchemy_furnace",
           "price": 220
+        },
+        {
+          "itemId": "item_manual_sword_heart",
+          "price": 200
+        },
+        {
+          "itemId": "item_manual_star_step",
+          "price": 260
         }
       ]
     },

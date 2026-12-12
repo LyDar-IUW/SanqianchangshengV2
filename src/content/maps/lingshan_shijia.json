@@ -148,6 +148,14 @@
         {
           "itemId": "item_alchemy_furnace",
           "price": 150
+        },
+        {
+          "itemId": "item_manual_qi_flow",
+          "price": 130
+        },
+        {
+          "itemId": "item_manual_sword_heart",
+          "price": 180
         }
       ]
     },

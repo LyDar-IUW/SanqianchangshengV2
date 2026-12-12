@@ -1,0 +1,46 @@
+{
+  "techniques": [
+    {
+      "id": "tech_qi_flow",
+      "name": "周天吐纳",
+      "description": "以三十六周天搬运灵气，行功日久，吐纳之间自添一分修为。",
+      "modifiers": [{ "target": "cultivation", "value": 0.1 }]
+    },
+    {
+      "id": "tech_sword_heart",
+      "name": "剑心通明",
+      "description": "心中有剑，临劫不乱。冲击大境时多一分把握。",
+      "modifiers": [{ "target": "breakthrough", "value": 0.05 }]
+    },
+    {
+      "id": "tech_still_water",
+      "name": "止水诀",
+      "description": "心如止水，伤损自复。仙力与法力回得比旁人快些。",
+      "modifiers": [{ "target": "recovery", "value": 0.25 }]
+    },
+    {
+      "id": "tech_green_wood",
+      "name": "青木生诀",
+      "description": "草木同春，灵田所出更丰，炼出的丹药也更见成色。",
+      "modifiers": [{ "target": "yield", "value": 0.15 }]
+    },
+    {
+      "id": "tech_star_step",
+      "name": "踏星步",
+      "description": "履星斗而行，既利修行，也利过关。",
+      "modifiers": [
+        { "target": "cultivation", "value": 0.06 },
+        { "target": "breakthrough", "value": 0.03 }
+      ]
+    },
+    {
+      "id": "tech_iron_bone",
+      "name": "铁骨篇",
+      "description": "炼皮锻骨，受创后恢复得更快，临劫也多一分底气。",
+      "modifiers": [
+        { "target": "recovery", "value": 0.15 },
+        { "target": "breakthrough", "value": 0.02 }
+      ]
+    }
+  ]
+}

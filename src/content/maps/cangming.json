@@ -46,6 +46,14 @@
         {
           "itemId": "item_alchemy_furnace",
           "price": 200
+        },
+        {
+          "itemId": "item_manual_still_water",
+          "price": 150
+        },
+        {
+          "itemId": "item_manual_star_step",
+          "price": 220
         }
       ]
     },
@@ -126,6 +134,10 @@
         {
           "itemId": "item_alchemy_furnace",
           "price": 180
+        },
+        {
+          "itemId": "item_manual_green_wood",
+          "price": 160
         }
       ]
     },

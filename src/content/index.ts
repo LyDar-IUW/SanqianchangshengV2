@@ -16,6 +16,7 @@ import marksFile from './marks.json';
 import pathsFile from './paths.json';
 import realmsFile from './realms.json';
 import recipesFile from './recipes.json';
+import techniquesFile from './techniques.json';
 import {
   ActionsFileSchema,
   AffixesFileSchema,
@@ -30,6 +31,7 @@ import {
   QuestsFileSchema,
   RealmsFileSchema,
   RecipesFileSchema,
+  TechniquesFileSchema,
   type PathDef,
 } from './schema';
 
@@ -118,6 +120,7 @@ export function loadWorld(pathId: string = DEFAULT_PATH_ID): World {
   const recipes = RecipesFileSchema.parse(recipesFile);
   const crops = CropsFileSchema.parse(cropsFile);
   const marks = MarksFileSchema.parse(marksFile);
+  const techniques = TechniquesFileSchema.parse(techniquesFile);
 
   return {
     pathId: path.id,
@@ -140,6 +143,7 @@ export function loadWorld(pathId: string = DEFAULT_PATH_ID): World {
     items: indexById(items.items, '物品'),
     affixes: affixes.affixes,
     marks: marks.marks,
+    techniques: techniques.techniques,
     recipes: recipes.recipes,
     crops: crops.crops,
     eventChancePerDay: EVENT_CHANCE_PER_DAY,

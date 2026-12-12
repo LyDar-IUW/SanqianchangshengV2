@@ -66,6 +66,14 @@
         {
           "itemId": "item_alchemy_furnace",
           "price": 120
+        },
+        {
+          "itemId": "item_manual_qi_flow",
+          "price": 140
+        },
+        {
+          "itemId": "item_manual_still_water",
+          "price": 160
         }
       ]
     },

@@ -16,6 +16,7 @@ const SELL_BASE: Record<ItemKind, number> = {
   pill: 12,
   weapon: 30,
   tool: 20,
+  manual: 60,
 };
 
 /** 卖出价 = 基准价 × 50% × 品质系数（下品 0.5，仙品 1.5） */
