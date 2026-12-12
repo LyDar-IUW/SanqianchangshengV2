@@ -1365,6 +1365,780 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ev_ls_once_scale",
+      "title": "柳三的秤",
+      "pools": [
+        "market_rumor"
+      ],
+      "weight": 14,
+      "once": true,
+      "cond": "flag.ls_liu_deal == 1",
+      "text": "柳三收起秤，忽然说，你这炉丹的火候是拿眼睛看的，不是拿秤量的。他眯着眼看了你一会儿，又说，外头的人只认秤，不认火。",
+      "choices": [
+        {
+          "label": "记下这句话",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            },
+            {
+              "target": "flag.ls_liu_scale",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "只当是行话",
+          "effects": [
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_market_ghost",
+      "title": "鬼市传闻",
+      "pools": [
+        "market_rumor"
+      ],
+      "weight": 6,
+      "cooldown": 300,
+      "cond": "flag.ls_met_liu == 1",
+      "text": "茶棚里有人说起鬼市，说后街的灯只在阴天亮，摊上摆的东西也只在阴天认得出。说话的人压着嗓子，用手指在桌上写了半个字，又抹掉了。",
+      "choices": [
+        {
+          "label": "追问鬼市的位置",
+          "effects": [
+            {
+              "target": "g.attrs.lingshi",
+              "op": "sub",
+              "value": 2
+            },
+            {
+              "target": "flag.ls_ghost_heard",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "只在一旁听着",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_market_haggle",
+      "title": "行价",
+      "pools": [
+        "market_rumor"
+      ],
+      "weight": 11,
+      "cooldown": 90,
+      "text": "行价一日三变。收货的老者把手藏在袖子里比价，你还没开口，他已经报出三个数，一个比一个低，语气却像在替你着想。",
+      "choices": [
+        {
+          "label": "照价出手",
+          "effects": [
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 5,
+                "max": 10
+              }
+            }
+          ]
+        },
+        {
+          "label": "再等一等",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_village_well",
+      "title": "井边旧事",
+      "pools": [
+        "village_life"
+      ],
+      "weight": 8,
+      "cooldown": 240,
+      "text": "村口的老井封了半边，井沿上有新的绳痕。挑水的人说，夜里总有人来打水，打完就走，从不说话。",
+      "choices": [
+        {
+          "label": "俯身看井",
+          "check": {
+            "attr": "xinjing",
+            "dc": 40
+          },
+          "success": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 15,
+                "max": 30
+              }
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "label": "帮着把井沿修好",
+          "effects": [
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 2
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            },
+            {
+              "target": "flag.ls_village_well",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_village_help",
+      "title": "翻倒的车",
+      "pools": [
+        "village_life"
+      ],
+      "weight": 10,
+      "cooldown": 120,
+      "cond": "flag.ls_arrived == 1",
+      "text": "田边有人扶不起翻倒的车，车里装的是一季的口粮。男人一个人推，女人在后面顶。看到你过来，他们先停下手，道了声扰。",
+      "choices": [
+        {
+          "label": "上前搭手",
+          "effects": [
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 3
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "sub",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "label": "绕过去",
+          "effects": [
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_road_rain",
+      "title": "山雨",
+      "pools": [
+        "road_encounter",
+        "travel"
+      ],
+      "weight": 12,
+      "cooldown": 60,
+      "text": "{place}上起了山雨，石阶一时滑得下不了脚。你避到岩下，听见坡上有骡铃，一会儿近，一会儿远。",
+      "choices": [
+        {
+          "label": "等雨小了再走",
+          "effects": [
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "冒雨赶路",
+          "check": {
+            "attr": "qili",
+            "dc": 45
+          },
+          "success": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 20
+              }
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xianli",
+              "op": "sub",
+              "scale": "max",
+              "value": {
+                "min": 0.08,
+                "max": 0.15
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_road_escort",
+      "title": "守夜",
+      "pools": [
+        "road_encounter"
+      ],
+      "weight": 6,
+      "cooldown": 300,
+      "cond": "flag.ls_menial_badge == 1",
+      "text": "一支行脚商队在半路歇脚，领头的问你愿不愿意搭手看一夜货，报酬按天算。货箱上的封条是新贴的，边角还沾着湿泥。",
+      "choices": [
+        {
+          "label": "应下守夜",
+          "effects": [
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 2
+            },
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 6,
+                "max": 12
+              }
+            }
+          ]
+        },
+        {
+          "label": "问货往哪里去",
+          "check": {
+            "attr": "xinjing",
+            "dc": 50
+          },
+          "success": [
+            {
+              "target": "flag.ls_escort_news",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 2,
+                "max": 4
+              }
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_farm_pest",
+      "title": "虫害",
+      "pools": [
+        "farm_daily"
+      ],
+      "weight": 10,
+      "cooldown": 90,
+      "text": "灵田的叶背爬满了细虫，翻开一片，底下白花花一层。管田的老头蹲在田埂上，说今年怕是来不及了。",
+      "choices": [
+        {
+          "label": "动手捉虫",
+          "effects": [
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 3
+            },
+            {
+              "target": "item.item_qi_grass",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 5,
+                "max": 10
+              }
+            }
+          ]
+        },
+        {
+          "label": "去丹房讨个药方",
+          "check": {
+            "attr": "xinjing",
+            "dc": 45
+          },
+          "success": [
+            {
+              "target": "flag.ls_pest_recipe",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 8,
+                "max": 16
+              }
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_farm_seed",
+      "title": "留种",
+      "pools": [
+        "farm_daily"
+      ],
+      "weight": 5,
+      "cooldown": 300,
+      "cond": "flag.ls_menial_badge == 1",
+      "text": "收完的这一垄，得留下最好的穗子做种。老头捏开一粒，让你看里头是不是实心，说这一手，比他种四十年田还难教。",
+      "choices": [
+        {
+          "label": "跟他学选种",
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 25
+              }
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "拿起就走",
+          "effects": [
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_gather_dusk",
+      "title": "暮采",
+      "pools": [
+        "gather"
+      ],
+      "weight": 10,
+      "cooldown": 90,
+      "text": "{place}的天色压下来时，药香反而重了。几株贴地生的草叶背面发亮，得拨开碎石才看得见根。",
+      "choices": [
+        {
+          "label": "摸黑采药",
+          "check": {
+            "attr": "xinjing",
+            "dc": 45
+          },
+          "success": [
+            {
+              "target": "item.item_qi_grass",
+              "op": "add",
+              "value": 2
+            },
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 20
+              }
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xianli",
+              "op": "sub",
+              "scale": "max",
+              "value": {
+                "min": 0.05,
+                "max": 0.1
+              }
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "记下位置明日再来",
+          "effects": [
+            {
+              "target": "flag.ls_herb_spot",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_gather_rare",
+      "title": "药丛有主",
+      "pools": [
+        "gather"
+      ],
+      "weight": 4,
+      "cooldown": 300,
+      "cond": "flag.ls_menial_badge == 1",
+      "text": "石缝里长着一株通体青白的草，根须缠着碎玉。旁边插着半截木牌，字迹看不清，像是有人先占了这块地。",
+      "choices": [
+        {
+          "label": "连根挖走",
+          "check": {
+            "attr": "qili",
+            "dc": 55
+          },
+          "success": [
+            {
+              "target": "item.item_qi_grass",
+              "op": "add",
+              "value": 3
+            },
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 5,
+                "max": 10
+              }
+            },
+            {
+              "target": "flag.ls_rare_herb",
+              "op": "set",
+              "value": 1
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xianli",
+              "op": "sub",
+              "scale": "max",
+              "value": {
+                "min": 0.1,
+                "max": 0.2
+              }
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "label": "只取一片叶",
+          "effects": [
+            {
+              "target": "item.item_qi_grass",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_once_fog",
+      "title": "雾气里的字",
+      "pools": [
+        "cave_discovery"
+      ],
+      "weight": 12,
+      "once": true,
+      "cond": "flag.ls_mijing_entered == 1",
+      "text": "秘境的雾漫过脚面，石壁上的字却清楚起来。你认得出几个笔画，拼不成句子，倒像一个人站在很远的地方，慢慢把手抬起来。",
+      "choices": [
+        {
+          "label": "伸手去触",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 3
+            },
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 20,
+                "max": 40
+              }
+            },
+            {
+              "target": "flag.ls_fog_words",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "站着看完",
+          "effects": [
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 2
+            },
+            {
+              "target": "flag.ls_fog_words",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_ruin_bell",
+      "title": "残台小钟",
+      "pools": [
+        "ruin_discovery"
+      ],
+      "weight": 6,
+      "cooldown": 240,
+      "cond": "flag.ls_trial_signed == 1",
+      "text": "{place}的残台边挂着一口小钟，钟舌早没了。风撞过去，钟不响，台下的碎石却跟着轻轻跳了一下。",
+      "choices": [
+        {
+          "label": "按台上刻痕叩钟",
+          "check": {
+            "attr": "xinjing",
+            "dc": 50
+          },
+          "success": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 25,
+                "max": 45
+              }
+            },
+            {
+              "target": "flag.ls_ruin_bell",
+              "op": "set",
+              "value": 1
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xianli",
+              "op": "sub",
+              "scale": "max",
+              "value": {
+                "min": 0.1,
+                "max": 0.2
+              }
+            }
+          ]
+        },
+        {
+          "label": "绕开走",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_explore_echo",
+      "title": "多出来的一声",
+      "pools": [
+        "explore"
+      ],
+      "weight": 5,
+      "cooldown": 300,
+      "cond": "flag.ls_mijing_entered == 1",
+      "text": "{place}越往里，回声越慢。你停下时，脚步声还会多响一下。那道多出来的声响，和你自己的不在一个方向。",
+      "choices": [
+        {
+          "label": "顺着回声走",
+          "check": {
+            "attr": "xinjing",
+            "dc": 55
+          },
+          "success": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 30,
+                "max": 50
+              }
+            },
+            {
+              "target": "flag.ls_echo_path",
+              "op": "set",
+              "value": 1
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "label": "退回来路",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_wild_tracks",
+      "title": "溪边爪印",
+      "pools": [
+        "wild_encounter"
+      ],
+      "weight": 7,
+      "cooldown": 180,
+      "cond": "flag.ls_trial_signed == 1",
+      "text": "{place}的泥地上有一行爪印，比山魈的小，比狐狸的大。爪印走到溪边就断了，对面的草压得很整齐。",
+      "choices": [
+        {
+          "label": "过溪去看",
+          "check": {
+            "attr": "qili",
+            "dc": 55
+          },
+          "success": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 20,
+                "max": 35
+              }
+            },
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 4,
+                "max": 8
+              }
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xianli",
+              "op": "sub",
+              "scale": "max",
+              "value": {
+                "min": 0.1,
+                "max": 0.2
+              }
+            }
+          ]
+        },
+        {
+          "label": "记下痕迹回去报",
+          "effects": [
+            {
+              "target": "flag.ls_tracks_reported",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        }
+      ]
     }
   ]
 }
