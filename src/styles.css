@@ -547,6 +547,76 @@ body {
   text-indent: 0.35em;
 }
 
+/* 开局选择：仙途卡片 */
+.path-picker {
+  z-index: 30;
+}
+
+/* 卡片宽度用 vw 计算：百分比在居中网格里可能落到内容的自动宽度上，窄屏会被裁切 */
+.path-picker .event-card {
+  width: min(40rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
+.path-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 0.6rem;
+}
+
+.path-summary,
+.path-meta {
+  overflow-wrap: anywhere;
+}
+
+.path-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 8px;
+  background: rgba(201, 162, 39, 0.08);
+  color: var(--white);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.path-card:hover {
+  border-color: var(--gold-light);
+  background: rgba(201, 162, 39, 0.22);
+}
+
+.path-card.current {
+  border-color: var(--gold-light);
+  box-shadow: inset 0 0 14px rgba(201, 162, 39, 0.28);
+}
+
+.path-name {
+  color: var(--gold-light);
+  font-size: 1rem;
+  letter-spacing: 0.15em;
+}
+
+.path-summary {
+  color: var(--white);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+.path-meta {
+  color: var(--silver);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 720px) {
+  .path-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 640px) {
   .quests {
     width: 11rem;

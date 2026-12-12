@@ -1,5 +1,5 @@
 import './styles.css';
-import { loadWorld, realmName } from './content';
+import { DEFAULT_PATH_ID, PATHS, loadWorld, realmName } from './content';
 import { artLevel, craft, harvest, plant, type CraftFailure, type FarmFailure, type RecipeDef } from './core/art';
 import { xiuweiNeed } from './core/balance';
 import { attemptBreakthrough, breakthroughOdds } from './core/breakthrough';
@@ -161,27 +161,41 @@ const FIGURE_SVG = `
   </svg>
 `;
 
-const world = loadWorld();
+const store = browserStore();
+const savedGame = readSave(store);
+
+/**
+ * 载入哪条仙途：优先 URL 的 ?path=，其次存档里记录的仙途，最后回到默认。
+ * 地点 id 按仙途独立，跨仙途无法复用存档，因此仙途必须在这里一次定下。
+ */
+function resolvePathId(): string {
+  const requested = new URLSearchParams(location.search).get('path');
+  if (requested && PATHS.some((path) => path.id === requested)) return requested;
+  if (savedGame.ok) return savedGame.state.pathId;
+  return DEFAULT_PATH_ID;
+}
+
+const world = loadWorld(resolvePathId());
 /** 世界画布是节点区域的两倍，四周留给地形与留白，方便把地图整体缩小查看 */
 const layout = layoutMap(world.map, 3200, 2000);
 const style = styleFor(world.realmId);
 
-const store = browserStore();
-
 function newGame(): GameState {
   return createInitialState({
     seed: TERRAIN_SEED,
-    pathId: 'sect',
+    pathId: world.pathId,
     daotuId: 'lianqi',
     startNode: world.startNode,
     knownNodes: neighbors(world.map, world.startNode),
+    initial: world.initial,
     now: Date.now(),
   });
 }
 
 function loadGame(): GameState {
   const loaded = readSave(store);
-  if (!loaded.ok || !world.map.nodes[loaded.state.location]) return newGame();
+  if (!loaded.ok || loaded.state.pathId !== world.pathId) return newGame();
+  if (!world.map.nodes[loaded.state.location]) return newGame();
   if (loaded.state.pendingEvent) return loaded.state;
 
   const seconds = (Date.now() - loaded.state.savedAt) / 1000;
@@ -265,6 +279,13 @@ app.innerHTML = `
       <div class="event-choices" id="ending-choices"></div>
     </div>
   </div>
+  <div class="event path-picker" id="path-picker" hidden>
+    <div class="event-card" role="dialog" aria-modal="true">
+      <h2 class="event-title">择一仙途</h2>
+      <p class="event-text" id="path-intro"></p>
+      <div class="path-grid" id="path-grid"></div>
+    </div>
+  </div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <filter id="burnt-edge" x="-5%" y="-5%" width="110%" height="110%">
       <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="7" result="noise" />
@@ -308,6 +329,9 @@ const eventChoicesEl = requireElement<HTMLElement>('#event-choices');
 const eventResultEl = requireElement<HTMLElement>('#event-result');
 const deltaListEl = requireElement<HTMLElement>('#delta-list');
 const continueButton = requireElement<HTMLButtonElement>('#event-continue');
+const pathPickerEl = requireElement<HTMLElement>('#path-picker');
+const pathIntroEl = requireElement<HTMLElement>('#path-intro');
+const pathGridEl = requireElement<HTMLElement>('#path-grid');
 
 function scene(): MapScene {
   return {
@@ -437,6 +461,7 @@ function progressChip(label: string, value: number, max: number): HTMLElement {
 function renderTopBar(): void {
   const attrs = state.attrs;
   topBarEl.replaceChildren(
+    pathChip(),
     chip('境界', realmName(state.realm)),
     progressChip('修为', state.xiuwei, xiuweiNeed(state.realm)),
     chip('仙力', `${fmt(attrs.xianli)}/${fmt(attrs.xianliMax)}`),
@@ -457,6 +482,15 @@ function renderTopBar(): void {
     });
     topBarEl.append(button);
   }
+}
+
+function pathChip(): HTMLElement {
+  const button = el('button', 'chip chip-button');
+  button.type = 'button';
+  button.title = '另择仙途（会重新开局）';
+  button.append(el('span', 'chip-label', '仙途'), el('span', 'chip-value', world.pathName));
+  button.addEventListener('click', openPathPicker);
+  return button;
 }
 
 function soundChip(): HTMLElement {
@@ -706,6 +740,54 @@ function restart(): void {
   resetSession(newGame());
 }
 
+/** 开局选择：没有存档时自动弹出；也可以从顶栏「仙途」随时另择仙途重开 */
+let pathPickerOpen = false;
+
+function renderPathPicker(): void {
+  pathIntroEl.textContent = savedGame.ok
+    ? '另择仙途会从头开始，当前存档将被新的仙途取代。'
+    : '初入此世，先定身份。各条仙途的起始地图、地点与初始资源各不相同。';
+
+  pathGridEl.replaceChildren(
+    ...PATHS.map((path) => {
+      const current = path.id === world.pathId;
+      const card = el('button', current ? 'path-card current' : 'path-card');
+      card.type = 'button';
+      card.append(
+        el('span', 'path-name', current ? `${path.name}（当前）` : path.name),
+        el('span', 'path-summary', path.summary),
+        el(
+          'span',
+          'path-meta',
+          `初始仙力 ${Math.round(path.xianli * 100)}% · 法力 ${Math.round(path.fali * 100)}% · 灵石 ${path.lingshi}`,
+        ),
+      );
+      card.addEventListener('click', () => {
+        if (current) {
+          closePathPicker();
+          return;
+        }
+        if (savedGame.ok && !window.confirm(`当前存档属于「${world.pathName}」，另择仙途将从头开始。继续？`)) {
+          return;
+        }
+        location.search = `?path=${path.id}`;
+      });
+      return card;
+    }),
+  );
+}
+
+function openPathPicker(): void {
+  renderPathPicker();
+  pathPickerOpen = true;
+  pathPickerEl.hidden = false;
+}
+
+function closePathPicker(): void {
+  pathPickerOpen = false;
+  pathPickerEl.hidden = true;
+}
+
 function renderNodeMenu(): void {
   const node = selected ? world.map.nodes[selected] : undefined;
   if (!node) {
@@ -875,7 +957,10 @@ function positionMenu(): void {
   if (left + width > window.innerWidth - 8) left = rect.left + point.x - width - 26;
   left = Math.max(8, Math.min(window.innerWidth - width - 8, left));
 
-  const top = Math.max(8, Math.min(window.innerHeight - height - 8, rect.top + point.y - height / 2));
+  /** 面板顶端避让顶栏，否则节点靠上时会盖住气力、灵石与岁月 */
+  const topLimit = topBarEl.getBoundingClientRect().bottom + 8;
+  const maxTop = Math.max(topLimit, window.innerHeight - height - 8);
+  const top = Math.min(maxTop, Math.max(topLimit, rect.top + point.y - height / 2));
 
   menuEl.style.left = `${left}px`;
   menuEl.style.top = `${top}px`;
@@ -1219,6 +1304,10 @@ requestAnimationFrame(animate);
 
 view.frame(revealed());
 renderHud();
+/** 没有存档（首次进入或刚清档）时先让玩家定下仙途；URL 已指定仙途则视为已选过 */
+if (!savedGame.ok && !new URLSearchParams(location.search).has('path')) openPathPicker();
+/** 开局即落盘：仙途记在存档里，刷新或去掉 URL 参数后仍回到同一条仙途 */
+persist();
 
 let lastTickAt = performance.now();
 let hiddenAt: number | null = null;
@@ -1255,7 +1344,7 @@ function tick(): void {
   lastTickAt = now;
 
   if (document.visibilityState !== 'visible') return;
-  if (pending || resultView || breakthroughDialog) return;
+  if (pending || resultView || breakthroughDialog || pathPickerOpen) return;
 
   applyBackground(backgroundDays(elapsed, state.speed), true);
 }
@@ -1267,7 +1356,7 @@ document.addEventListener('visibilitychange', () => {
     const now = performance.now();
     const elapsed = (now - lastTickAt) / 1000;
     lastTickAt = now;
-    if (!pending && !resultView && !breakthroughDialog) {
+    if (!pending && !resultView && !breakthroughDialog && !pathPickerOpen) {
       applyBackground(backgroundDays(elapsed, state.speed), true);
     }
     hiddenAt = Date.now();
@@ -1278,7 +1367,7 @@ document.addEventListener('visibilitychange', () => {
   const since = hiddenAt;
   hiddenAt = null;
   lastTickAt = performance.now();
-  if (since === null || pending || resultView || breakthroughDialog) return;
+  if (since === null || pending || resultView || breakthroughDialog || pathPickerOpen) return;
   applyBackground(offlineDays((Date.now() - since) / 1000), false);
 });
 
