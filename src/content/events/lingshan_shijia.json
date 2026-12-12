@@ -1,0 +1,472 @@
+{
+  "events": [
+    {
+      "id": "ev_sj_elders",
+      "title": "族老议事",
+      "pools": ["sj_estate"],
+      "weight": 10,
+      "cooldown": 90,
+      "text": "祖宅正堂里灯烛通明，几位族老围坐议事。案上摊着一卷族谱，末座的长辈抬了抬手，示意你站在门边听下去。",
+      "choices": [
+        {
+          "label": "静立旁听",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "上前奉茶",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 6, "max": 12 } },
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 }
+          ]
+        },
+        {
+          "label": "借故退下",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_allowance",
+      "title": "月例灵石",
+      "pools": ["sj_estate"],
+      "weight": 9,
+      "cooldown": 120,
+      "text": "管事捧着账册在廊下分发月例。轮到你这房时，他翻了翻账页，笔尖悬在纸上迟迟没有落下，像是在等你说句什么。",
+      "choices": [
+        {
+          "label": "照数领取",
+          "effects": [{ "target": "g.attrs.lingshi", "op": "add", "value": { "min": 15, "max": 25 } }]
+        },
+        {
+          "label": "分予旁支",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 5, "max": 10 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
+            { "target": "flag.sj_shared", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "质问短少",
+          "check": { "attr": "xinjing", "dc": 50 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 25, "max": 40 } },
+            { "target": "flag.sj_claimed", "op": "add", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 3 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_exam",
+      "title": "族学考校",
+      "pools": ["sj_school"],
+      "weight": 10,
+      "cooldown": 150,
+      "text": "族学月考，教习在堂上逐一点名。轮到你时，案上摆着三枚残缺的阵盘，要你当场说出其中灵气流转的脉络。",
+      "choices": [
+        {
+          "label": "据实作答",
+          "check": { "attr": "fali", "dc": 45 },
+          "success": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 45 } }],
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 2 }]
+        },
+        {
+          "label": "默记于心",
+          "effects": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } },
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_herb",
+      "title": "药园当值",
+      "pools": ["sj_garden", "farm_daily"],
+      "weight": 9,
+      "cooldown": 90,
+      "text": "药园里雾气未散，几畦凝气草的叶尖发黄。管园的老仆说这几日地脉不稳，浇下去的水都渗得比往常慢。",
+      "choices": [
+        {
+          "label": "引泉浇灌",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "item.item_qi_grass", "op": "add", "value": { "min": 1, "max": 3 } }
+          ]
+        },
+        {
+          "label": "翻土疏根",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 4 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "记下异状",
+          "effects": [
+            { "target": "flag.sj_garden_noted", "op": "add", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_harvest",
+      "title": "药圃收成",
+      "pools": ["farm_daily"],
+      "weight": 9,
+      "cooldown": 120,
+      "text": "药圃的凝气草到了收成的时候。老仆把镰刀递给你，说今年的草比往年密，怕是要多费些力气才收得干净。",
+      "choices": [
+        {
+          "label": "仔细收割",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 4 },
+            { "target": "item.item_qi_grass", "op": "add", "value": { "min": 2, "max": 4 } }
+          ]
+        },
+        {
+          "label": "连根采尽",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "item.item_qi_grass", "op": "add", "value": { "min": 3, "max": 5 } },
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_ledger",
+      "title": "藏库账册",
+      "pools": ["sj_vault"],
+      "weight": 8,
+      "cooldown": 180,
+      "text": "藏库外厅堆着半人高的账册，账房正对着一页残缺出神。见你经过，他招手叫你过去，替他核一笔三年前的旧账。",
+      "choices": [
+        {
+          "label": "核对到底",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 20 } },
+            { "target": "flag.sj_ledger", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "只核数目",
+          "effects": [{ "target": "g.attrs.lingshi", "op": "add", "value": { "min": 5, "max": 10 } }]
+        },
+        {
+          "label": "推说不懂",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_guest",
+      "title": "客卿论道",
+      "pools": ["sj_guest"],
+      "weight": 9,
+      "cooldown": 150,
+      "text": "客卿院里，一位外姓修士正在煮茶。他抬眼看了看你的根骨，忽然问起你平日如何吐纳，问得很细。",
+      "choices": [
+        {
+          "label": "如实相告",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 40 } }]
+        },
+        {
+          "label": "请教关窍",
+          "check": { "attr": "xinjing", "dc": 50 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 40, "max": 70 } }],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 4 }]
+        },
+        {
+          "label": "缄口不言",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_fair",
+      "title": "别业市集",
+      "pools": ["sj_villa", "travel"],
+      "weight": 10,
+      "cooldown": 60,
+      "text": "山脚别业今日开市，货摊一直摆到牌坊外。卖符纸的、换丹药的、押镖的，人声把山雾都搅散了。",
+      "choices": [
+        {
+          "label": "淘换丹药",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 10, "max": 20 } },
+            { "target": "item.item_qi_pill", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "听人闲谈",
+          "effects": [
+            { "target": "flag.sj_rumor", "op": "add", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "转身回山",
+          "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_caravan",
+      "title": "押运车队",
+      "pools": ["travel"],
+      "weight": 8,
+      "cooldown": 120,
+      "text": "一支往山上去的车队在路口歇脚。管事见你佩着族中腰牌，问你要不要随车走一段，也好省些脚力。",
+      "choices": [
+        {
+          "label": "随车同行",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 8, "max": 16 } },
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 }
+          ]
+        },
+        {
+          "label": "替他们看护",
+          "check": { "attr": "xianli", "dc": 45 },
+          "success": [{ "target": "g.attrs.lingshi", "op": "add", "value": { "min": 20, "max": 35 } }],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.08, "max": 0.16 } }
+          ]
+        },
+        {
+          "label": "婉言谢绝",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_shadow",
+      "title": "禁地异动",
+      "pools": ["sj_backhill"],
+      "weight": 9,
+      "cooldown": 150,
+      "text": "后山禁地的石牌前多了一行湿痕，像是有人夜里来过。雾里有极轻的脚步声，你一回头，又什么都没有。",
+      "choices": [
+        {
+          "label": "循迹查看",
+          "check": { "attr": "xianli", "dc": 55 },
+          "success": [
+            { "target": "flag.sj_trace", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 40 } }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.1, "max": 0.2 } }
+          ]
+        },
+        {
+          "label": "退回牌外",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "记下方位",
+          "effects": [{ "target": "flag.sj_trace", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_cold",
+      "title": "寒潭",
+      "pools": ["sj_cave"],
+      "weight": 9,
+      "cooldown": 180,
+      "text": "寒潭洞里的水冷得刺骨，潭面浮着一层薄霜。你在潭边坐下，体内的气息不由自主地慢了下来。",
+      "choices": [
+        {
+          "label": "静坐吐纳",
+          "effects": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 45 } },
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 }
+          ]
+        },
+        {
+          "label": "掬水洗脸",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 3 }]
+        },
+        {
+          "label": "探手入潭",
+          "effects": [
+            { "target": "item.item_qi_grass", "op": "add", "value": { "min": 1, "max": 2 } },
+            { "target": "g.attrs.fali", "op": "sub", "value": { "min": 5, "max": 10 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_view",
+      "title": "望岳",
+      "pools": ["sj_peak"],
+      "weight": 8,
+      "cooldown": 240,
+      "text": "望岳台上风很大，灵山主峰就在云后。族中长辈常说，站在这里看得见自己这一房能走多远。",
+      "choices": [
+        {
+          "label": "对山静坐",
+          "effects": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "默算前路",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 4 },
+            { "target": "g.attrs.xinmo", "op": "add", "value": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_tablet",
+      "title": "旧陵残碑",
+      "pools": ["sj_ruin", "explore"],
+      "weight": 10,
+      "cooldown": 300,
+      "text": "旧族陵的石碑断成两截，碑文被苔藓盖去大半。你用袖口擦了擦，认出这是三代之前那位族长的墓志。",
+      "choices": [
+        {
+          "label": "拓下碑文",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 40 } },
+            { "target": "flag.sj_tablet", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "默读一遍",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 3 }]
+        },
+        {
+          "label": "取碑前供品",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 20 } },
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 3 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cf_sj_duel",
+      "kind": "conflict",
+      "title": "同辈较技",
+      "pools": ["sj_school"],
+      "weight": 8,
+      "cooldown": 150,
+      "text": "族学演武场上，一位同辈拦住你的去路，抬手邀战。围观的人已经散开一圈，这时候退是退不成了。",
+      "choices": [
+        {
+          "label": "应战",
+          "check": { "attr": "xianli", "dc": 50 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }],
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 45 } },
+            { "target": "flag.sj_duel_won", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.08, "max": 0.18 } },
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 2 }
+          ]
+        },
+        {
+          "label": "点到为止",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "success": [{ "target": "g.attrs.xinjing", "op": "add", "value": 3 }],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 3 }]
+        },
+        {
+          "label": "称病推脱",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 3 },
+            { "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 5, "max": 10 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cf_sj_beast",
+      "kind": "conflict",
+      "title": "禁地妖兽",
+      "pools": ["sj_backhill", "explore"],
+      "weight": 8,
+      "cooldown": 120,
+      "text": "禁地深处的雾气忽然翻涌，一头背生骨刺的妖兽从石缝里挤出来，眼睛直盯着你腰间的灵石袋。",
+      "choices": [
+        {
+          "label": "全力出手",
+          "check": { "attr": "xianli", "dc": 60 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 4 }],
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 20, "max": 40 } },
+            { "target": "item.item_heal_pill", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.2, "max": 0.35 } }
+          ]
+        },
+        {
+          "label": "以法力镇压",
+          "check": { "attr": "fali", "dc": 55 },
+          "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 10, "max": 20 } }],
+          "success": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 30, "max": 50 } }],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.15, "max": 0.3 } }
+          ]
+        },
+        {
+          "label": "弃袋而退",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 15, "max": 30 } },
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cf_sj_ward",
+      "kind": "conflict",
+      "title": "陵前禁制",
+      "pools": ["sj_ruin", "explore"],
+      "weight": 8,
+      "cooldown": 180,
+      "text": "旧族陵的墓门前亮起一道残缺阵纹，灵气如刀锋般刮过。阵纹的走势与你学过的族中阵法有七分相似。",
+      "choices": [
+        {
+          "label": "按族中阵理拆解",
+          "check": { "attr": "fali", "dc": 50 },
+          "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 8, "max": 16 } }],
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 30, "max": 55 } },
+            { "target": "flag.sj_ward", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.15, "max": 0.3 } }
+          ]
+        },
+        {
+          "label": "强闯过去",
+          "check": { "attr": "xianli", "dc": 60 },
+          "success": [{ "target": "g.attrs.lingshi", "op": "add", "value": { "min": 15, "max": 30 } }],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.2, "max": 0.4 } }
+          ]
+        },
+        {
+          "label": "绕道而行",
+          "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }]
+        }
+      ]
+    }
+  ]
+}

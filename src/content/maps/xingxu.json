@@ -1,0 +1,107 @@
+{
+  "id": "xingxu",
+  "name": "星墟",
+  "style": "xingxu",
+  "startNode": "node_xx_rift",
+  "nodes": [
+    {
+      "id": "node_xx_rift",
+      "name": "虚空裂隙",
+      "tags": ["cave", "safe"],
+      "links": ["node_xx_road", "node_xx_market", "node_xx_spire"],
+      "danger": 0,
+      "actions": ["seclude", "seclude_year", "seclude_decade", "seclude_century", "visit"],
+      "eventPools": ["xx_rift"],
+      "facilities": [],
+      "landform": "gate"
+    },
+    {
+      "id": "node_xx_husk",
+      "name": "星辰残骸",
+      "tags": ["ruin"],
+      "links": ["node_xx_belt"],
+      "danger": 1,
+      "actions": ["gather", "explore"],
+      "eventPools": ["xx_husk"],
+      "facilities": [],
+      "landform": "ruin"
+    },
+    {
+      "id": "node_xx_belt",
+      "name": "陨星带",
+      "tags": ["wild", "danger"],
+      "links": ["node_xx_sea"],
+      "danger": 2,
+      "actions": ["gather", "explore"],
+      "eventPools": ["xx_belt"],
+      "facilities": [],
+      "landform": "wild"
+    },
+    {
+      "id": "node_xx_road",
+      "name": "古星路",
+      "tags": ["road"],
+      "links": ["node_xx_husk", "node_xx_altar"],
+      "danger": 1,
+      "actions": ["travel_rest", "visit"],
+      "eventPools": ["xx_road"],
+      "facilities": [],
+      "landform": "road"
+    },
+    {
+      "id": "node_xx_altar",
+      "name": "星骸祭坛",
+      "tags": ["sect", "spirit"],
+      "links": ["node_xx_spire"],
+      "danger": 1,
+      "actions": ["study", "visit", "seclude"],
+      "eventPools": ["xx_altar"],
+      "facilities": [],
+      "landform": "pagoda"
+    },
+    {
+      "id": "node_xx_sea",
+      "name": "寂灭之海",
+      "tags": ["cave", "danger"],
+      "links": ["node_xx_spire"],
+      "danger": 3,
+      "actions": ["explore"],
+      "eventPools": ["xx_sea"],
+      "facilities": [],
+      "landform": "cave"
+    },
+    {
+      "id": "node_xx_market",
+      "name": "墟市",
+      "tags": ["market"],
+      "links": ["node_xx_field"],
+      "danger": 0,
+      "actions": ["trade", "visit"],
+      "eventPools": ["xx_market"],
+      "facilities": [],
+      "landform": "market"
+    },
+    {
+      "id": "node_xx_spire",
+      "name": "观星台",
+      "tags": ["peak"],
+      "links": [],
+      "danger": 1,
+      "actions": ["seclude", "seclude_year", "seclude_decade", "seclude_century", "visit"],
+      "eventPools": ["xx_spire"],
+      "facilities": [],
+      "landform": "peak"
+    },
+    {
+      "id": "node_xx_field",
+      "name": "星尘田",
+      "tags": ["farm"],
+      "links": ["node_xx_sea"],
+      "danger": 0,
+      "actions": ["farm", "gather"],
+      "eventPools": ["xx_field"],
+      "facilities": ["farming"],
+      "landform": "field"
+    }
+  ]
+}

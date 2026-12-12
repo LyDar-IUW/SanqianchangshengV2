@@ -1,0 +1,64 @@
+{
+  "npcs": [
+    {
+      "id": "npc_hy_broker",
+      "name": "牙人老贾",
+      "role": "集镇牙人",
+      "realm": 4,
+      "lifespan": 180,
+      "node": "node_hy_town",
+      "relation": 5,
+      "note": "买卖、悬赏、消息都经他的手，抽成一成，从不讲价。"
+    },
+    {
+      "id": "npc_hy_widow",
+      "name": "药婆",
+      "role": "药摊主人",
+      "realm": 7,
+      "lifespan": 240,
+      "node": "node_hy_town",
+      "relation": 10,
+      "note": "年轻时也是散修，后来断了腿，就在集镇支了个摊。"
+    },
+    {
+      "id": "npc_hy_postmaster",
+      "name": "驿丞",
+      "role": "戈壁驿站管事",
+      "realm": 1,
+      "lifespan": 110,
+      "node": "node_hy_post",
+      "relation": 0,
+      "note": "在这驿站守了三十年，认得每一条进荒原的路。"
+    },
+    {
+      "id": "npc_hy_caravan",
+      "name": "驼队首领",
+      "role": "行商",
+      "realm": 3,
+      "lifespan": 150,
+      "node": "node_hy_camp",
+      "relation": 10,
+      "note": "走荒原的商队都归他调度，消息比驿站还快。"
+    },
+    {
+      "id": "npc_hy_hermit",
+      "name": "绿洲隐修",
+      "role": "隐修",
+      "realm": 12,
+      "lifespan": 420,
+      "node": "node_hy_oasis",
+      "relation": -5,
+      "note": "守着泉眼种草，不许人在绿洲动手。"
+    },
+    {
+      "id": "npc_hy_hunter",
+      "name": "猎荒人",
+      "role": "猎荒人",
+      "realm": 9,
+      "lifespan": 300,
+      "node": "node_hy_bones",
+      "relation": 0,
+      "note": "专在古战场捡东西，捡了二十年，见过不少怪事。"
+    }
+  ]
+}

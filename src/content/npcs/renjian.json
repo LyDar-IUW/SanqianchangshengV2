@@ -1,0 +1,64 @@
+{
+  "npcs": [
+    {
+      "id": "npc_rj_boy",
+      "name": "牧童阿福",
+      "role": "邻家牧童",
+      "realm": 0,
+      "lifespan": 70,
+      "node": "node_rj_hut",
+      "relation": 25,
+      "note": "常在山居外放牛，认得你门前的每一棵树。"
+    },
+    {
+      "id": "npc_rj_magistrate",
+      "name": "周县令",
+      "role": "知县",
+      "realm": 0,
+      "lifespan": 65,
+      "node": "node_rj_county",
+      "relation": 0,
+      "note": "上任三年，催过两次粮，别的没留下什么。"
+    },
+    {
+      "id": "npc_rj_scholar",
+      "name": "陆山长",
+      "role": "书院山长",
+      "realm": 1,
+      "lifespan": 85,
+      "node": "node_rj_academy",
+      "relation": 10,
+      "note": "教了四十年书，说过最重的话是「你再想想」。"
+    },
+    {
+      "id": "npc_rj_boatman",
+      "name": "老艄公",
+      "role": "摆渡人",
+      "realm": 0,
+      "lifespan": 75,
+      "node": "node_rj_ferry",
+      "relation": 5,
+      "note": "在这渡口撑了五十年船，渡资涨过三回。"
+    },
+    {
+      "id": "npc_rj_monk",
+      "name": "寺中老僧",
+      "role": "山寺僧人",
+      "realm": 3,
+      "lifespan": 130,
+      "node": "node_rj_temple",
+      "relation": 15,
+      "note": "敲了六十年晚钟，寺里没人听见过他叹气。"
+    },
+    {
+      "id": "npc_rj_general",
+      "name": "戍边旧将",
+      "role": "守墓老兵",
+      "realm": 2,
+      "lifespan": 90,
+      "node": "node_rj_battlefield",
+      "relation": -5,
+      "note": "在这片草里埋了半辈子同袍，不许人踩。"
+    }
+  ]
+}

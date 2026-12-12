@@ -1,0 +1,64 @@
+{
+  "npcs": [
+    {
+      "id": "npc_sj_elder",
+      "name": "陈族老",
+      "role": "族中长老",
+      "realm": 14,
+      "lifespan": 520,
+      "node": "node_sj_estate",
+      "relation": 5,
+      "note": "掌族谱三十年，轻易不开口，一开口就是定论。"
+    },
+    {
+      "id": "npc_sj_teacher",
+      "name": "沈教习",
+      "role": "族学教习",
+      "realm": 8,
+      "lifespan": 300,
+      "node": "node_sj_school",
+      "relation": 10,
+      "note": "讲学极严，课后却常留一盏灯给来问字的人。"
+    },
+    {
+      "id": "npc_sj_sister",
+      "name": "陈清漪",
+      "role": "同辈堂姐",
+      "realm": 5,
+      "lifespan": 200,
+      "node": "node_sj_garden",
+      "relation": 20,
+      "note": "长你三岁，药园当值时总把轻省的活让给你。"
+    },
+    {
+      "id": "npc_sj_steward",
+      "name": "账房老周",
+      "role": "藏库账房",
+      "realm": 2,
+      "lifespan": 120,
+      "node": "node_sj_vault",
+      "relation": 0,
+      "note": "在藏库算了四十年账，族中谁短过灵石他都记得。"
+    },
+    {
+      "id": "npc_sj_guest",
+      "name": "莫先生",
+      "role": "外姓客卿",
+      "realm": 18,
+      "lifespan": 600,
+      "node": "node_sj_guest",
+      "relation": -5,
+      "note": "客卿院里煮茶的那位，来历无人说得清。"
+    },
+    {
+      "id": "npc_sj_keeper",
+      "name": "守陵人",
+      "role": "旧族陵看守",
+      "realm": 6,
+      "lifespan": 220,
+      "node": "node_sj_ruin",
+      "relation": 0,
+      "note": "世代守着旧陵，说先人托梦让他不要离开。"
+    }
+  ]
+}

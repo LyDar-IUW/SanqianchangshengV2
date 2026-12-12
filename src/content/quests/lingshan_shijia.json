@@ -1,0 +1,44 @@
+{
+  "quests": [
+    {
+      "id": "q_sj_main",
+      "title": "族试",
+      "summary": "族中三年一度的族试将近。教习要你先去族学应考，再上望岳台听候发落。",
+      "tasks": [
+        { "id": "reach_school", "type": "reach", "node": "node_sj_school", "count": 1, "label": "前往族学" },
+        { "id": "exam", "type": "event", "event": "ev_sj_exam", "count": 1, "label": "应族学月考" },
+        { "id": "reach_peak", "type": "reach", "node": "node_sj_peak", "count": 1, "label": "登上望岳台" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 60 },
+        { "target": "g.xiuwei", "op": "add", "value": 60 },
+        { "target": "item.item_qi_pill", "op": "add", "value": 2 }
+      ]
+    },
+    {
+      "id": "q_sj_garden",
+      "title": "药园当值",
+      "summary": "药园的老仆忙不过来，托人带话叫你过去搭把手。",
+      "tasks": [
+        { "id": "herb", "type": "event", "event": "ev_sj_herb", "count": 1, "label": "在药园当值一次" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 25 },
+        { "target": "item.item_qi_grass", "op": "add", "value": 3 }
+      ]
+    },
+    {
+      "id": "q_sj_ruin",
+      "title": "旧陵残碑",
+      "summary": "族中长辈说，旧族陵里那块断碑上记着前代的事。你若无事，不妨去看一眼。",
+      "tasks": [
+        { "id": "reach_ruin", "type": "reach", "node": "node_sj_ruin", "count": 1, "label": "前往旧族陵" },
+        { "id": "tablet", "type": "event", "event": "ev_sj_tablet", "count": 1, "label": "查看断碑" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.xinjing", "op": "add", "value": 4 },
+        { "target": "item.item_calm_pill", "op": "add", "value": 1 }
+      ]
+    }
+  ]
+}

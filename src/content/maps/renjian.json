@@ -1,0 +1,118 @@
+{
+  "id": "renjian",
+  "name": "人间",
+  "style": "renjian",
+  "startNode": "node_rj_hut",
+  "nodes": [
+    {
+      "id": "node_rj_hut",
+      "name": "山居",
+      "tags": ["safe", "farm"],
+      "links": ["node_rj_county", "node_rj_temple", "node_rj_peak"],
+      "danger": 0,
+      "actions": ["seclude", "seclude_year", "seclude_decade", "seclude_century", "visit", "farm"],
+      "eventPools": ["rj_hut"],
+      "facilities": ["farming"],
+      "landform": "cave"
+    },
+    {
+      "id": "node_rj_county",
+      "name": "县城",
+      "tags": ["market"],
+      "links": ["node_rj_post", "node_rj_market", "node_rj_academy"],
+      "danger": 0,
+      "actions": ["trade", "visit"],
+      "eventPools": ["rj_county"],
+      "facilities": [],
+      "landform": "gate"
+    },
+    {
+      "id": "node_rj_post",
+      "name": "驿站",
+      "tags": ["road"],
+      "links": ["node_rj_ferry", "node_rj_battlefield"],
+      "danger": 1,
+      "actions": ["travel_rest", "visit"],
+      "eventPools": ["rj_post"],
+      "facilities": [],
+      "landform": "road"
+    },
+    {
+      "id": "node_rj_ferry",
+      "name": "渡口",
+      "tags": ["road"],
+      "links": ["node_rj_market"],
+      "danger": 0,
+      "actions": ["travel_rest", "gather"],
+      "eventPools": ["rj_ferry"],
+      "facilities": [],
+      "landform": "village"
+    },
+    {
+      "id": "node_rj_academy",
+      "name": "书院",
+      "tags": ["safe"],
+      "links": ["node_rj_temple"],
+      "danger": 0,
+      "actions": ["study", "visit"],
+      "eventPools": ["rj_academy"],
+      "facilities": [],
+      "landform": "hall"
+    },
+    {
+      "id": "node_rj_market",
+      "name": "集市",
+      "tags": ["market", "village"],
+      "links": ["node_rj_academy"],
+      "danger": 0,
+      "actions": ["trade", "visit"],
+      "eventPools": ["rj_market"],
+      "facilities": [],
+      "landform": "market"
+    },
+    {
+      "id": "node_rj_battlefield",
+      "name": "古战场",
+      "tags": ["wild", "danger"],
+      "links": ["node_rj_tomb"],
+      "danger": 2,
+      "actions": ["explore", "gather"],
+      "eventPools": ["rj_battlefield"],
+      "facilities": [],
+      "landform": "wild"
+    },
+    {
+      "id": "node_rj_tomb",
+      "name": "皇陵外垣",
+      "tags": ["ruin", "danger"],
+      "links": ["node_rj_peak"],
+      "danger": 2,
+      "actions": ["explore"],
+      "eventPools": ["rj_tomb"],
+      "facilities": [],
+      "landform": "ruin"
+    },
+    {
+      "id": "node_rj_temple",
+      "name": "山寺",
+      "tags": ["sect"],
+      "links": [],
+      "danger": 0,
+      "actions": ["visit", "study"],
+      "eventPools": ["rj_temple"],
+      "facilities": [],
+      "landform": "pagoda"
+    },
+    {
+      "id": "node_rj_peak",
+      "name": "望川台",
+      "tags": ["peak"],
+      "links": [],
+      "danger": 1,
+      "actions": ["seclude", "seclude_year", "seclude_decade", "seclude_century", "visit"],
+      "eventPools": ["rj_peak"],
+      "facilities": [],
+      "landform": "peak"
+    }
+  ]
+}

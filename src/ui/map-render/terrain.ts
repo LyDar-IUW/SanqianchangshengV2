@@ -42,7 +42,7 @@ function drawSky(
   const sky = ctx.createLinearGradient(0, 0, 0, height);
 
   style.sky.forEach((day, index) => {
-    const night = NIGHT_SKY[index] ?? '#1a2e4e';
+    const night = style.nightSky?.[index] ?? NIGHT_SKY[index] ?? '#1a2e4e';
     let color = mix(night, day, ambience.dayness);
     if (index === 2) color = mix(color, '#d98a5a', twilight * 0.35);
     sky.addColorStop(index / 2, color);
@@ -255,8 +255,8 @@ export function drawTerrain(ctx: CanvasRenderingContext2D, options: TerrainOptio
   const layer = worldLayer(style, map, layout, progress, seed);
 
   drawSky(ctx, viewWidth, viewHeight, style, ambience);
-  drawMoon(ctx, viewWidth, viewHeight, ambience);
-  drawStars(ctx, seed, viewWidth, viewHeight, ambience);
+  if (style.moon) drawMoon(ctx, viewWidth, viewHeight, ambience);
+  if (style.stars) drawStars(ctx, seed, viewWidth, viewHeight, ambience);
 
   const sctx = scratchContext(ctx, viewWidth, viewHeight);
   if (sctx) {

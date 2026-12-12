@@ -1,0 +1,44 @@
+{
+  "quests": [
+    {
+      "id": "q_cm_main",
+      "title": "出海",
+      "summary": "岛上的仙人说，与世无争不是唯一的选择。去渡海港搭一艘去大世的船，再上望潮台看一眼海。",
+      "tasks": [
+        { "id": "reach_harbor", "type": "reach", "node": "node_cm_harbor", "count": 1, "label": "前往渡海港" },
+        { "id": "voyage", "type": "event", "event": "ev_cm_voyage", "count": 1, "label": "随楼船走一段" },
+        { "id": "reach_peak", "type": "reach", "node": "node_cm_peak", "count": 1, "label": "登上望潮台" }
+      ],
+      "rewards": [
+        { "target": "g.xiuwei", "op": "add", "value": 60 },
+        { "target": "g.attrs.lingshi", "op": "add", "value": 40 },
+        { "target": "item.item_qi_pill", "op": "add", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_cm_wreck",
+      "title": "沉船",
+      "summary": "沉船遗迹的货舱里有灵光浮动。去看一眼，撬得开算你的，撬不开也别硬撑。",
+      "tasks": [
+        { "id": "reach_wreck", "type": "reach", "node": "node_cm_wreck", "count": 1, "label": "前往沉船遗迹" },
+        { "id": "hold", "type": "event", "event": "ev_cm_wreck_hold", "count": 1, "label": "查看货舱" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 35 },
+        { "target": "item.item_qi_grass", "op": "add", "value": 3 }
+      ]
+    },
+    {
+      "id": "q_cm_terrace",
+      "title": "灵田岛",
+      "summary": "灵田岛的老农托人带话，说田垄被海风吹咸了，叫你过去搭把手。",
+      "tasks": [
+        { "id": "salt", "type": "event", "event": "ev_cm_terrace_salt", "count": 1, "label": "照看一次灵田" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
+        { "target": "item.item_calm_pill", "op": "add", "value": 1 }
+      ]
+    }
+  ]
+}

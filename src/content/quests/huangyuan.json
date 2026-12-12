@@ -1,0 +1,44 @@
+{
+  "quests": [
+    {
+      "id": "q_hy_main",
+      "title": "荒原立足",
+      "summary": "想在荒原站住脚，先得让人认得你。去驿站接一桩悬赏，再上风暴眼活着回来。",
+      "tasks": [
+        { "id": "reach_post", "type": "reach", "node": "node_hy_post", "count": 1, "label": "前往戈壁驿站" },
+        { "id": "bounty", "type": "event", "event": "ev_hy_bounty", "count": 1, "label": "揭一张悬赏" },
+        { "id": "reach_eye", "type": "reach", "node": "node_hy_eye", "count": 1, "label": "登上风暴眼" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 60 },
+        { "target": "g.xiuwei", "op": "add", "value": 60 },
+        { "target": "item.item_heal_pill", "op": "add", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_hy_mine",
+      "title": "矿脉",
+      "summary": "废弃矿脉的巷道里近来有人看见幽光。去看一眼，说不定能捡到些什么。",
+      "tasks": [
+        { "id": "reach_mine", "type": "reach", "node": "node_hy_mine", "count": 1, "label": "前往废弃矿脉" },
+        { "id": "glow", "type": "event", "event": "ev_hy_mine_glow", "count": 1, "label": "查看矿道里的幽光" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 30 },
+        { "target": "item.item_qi_grass", "op": "add", "value": 3 }
+      ]
+    },
+    {
+      "id": "q_hy_oasis",
+      "title": "绿洲",
+      "summary": "灵泉绿洲的老农说田垄里的灵草落了沙，托你过去帮一把。",
+      "tasks": [
+        { "id": "crop", "type": "event", "event": "ev_hy_oasis_crop", "count": 1, "label": "照看一次绿洲的灵草" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
+        { "target": "item.item_qi_pill", "op": "add", "value": 1 }
+      ]
+    }
+  ]
+}

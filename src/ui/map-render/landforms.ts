@@ -723,3 +723,109 @@ export function drawCaveMouth(
 
   return [{ x: cx, y: baseY - height * 0.35, radius: width * 0.55, color: glow, strength: 0.7 }];
 }
+
+/** 阔叶树：圆冠 */
+export function drawRoundTree(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  baseY: number,
+  height: number,
+  colors: TreeColors,
+): void {
+  ctx.fillStyle = colors.trunk;
+  ctx.fillRect(x - 1.6, baseY - height * 0.45, 3.2, height * 0.45);
+
+  ctx.fillStyle = colors.leaf;
+  ctx.beginPath();
+  ctx.ellipse(x, baseY - height * 0.68, height * 0.3, height * 0.34, 0, 0, TAU);
+  ctx.fill();
+
+  ctx.fillStyle = colors.leafLight;
+  ctx.beginPath();
+  ctx.ellipse(x - height * 0.08, baseY - height * 0.76, height * 0.18, height * 0.2, 0, 0, TAU);
+  ctx.fill();
+}
+
+/** 枯树：几根光秃的枝桠 */
+export function drawDeadTree(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  baseY: number,
+  height: number,
+  colors: TreeColors,
+): void {
+  ctx.strokeStyle = colors.trunk;
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x, baseY);
+  ctx.lineTo(x, baseY - height * 0.7);
+  ctx.moveTo(x, baseY - height * 0.38);
+  ctx.lineTo(x - height * 0.22, baseY - height * 0.6);
+  ctx.moveTo(x, baseY - height * 0.52);
+  ctx.lineTo(x + height * 0.2, baseY - height * 0.78);
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+}
+
+/** 晶簇：三根高低不一的晶柱 */
+export function drawSpike(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  baseY: number,
+  height: number,
+  colors: TreeColors,
+): void {
+  for (let i = -1; i <= 1; i++) {
+    const tall = height * (i === 0 ? 1 : 0.6);
+    const half = height * 0.15;
+    const px = x + i * height * 0.18;
+    ctx.fillStyle = i === 0 ? colors.leafLight : colors.leaf;
+    ctx.beginPath();
+    ctx.moveTo(px - half, baseY);
+    ctx.lineTo(px, baseY - tall);
+    ctx.lineTo(px + half, baseY);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+/** 在一段横向范围内错落地排开若干株植物 */
+export function scatter(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  baseY: number,
+  spread: number,
+  count: number,
+  seed: number,
+  draw: (x: number, y: number, height: number) => void,
+  minHeight: number,
+  maxHeight: number,
+): void {
+  for (let i = 0; i < count; i++) {
+    const t = count === 1 ? 0.5 : i / (count - 1);
+    const x = cx - spread / 2 + spread * t + (hash01(i * 7 + 1, seed) - 0.5) * spread * 0.1;
+    const height = minHeight + hash01(i * 7 + 2, seed) * (maxHeight - minHeight);
+    draw(x, baseY - hash01(i * 7 + 3, seed) * 8, height);
+  }
+}
+
+/** 水波：只画朝向镜头的半圈 */
+export function drawRipples(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  color: string,
+  rings: number,
+): void {
+  ctx.strokeStyle = fade(color, 0.45);
+  ctx.lineWidth = 1.4;
+  for (let i = 0; i < rings; i++) {
+    const k = 1 + i * 0.16;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx * k, ry * k, 0, 0, Math.PI);
+    ctx.stroke();
+  }
+}

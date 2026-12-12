@@ -1,0 +1,464 @@
+{
+  "events": [
+    {
+      "id": "ev_rj_guest",
+      "title": "山居来客",
+      "pools": ["rj_hut"],
+      "weight": 10,
+      "cooldown": 90,
+      "text": "清晨有人叩门。门外是个背药篓的少年，说是山那边村子有人病重，想请先生去看一眼。他跪在门槛外，不肯起来。",
+      "choices": [
+        {
+          "label": "随他下山",
+          "check": { "attr": "xinjing", "dc": 40 },
+          "success": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 4 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } }
+          ],
+          "failure": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "赠药了事",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "闭门谢客",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 2 },
+            { "target": "g.attrs.xinmo", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_season",
+      "title": "四时农事",
+      "pools": ["rj_hut", "farm_daily"],
+      "weight": 9,
+      "cooldown": 120,
+      "text": "山居外的几分薄田到了该翻的时候。邻家老农隔着篱笆喊你，说今年的雨水来得迟，问你要不要一起引渠。",
+      "choices": [
+        {
+          "label": "一同引渠",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 4 },
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 5, "max": 10 } }
+          ]
+        },
+        {
+          "label": "各自忙活",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        },
+        {
+          "label": "闭门不出",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_harvest",
+      "title": "秋收",
+      "pools": ["farm_daily"],
+      "weight": 9,
+      "cooldown": 150,
+      "text": "田里的谷子黄了。邻家老农来请你搭把手，说今年的收成比去年好，够一家人吃到开春，只是镰刀不够用。",
+      "choices": [
+        {
+          "label": "下田帮忙",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 4 },
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 6, "max": 12 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "只收自家",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "item.item_qi_grass", "op": "add", "value": { "min": 1, "max": 2 } }
+          ]
+        },
+        {
+          "label": "换工换粮",
+          "effects": [{ "target": "g.attrs.lingshi", "op": "add", "value": { "min": 4, "max": 8 } }]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_edict",
+      "title": "县衙告示",
+      "pools": ["rj_county"],
+      "weight": 10,
+      "cooldown": 180,
+      "text": "县城南门贴出新告示，围了里三层。有人说北边换了年号，也有人说只是换了知县，告示上的字被雨洇去一半。",
+      "choices": [
+        {
+          "label": "挤进去看",
+          "effects": [
+            { "target": "flag.rj_edict", "op": "add", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "听人转述",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "g.attrs.xinmo", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "转身离开",
+          "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_famine",
+      "title": "荒年",
+      "pools": ["rj_county"],
+      "weight": 8,
+      "cooldown": 360,
+      "text": "县城外的粥棚排着长队。施粥的乡绅认得你，过来问今年山上的收成，说粮价一日三涨，棚里撑不了多久。",
+      "choices": [
+        {
+          "label": "捐出灵石",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 10, "max": 25 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 4 },
+            { "target": "flag.rj_donated", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "代为看诊",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "success": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } }
+          ],
+          "failure": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }]
+        },
+        {
+          "label": "托词婉拒",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_post_rider",
+      "title": "驿骑",
+      "pools": ["rj_post", "travel"],
+      "weight": 9,
+      "cooldown": 90,
+      "text": "驿站外尘土飞扬，一名驿骑滚下马来换马。他见你站在檐下，把一封封了火漆的急递往你手里一塞，托你转交山寺。",
+      "choices": [
+        {
+          "label": "代为转交",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "flag.rj_letter", "op": "add", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "问明缘由",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "g.attrs.xinmo", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "原样奉还",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_ferry_boat",
+      "title": "渡船",
+      "pools": ["rj_ferry"],
+      "weight": 9,
+      "cooldown": 120,
+      "text": "渡口的船家说这几日水急，渡资涨了三成。岸边有个抱着书箱的少年凑不够钱，正跟船家争得面红耳赤。",
+      "choices": [
+        {
+          "label": "替他付账",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 3, "max": 8 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 3 }
+          ]
+        },
+        {
+          "label": "劝船家让价",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "success": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }],
+          "failure": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }]
+        },
+        {
+          "label": "自顾上船",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_academy_debate",
+      "title": "书院论学",
+      "pools": ["rj_academy"],
+      "weight": 9,
+      "cooldown": 150,
+      "text": "书院今日讲《春秋》，满堂学子争论该不该修新堤。山长见你坐在末席，点了你的名，要你说说怎么看。",
+      "choices": [
+        {
+          "label": "直言修堤",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 40 } },
+            { "target": "flag.rj_debate", "op": "add", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 2 }]
+        },
+        {
+          "label": "说不知农事",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "起身告辞",
+          "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_market_tea",
+      "title": "茶肆闲谈",
+      "pools": ["rj_market"],
+      "weight": 10,
+      "cooldown": 90,
+      "text": "集市茶肆里说书人正讲到前朝旧事。邻桌两个行商压低声音，说北边的关隘已经封了，货都压在手里出不去。",
+      "choices": [
+        {
+          "label": "凑过去听",
+          "effects": [
+            { "target": "flag.rj_rumor", "op": "add", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "替他们看货",
+          "check": { "attr": "xianli", "dc": 40 },
+          "success": [{ "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 20 } }],
+          "failure": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }]
+        },
+        {
+          "label": "喝完就走",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_battle_bones",
+      "title": "古战场残甲",
+      "pools": ["rj_battlefield", "explore"],
+      "weight": 10,
+      "cooldown": 240,
+      "text": "古战场的荒草里露出半副残甲，甲片上的铭文早已磨平。你拨开草，底下还有一截锈住的刀鞘。",
+      "choices": [
+        {
+          "label": "细看铭文",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } },
+            { "target": "flag.rj_bones", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "取走残甲",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 20 } },
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 2 }
+          ]
+        },
+        {
+          "label": "原地掩埋",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 3 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_tomb_guard",
+      "title": "陵前石卫",
+      "pools": ["rj_tomb", "explore"],
+      "weight": 9,
+      "cooldown": 300,
+      "text": "皇陵外垣的石人石马在夜里像活过来一样。你走近时，一尊石卫的眼睛似乎跟着你转了半寸。",
+      "choices": [
+        {
+          "label": "凝神查看",
+          "check": { "attr": "xinjing", "dc": 50 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 45 } },
+            { "target": "flag.rj_tomb", "op": "add", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 4 }]
+        },
+        {
+          "label": "退到垣外",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "留下祭品",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 5, "max": 10 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_temple_bell",
+      "title": "山寺钟声",
+      "pools": ["rj_temple"],
+      "weight": 9,
+      "cooldown": 180,
+      "text": "山寺的晚钟敲了七下，僧人请你在偏殿用茶。老僧问你这几年在山里，可曾见过什么不该见的东西。",
+      "choices": [
+        {
+          "label": "如实相告",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
+            { "target": "g.attrs.xinmo", "op": "sub", "value": 2 }
+          ]
+        },
+        {
+          "label": "反问他",
+          "check": { "attr": "xinjing", "dc": 50 },
+          "success": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 45 } }],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 3 }]
+        },
+        {
+          "label": "低头饮茶",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_peak_river",
+      "title": "望川",
+      "pools": ["rj_peak"],
+      "weight": 8,
+      "cooldown": 240,
+      "text": "望川台上能看见整条大江。江面上漕船往来，岸上的人换了一茬又一茬，只有水声没有变过。",
+      "choices": [
+        {
+          "label": "临江静坐",
+          "effects": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 40 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "看船到天黑",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 4 },
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_road_refugee",
+      "title": "流民",
+      "pools": ["travel"],
+      "weight": 8,
+      "cooldown": 150,
+      "text": "官道上走来一队流民，挑着空担子往南去。领头的老汉停下来问你，前面还有多远才有落脚的地方。",
+      "choices": [
+        {
+          "label": "指路相告",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 3 }]
+        },
+        {
+          "label": "分些灵石",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 8, "max": 15 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 4 }
+          ]
+        },
+        {
+          "label": "摇头走开",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "cf_rj_bandits",
+      "kind": "conflict",
+      "title": "山匪",
+      "pools": ["rj_post", "travel"],
+      "weight": 8,
+      "cooldown": 150,
+      "text": "驿道拐角的林子里忽然亮出几把刀。领头的说这条道归他们管，留下买路钱，人可以走。",
+      "choices": [
+        {
+          "label": "出手驱散",
+          "check": { "attr": "xianli", "dc": 50 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }],
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 25 } },
+            { "target": "flag.rj_bandit", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.1, "max": 0.2 } }
+          ]
+        },
+        {
+          "label": "亮出修为",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "success": [{ "target": "g.attrs.xinjing", "op": "add", "value": 3 }],
+          "failure": [{ "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 10, "max": 20 } }]
+        },
+        {
+          "label": "破财免灾",
+          "effects": [{ "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 15, "max": 30 } }]
+        }
+      ]
+    },
+    {
+      "id": "cf_rj_spirit",
+      "kind": "conflict",
+      "title": "战魂",
+      "pools": ["rj_battlefield", "explore"],
+      "weight": 8,
+      "cooldown": 180,
+      "text": "古战场深处起了阴风，一队残缺的人影从草里站起，甲胄相击之声不绝。它们没有看你，只是挡在路当中。",
+      "choices": [
+        {
+          "label": "以法力超度",
+          "check": { "attr": "fali", "dc": 55 },
+          "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 10, "max": 20 } }],
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 30, "max": 55 } },
+            { "target": "flag.rj_spirit", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.15, "max": 0.3 } }
+          ]
+        },
+        {
+          "label": "静心让路",
+          "check": { "attr": "xinjing", "dc": 50 },
+          "success": [{ "target": "g.attrs.xinjing", "op": "add", "value": 4 }],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 5 }]
+        },
+        {
+          "label": "退回战场外",
+          "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }]
+        }
+      ]
+    }
+  ]
+}

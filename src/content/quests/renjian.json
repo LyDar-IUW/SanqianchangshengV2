@@ -1,0 +1,45 @@
+{
+  "quests": [
+    {
+      "id": "q_rj_main",
+      "title": "王朝兴衰",
+      "summary": "山下换了年号的消息传得满城都是。你想去县城看看告示，再上望川台看一眼这条大江。",
+      "tasks": [
+        { "id": "reach_county", "type": "reach", "node": "node_rj_county", "count": 1, "label": "前往县城" },
+        { "id": "edict", "type": "event", "event": "ev_rj_edict", "count": 1, "label": "看县衙的新告示" },
+        { "id": "reach_peak", "type": "reach", "node": "node_rj_peak", "count": 1, "label": "登上望川台" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.xinjing", "op": "add", "value": 5 },
+        { "target": "g.xiuwei", "op": "add", "value": 60 },
+        { "target": "item.item_calm_pill", "op": "add", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_rj_academy",
+      "title": "书院听讲",
+      "summary": "书院今日讲《春秋》，听说满堂学子在争修堤的事。",
+      "tasks": [
+        { "id": "reach_academy", "type": "reach", "node": "node_rj_academy", "count": 1, "label": "前往书院" },
+        { "id": "debate", "type": "event", "event": "ev_rj_academy_debate", "count": 1, "label": "参与一次论学" }
+      ],
+      "rewards": [
+        { "target": "g.xiuwei", "op": "add", "value": 40 },
+        { "target": "g.attrs.lingshi", "op": "add", "value": 20 }
+      ]
+    },
+    {
+      "id": "q_rj_battle",
+      "title": "古战场",
+      "summary": "古战场里露出半副残甲，铭文磨平了。去看一眼，也算不白走这一趟。",
+      "tasks": [
+        { "id": "reach_battlefield", "type": "reach", "node": "node_rj_battlefield", "count": 1, "label": "前往古战场" },
+        { "id": "bones", "type": "event", "event": "ev_rj_battle_bones", "count": 1, "label": "查看残甲" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
+        { "target": "item.item_qi_pill", "op": "add", "value": 1 }
+      ]
+    }
+  ]
+}

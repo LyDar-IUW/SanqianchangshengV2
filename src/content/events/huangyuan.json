@@ -1,0 +1,499 @@
+{
+  "events": [
+    {
+      "id": "ev_hy_bounty",
+      "title": "悬赏榜",
+      "pools": ["hy_town"],
+      "weight": 10,
+      "cooldown": 90,
+      "text": "集镇中心的木牌上钉满了悬赏。有寻人的，有除妖的，也有只要一株草的。纸页被风沙磨得发白，揭的人却不少。",
+      "choices": [
+        {
+          "label": "揭一张除妖的",
+          "check": { "attr": "xianli", "dc": 55 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }],
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 25, "max": 45 } },
+            { "target": "flag.hy_bounty", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.1, "max": 0.2 } }
+          ]
+        },
+        {
+          "label": "只接寻人的",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 8, "max": 16 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "看看就走",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_healer",
+      "title": "药摊",
+      "pools": ["hy_town"],
+      "weight": 9,
+      "cooldown": 120,
+      "text": "药婆的摊子前排着几个伤者。她抬眼看了看你的气色，从药柜底下摸出一包药渣，说你这几日虚得厉害。",
+      "choices": [
+        {
+          "label": "买下药渣",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 8, "max": 15 } },
+            { "target": "item.item_heal_pill", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "替她搭手",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
+            { "target": "item.item_qi_grass", "op": "add", "value": { "min": 1, "max": 2 } }
+          ]
+        },
+        {
+          "label": "摆手走开",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_post_wind",
+      "title": "沙暴",
+      "pools": ["hy_post", "travel"],
+      "weight": 9,
+      "cooldown": 120,
+      "text": "天边一线黄沙压过来，驿站的人忙着收幌子。风里带着碎石，打在脸上生疼，井台上的水桶被吹得直晃。",
+      "choices": [
+        {
+          "label": "帮着加固",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 4 },
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 18 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "躲进屋檐",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "趁风赶路",
+          "check": { "attr": "xianli", "dc": 50 },
+          "success": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } }],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.08, "max": 0.16 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_mine_glow",
+      "title": "矿道荧光",
+      "pools": ["hy_mine", "explore"],
+      "weight": 10,
+      "cooldown": 180,
+      "text": "废弃矿脉的巷道深处有幽光浮动。走近了看，是一片嵌在岩壁里的灵石碎屑，被水汽养得发亮。",
+      "choices": [
+        {
+          "label": "采下碎屑",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 15, "max": 30 } }
+          ]
+        },
+        {
+          "label": "顺着矿脉摸索",
+          "check": { "attr": "fali", "dc": 50 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 45 } },
+            { "target": "flag.hy_mine", "op": "add", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 3 }]
+        },
+        {
+          "label": "原路退出",
+          "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_ruin_totem",
+      "title": "妖墟图腾",
+      "pools": ["hy_ruin", "explore"],
+      "weight": 9,
+      "cooldown": 240,
+      "text": "妖墟中央立着一根半截图腾，上面刻着早已失传的纹路。纹路里还有灵气缓缓流动，像是没有死透。",
+      "choices": [
+        {
+          "label": "拓下纹路",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 45 } },
+            { "target": "flag.hy_totem", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "以法力试探",
+          "check": { "attr": "fali", "dc": 55 },
+          "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 10, "max": 20 } }],
+          "success": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 40, "max": 70 } }],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 5 }]
+        },
+        {
+          "label": "退开",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_oasis_spring",
+      "title": "灵泉",
+      "pools": ["hy_oasis"],
+      "weight": 9,
+      "cooldown": 180,
+      "text": "绿洲的泉眼只有碗口大，水却清得见底。泉边的草长得比别处高，连吹过来的风都是凉的。",
+      "choices": [
+        {
+          "label": "饮一口泉水",
+          "effects": [
+            { "target": "g.attrs.xianli", "op": "add", "scale": "max", "value": { "min": 0.1, "max": 0.2 } }
+          ]
+        },
+        {
+          "label": "在泉边吐纳",
+          "effects": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 40 } },
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 }
+          ]
+        },
+        {
+          "label": "取水灌田",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "item.item_qi_grass", "op": "add", "value": { "min": 1, "max": 3 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_oasis_crop",
+      "title": "绿洲作物",
+      "pools": ["hy_oasis", "farm_daily"],
+      "weight": 9,
+      "cooldown": 120,
+      "text": "绿洲的田垄里种着几样耐旱的灵草。叶片上落了沙，老农说再不管，这一茬就白种了。",
+      "choices": [
+        {
+          "label": "逐株清理",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 4 },
+            { "target": "item.item_qi_grass", "op": "add", "value": { "min": 2, "max": 4 } }
+          ]
+        },
+        {
+          "label": "引泉冲洗",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "只收成熟的",
+          "effects": [{ "target": "item.item_qi_grass", "op": "add", "value": { "min": 1, "max": 2 } }]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_field_blight",
+      "title": "枯苗",
+      "pools": ["farm_daily"],
+      "weight": 8,
+      "cooldown": 180,
+      "text": "田垄一角的几株灵草一夜之间枯了，根须发黑。旁边的草却好好的，像是有人动了手脚。",
+      "choices": [
+        {
+          "label": "翻土查验",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "success": [
+            { "target": "flag.hy_blight", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } }
+          ],
+          "failure": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }]
+        },
+        {
+          "label": "补种新苗",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "item.item_qi_grass", "op": "add", "value": { "min": 1, "max": 2 } }
+          ]
+        },
+        {
+          "label": "不去管它",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_bones_armor",
+      "title": "残甲",
+      "pools": ["hy_bones", "explore"],
+      "weight": 9,
+      "cooldown": 240,
+      "text": "古战场的沙里埋着一具完整的甲胄，甲片上的纹路与中土不同。风一吹，空甲里发出细碎的响声。",
+      "choices": [
+        {
+          "label": "取出甲胄",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 20, "max": 35 } }
+          ]
+        },
+        {
+          "label": "细读纹路",
+          "effects": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 40 } },
+            { "target": "flag.hy_bones", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "就地掩埋",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 3 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_eye_thunder",
+      "title": "风暴眼",
+      "pools": ["hy_eye"],
+      "weight": 9,
+      "cooldown": 240,
+      "text": "风暴眼的风忽然停了，四周静得能听见自己的心跳。云层在头顶缓缓旋转，像一只正在睁开的眼睛。",
+      "choices": [
+        {
+          "label": "趁机吐纳",
+          "effects": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 30, "max": 55 } },
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 }
+          ]
+        },
+        {
+          "label": "抬头直视",
+          "check": { "attr": "xinjing", "dc": 55 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 45, "max": 80 } },
+            { "target": "flag.hy_eye", "op": "add", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 6 }]
+        },
+        {
+          "label": "退下石台",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_camp_rumor",
+      "title": "驼队传闻",
+      "pools": ["hy_camp"],
+      "weight": 9,
+      "cooldown": 120,
+      "text": "驼队营地围着篝火吃饭。首领说西边的妖墟近来夜里有光，进去的人没几个能全须全尾地出来。",
+      "choices": [
+        {
+          "label": "问清方位",
+          "effects": [
+            { "target": "flag.hy_rumor", "op": "add", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "随队走一段",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 20 } },
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 }
+          ]
+        },
+        {
+          "label": "不置可否",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_pass_ambush",
+      "title": "隘口",
+      "pools": ["hy_pass", "travel"],
+      "weight": 9,
+      "cooldown": 150,
+      "text": "断崖隘口窄得只容一人一骑。两壁的阴影里有人影晃动，却没有人出声，只有碎石从高处滚下来。",
+      "choices": [
+        {
+          "label": "抢先出手",
+          "check": { "attr": "xianli", "dc": 55 },
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 15, "max": 30 } },
+            { "target": "flag.hy_pass", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.12, "max": 0.24 } }
+          ]
+        },
+        {
+          "label": "贴壁缓行",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "success": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }],
+          "failure": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }]
+        },
+        {
+          "label": "亮出灵石袋",
+          "effects": [{ "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 15, "max": 30 } }]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_caravan",
+      "title": "商队",
+      "pools": ["travel"],
+      "weight": 8,
+      "cooldown": 150,
+      "text": "一支商队从后面赶上来，骆驼背上驮着盐和布。领队说前面的路不太平，问你要不要结伴走。",
+      "choices": [
+        {
+          "label": "结伴同行",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 8, "max": 16 } }
+          ]
+        },
+        {
+          "label": "替他们押后",
+          "check": { "attr": "xianli", "dc": 50 },
+          "success": [{ "target": "g.attrs.lingshi", "op": "add", "value": { "min": 20, "max": 35 } }],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.1, "max": 0.2 } }
+          ]
+        },
+        {
+          "label": "各走各的",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "cf_hy_robber",
+      "kind": "conflict",
+      "title": "劫修",
+      "pools": ["hy_post", "travel"],
+      "weight": 8,
+      "cooldown": 150,
+      "text": "驿站外的沙丘后转出三个人，身上都有灵气波动。领头的那个不说话，只是把手按在了刀柄上。",
+      "choices": [
+        {
+          "label": "先下手",
+          "check": { "attr": "xianli", "dc": 55 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }],
+          "success": [{ "target": "g.attrs.lingshi", "op": "add", "value": { "min": 25, "max": 45 } }],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.15, "max": 0.3 } }
+          ]
+        },
+        {
+          "label": "以法力震慑",
+          "check": { "attr": "fali", "dc": 50 },
+          "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 10, "max": 20 } }],
+          "success": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 20 } }
+          ],
+          "failure": [{ "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 20, "max": 35 } }]
+        },
+        {
+          "label": "丢下灵石",
+          "effects": [{ "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 25, "max": 40 } }]
+        }
+      ]
+    },
+    {
+      "id": "cf_hy_beast",
+      "kind": "conflict",
+      "title": "矿兽",
+      "pools": ["hy_mine", "explore"],
+      "weight": 8,
+      "cooldown": 150,
+      "text": "矿道深处传来指甲刮擦岩壁的声音。一头通体灰白的矿兽从塌方的石堆里钻出来，嘴角还挂着灵石碎屑。",
+      "choices": [
+        {
+          "label": "正面搏杀",
+          "check": { "attr": "xianli", "dc": 60 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 4 }],
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 25, "max": 45 } },
+            { "target": "item.item_heal_pill", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.2, "max": 0.35 } }
+          ]
+        },
+        {
+          "label": "引它撞柱",
+          "check": { "attr": "xinjing", "dc": 55 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 30, "max": 50 } },
+            { "target": "flag.hy_beast", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.15, "max": 0.3 } }
+          ]
+        },
+        {
+          "label": "退出矿道",
+          "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }]
+        }
+      ]
+    },
+    {
+      "id": "cf_hy_demon",
+      "kind": "conflict",
+      "title": "妖墟残魂",
+      "pools": ["hy_ruin", "explore"],
+      "weight": 8,
+      "cooldown": 180,
+      "text": "妖墟的断壁间聚起一团黑气，气里浮着一张模糊的脸。它没有立刻扑上来，只是盯着你，像在辨认什么。",
+      "choices": [
+        {
+          "label": "以法力炼化",
+          "check": { "attr": "fali", "dc": 60 },
+          "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 15, "max": 25 } }],
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 45, "max": 80 } },
+            { "target": "flag.hy_demon", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.2, "max": 0.4 } }
+          ]
+        },
+        {
+          "label": "以仙力硬撼",
+          "check": { "attr": "xianli", "dc": 65 },
+          "success": [{ "target": "g.attrs.lingshi", "op": "add", "value": { "min": 30, "max": 50 } }],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.25, "max": 0.4 } }
+          ]
+        },
+        {
+          "label": "退出妖墟",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 4 },
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        }
+      ]
+    }
+  ]
+}

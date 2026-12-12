@@ -1,0 +1,64 @@
+{
+  "npcs": [
+    {
+      "id": "npc_cm_elder",
+      "name": "城主",
+      "role": "仙城城主",
+      "realm": 24,
+      "lifespan": 900,
+      "node": "node_cm_city",
+      "relation": 0,
+      "note": "岛上的人只见过他三次，每次都是在律令石前。"
+    },
+    {
+      "id": "npc_cm_harbormaster",
+      "name": "港务使",
+      "role": "渡海港管事",
+      "realm": 6,
+      "lifespan": 220,
+      "node": "node_cm_harbor",
+      "relation": 5,
+      "note": "掌管进出岛的每一艘船，脾气比潮水还难测。"
+    },
+    {
+      "id": "npc_cm_diver",
+      "name": "采珠女",
+      "role": "采珠人",
+      "realm": 1,
+      "lifespan": 100,
+      "node": "node_cm_reef",
+      "relation": 15,
+      "note": "在珊瑚礁潜了半辈子，说水下的东西比岸上的讲理。"
+    },
+    {
+      "id": "npc_cm_merchant",
+      "name": "海市行商",
+      "role": "行商",
+      "realm": 3,
+      "lifespan": 150,
+      "node": "node_cm_fair",
+      "relation": 0,
+      "note": "只在夜里出摊，从不摘面巾，货却是真的。"
+    },
+    {
+      "id": "npc_cm_keeper",
+      "name": "守塔人",
+      "role": "镇海塔看守",
+      "realm": 15,
+      "lifespan": 500,
+      "node": "node_cm_pagoda",
+      "relation": 10,
+      "note": "守着塔上的符咒，每一百年重描一次，从不假手他人。"
+    },
+    {
+      "id": "npc_cm_fisher",
+      "name": "老渔夫",
+      "role": "渔民",
+      "realm": 0,
+      "lifespan": 70,
+      "node": "node_cm_village",
+      "relation": 20,
+      "note": "打了一辈子鱼，说海不会骗人，人才会。"
+    }
+  ]
+}

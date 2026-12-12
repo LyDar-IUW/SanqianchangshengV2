@@ -1,0 +1,522 @@
+{
+  "events": [
+    {
+      "id": "ev_xx_whisper",
+      "title": "裂隙低语",
+      "pools": ["xx_rift"],
+      "weight": 10,
+      "cooldown": 120,
+      "text": "虚空裂隙的边缘浮着细碎的光屑。光屑里有声音，不成句，只是反复念着同一个音节，听久了会跟着念。",
+      "choices": [
+        {
+          "label": "凝神不听",
+          "check": { "attr": "xinjing", "dc": 50 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 45 } },
+            { "target": "flag.xx_whisper", "op": "add", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 5 }]
+        },
+        {
+          "label": "顺着声音走",
+          "effects": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 40 } },
+            { "target": "g.attrs.xinmo", "op": "add", "value": 3 }
+          ]
+        },
+        {
+          "label": "退离裂隙",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_rift_tide",
+      "title": "裂隙潮汐",
+      "pools": ["xx_rift"],
+      "weight": 8,
+      "cooldown": 240,
+      "text": "裂隙忽然张开一寸，虚空里的潮水涌了进来。潮水退去后，地上留下几粒没有重量的星砂。",
+      "choices": [
+        {
+          "label": "拾取星砂",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "以法力封住裂口",
+          "check": { "attr": "fali", "dc": 50 },
+          "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 8, "max": 16 } }],
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 30, "max": 55 } },
+            { "target": "flag.xx_sealed", "op": "add", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 4 }]
+        },
+        {
+          "label": "任它开合",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_husk_core",
+      "title": "残骸星核",
+      "pools": ["xx_husk", "explore"],
+      "weight": 10,
+      "cooldown": 240,
+      "text": "星辰残骸的胸腔里还留着一颗星核，表面布满裂纹。裂纹里有光在缓慢流动，像一颗没有停跳的心。",
+      "choices": [
+        {
+          "label": "取出星核",
+          "check": { "attr": "xianli", "dc": 55 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }],
+          "success": [{ "target": "g.attrs.lingshi", "op": "add", "value": { "min": 30, "max": 50 } }],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.12, "max": 0.24 } }
+          ]
+        },
+        {
+          "label": "以法力温养",
+          "check": { "attr": "fali", "dc": 50 },
+          "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 10, "max": 20 } }],
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 35, "max": 60 } },
+            { "target": "flag.xx_core", "op": "add", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 4 }]
+        },
+        {
+          "label": "只取碎片",
+          "effects": [{ "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_belt_fall",
+      "title": "陨星雨",
+      "pools": ["xx_belt", "explore"],
+      "weight": 9,
+      "cooldown": 180,
+      "text": "陨星带忽然下起了陨星雨。拳头大的碎星拖着尾焰砸下来，落在浮石上，溅起一片光。",
+      "choices": [
+        {
+          "label": "撑起护身灵气",
+          "check": { "attr": "xianli", "dc": 50 },
+          "success": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 40 } }],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.1, "max": 0.2 } }
+          ]
+        },
+        {
+          "label": "趁乱拾取",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 15, "max": 30 } },
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 }
+          ]
+        },
+        {
+          "label": "躲入残骸后",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_road_step",
+      "title": "古星路",
+      "pools": ["xx_road", "travel"],
+      "weight": 10,
+      "cooldown": 120,
+      "text": "古星路的石板一块悬着一块，中间空着三尺。踏上去时，石板会自己浮起来接你，只是未必每一次都接得住。",
+      "choices": [
+        {
+          "label": "稳步前行",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 40 } },
+            { "target": "flag.xx_road", "op": "add", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }]
+        },
+        {
+          "label": "以法力托住",
+          "check": { "attr": "fali", "dc": 50 },
+          "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 8, "max": 16 } }],
+          "success": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 30, "max": 55 } }],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.08, "max": 0.16 } }
+          ]
+        },
+        {
+          "label": "原地等候",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_altar_will",
+      "title": "星辰意志",
+      "pools": ["xx_altar"],
+      "weight": 9,
+      "cooldown": 240,
+      "text": "星骸祭坛上的石像睁开了眼。它没有看你，只是把一段不属于你的记忆推进你的识海。",
+      "choices": [
+        {
+          "label": "承受这段记忆",
+          "check": { "attr": "xinjing", "dc": 55 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 40, "max": 70 } },
+            { "target": "flag.xx_will", "op": "add", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 6 }]
+        },
+        {
+          "label": "以法力隔绝",
+          "check": { "attr": "fali", "dc": 50 },
+          "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 10, "max": 20 } }],
+          "success": [{ "target": "g.attrs.xinjing", "op": "add", "value": 3 }],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 3 }]
+        },
+        {
+          "label": "退出祭坛",
+          "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_sea_silence",
+      "title": "寂灭",
+      "pools": ["xx_sea", "explore"],
+      "weight": 9,
+      "cooldown": 300,
+      "text": "寂灭之海里没有上下，也没有声音。你往前走了一步，回头时，来时的路已经不见了。",
+      "choices": [
+        {
+          "label": "定住心神",
+          "check": { "attr": "xinjing", "dc": 60 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 40, "max": 70 } },
+            { "target": "flag.xx_sea", "op": "add", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 7 }]
+        },
+        {
+          "label": "以法力照明",
+          "check": { "attr": "fali", "dc": 55 },
+          "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 12, "max": 20 } }],
+          "success": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 30, "max": 50 } }],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.12, "max": 0.24 } }
+          ]
+        },
+        {
+          "label": "顺原路退回",
+          "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 4 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_market_barter",
+      "title": "墟市",
+      "pools": ["xx_market"],
+      "weight": 10,
+      "cooldown": 120,
+      "text": "墟市的摊主都不是人形的。它们用光点计价，看你一眼，就知道你身上最值钱的是什么。",
+      "choices": [
+        {
+          "label": "换取星砂",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 10, "max": 20 } },
+            { "target": "item.item_qi_grass", "op": "add", "value": { "min": 2, "max": 4 } }
+          ]
+        },
+        {
+          "label": "出售见闻",
+          "effects": [
+            { "target": "flag.xx_barter", "op": "add", "value": 1 },
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "什么也不换",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_devour",
+      "title": "吞噬",
+      "pools": ["xx_market"],
+      "weight": 8,
+      "cooldown": 240,
+      "text": "墟市角落有一团缓慢旋转的暗影。它朝你靠近时，你身上的灵气不由自主地往外流。",
+      "choices": [
+        {
+          "label": "立刻斩断联系",
+          "check": { "attr": "xianli", "dc": 50 },
+          "success": [{ "target": "g.attrs.xinjing", "op": "add", "value": 3 }],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.1, "max": 0.2 } }
+          ]
+        },
+        {
+          "label": "反客为主",
+          "check": { "attr": "fali", "dc": 55 },
+          "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 10, "max": 20 } }],
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 35, "max": 60 } },
+            { "target": "flag.xx_devour", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.15, "max": 0.3 } }
+          ]
+        },
+        {
+          "label": "快步离开",
+          "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_spire_watch",
+      "title": "观星",
+      "pools": ["xx_spire"],
+      "weight": 9,
+      "cooldown": 240,
+      "text": "观星台的镜面里映出的不是虚空，是一片你没见过的大地。有人在镜子里抬头，正看着你。",
+      "choices": [
+        {
+          "label": "与镜中人对视",
+          "check": { "attr": "xinjing", "dc": 50 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 30, "max": 55 } },
+            { "target": "flag.xx_spire", "op": "add", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 4 }]
+        },
+        {
+          "label": "移开目光",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "把镜面擦净",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_field_dust",
+      "title": "星尘田",
+      "pools": ["xx_field", "farm_daily"],
+      "weight": 9,
+      "cooldown": 120,
+      "text": "星尘田里的苗不是绿色的，是一层薄薄的灰。农人说，这层灰要按时翻，不然就结不出星穗。",
+      "choices": [
+        {
+          "label": "翻整星尘",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 4 },
+            { "target": "item.item_qi_grass", "op": "add", "value": { "min": 2, "max": 4 } }
+          ]
+        },
+        {
+          "label": "引星辉浇灌",
+          "check": { "attr": "fali", "dc": 45 },
+          "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 6, "max": 12 } }],
+          "success": [
+            { "target": "item.item_qi_grass", "op": "add", "value": { "min": 3, "max": 5 } },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ],
+          "failure": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }]
+        },
+        {
+          "label": "只收成熟的",
+          "effects": [{ "target": "item.item_qi_grass", "op": "add", "value": { "min": 1, "max": 2 } }]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_field_bloom",
+      "title": "星花",
+      "pools": ["farm_daily"],
+      "weight": 8,
+      "cooldown": 360,
+      "text": "星尘田里开出了几朵星花，花瓣薄得透明。农人说这东西开一次要等十年，摘了可惜，不摘也留不住。",
+      "choices": [
+        {
+          "label": "摘下星花",
+          "effects": [
+            { "target": "item.item_qi_grass", "op": "add", "value": { "min": 3, "max": 4 } },
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        },
+        {
+          "label": "守着它开完",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 4 }]
+        },
+        {
+          "label": "分给农人",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 5, "max": 10 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_drift",
+      "title": "虚空漂流",
+      "pools": ["travel"],
+      "weight": 8,
+      "cooldown": 150,
+      "text": "虚空里没有路，只有一块块浮石。前面那块浮石上有个模糊的身影朝你招手，像是在等你过去。",
+      "choices": [
+        {
+          "label": "过去看看",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 15, "max": 30 } },
+            { "target": "flag.xx_drift", "op": "add", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 4 }]
+        },
+        {
+          "label": "以法力探路",
+          "check": { "attr": "fali", "dc": 50 },
+          "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 8, "max": 16 } }],
+          "success": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 45 } }],
+          "failure": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }]
+        },
+        {
+          "label": "绕开",
+          "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "cf_xx_hunter",
+      "kind": "conflict",
+      "title": "猎星者",
+      "pools": ["xx_road", "travel"],
+      "weight": 8,
+      "cooldown": 180,
+      "text": "古星路上站着一个披着星辉的人影，手里提着一张没有弦的弓。他说，你身上的星核气息，他追了很久。",
+      "choices": [
+        {
+          "label": "先发制人",
+          "check": { "attr": "xianli", "dc": 60 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }],
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 30, "max": 50 } },
+            { "target": "flag.xx_hunter", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.2, "max": 0.35 } }
+          ]
+        },
+        {
+          "label": "以法力周旋",
+          "check": { "attr": "fali", "dc": 55 },
+          "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 10, "max": 20 } }],
+          "success": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 15, "max": 30 } }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.15, "max": 0.3 } }
+          ]
+        },
+        {
+          "label": "弃物脱身",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 25, "max": 40 } },
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cf_xx_voidbeast",
+      "kind": "conflict",
+      "title": "虚空兽",
+      "pools": ["xx_belt", "explore"],
+      "weight": 8,
+      "cooldown": 180,
+      "text": "陨星带的阴影里游出一头没有形体的兽。它经过的地方，浮石一寸寸化成光屑。",
+      "choices": [
+        {
+          "label": "以仙力硬撼",
+          "check": { "attr": "xianli", "dc": 60 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 4 }],
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 25, "max": 45 } },
+            { "target": "item.item_heal_pill", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.2, "max": 0.35 } }
+          ]
+        },
+        {
+          "label": "以法力禁锢",
+          "check": { "attr": "fali", "dc": 55 },
+          "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 12, "max": 20 } }],
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 35, "max": 60 } },
+            { "target": "flag.xx_beast", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.15, "max": 0.3 } }
+          ]
+        },
+        {
+          "label": "退到浮石后",
+          "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }]
+        }
+      ]
+    },
+    {
+      "id": "cf_xx_will",
+      "kind": "conflict",
+      "title": "祭坛守卫",
+      "pools": ["xx_altar"],
+      "weight": 8,
+      "cooldown": 240,
+      "text": "祭坛两侧的石像同时动了。它们没有兵器，只是抬起手，整片虚空的重量就压在了你肩上。",
+      "choices": [
+        {
+          "label": "顶住压力",
+          "check": { "attr": "xianli", "dc": 60 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 4 }],
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 40, "max": 70 } },
+            { "target": "flag.xx_guard", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.2, "max": 0.4 } }
+          ]
+        },
+        {
+          "label": "按祭坛纹路卸力",
+          "check": { "attr": "xinjing", "dc": 55 },
+          "success": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 4 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 45 } }
+          ],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 6 }]
+        },
+        {
+          "label": "退出祭坛范围",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        }
+      ]
+    }
+  ]
+}

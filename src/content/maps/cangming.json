@@ -1,0 +1,118 @@
+{
+  "id": "cangming",
+  "name": "沧溟",
+  "style": "cangming",
+  "startNode": "node_cm_city",
+  "nodes": [
+    {
+      "id": "node_cm_city",
+      "name": "蓬莱仙城",
+      "tags": ["sect", "market", "safe"],
+      "links": ["node_cm_harbor", "node_cm_pagoda", "node_cm_terrace", "node_cm_peak"],
+      "danger": 0,
+      "actions": ["seclude", "seclude_year", "seclude_decade", "seclude_century", "visit", "trade"],
+      "eventPools": ["cm_city"],
+      "facilities": ["alchemy"],
+      "landform": "gate"
+    },
+    {
+      "id": "node_cm_harbor",
+      "name": "渡海港",
+      "tags": ["road", "market"],
+      "links": ["node_cm_reef", "node_cm_village", "node_cm_fair"],
+      "danger": 1,
+      "actions": ["trade", "visit", "travel_rest"],
+      "eventPools": ["cm_harbor"],
+      "facilities": [],
+      "landform": "road"
+    },
+    {
+      "id": "node_cm_reef",
+      "name": "珊瑚礁",
+      "tags": ["wild", "spirit"],
+      "links": ["node_cm_wreck"],
+      "danger": 1,
+      "actions": ["gather"],
+      "eventPools": ["cm_reef"],
+      "facilities": [],
+      "landform": "wild"
+    },
+    {
+      "id": "node_cm_fair",
+      "name": "海市",
+      "tags": ["market"],
+      "links": ["node_cm_wreck"],
+      "danger": 0,
+      "actions": ["trade", "visit"],
+      "eventPools": ["cm_fair"],
+      "facilities": [],
+      "landform": "market"
+    },
+    {
+      "id": "node_cm_wreck",
+      "name": "沉船遗迹",
+      "tags": ["ruin", "danger"],
+      "links": ["node_cm_eye"],
+      "danger": 2,
+      "actions": ["explore", "gather"],
+      "eventPools": ["cm_wreck"],
+      "facilities": [],
+      "landform": "ruin"
+    },
+    {
+      "id": "node_cm_eye",
+      "name": "海眼",
+      "tags": ["cave", "danger"],
+      "links": ["node_cm_peak"],
+      "danger": 3,
+      "actions": ["explore", "seclude"],
+      "eventPools": ["cm_eye"],
+      "facilities": [],
+      "landform": "cave"
+    },
+    {
+      "id": "node_cm_terrace",
+      "name": "灵田岛",
+      "tags": ["farm", "sect"],
+      "links": ["node_cm_village"],
+      "danger": 0,
+      "actions": ["farm", "visit"],
+      "eventPools": ["cm_terrace"],
+      "facilities": ["farming"],
+      "landform": "field"
+    },
+    {
+      "id": "node_cm_pagoda",
+      "name": "镇海塔",
+      "tags": ["sect"],
+      "links": ["node_cm_peak"],
+      "danger": 0,
+      "actions": ["study", "visit"],
+      "eventPools": ["cm_pagoda"],
+      "facilities": [],
+      "landform": "pagoda"
+    },
+    {
+      "id": "node_cm_peak",
+      "name": "望潮台",
+      "tags": ["peak"],
+      "links": [],
+      "danger": 1,
+      "actions": ["seclude", "seclude_year", "seclude_decade", "seclude_century", "visit"],
+      "eventPools": ["cm_peak"],
+      "facilities": [],
+      "landform": "peak"
+    },
+    {
+      "id": "node_cm_village",
+      "name": "渔村",
+      "tags": ["village"],
+      "links": [],
+      "danger": 0,
+      "actions": ["visit", "trade"],
+      "eventPools": ["cm_village"],
+      "facilities": [],
+      "landform": "village"
+    }
+  ]
+}

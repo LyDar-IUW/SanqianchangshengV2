@@ -1,0 +1,44 @@
+{
+  "quests": [
+    {
+      "id": "q_xx_main",
+      "title": "归途",
+      "summary": "裂隙里的声音说，古星路通向大世。走一遍古星路，再上观星台看看镜子里的大地。",
+      "tasks": [
+        { "id": "reach_road", "type": "reach", "node": "node_xx_road", "count": 1, "label": "踏上古星路" },
+        { "id": "step", "type": "event", "event": "ev_xx_road_step", "count": 1, "label": "走过一段悬空石板" },
+        { "id": "reach_spire", "type": "reach", "node": "node_xx_spire", "count": 1, "label": "登上观星台" }
+      ],
+      "rewards": [
+        { "target": "g.xiuwei", "op": "add", "value": 70 },
+        { "target": "g.attrs.lingshi", "op": "add", "value": 30 },
+        { "target": "item.item_calm_pill", "op": "add", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_xx_husk",
+      "title": "星核",
+      "summary": "星辰残骸里那颗星核还在跳。去看一眼，取不取在你。",
+      "tasks": [
+        { "id": "reach_husk", "type": "reach", "node": "node_xx_husk", "count": 1, "label": "前往星辰残骸" },
+        { "id": "core", "type": "event", "event": "ev_xx_husk_core", "count": 1, "label": "查看星核" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 35 },
+        { "target": "item.item_qi_grass", "op": "add", "value": 3 }
+      ]
+    },
+    {
+      "id": "q_xx_field",
+      "title": "星尘田",
+      "summary": "星尘田的农人说这层灰要按时翻，托你过去帮一把。",
+      "tasks": [
+        { "id": "dust", "type": "event", "event": "ev_xx_field_dust", "count": 1, "label": "翻整一次星尘" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
+        { "target": "item.item_qi_pill", "op": "add", "value": 1 }
+      ]
+    }
+  ]
+}
