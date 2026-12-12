@@ -1,6 +1,6 @@
 import './styles.css';
 import { DEFAULT_PATH_ID, PATHS, loadWorld, realmName } from './content';
-import { artLevel, craft, harvest, plant, type CraftFailure, type FarmFailure, type RecipeDef } from './core/art';
+import { artLevel, craft, craftChance, harvest, plant, HEAT_EFFECT, type CraftFailure, type FarmFailure, type Heat, type RecipeDef } from './core/art';
 import { xiuweiNeed } from './core/balance';
 import { attemptBreakthrough, breakthroughOdds } from './core/breakthrough';
 import { backgroundDays, maxSpeedFor, offlineDays, type SpeedTier } from './core/clock';
@@ -127,6 +127,7 @@ const TRACKED_TARGETS = [
   'g.attrs.fali',
   'g.attrs.lingshi',
   'g.attrs.xinjing',
+  'g.dandu',
   'g.attrs.xinmo',
 ] as const;
 
@@ -232,6 +233,8 @@ let resultView: {
 } | null = null;
 let breakthroughDialog = false;
 let statsPinned = false;
+/** 当前选择的炼丹火候；只是界面选择，不入存档 */
+let heat: Heat = 'zhong';
 /** 窄屏默认收起两侧面板，避免遮挡地图 */
 const narrowScreen = window.innerWidth < 720;
 let questsCollapsed = narrowScreen;
@@ -897,6 +900,22 @@ function renderNodeMenu(): void {
 
     if (facilities.has('alchemy')) {
       menuEl.append(sectionTitle('炼丹'));
+
+      const heatRow = el('div', 'actions persistent');
+      for (const option of Object.keys(HEAT_EFFECT) as Heat[]) {
+        const effect = HEAT_EFFECT[option];
+        const button = el('button', heat === option ? 'mini active' : 'mini', effect.label);
+        button.title = `成功率 ${effect.success >= 0 ? '+' : ''}${Math.round(effect.success * 100)}% · 品质 ${
+          effect.quality >= 0 ? '+' : ''
+        }${Math.round(effect.quality * 100)}%${effect.dandu > 0 ? ` · 丹毒 +${effect.dandu}` : ''}`;
+        button.addEventListener('click', () => {
+          heat = option;
+          renderNodeMenu();
+        });
+        heatRow.append(button);
+      }
+      menuEl.append(heatRow);
+
       const list = el('div', 'actions');
       for (const recipe of world.recipes) {
         const button = el('button', 'action');
@@ -908,7 +927,13 @@ function renderNodeMenu(): void {
           .join(' ');
         button.append(
           el('span', 'action-name', recipe.name),
-          el('small', 'action-meta', `${inputs} · ${recipe.days} 日 · 气力 ${recipe.qili}`),
+          el(
+            'small',
+            'action-meta',
+            `${inputs} · ${recipe.days} 日 · 气力 ${recipe.qili} · ${HEAT_EFFECT[heat].label} ${Math.round(
+              craftChance(state, world, recipe, heat) * 100,
+            )}%`,
+          ),
         );
         button.addEventListener('click', () => runCraft(recipe.id));
         list.append(button);
@@ -1256,7 +1281,7 @@ function setPersistent(actionId: string | null): void {
 
 function runCraft(recipeId: string): void {
   const before = state;
-  const result = craft(state, world, recipeId);
+  const result = craft(state, world, recipeId, heat);
   if (!result.ok) {
     pushBubble(CRAFT_REASON[result.reason], 'notice');
     return;

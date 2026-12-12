@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { registerItem } from './codex';
+import { DANDU_MAX } from './dandu';
 import {
   QUALITY_IDS,
   collectModifiers,
@@ -47,6 +48,28 @@ export type CropDef = z.infer<typeof CropDefSchema>;
 export const PLOT_COUNT = 3;
 /** 播种消耗的气力：灵植不是无投入的定时产出 */
 const PLANT_QILI = 2;
+
+/** 火候：文火求稳、中火持平、武火追品质但伤身 */
+export type Heat = 'wen' | 'zhong' | 'wu';
+
+export const HEAT_EFFECT: Record<Heat, { label: string; success: number; quality: number; dandu: number }> = {
+  wen: { label: '文火', success: 0.08, quality: -0.06, dandu: 0 },
+  zhong: { label: '中火', success: 0, quality: 0, dandu: 0 },
+  wu: { label: '武火', success: -0.08, quality: 0.12, dandu: 2 },
+};
+
+/** 炼丹成功率；界面用它明示不同火候的差别 */
+export function craftChance(
+  state: GameState,
+  world: World,
+  recipe: RecipeDef,
+  heat: Heat = 'zhong',
+): number {
+  const level = artLevel(state, recipe.artId);
+  const modifiers = collectModifiers(state, world);
+  const raw = recipe.baseSuccess + (level - 1) * 0.04 + modifiers.yield + HEAT_EFFECT[heat].success;
+  return Math.min(0.95, Math.max(0.05, raw));
+}
 
 export function artLevel(state: GameState, artId: string): number {
   return state.arts[artId]?.level ?? 1;
@@ -99,8 +122,8 @@ export type CraftResult =
   | { ok: true; state: GameState; success: boolean; item: ItemInstance | null }
   | { ok: false; reason: CraftFailure };
 
-/** 炼丹：消耗材料与气力、推进修仙日，按百艺等级决定成功率与成丹品质 */
-export function craft(state: GameState, world: World, recipeId: string): CraftResult {
+/** 炼丹：消耗材料与气力、推进修仙日，按百艺等级与火候决定成功率与成丹品质 */
+export function craft(state: GameState, world: World, recipeId: string, heat: Heat = 'zhong'): CraftResult {
   const recipe = world.recipes.find((candidate) => candidate.id === recipeId);
   if (!recipe) return { ok: false, reason: 'unknown-recipe' };
 
@@ -122,15 +145,12 @@ export function craft(state: GameState, world: World, recipeId: string): CraftRe
   );
   next = advance(next, world, recipe.days, [], 0, rng, { eventChance: 0 }).state;
 
-  const success = rng.chance(
-    'craft',
-    Math.min(0.95, recipe.baseSuccess + (level - 1) * 0.04 + modifiers.yield),
-  );
+  const success = rng.chance('craft', craftChance(state, world, recipe, heat));
 
   let item: ItemInstance | null = null;
   if (success) {
     const def = world.items[recipe.output];
-    const quality = rollQuality(next.realm, rng, qualityBonus(level));
+    const quality = rollQuality(next.realm, rng, Math.max(0, qualityBonus(level) + HEAT_EFFECT[heat].quality));
     const affixes = def ? rollAffixes(def.kind, quality, world.affixes, rng) : [];
     const created = createInstance(next, recipe.output, quality, affixes);
     next = registerItem(created.state, created.item);
@@ -138,6 +158,10 @@ export function craft(state: GameState, world: World, recipeId: string): CraftRe
   }
 
   next = gainArtExp(next, recipe.artId, success ? 12 : 6, art?.maxLevel ?? 10);
+  /** 武火急炼会反噬自身，积一点丹毒 */
+  if (HEAT_EFFECT[heat].dandu > 0) {
+    next = { ...next, dandu: Math.min(DANDU_MAX, next.dandu + HEAT_EFFECT[heat].dandu) };
+  }
   return { ok: true, state: { ...next, rng: rng.snapshot() }, success, item };
 }
 
