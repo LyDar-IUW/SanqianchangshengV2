@@ -68,6 +68,7 @@ const TARGET_LABEL: Record<string, string> = {
   'g.attrs.xianli': '仙力',
   'g.attrs.fali': '法力',
   'g.attrs.qili': '气力',
+  'g.dandu': '丹毒',
   'g.attrs.lingshi': '灵石',
   'g.attrs.xinjing': '心境',
   'g.attrs.xinmo': '心魔',
@@ -558,6 +559,22 @@ function renderStats(): void {
     row('心魔', fmt(attrs.xinmo)),
     row('岁月', `第 ${state.day} 日`),
   );
+
+  const daotu = world.daotu.find((candidate) => candidate.id === state.daotuId);
+  statsEl.append(
+    row('道途', daotu?.name ?? state.daotuId),
+    row('丹毒', `${fmt(state.dandu)} / 100`),
+  );
+
+  if (world.daotu.length > 1) {
+    const daotuRow = el('div', 'actions persistent');
+    for (const option of world.daotu) {
+      const button = el('button', option.id === state.daotuId ? 'mini active' : 'mini', option.name);
+      button.addEventListener('click', () => switchDaotu(option.id));
+      daotuRow.append(button);
+    }
+    statsEl.append(daotuRow);
+  }
 
   statsEl.append(sectionTitle('百艺'));
   for (const art of world.arts) {
@@ -1292,8 +1309,19 @@ function runSell(nodeId: string, uid: string): void {
   commit(synced.state, null);
 }
 
-function runLearn(uid: string): void {
-  const before = state;
+function switchDaotu(id: string): void {
+  if (id === state.daotuId) return;
+
+  const target = world.daotu.find((candidate) => candidate.id === id);
+  if (!target) return;
+
+  state = { ...state, daotuId: id };
+  persist();
+  pushBubble(`改修${target.name}`, 'notice');
+  renderHud();
+}
+
+function runLearn(uid: string): void {  const before = state;
   const result = learnTechnique(state, world, uid);
   if (!result.ok) {
     pushBubble(LEARN_REASON[result.reason], 'notice');
@@ -1330,7 +1358,7 @@ function runHarvest(index: number): void {
 
 function runUseItem(uid: string): void {
   const rng = new Rng(state.rng);
-  const result = useItem(state, world.items, uid, rng);
+  const result = useItem(state, world, uid, rng);
   if (!result.ok) {
     pushBubble(ITEM_REASON[result.reason], 'notice');
     return;

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DANDU_MAX, danduGain, medicineTolerance } from './dandu';
 import { registerItem } from './codex';
 import { EffectSchema, applyEffects, type Effect, type EffectDelta } from './effects';
 import type { Rng } from './rng';
@@ -184,6 +185,9 @@ export function collectModifiers(state: GameState, world: World): Modifiers {
     if (mark) add(mark.modifiers);
   }
 
+  const daotu = world.daotu.find((candidate) => candidate.id === state.daotuId);
+  if (daotu) add(daotu.modifiers);
+
   for (const techniqueId of state.techniques) {
     const technique = world.techniques.find((candidate) => candidate.id === techniqueId);
     if (technique) add(technique.modifiers);
@@ -248,25 +252,45 @@ export function grantItems(
 
 export function useItem(
   state: GameState,
-  items: Record<string, ItemDef>,
+  world: World,
   uid: string,
   rng: Rng,
 ): ItemResult {
   const item = findItem(state, uid);
   if (!item) return { ok: false, reason: 'not-found' };
 
-  const def = items[item.defId];
+  const def = world.items[item.defId];
   if (!def || def.kind !== 'pill') return { ok: false, reason: 'not-usable' };
 
-  const qualityScale = QUALITY_IDS.indexOf(item.quality) + 1;
+  const qualityIndex = QUALITY_IDS.indexOf(item.quality);
+  const qualityScale = qualityIndex + 1;
+
+  /** 药性：短期内连服同一种丹药，效果按次数递减 */
+  const streak = state.pillStreak.defId === item.defId ? state.pillStreak.count : 0;
+  const scale = qualityScale * medicineTolerance(streak);
+
   const effects: Effect[] = def.useEffects.map((effect) =>
     typeof effect.value === 'number'
-      ? { ...effect, value: effect.value * qualityScale }
-      : { ...effect, value: { min: effect.value.min * qualityScale, max: effect.value.max * qualityScale } },
+      ? { ...effect, value: effect.value * scale }
+      : { ...effect, value: { min: effect.value.min * scale, max: effect.value.max * scale } },
   );
 
   const outcome = applyEffects(state, effects, rng);
-  return { ok: true, state: removeItem(outcome.state, uid), deltas: outcome.deltas };
+
+  const gained = danduGain(qualityIndex, state.daotuId);
+  const dandu = Math.min(DANDU_MAX, outcome.state.dandu + gained);
+  const next: GameState = {
+    ...outcome.state,
+    dandu,
+    pillStreak: { defId: item.defId, count: streak + 1 },
+  };
+
+  const deltas: EffectDelta[] = [...outcome.deltas];
+  if (dandu !== outcome.state.dandu) {
+    deltas.push({ target: 'g.dandu', before: outcome.state.dandu, after: dandu });
+  }
+
+  return { ok: true, state: removeItem(next, uid), deltas };
 }
 
 export function equipItem(state: GameState, items: Record<string, ItemDef>, uid: string): ItemResult {

@@ -124,6 +124,10 @@ export const GameStateSchema = z.object({
   arts: z.record(z.string(), ArtProgressSchema),
   /** 已参悟的功法；上限见 technique.ts 的 TECHNIQUE_SLOTS */
   techniques: z.array(z.string()),
+  /** 丹毒 0–100：服丹累积、随时间化解，会压低突破成功率 */
+  dandu: z.number().min(0).max(100),
+  /** 药性：短期内连服同一种丹药会递减效果 */
+  pillStreak: z.object({ defId: z.string().nullable(), count: z.number().int().min(0) }),
   plots: z.array(PlotSchema),
   nextUid: z.number().int().min(1),
   /** 常驻行动：在线挂机与离线补算期间持续执行的行动 */
@@ -199,6 +203,8 @@ export function createInitialState(params: NewGameParams): GameState {
     equipment: { weapon: null },
     arts: {},
     techniques: [],
+    dandu: 0,
+    pillStreak: { defId: null, count: 0 },
     plots: [
       { cropId: null, readyDay: 0 },
       { cropId: null, readyDay: 0 },

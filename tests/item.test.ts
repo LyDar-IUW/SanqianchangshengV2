@@ -66,7 +66,7 @@ describe('行囊', () => {
   it('使用丹药按品质放大效果并消耗物品', () => {
     const start = base();
     const created = createInstance(start, 'item_qi_pill', 'upper', []);
-    const result = useItem(created.state, world.items, created.item.uid, Rng.create(2));
+    const result = useItem(created.state, world, created.item.uid, Rng.create(2));
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -78,8 +78,8 @@ describe('行囊', () => {
     const lower = createInstance(base(), 'item_calm_pill', 'lower', []);
     const higher = createInstance(base(), 'item_calm_pill', 'immortal', []);
 
-    const a = useItem(lower.state, world.items, lower.item.uid, Rng.create(1));
-    const b = useItem(higher.state, world.items, higher.item.uid, Rng.create(1));
+    const a = useItem(lower.state, world, lower.item.uid, Rng.create(1));
+    const b = useItem(higher.state, world, higher.item.uid, Rng.create(1));
     if (!a.ok || !b.ok) throw new Error('应可使用');
 
     expect(b.state.attrs.xinjing).toBeGreaterThan(a.state.attrs.xinjing);
@@ -87,7 +87,7 @@ describe('行囊', () => {
 
   it('材料不可使用，丹药不可装备', () => {
     const material = createInstance(base(), 'item_qi_grass', 'lower', []);
-    expect(useItem(material.state, world.items, material.item.uid, Rng.create(1))).toEqual({
+    expect(useItem(material.state, world, material.item.uid, Rng.create(1))).toEqual({
       ok: false,
       reason: 'not-usable',
     });
@@ -109,13 +109,14 @@ describe('行囊', () => {
     if (!equipped.ok) return;
 
     const modifiers = collectModifiers(equipped.state, world);
-    expect(modifiers.cultivation).toBeCloseTo(0.05 + 0.06, 10);
+    /** 0.05 炼气道途 + 0.05 青铜剑本身 + 0.06 af_spirit 二级 */
+    expect(modifiers.cultivation).toBeCloseTo(0.16, 10);
     expect(modifiers.breakthrough).toBeCloseTo(0.02, 10);
   });
 
-  it('未装备时没有修正', () => {
+  it('未装备时只有道途修正', () => {
     expect(collectModifiers(base(), world)).toEqual({
-      cultivation: 0,
+      cultivation: 0.05,
       breakthrough: 0,
       recovery: 0,
       yield: 0,
@@ -130,7 +131,8 @@ describe('行囊', () => {
 describe('大道印记', () => {
   it('印记修正计入汇总', () => {
     const modifiers = collectModifiers({ ...base(), marks: ['mark_space'] }, world);
-    expect(modifiers.cultivation).toBeCloseTo(0.1, 10);
+    /** 0.1 来自空间大道，0.05 来自炼气道途 */
+    expect(modifiers.cultivation).toBeCloseTo(0.15, 10);
     expect(modifiers.recovery).toBeCloseTo(0.2, 10);
   });
 

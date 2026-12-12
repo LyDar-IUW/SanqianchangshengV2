@@ -6,6 +6,7 @@ import type { MapGraph } from './map';
 import type { NpcDef } from './npc';
 import type { QuestDef } from './quest';
 import type { TechniqueDef } from './technique';
+import type { DaotuDef } from './daotu';
 
 export interface World {
   pathId: string;
@@ -27,6 +28,7 @@ export interface World {
   affixes: AffixDef[];
   marks: MarkDef[];
   techniques: TechniqueDef[];
+  daotu: DaotuDef[];
   recipes: RecipeDef[];
   crops: CropDef[];
   /** 每日触发一次事件检定的概率（主动行动） */

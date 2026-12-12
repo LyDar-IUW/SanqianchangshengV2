@@ -1,5 +1,6 @@
 import { REALM_COUNT, cultivationPerDay, faliMax, xianliMax, xiuweiNeed } from './balance';
 import { accumulateDays } from './clock';
+import { DANDU_DECAY_PER_DAY } from './dandu';
 import { registerNode } from './codex';
 import type { EffectDelta } from './effects';
 import { presentEvent, resolveChoice, selectEvent, type CheckOutcome, type EventDef, type EventView } from './event';
@@ -71,6 +72,8 @@ function stepDay(state: GameState, cultivation: number, recovery = 1): GameState
   const next: GameState = { ...state, attrs: { ...state.attrs } };
 
   next.day += 1;
+  /** 丹毒随时间自然化解 */
+  next.dandu = Math.max(0, next.dandu - DANDU_DECAY_PER_DAY);
   next.attrs.qili = Math.min(
     next.attrs.qiliMax,
     next.attrs.qili + (next.attrs.qiliMax / QILI_RECOVERY_DAYS) * recovery,

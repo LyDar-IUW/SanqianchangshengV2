@@ -11,6 +11,7 @@ import actionsFile from './actions.json';
 import affixesFile from './affixes.json';
 import artsFile from './arts.json';
 import cropsFile from './crops.json';
+import daotuFile from './daotu.json';
 import itemsFile from './items.json';
 import marksFile from './marks.json';
 import pathsFile from './paths.json';
@@ -32,6 +33,7 @@ import {
   RealmsFileSchema,
   RecipesFileSchema,
   TechniquesFileSchema,
+  DaotuFileSchema,
   type PathDef,
 } from './schema';
 
@@ -121,6 +123,7 @@ export function loadWorld(pathId: string = DEFAULT_PATH_ID): World {
   const crops = CropsFileSchema.parse(cropsFile);
   const marks = MarksFileSchema.parse(marksFile);
   const techniques = TechniquesFileSchema.parse(techniquesFile);
+  const daotu = DaotuFileSchema.parse(daotuFile);
 
   return {
     pathId: path.id,
@@ -144,6 +147,7 @@ export function loadWorld(pathId: string = DEFAULT_PATH_ID): World {
     affixes: affixes.affixes,
     marks: marks.marks,
     techniques: techniques.techniques,
+    daotu: daotu.daotu,
     recipes: recipes.recipes,
     crops: crops.crops,
     eventChancePerDay: EVENT_CHANCE_PER_DAY,

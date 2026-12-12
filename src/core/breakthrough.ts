@@ -1,6 +1,7 @@
 import { REALM_COUNT, faliMax, xianliMax, xiuweiNeed } from './balance';
 import type { EffectDelta } from './effects';
 import { collectModifiers } from './item';
+import { danduBreakthroughPenalty } from './dandu';
 import { Rng } from './rng';
 import type { GameState } from './state';
 import type { World } from './world';
@@ -52,6 +53,8 @@ export function breakthroughOdds(state: GameState, world: World): BreakthroughOd
     { label: '心境', value: (state.attrs.xinjing - 50) / 200 },
     { label: '心魔', value: -state.attrs.xinmo / 250 },
   ];
+
+  if (state.dandu > 0) modifiers.push({ label: '丹毒', value: danduBreakthroughPenalty(state.dandu) });
 
   const gear = collectModifiers(state, world);
   if (gear.breakthrough !== 0) modifiers.push({ label: '法宝', value: gear.breakthrough });

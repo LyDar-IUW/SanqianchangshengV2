@@ -1,0 +1,19 @@
+{
+  "daotu": [
+    {
+      "id": "lianqi",
+      "name": "炼气",
+      "description": "循经脉吐纳，不借外物。进境最稳，也无独门手段。",
+      "modifiers": [{ "target": "cultivation", "value": 0.05 }]
+    },
+    {
+      "id": "dandu",
+      "name": "炼丹",
+      "description": "以丹药辅助修行：成丹更见成色，丹毒却也更难化解。",
+      "modifiers": [
+        { "target": "yield", "value": 0.1 },
+        { "target": "breakthrough", "value": -0.02 }
+      ]
+    }
+  ]
+}

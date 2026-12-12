@@ -119,6 +119,14 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     const record = payload as Record<string, unknown>;
     return { ...record, techniques: record.techniques ?? [] };
   },
+  12: (payload) => {
+    const record = payload as Record<string, unknown>;
+    return {
+      ...record,
+      dandu: record.dandu ?? 0,
+      pillStreak: record.pillStreak ?? { defId: null, count: 0 },
+    };
+  },
 };
 
 /** FNV-1a 32 位校验和，用于拦截存档被截断或手工改动 */

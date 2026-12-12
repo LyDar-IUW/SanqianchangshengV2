@@ -1,4 +1,5 @@
 import { PATHS, hasWorldContent, loadWorld } from '../src/content';
+import { DEFAULT_DAOTU_ID } from '../src/core/daotu';
 import { STYLES } from '../src/ui/map-render/styles';
 import { validateExpression } from '../src/core/expr';
 import type { Effect } from '../src/core/effects';
@@ -156,6 +157,12 @@ function validateWorld(pathId: string): WorldReport {
       `物品 ${item.id} 引用了不存在的功法 ${item.technique}`,
     );
   }
+
+  // 道途：默认道途必须在数据里存在
+  check(
+    world.daotu.some((daotu) => daotu.id === DEFAULT_DAOTU_ID),
+    `默认道途 ${DEFAULT_DAOTU_ID} 未在 daotu.json 中定义`,
+  );
 
   // 任务
   for (const quest of world.quests) {

@@ -6,6 +6,7 @@ import { LANDFORM_KINDS } from '../core/map';
 import { NpcDefSchema } from '../core/npc';
 import { QuestDefSchema } from '../core/quest';
 import { TechniqueDefSchema } from '../core/technique';
+import { DaotuDefSchema } from '../core/daotu';
 
 export const ShopEntrySchema = z.object({
   itemId: z.string().min(1),
@@ -114,6 +115,10 @@ export const MarksFileSchema = z.object({
 
 export const TechniquesFileSchema = z.object({
   techniques: z.array(TechniqueDefSchema).min(1),
+});
+
+export const DaotuFileSchema = z.object({
+  daotu: z.array(DaotuDefSchema).min(1),
 });
 
 export type MapFile = z.infer<typeof MapFileSchema>;
