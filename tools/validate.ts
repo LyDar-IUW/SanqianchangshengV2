@@ -123,7 +123,6 @@ function validateWorld(pathId: string): WorldReport {
       seenNodeIds.add(nodeId);
     }
   }
-
   // 地点
   check(Boolean(world.map.nodes[world.startNode]), `起始地点 ${world.startNode} 不存在`);
   const usedActions = new Set<string>();
@@ -183,6 +182,37 @@ function validateWorld(pathId: string): WorldReport {
     });
   }
 
+  // 对话卡：人物必须存在，id 不得与事件重复，条件与效果按事件规则校验
+  const dialogueIds = new Set<string>();
+  for (const dialogue of world.dialogues) {
+    check(
+      world.npcs.some((npc) => npc.id === dialogue.npc),
+      `对话 ${dialogue.id} 指向不存在的人物 ${dialogue.npc}`,
+    );
+    check(!dialogueIds.has(dialogue.id), `对话 id 重复：${dialogue.id}`);
+    check(
+      !world.events.some((event) => event.id === dialogue.id),
+      `对话 ${dialogue.id} 与事件 id 重复`,
+    );
+    dialogueIds.add(dialogue.id);
+
+    if (dialogue.cond) {
+      const error = validateExpression(dialogue.cond);
+      check(error === null, `对话 ${dialogue.id} 的条件无法解析：${error ?? ''}`);
+    }
+
+    dialogue.choices.forEach((choice, index) => {
+      if (choice.cond) {
+        const error = validateExpression(choice.cond);
+        check(error === null, `对话 ${dialogue.id} 选项 ${index} 的条件无法解析：${error ?? ''}`);
+      }
+      checkEffects(choice.cost, `对话 ${dialogue.id} 选项 ${index} 的代价`);
+      checkEffects(choice.effects, `对话 ${dialogue.id} 选项 ${index} 的效果`);
+      checkEffects(choice.success, `对话 ${dialogue.id} 选项 ${index} 的成功分支`);
+      checkEffects(choice.failure, `对话 ${dialogue.id} 选项 ${index} 的失败分支`);
+    });
+  }
+
   // 功法：功法书必须指向存在的功法
   for (const item of Object.values(world.items)) {
     if (!item.technique) continue;
@@ -208,7 +238,7 @@ function validateWorld(pathId: string): WorldReport {
     for (const task of quest.tasks) {
       if (task.type === 'reach') {
         check(
-          Boolean(world.map.nodes[task.node ?? '']),
+          seenNodeIds.has(task.node ?? ''),
           `任务 ${quest.id} 引用了不存在的地点 ${task.node ?? ''}`,
         );
       }
@@ -245,7 +275,7 @@ function validateWorld(pathId: string): WorldReport {
 
   // 人物
   for (const npc of world.npcs) {
-    check(Boolean(world.map.nodes[npc.node]), `人物 ${npc.id} 的常驻地点不存在：${npc.node}`);
+    check(seenNodeIds.has(npc.node), `人物 ${npc.id} 的常驻地点不存在：${npc.node}`);
   }
 
   return {
@@ -260,6 +290,7 @@ function validateWorld(pathId: string): WorldReport {
       事件池: eventPools.size,
       任务: world.quests.length,
       人物: world.npcs.length,
+      对话: world.dialogues.length,
       百艺: world.arts.length,
       物品: Object.keys(world.items).length,
       词条: world.affixes.length,

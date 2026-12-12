@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ageNpcs, meetNpcs, npcView, type NpcDef } from '../src/core/npc';
+import { ageNpcs, meetNpcs, npcView, relationTier, type NpcDef } from '../src/core/npc';
 import { createInitialState } from '../src/core/state';
 
 const defs: NpcDef[] = [
@@ -87,5 +87,17 @@ describe('故人录', () => {
     expect(npcView(defs[0]!, undefined)).toBeNull();
     const met = meetNpcs(base('node_gate'), defs);
     expect(npcView(defs[0]!, met.npcs.npc_gate)?.name).toBe('陈执事');
+  });
+});
+
+describe('关系分级', () => {
+  it('按 20 / 50 / 80 分四档', () => {
+    expect(relationTier(-5)).toBe('陌生');
+    expect(relationTier(19)).toBe('陌生');
+    expect(relationTier(20)).toBe('相识');
+    expect(relationTier(49)).toBe('相识');
+    expect(relationTier(50)).toBe('故交');
+    expect(relationTier(79)).toBe('故交');
+    expect(relationTier(80)).toBe('生死之交');
   });
 });

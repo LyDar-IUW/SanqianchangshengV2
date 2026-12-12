@@ -16,7 +16,8 @@ import {
 } from './core/item';
 import { neighbors, type ExploreState, type MapGraph } from './core/map';
 import { activeMap, activeWorld, enterSubmap, exitSubmap, visibleNodes } from './core/region';
-import { npcView, type NpcView } from './core/npc';
+import { asEvent, pickDialogue, presentDialogue } from './core/dialogue';
+import { npcView, relationTier, type NpcView } from './core/npc';
 import { questView, syncQuests } from './core/quest';
 import { isDead, reincarnate } from './core/reincarnate';
 import { Rng } from './core/rng';
@@ -701,12 +702,62 @@ function renderPeople(): void {
     const line = el('div', view.alive ? 'quest-task' : 'quest-task done');
     line.append(
       el('span', 'quest-mark', view.alive ? '◇' : '◆'),
-      el('span', 'quest-label', `${realmName(view.realm)} · ${view.alive ? '健在' : '已坐化'}`),
+      el('span', 'quest-label', `${view.alive ? '健在' : '已坐化'} · ${relationTier(view.relation)}`),
     );
     item.append(line);
-    item.append(el('div', 'quest-task', `最后相见：第 ${view.lastSeenDay} 日`));
+    item.append(
+      el('div', 'quest-task', `${realmName(view.realm)} · 最后相见：第 ${view.lastSeenDay} 日`),
+    );
+
+    /** 只有人在此处、且尚在世时才能当面交谈；对话卡按 talk:<npcId> 建池 */
+    const def = world.npcs.find((candidate) => candidate.id === view.id);
+    if (view.alive && def?.node === state.location) {
+      const talk = el('button', 'mini', '交谈');
+      talk.addEventListener('click', () => openDialogue(view.id));
+      item.append(talk);
+    }
     peopleListEl.append(item);
   }
+}
+
+/**
+ * 当面交谈：按 talk:<npcId> 从对话卡里抽一张，借事件卡展示。
+ * 对话不推进修仙日、不写入存档（刷新即散），选项效果仍走事件引擎结算。
+ */
+function openDialogue(npcId: string): void {
+  if (pending || resultView) return;
+
+  const def = world.npcs.find((candidate) => candidate.id === npcId);
+  if (!def || def.node !== state.location) {
+    pushBubble('此人不在此处', 'notice');
+    return;
+  }
+  if (state.npcs[npcId]?.alive === false) {
+    pushBubble('斯人已逝', 'notice');
+    return;
+  }
+
+  const rng = new Rng(state.rng);
+  const card = pickDialogue(state, world, npcId, rng);
+  if (!card) {
+    pushBubble(`${def.name}没有多说什么`, 'notice');
+    return;
+  }
+
+  const placeName = activeMap(world, state).graph.nodes[state.location]?.name ?? state.location;
+  const dialogue: PendingEvent = {
+    def: asEvent(card),
+    view: presentDialogue(state, card, def.name, placeName),
+    remainingDays: 0,
+    pools: [],
+    cultivation: 0,
+    eventChance: 0,
+    minGap: 0,
+    npcName: def.name,
+    dialogue: true,
+  };
+
+  commit({ ...state, rng: rng.snapshot() }, dialogue);
 }
 
 function renderCodex(): void {
@@ -1550,6 +1601,8 @@ function applyBackground(days: number, allowEvents: boolean): void {
   persist();
   renderTopBar();
   refreshActionButtons();
+  /** 背景时钟里相遇的故人要及时出现在故人录，否则要等下一次事件才刷新 */
+  renderPeople();
 }
 
 function tick(): void {

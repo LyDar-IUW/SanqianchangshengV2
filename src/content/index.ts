@@ -34,6 +34,7 @@ import {
   RecipesFileSchema,
   TechniquesFileSchema,
   DaotuFileSchema,
+  DialoguesFileSchema,
   type PathDef,
 } from './schema';
 
@@ -64,6 +65,7 @@ const mapFiles = import.meta.glob('./maps/*.json', { eager: true, import: 'defau
 const eventFiles = import.meta.glob('./events/*.json', { eager: true, import: 'default' });
 const questFiles = import.meta.glob('./quests/*.json', { eager: true, import: 'default' });
 const npcFiles = import.meta.glob('./npcs/*.json', { eager: true, import: 'default' });
+const dialogueFiles = import.meta.glob('./dialogues/*.json', { eager: true, import: 'default' });
 
 function pick(files: Record<string, unknown>, key: string, label: string): unknown {
   const file = files[key];
@@ -124,6 +126,9 @@ export function loadWorld(pathId: string = DEFAULT_PATH_ID): World {
   const marks = MarksFileSchema.parse(marksFile);
   const techniques = TechniquesFileSchema.parse(techniquesFile);
   const daotu = DaotuFileSchema.parse(daotuFile);
+  /** 对话卡按地图可选：没有该文件的界域就没有对话 */
+  const dialogueFile = dialogueFiles[`./dialogues/${map.id}.json`];
+  const dialogues = dialogueFile ? DialoguesFileSchema.parse(dialogueFile) : { dialogues: [] };
 
   return {
     pathId: path.id,
@@ -156,6 +161,7 @@ export function loadWorld(pathId: string = DEFAULT_PATH_ID): World {
     marks: marks.marks,
     techniques: techniques.techniques,
     daotu: daotu.daotu,
+    dialogues: dialogues.dialogues,
     recipes: recipes.recipes,
     crops: crops.crops,
     eventChancePerDay: EVENT_CHANCE_PER_DAY,

@@ -7,6 +7,7 @@ import type { NpcDef } from './npc';
 import type { QuestDef } from './quest';
 import type { TechniqueDef } from './technique';
 import type { DaotuDef } from './daotu';
+import type { DialogueDef } from './dialogue';
 
 export interface World {
   pathId: string;
@@ -33,6 +34,8 @@ export interface World {
   marks: MarkDef[];
   techniques: TechniqueDef[];
   daotu: DaotuDef[];
+  /** 对话卡：按 NPC 组织，复用事件引擎 */
+  dialogues: DialogueDef[];
   recipes: RecipeDef[];
   crops: CropDef[];
   /** 每日触发一次事件检定的概率（主动行动） */

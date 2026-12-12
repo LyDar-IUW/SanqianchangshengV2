@@ -7,6 +7,7 @@ import { NpcDefSchema } from '../core/npc';
 import { QuestDefSchema } from '../core/quest';
 import { TechniqueDefSchema } from '../core/technique';
 import { DaotuDefSchema } from '../core/daotu';
+import { DialogueDefSchema } from '../core/dialogue';
 
 export const ShopEntrySchema = z.object({
   itemId: z.string().min(1),
@@ -138,6 +139,10 @@ export const TechniquesFileSchema = z.object({
 
 export const DaotuFileSchema = z.object({
   daotu: z.array(DaotuDefSchema).min(1),
+});
+
+export const DialoguesFileSchema = z.object({
+  dialogues: z.array(DialogueDefSchema).min(1),
 });
 
 export type MapFile = z.infer<typeof MapFileSchema>;

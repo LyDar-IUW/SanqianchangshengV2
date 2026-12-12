@@ -1,0 +1,282 @@
+{
+  "dialogues": [
+    {
+      "id": "dlg_ls_chen_01",
+      "npc": "npc_chen",
+      "title": "验牌",
+      "text": "{npc}没有抬头，先把算盘往边上推了半寸。\"腰牌。\"他说，下巴朝丹房那边一挑。",
+      "weight": 12,
+      "once": true,
+      "choices": [
+        {
+          "label": "递上腰牌",
+          "effects": [
+            {
+              "target": "flag.ls_checked_in",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "问他凭什么验",
+          "effects": [
+            {
+              "target": "flag.ls_chen_asked",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_ls_chen_02",
+      "npc": "npc_chen",
+      "title": "名录",
+      "text": "{place}的风把名册掀起一角。{npc}用手按住，半晌才说：\"这一页，二十年前也是这么写的。\"",
+      "weight": 6,
+      "cond": "flag.ls_checked_in == 1",
+      "choices": [
+        {
+          "label": "问他那一页写过什么",
+          "effects": [
+            {
+              "target": "flag.ls_roster",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "不接他的话",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_ls_su_01",
+      "npc": "npc_su",
+      "title": "看火",
+      "text": "{npc}的手总是湿的，指缝里沾着药末。她把药碾往你面前推了推：\"按规矩，头一遍的火要自己看着。\"",
+      "weight": 10,
+      "choices": [
+        {
+          "label": "留下来看火",
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 12,
+                "max": 26
+              }
+            },
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "label": "问她这条规矩是谁定的",
+          "effects": [
+            {
+              "target": "flag.ls_su_rule",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_ls_zhou_01",
+      "npc": "npc_zhou",
+      "title": "消息",
+      "text": "{npc}把担子卸在{place}边上，压低了声音：\"后山那点金光，你听说了没有？我这儿有两个说法，价钱不一样。\"",
+      "weight": 10,
+      "choices": [
+        {
+          "label": "买下那两个说法",
+          "cond": "g.attrs.lingshi >= 5",
+          "effects": [
+            {
+              "target": "g.attrs.lingshi",
+              "op": "sub",
+              "value": 5
+            },
+            {
+              "target": "flag.ls_zhou_tip",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "说没听说过",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "dlg_ls_he_01",
+      "npc": "npc_he",
+      "title": "山上",
+      "text": "{npc}蹲在{place}口劈柴，见你从山上下来，斧子停了停：\"我小时候也想过上山。后来我爹病了，就没去成。\"",
+      "weight": 10,
+      "choices": [
+        {
+          "label": "陪他坐一会儿",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "sub",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "label": "问他后不后悔",
+          "effects": [
+            {
+              "target": "flag.ls_he_regret",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_ls_quan_01",
+      "npc": "npc_quan",
+      "title": "石壁",
+      "text": "{npc}背对着你，在石壁上划了三个字：\"别出声。\"写完，他把手收进袖子里，没回头。",
+      "weight": 12,
+      "once": true,
+      "choices": [
+        {
+          "label": "也在地上写一句",
+          "effects": [
+            {
+              "target": "flag.ls_quan_wrote",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "label": "开口问他",
+          "check": {
+            "attr": "xinjing",
+            "dc": 45
+          },
+          "success": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xianli",
+              "op": "sub",
+              "scale": "max",
+              "value": {
+                "min": 0.08,
+                "max": 0.15
+              }
+            },
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_ls_bei_01",
+      "npc": "npc_bei",
+      "title": "残碑",
+      "text": "{npc}守在半截残碑前，袖手而立。\"我不管这碑上写的什么，\"他说，\"我只管它还在。\"",
+      "weight": 10,
+      "choices": [
+        {
+          "label": "问他守了多少年",
+          "effects": [
+            {
+              "target": "flag.ls_bei_years",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "伸手去摸碑上的字",
+          "check": {
+            "attr": "xinjing",
+            "dc": 45
+          },
+          "success": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 18,
+                "max": 34
+              }
+            }
+          ],
+          "failure": [
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 4
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

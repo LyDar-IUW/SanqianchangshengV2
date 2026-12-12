@@ -33,6 +33,8 @@ export interface PendingEvent {
   eventChance: number;
   minGap: number;
   npcName: string | null;
+  /** 对话卡借道事件卡展示；对话不写入存档，刷新即失 */
+  dialogue?: boolean;
 }
 
 export interface AdvanceResult {
@@ -365,8 +367,9 @@ export function travelTo(state: GameState, world: World, destination: string): T
 export function withPending(state: GameState, pending: PendingEvent | null): GameState {
   return {
     ...state,
-    pendingEvent: pending
-      ? {
+    pendingEvent:
+      pending && !pending.dialogue
+        ? {
           eventId: pending.def.id,
           remainingDays: pending.remainingDays,
           pools: pending.pools,

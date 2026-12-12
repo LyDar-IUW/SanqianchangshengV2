@@ -48,6 +48,10 @@ export function codexProgress(state: GameState, world: World): CodexProgress {
     items: { found: Object.keys(state.codex.items).length, total: Object.keys(world.items).length },
     affixes: { found: affixIds.size, total: world.affixes.length },
     nodes: { found: state.codex.nodes.length, total: Object.keys(world.map.nodes).length },
-    events: { found: state.codex.events.length, total: world.events.length },
+    events: {
+      found: state.codex.events.length,
+      /** 对话卡也登记在事件图鉴里，分母要把对话一并计入 */
+      total: world.events.length + world.dialogues.length,
+    },
   };
 }

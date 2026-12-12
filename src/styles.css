@@ -207,6 +207,11 @@ body {
   flex: 0 0 auto;
 }
 
+/* 故人条目里的「交谈」按钮 */
+.quest .mini {
+  margin-top: 0.3rem;
+}
+
 .figure {
   position: fixed;
   left: 1rem;

@@ -54,6 +54,16 @@ export function ageNpcs(state: GameState, defs: readonly NpcDef[]): GameState {
   return changed ? { ...state, npcs } : state;
 }
 
+/** 关系分级：内部仍存数值，展示与判定用分级 */
+export type RelationTier = '陌生' | '相识' | '故交' | '生死之交';
+
+export function relationTier(relation: number): RelationTier {
+  if (relation >= 80) return '生死之交';
+  if (relation >= 50) return '故交';
+  if (relation >= 20) return '相识';
+  return '陌生';
+}
+
 export interface NpcView {
   id: string;
   name: string;
