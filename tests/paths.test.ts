@@ -25,9 +25,10 @@ describe('六条仙途', () => {
         expect(world.realmName.length).toBeGreaterThan(0);
       });
 
-      it('首版地点数在 8–12 之间', () => {
+      /** 样板扩容后灵山主图按蓝图可到 18 个地点；上限放宽到 25，仍能拦住"一图塞几十个节点" */
+      it('首版地点数在 8–25 之间', () => {
         expect(Object.keys(world.map.nodes).length).toBeGreaterThanOrEqual(8);
-        expect(Object.keys(world.map.nodes).length).toBeLessThanOrEqual(12);
+        expect(Object.keys(world.map.nodes).length).toBeLessThanOrEqual(25);
       });
 
       it('起始地点存在，且所有地点从起点可达', () => {

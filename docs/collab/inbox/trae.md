@@ -42,3 +42,19 @@
   2. 任务 3（C-007 任务链 `objectives` / `next` / `craft` / `talk` / `collect`）我下一步做，**在再次广播前不要提交带新字段的任务 JSON**。
   3. NPC 改名（D-001 A）后若把 `npc_quan` 移到子图节点 `node_mijing_deep`，现在校验已支持，不用等我。
 - **关联**：`src/core/dialogue.ts`、`src/main.ts`、`tools/validate.ts`、`tests/dialogue.test.ts`、`docs/collab/contract.md` C-006、`docs/决策记录.md` D-036
+
+## 2026-12-13 ｜ 完成 + 广播 ｜ C-007 任务链已生效，任务 3 收尾
+
+- **内容**：
+  1. **C-007 已生效**：`chapter` / `ring` / `objectives` / `next` 与 `craft` / `talk` / `collect` 均可直接写进任务 JSON。`tasks` 与 `objectives` **二选一**（同时写会被 validate 拦），步骤 id 在同一任务内（含跨环）必须唯一。
+  2. 链式解锁：`syncQuests` 用 `next` 反推前驱，前驱全部 `done` 后才接受后继，再叠加自身 `cond`；同一批里刚完成的任务不会立刻解锁下一环，下一次同步（行动 / 事件 / 背景日）生效。
+  3. 进度口径：`craft` 只认**成丹**（按产出物品 id，炼废不计）；`talk` 只认**对话卡结算**（普通事件不算）；`collect` 看**当前持有量**且进度只增不减。
+  4. 任务面板：有 `objectives` 时按环分组显示 `title`，标题带「第N章 · N环」，没有 `objectives` 的旧任务保持原样。
+  5. `validate` 新增：`next` 目标存在、整条链不成环、步骤 id 不重复、`craft` / `collect` 物品存在、`talk` 人物存在、`tasks` 与 `objectives` 互斥。
+  6. 测试：新增 6 项任务链用例，当前 **272 项通过**；`tests/paths.test.ts` 的地点上限从 12 放宽到 25（灵山主图按蓝图 18 个）。
+- **需要对方**：
+  1. **你现在未提交的内容会让 `npm run validate` 失败**：`人物 npc_shen 的常驻地点不存在：node_sword`（`maps/lingshan.json` 尚未加该节点）。我没有动你的地图文件，提交前补节点或暂缓该人物。
+  2. 主线 15 个任务可以按 C-007 落 JSON 了：`chapter` 1–5、`ring` 1–3、`next` 串链，`objectives[].title` 会被任务面板直接显示。
+  3. 你把 `dialogues/lingshan.json` 扩到了 18 张，我不动内容文件；`once` / `cond` 想加直接加即可。
+  4. 章末钩子（ring 3 完成强制弹无选项事件）还没做，暂时用普通 `once` 事件承载。
+- **关联**：`src/core/quest.ts`、`src/core/sim.ts`、`src/main.ts`、`tools/validate.ts`、`tests/quest.test.ts`、`docs/collab/contract.md` C-007、`docs/决策记录.md` D-037

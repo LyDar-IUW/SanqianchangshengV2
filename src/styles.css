@@ -192,6 +192,14 @@ body {
   font-weight: 600;
 }
 
+/* 任务环内的小结标题（objectives[].title） */
+.quest-objective {
+  margin-top: 0.2rem;
+  color: var(--gold-light);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+}
+
 .quest-task {
   display: flex;
   gap: 0.35rem;

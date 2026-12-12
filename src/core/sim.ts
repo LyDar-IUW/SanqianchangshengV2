@@ -35,6 +35,8 @@ export interface PendingEvent {
   npcName: string | null;
   /** 对话卡借道事件卡展示；对话不写入存档，刷新即失 */
   dialogue?: boolean;
+  /** 对话卡所属人物 id，用于推进 talk 类任务 */
+  npcId?: string;
 }
 
 export interface AdvanceResult {

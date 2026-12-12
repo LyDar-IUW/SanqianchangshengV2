@@ -4,6 +4,7 @@ import { STYLES } from '../src/ui/map-render/styles';
 import { validateExpression } from '../src/core/expr';
 import type { Effect } from '../src/core/effects';
 import { shortestPath } from '../src/core/map';
+import { questObjectives } from '../src/core/quest';
 import type { World } from '../src/core/world';
 
 const ATTR_TARGETS = [
@@ -229,28 +230,83 @@ function validateWorld(pathId: string): WorldReport {
   );
 
   // 任务
+  const questIds = new Set(world.quests.map((quest) => quest.id));
   for (const quest of world.quests) {
     if (quest.cond) {
       const error = validateExpression(quest.cond);
       check(error === null, `任务 ${quest.id} 的条件无法解析：${error ?? ''}`);
     }
 
-    for (const task of quest.tasks) {
-      if (task.type === 'reach') {
-        check(
-          seenNodeIds.has(task.node ?? ''),
-          `任务 ${quest.id} 引用了不存在的地点 ${task.node ?? ''}`,
-        );
-      }
-      if (task.type === 'event') {
-        check(
-          world.events.some((event) => event.id === task.event),
-          `任务 ${quest.id} 引用了不存在的事件 ${task.event ?? ''}`,
-        );
+    check(
+      quest.tasks === undefined || quest.objectives === undefined,
+      `任务 ${quest.id} 同时写了 tasks 与 objectives，tasks 会被忽略`,
+    );
+
+    if (quest.next) {
+      check(questIds.has(quest.next), `任务 ${quest.id} 的 next 指向不存在的任务 ${quest.next}`);
+    }
+
+    /** 进度按步骤 id 记，跨 objectives 也不得重名 */
+    const taskIds = new Set<string>();
+    for (const objective of questObjectives(quest)) {
+      check(
+        objective.tasks.length > 0,
+        `任务 ${quest.id} 的第 ${objective.id} 环没有任务步骤`,
+      );
+      for (const task of objective.tasks) {
+        check(!taskIds.has(task.id), `任务 ${quest.id} 的任务步骤 id 重复：${task.id}`);
+        taskIds.add(task.id);
+
+        if (task.type === 'reach') {
+          check(
+            seenNodeIds.has(task.node ?? ''),
+            `任务 ${quest.id} 引用了不存在的地点 ${task.node ?? ''}`,
+          );
+        }
+        if (task.type === 'event') {
+          check(
+            world.events.some((event) => event.id === task.event),
+            `任务 ${quest.id} 引用了不存在的事件 ${task.event ?? ''}`,
+          );
+        }
+        if (task.type === 'craft' || task.type === 'collect') {
+          check(Boolean(task.item), `任务 ${quest.id} 的 ${task.type} 步骤缺少 item`);
+          check(
+            Boolean(world.items[task.item ?? '']),
+            `任务 ${quest.id} 引用了不存在的物品 ${task.item ?? ''}`,
+          );
+        }
+        if (task.type === 'talk') {
+          check(Boolean(task.npc), `任务 ${quest.id} 的 talk 步骤缺少 npc`);
+          check(
+            world.npcs.some((npc) => npc.id === task.npc),
+            `任务 ${quest.id} 引用了不存在的人物 ${task.npc ?? ''}`,
+          );
+        }
       }
     }
 
     checkEffects(quest.rewards, `任务 ${quest.id} 的奖励`);
+  }
+
+  /** next 链条不允许成环；每个环只报一次 */
+  const reportedCycles = new Set<string>();
+  for (const quest of world.quests) {
+    if (!quest.next || reportedCycles.has(quest.id)) continue;
+
+    const chain = [quest.id];
+    const seen = new Set<string>(chain);
+    let cursor: string | undefined = quest.next;
+    while (cursor && questIds.has(cursor)) {
+      if (seen.has(cursor)) {
+        for (const id of chain) reportedCycles.add(id);
+        check(false, `任务链成环：${[...chain, cursor].join(' → ')}`);
+        break;
+      }
+      chain.push(cursor);
+      seen.add(cursor);
+      cursor = world.quests.find((candidate) => candidate.id === cursor)?.next;
+    }
   }
 
   // 丹方与作物

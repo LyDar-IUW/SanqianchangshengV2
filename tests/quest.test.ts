@@ -99,4 +99,129 @@ describe('任务引擎', () => {
     const view = questView(defs[0]!, state.quests.q_trial?.progress);
     expect(view.tasks.map((task) => task.done)).toEqual([false, false]);
   });
+
+  it('没有 objectives 的任务在视图里是单组', () => {
+    const view = questView(defs[0]!, {});
+    expect(view.objectives).toHaveLength(1);
+    expect(view.objectives[0]?.title).toBe('');
+    expect(view.chapter).toBeNull();
+  });
+});
+
+/** 三环任务链：talk → craft + collect → collect */
+const chain: QuestDef[] = [
+  {
+    id: 'q_c1',
+    title: '一',
+    summary: '一',
+    chapter: 1,
+    ring: 1,
+    next: 'q_c2',
+    tasks: [{ id: 'c1_talk', type: 'talk', npc: 'npc_a', count: 1, label: '与甲说话' }],
+    rewards: [],
+  },
+  {
+    id: 'q_c2',
+    title: '二',
+    summary: '二',
+    chapter: 1,
+    ring: 2,
+    next: 'q_c3',
+    objectives: [
+      {
+        id: 'prep',
+        title: '备料',
+        tasks: [{ id: 'c2_craft', type: 'craft', item: 'item_pill', count: 2, label: '炼两枚丹' }],
+      },
+      {
+        id: 'gather',
+        title: '取药',
+        tasks: [{ id: 'c2_collect', type: 'collect', item: 'item_herb', count: 3, label: '备三株药' }],
+      },
+    ],
+    rewards: [{ target: 'g.attrs.lingshi', op: 'add', value: 10 }],
+  },
+  {
+    id: 'q_c3',
+    title: '三',
+    summary: '三',
+    chapter: 1,
+    ring: 3,
+    tasks: [{ id: 'c3_collect', type: 'collect', item: 'item_pill', count: 2, label: '备两枚丹' }],
+    rewards: [],
+  },
+];
+
+function withItems(state: GameState, defId: string, count: number): GameState {
+  const inventory = Array.from({ length: count }, (_, index) => ({
+    uid: `${defId}_${index}`,
+    defId,
+    quality: 'lower' as const,
+    affixes: [],
+  }));
+  return { ...state, inventory };
+}
+
+describe('任务链', () => {
+  it('只自动接受链首任务', () => {
+    const state = syncQuests(base(), chain, { kind: 'none' }).state;
+    expect(Object.keys(state.quests)).toEqual(['q_c1']);
+  });
+
+  it('对话完成链首，同一批不解锁下一环', () => {
+    let state = syncQuests(base(), chain, { kind: 'none' }).state;
+    state = syncQuests(state, chain, { kind: 'talk', npc: 'npc_a' }).state;
+    expect(state.quests.q_c1?.status).toBe('done');
+    expect(state.quests.q_c2).toBeUndefined();
+
+    state = syncQuests(state, chain, { kind: 'none' }).state;
+    expect(state.quests.q_c2?.status).toBe('active');
+  });
+
+  it('炼丹与持有物品共同决定环内进度', () => {
+    let state = syncQuests(base(), chain, { kind: 'none' }).state;
+    state = syncQuests(state, chain, { kind: 'talk', npc: 'npc_a' }).state;
+    state = syncQuests(state, chain, { kind: 'none' }).state;
+    state = withItems(state, 'item_herb', 3);
+    state = syncQuests(state, chain, { kind: 'none' }).state;
+    expect(state.quests.q_c2?.progress).toMatchObject({ c2_craft: 0, c2_collect: 3 });
+
+    state = syncQuests(state, chain, { kind: 'craft', item: 'item_pill' }).state;
+    expect(state.quests.q_c2?.status).toBe('active');
+    state = syncQuests(state, chain, { kind: 'craft', item: 'item_pill' }).state;
+    expect(state.quests.q_c2?.status).toBe('done');
+
+    /** 完成当批不发下一环，下一次同步才解锁 */
+    expect(state.quests.q_c3).toBeUndefined();
+    state = syncQuests(state, chain, { kind: 'none' }).state;
+    expect(state.quests.q_c3?.status).toBe('active');
+  });
+
+  it('其他物品的炼制不推进 craft 任务', () => {
+    let state = syncQuests(base(), chain, { kind: 'none' }).state;
+    state = syncQuests(state, chain, { kind: 'talk', npc: 'npc_a' }).state;
+    state = syncQuests(state, chain, { kind: 'none' }).state;
+    state = syncQuests(state, chain, { kind: 'craft', item: 'item_other' }).state;
+    expect(state.quests.q_c2?.progress.c2_craft ?? 0).toBe(0);
+  });
+
+  it('收集进度只增不减', () => {
+    const state: GameState = {
+      ...base(),
+      quests: { q_c3: { status: 'active', progress: { c3_collect: 2 } } },
+      inventory: [],
+    };
+    const result = syncQuests(state, chain, { kind: 'none' });
+    expect(result.state.quests.q_c3?.progress.c3_collect).toBe(2);
+  });
+
+  it('任务视图按 objectives 分组并带章节', () => {
+    const view = questView(chain[1]!, { c2_craft: 1, c2_collect: 3 });
+    expect(view.chapter).toBe(1);
+    expect(view.ring).toBe(2);
+    expect(view.objectives.map((objective) => objective.title)).toEqual(['备料', '取药']);
+    expect(view.objectives[0]?.tasks[0]).toMatchObject({ done: false, text: '1/2' });
+    expect(view.objectives[1]?.tasks[0]?.done).toBe(true);
+    expect(view.tasks).toHaveLength(2);
+  });
 });

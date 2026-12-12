@@ -669,14 +669,22 @@ function renderQuests(): void {
   for (const def of active) {
     const view = questView(def, state.quests[def.id]?.progress);
     const item = el('div', 'quest');
-    item.append(el('h3', 'quest-title', view.title));
-    for (const task of view.tasks) {
-      const line = el('div', task.done ? 'quest-task done' : 'quest-task');
-      line.append(
-        el('span', 'quest-mark', task.done ? '◆' : '◇'),
-        el('span', 'quest-label', task.text ? `${task.label} ${task.text}` : task.label),
-      );
-      item.append(line);
+    const heading =
+      view.chapter !== null && view.ring !== null
+        ? `${view.title}（第${view.chapter}章 · ${view.ring}环）`
+        : view.title;
+    item.append(el('h3', 'quest-title', heading));
+
+    for (const objective of view.objectives) {
+      if (objective.title) item.append(el('div', 'quest-objective', objective.title));
+      for (const task of objective.tasks) {
+        const line = el('div', task.done ? 'quest-task done' : 'quest-task');
+        line.append(
+          el('span', 'quest-mark', task.done ? '◆' : '◇'),
+          el('span', 'quest-label', task.text ? `${task.label} ${task.text}` : task.label),
+        );
+        item.append(line);
+      }
     }
     questListEl.append(item);
   }
@@ -755,6 +763,7 @@ function openDialogue(npcId: string): void {
     minGap: 0,
     npcName: def.name,
     dialogue: true,
+    npcId,
   };
 
   commit({ ...state, rng: rng.snapshot() }, dialogue);
@@ -1337,7 +1346,12 @@ function choose(choiceIndex: number): void {
   const before = state;
   const label = pending.view.choices.find((choice) => choice.index === choiceIndex)?.label ?? '';
   const result = resolvePending(state, activeWorld(world, state), pending, choiceIndex);
-  const synced = syncQuests(result.state, world.quests, { kind: 'event', eventId: pending.def.id }, world);
+  /** 对话卡推 talk 类任务，普通事件推 event 类任务 */
+  const signal =
+    pending.dialogue && pending.npcId
+      ? ({ kind: 'talk', npc: pending.npcId } as const)
+      : ({ kind: 'event', eventId: pending.def.id } as const);
+  const synced = syncQuests(result.state, world.quests, signal, world);
 
   resultView = {
     title: `${pending.view.title} · ${label}`,
@@ -1374,7 +1388,11 @@ function runCraft(recipeId: string): void {
     return;
   }
 
-  const synced = syncQuests(result.state, world.quests, { kind: 'none' }, world);
+  /** 只有成丹才推进 craft 类任务；炼废不计 */
+  const signal = result.success && result.item
+    ? ({ kind: 'craft', item: result.item.defId } as const)
+    : ({ kind: 'none' } as const);
+  const synced = syncQuests(result.state, world.quests, signal, world);
   pushBubbles(diffState(before, synced.state));
 
   if (result.success && result.item) {
