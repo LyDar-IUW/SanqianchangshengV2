@@ -7,110 +7,249 @@
     {
       "id": "node_cm_city",
       "name": "蓬莱仙城",
-      "tags": ["sect", "market", "safe"],
-      "links": ["node_cm_harbor", "node_cm_pagoda", "node_cm_terrace", "node_cm_peak"],
+      "tags": [
+        "sect",
+        "market",
+        "safe"
+      ],
+      "links": [
+        "node_cm_harbor",
+        "node_cm_pagoda",
+        "node_cm_terrace",
+        "node_cm_peak"
+      ],
       "danger": 0,
-      "actions": ["seclude", "seclude_year", "seclude_decade", "seclude_century", "visit", "trade"],
-      "eventPools": ["cm_city"],
-      "facilities": ["alchemy"],
-      "landform": "gate"
+      "actions": [
+        "seclude",
+        "seclude_year",
+        "seclude_decade",
+        "seclude_century",
+        "visit",
+        "trade"
+      ],
+      "eventPools": [
+        "cm_city"
+      ],
+      "facilities": [
+        "alchemy"
+      ],
+      "landform": "gate",
+      "shop": [
+        {
+          "itemId": "item_qi_grass",
+          "price": 9
+        },
+        {
+          "itemId": "item_qi_pill",
+          "price": 28
+        },
+        {
+          "itemId": "item_alchemy_furnace",
+          "price": 200
+        }
+      ]
     },
     {
       "id": "node_cm_harbor",
       "name": "渡海港",
-      "tags": ["road", "market"],
-      "links": ["node_cm_reef", "node_cm_village", "node_cm_fair"],
+      "tags": [
+        "road",
+        "market"
+      ],
+      "links": [
+        "node_cm_reef",
+        "node_cm_village",
+        "node_cm_fair"
+      ],
       "danger": 1,
-      "actions": ["trade", "visit", "travel_rest"],
-      "eventPools": ["cm_harbor"],
+      "actions": [
+        "trade",
+        "visit",
+        "travel_rest"
+      ],
+      "eventPools": [
+        "cm_harbor"
+      ],
       "facilities": [],
-      "landform": "road"
+      "landform": "road",
+      "shop": [
+        {
+          "itemId": "item_qi_grass",
+          "price": 9
+        }
+      ]
     },
     {
       "id": "node_cm_reef",
       "name": "珊瑚礁",
-      "tags": ["wild", "spirit"],
-      "links": ["node_cm_wreck"],
+      "tags": [
+        "wild",
+        "spirit"
+      ],
+      "links": [
+        "node_cm_wreck"
+      ],
       "danger": 1,
-      "actions": ["gather"],
-      "eventPools": ["cm_reef"],
+      "actions": [
+        "gather"
+      ],
+      "eventPools": [
+        "cm_reef"
+      ],
       "facilities": [],
       "landform": "wild"
     },
     {
       "id": "node_cm_fair",
       "name": "海市",
-      "tags": ["market"],
-      "links": ["node_cm_wreck"],
+      "tags": [
+        "market"
+      ],
+      "links": [
+        "node_cm_wreck"
+      ],
       "danger": 0,
-      "actions": ["trade", "visit"],
-      "eventPools": ["cm_fair"],
+      "actions": [
+        "trade",
+        "visit"
+      ],
+      "eventPools": [
+        "cm_fair"
+      ],
       "facilities": [],
-      "landform": "market"
+      "landform": "market",
+      "shop": [
+        {
+          "itemId": "item_qi_pill",
+          "price": 32
+        },
+        {
+          "itemId": "item_alchemy_furnace",
+          "price": 180
+        }
+      ]
     },
     {
       "id": "node_cm_wreck",
       "name": "沉船遗迹",
-      "tags": ["ruin", "danger"],
-      "links": ["node_cm_eye"],
+      "tags": [
+        "ruin",
+        "danger"
+      ],
+      "links": [
+        "node_cm_eye"
+      ],
       "danger": 2,
-      "actions": ["explore", "gather"],
-      "eventPools": ["cm_wreck"],
+      "actions": [
+        "explore",
+        "gather"
+      ],
+      "eventPools": [
+        "cm_wreck"
+      ],
       "facilities": [],
       "landform": "ruin"
     },
     {
       "id": "node_cm_eye",
       "name": "海眼",
-      "tags": ["cave", "danger"],
-      "links": ["node_cm_peak"],
+      "tags": [
+        "cave",
+        "danger"
+      ],
+      "links": [
+        "node_cm_peak"
+      ],
       "danger": 3,
-      "actions": ["explore", "seclude"],
-      "eventPools": ["cm_eye"],
+      "actions": [
+        "explore",
+        "seclude"
+      ],
+      "eventPools": [
+        "cm_eye"
+      ],
       "facilities": [],
       "landform": "cave"
     },
     {
       "id": "node_cm_terrace",
       "name": "灵田岛",
-      "tags": ["farm", "sect"],
-      "links": ["node_cm_village"],
+      "tags": [
+        "farm",
+        "sect"
+      ],
+      "links": [
+        "node_cm_village"
+      ],
       "danger": 0,
-      "actions": ["farm", "visit"],
-      "eventPools": ["cm_terrace"],
-      "facilities": ["farming"],
+      "actions": [
+        "farm",
+        "visit"
+      ],
+      "eventPools": [
+        "cm_terrace"
+      ],
+      "facilities": [
+        "farming"
+      ],
       "landform": "field"
     },
     {
       "id": "node_cm_pagoda",
       "name": "镇海塔",
-      "tags": ["sect"],
-      "links": ["node_cm_peak"],
+      "tags": [
+        "sect"
+      ],
+      "links": [
+        "node_cm_peak"
+      ],
       "danger": 0,
-      "actions": ["study", "visit"],
-      "eventPools": ["cm_pagoda"],
+      "actions": [
+        "study",
+        "visit"
+      ],
+      "eventPools": [
+        "cm_pagoda"
+      ],
       "facilities": [],
       "landform": "pagoda"
     },
     {
       "id": "node_cm_peak",
       "name": "望潮台",
-      "tags": ["peak"],
+      "tags": [
+        "peak"
+      ],
       "links": [],
       "danger": 1,
-      "actions": ["seclude", "seclude_year", "seclude_decade", "seclude_century", "visit"],
-      "eventPools": ["cm_peak"],
+      "actions": [
+        "seclude",
+        "seclude_year",
+        "seclude_decade",
+        "seclude_century",
+        "visit"
+      ],
+      "eventPools": [
+        "cm_peak"
+      ],
       "facilities": [],
       "landform": "peak"
     },
     {
       "id": "node_cm_village",
       "name": "渔村",
-      "tags": ["village"],
+      "tags": [
+        "village"
+      ],
       "links": [],
       "danger": 0,
-      "actions": ["visit", "trade"],
-      "eventPools": ["cm_village"],
+      "actions": [
+        "visit",
+        "trade"
+      ],
+      "eventPools": [
+        "cm_village"
+      ],
       "facilities": [],
       "landform": "village"
     }

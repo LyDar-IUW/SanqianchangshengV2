@@ -34,8 +34,12 @@ export function qualityCap(realmIndex: number): QualityId {
   return 'lower';
 }
 
-export const ItemKindSchema = z.enum(['material', 'pill', 'weapon']);
+export const ItemKindSchema = z.enum(['material', 'pill', 'weapon', 'tool']);
 export type ItemKind = z.infer<typeof ItemKindSchema>;
+
+/** 工具提供的百艺能力：持有即可使用对应百艺，与身份、地点无关 */
+export const ToolGrantSchema = z.enum(['alchemy', 'farming']);
+export type ToolGrant = z.infer<typeof ToolGrantSchema>;
 
 export const ModifierSchema = z.object({
   target: z.enum(['cultivation', 'breakthrough', 'recovery', 'yield']),
@@ -62,6 +66,8 @@ export const ItemDefSchema = z.object({
   useEffects: z.array(EffectSchema),
   /** 装备后的修正（仙器） */
   equipModifiers: z.array(ModifierSchema),
+  /** 工具提供的百艺能力（丹炉等）；缺省表示只是普通物品 */
+  grants: ToolGrantSchema.optional(),
 });
 
 export type ItemDef = z.infer<typeof ItemDefSchema>;
@@ -193,7 +199,6 @@ export function collectModifiers(state: GameState, world: World): Modifiers {
 }
 
 export type ItemFailure = 'not-found' | 'not-usable' | 'not-equippable';
-
 export type ItemResult =
   | { ok: true; state: GameState; deltas: EffectDelta[] }
   | { ok: false; reason: ItemFailure };
@@ -265,4 +270,17 @@ export function equipItem(state: GameState, items: Record<string, ItemDef>, uid:
   if (!def || def.kind !== 'weapon') return { ok: false, reason: 'not-equippable' };
 
   return { ok: true, state: { ...state, equipment: { weapon: uid } }, deltas: [] };
+}
+
+/**
+ * 玩家持有的工具所提供的百艺能力。
+ * 百艺门槛是"有没有工具"，而不是"是什么身份"，所以这里只看行囊。
+ */
+export function ownedFacilities(state: GameState, world: World): Set<string> {
+  const granted = new Set<string>();
+  for (const item of state.inventory) {
+    const grant = world.items[item.defId]?.grants;
+    if (grant) granted.add(grant);
+  }
+  return granted;
 }

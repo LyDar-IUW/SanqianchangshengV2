@@ -112,6 +112,11 @@ function validateWorld(pathId: string): WorldReport {
         `地点 ${node.id} 引用了不存在的百艺设施 ${facility}`,
       );
     }
+
+    for (const entry of node.shop ?? []) {
+      check(Boolean(world.items[entry.itemId]), `地点 ${node.id} 的货架引用了不存在的物品 ${entry.itemId}`);
+      check(entry.price > 0, `地点 ${node.id} 的货架价格必须为正：${entry.itemId}`);
+    }
   }
 
   // 行动：只有地图上用得到的行动，其事件池才需要有事件

@@ -1,10 +1,16 @@
 import { z } from 'zod';
 import { ArtDefSchema, CropDefSchema, RecipeDefSchema } from '../core/art';
 import { EventDefSchema } from '../core/event';
-import { AffixDefSchema, ItemDefSchema, MarkDefSchema } from '../core/item';
+import { QUALITY_IDS, AffixDefSchema, ItemDefSchema, MarkDefSchema } from '../core/item';
 import { LANDFORM_KINDS } from '../core/map';
 import { NpcDefSchema } from '../core/npc';
 import { QuestDefSchema } from '../core/quest';
+
+export const ShopEntrySchema = z.object({
+  itemId: z.string().min(1),
+  price: z.number().int().min(1),
+  quality: z.enum(QUALITY_IDS).optional(),
+});
 
 export const NodeDefSchema = z.object({
   id: z.string().min(1),
@@ -16,6 +22,7 @@ export const NodeDefSchema = z.object({
   eventPools: z.array(z.string()),
   facilities: z.array(z.string()),
   landform: z.enum(LANDFORM_KINDS).optional(),
+  shop: z.array(ShopEntrySchema).optional(),
 });
 
 export const MapFileSchema = z.object({

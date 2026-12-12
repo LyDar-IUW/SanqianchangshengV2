@@ -35,17 +35,14 @@ describe('地图布局', () => {
   });
 
   it('内容数据不含坐标', () => {
+    /** 地图坐标由布局在渲染期计算，内容里只允许玩法字段；这里禁掉一切坐标类键名 */
+    const FORBIDDEN = ['x', 'y', 'position', 'coord', 'point', 'left', 'top', 'row', 'col'];
+
     for (const node of Object.values(world.map.nodes)) {
-      expect(Object.keys(node).sort()).toEqual([
-        'actions',
-        'danger',
-        'eventPools',
-        'facilities',
-        'id',
-        'links',
-        'name',
-        'tags',
-      ]);
+      const keys = Object.keys(node);
+      for (const key of FORBIDDEN) expect(keys, node.id).not.toContain(key);
+      expect(keys, node.id).toContain('id');
+      expect(keys, node.id).toContain('links');
     }
   });
 });

@@ -49,7 +49,25 @@
       "eventPools": [
         "market_rumor"
       ],
-      "facilities": []
+      "facilities": [],
+      "shop": [
+        {
+          "itemId": "item_qi_grass",
+          "price": 10
+        },
+        {
+          "itemId": "item_qi_pill",
+          "price": 30
+        },
+        {
+          "itemId": "item_calm_pill",
+          "price": 35
+        },
+        {
+          "itemId": "item_alchemy_furnace",
+          "price": 120
+        }
+      ]
     },
     {
       "id": "node_village",

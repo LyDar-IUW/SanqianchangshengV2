@@ -10,6 +10,7 @@ import type { CheckOutcome } from './core/event';
 import {
   QUALITY_LABEL,
   equipItem,
+  ownedFacilities,
   useItem,
   type ItemFailure,
 } from './core/item';
@@ -19,6 +20,7 @@ import { questView, syncQuests } from './core/quest';
 import { isDead, reincarnate } from './core/reincarnate';
 import { Rng } from './core/rng';
 import { readSave, writeSave } from './core/save';
+import { buyItem, sellItem, sellPrice, shopRows, type ShopFailure } from './core/shop';
 import {
   advanceBackground,
   performAction,
@@ -92,6 +94,13 @@ const ITEM_REASON: Record<ItemFailure, string> = {
   'not-found': '找不到这件物品',
   'not-usable': '此物不可服用',
   'not-equippable': '此物不可装备',
+};
+
+const SHOP_REASON: Record<ShopFailure, string> = {
+  'no-shop': '此地没有坊市',
+  'not-enough-lingshi': '灵石不足',
+  'not-found': '没有这件东西',
+  'not-accepted': '掌柜不收这件东西',
 };
 
 const CHECK_ATTR_LABEL: Record<string, string> = {
@@ -844,7 +853,10 @@ function renderNodeMenu(): void {
     }
     menuEl.append(persistentRow);
 
-    if (node.facilities.includes('alchemy')) {
+    /** 百艺门槛是"有没有工具"，不是"是什么身份"：自带丹炉可在任意地点开炉 */
+    const facilities = new Set<string>([...node.facilities, ...ownedFacilities(state, world)]);
+
+    if (facilities.has('alchemy')) {
       menuEl.append(sectionTitle('炼丹'));
       const list = el('div', 'actions');
       for (const recipe of world.recipes) {
@@ -865,7 +877,7 @@ function renderNodeMenu(): void {
       menuEl.append(list);
     }
 
-    if (node.facilities.includes('farming')) {
+    if (facilities.has('farming')) {
       menuEl.append(sectionTitle('灵田'));
       const list = el('div', 'actions');
 
@@ -899,6 +911,47 @@ function renderNodeMenu(): void {
 
       menuEl.append(list);
     }
+
+    const stock = node.shop ?? [];
+    if (stock.length > 0) {
+      menuEl.append(sectionTitle('坊市'));
+
+      const buyList = el('div', 'actions');
+      for (const entry of shopRows(state, world, node.id)) {
+        const button = el('button', 'action');
+        button.dataset.buyIndex = String(entry.index);
+        button.disabled = !entry.affordable;
+        button.append(
+          el('span', 'action-name', `买入 ${entry.name}`),
+          el('small', 'action-meta', `${entry.price} 灵石`),
+        );
+        button.addEventListener('click', () => runBuy(node.id, entry.index));
+        buyList.append(button);
+      }
+      menuEl.append(buyList);
+
+      const sellList = el('div', 'actions');
+      for (const item of state.inventory) {
+        const def = world.items[item.defId];
+        if (!def) continue;
+
+        const listed = stock.find((entry) => entry.itemId === item.defId);
+        const price = sellPrice(listed?.price, def, item.quality);
+        const button = el('button', 'action');
+        button.dataset.sellUid = item.uid;
+        button.append(
+          el('span', 'action-name', `卖出 ${QUALITY_LABEL[item.quality]}·${def.name}`),
+          el('small', 'action-meta', `${price} 灵石`),
+        );
+        button.addEventListener('click', () => runSell(node.id, item.uid));
+        sellList.append(button);
+      }
+
+      if (sellList.childElementCount > 0) {
+        menuEl.append(sectionTitle('出货'));
+        menuEl.append(sellList);
+      }
+    }
   } else {
     const progress = state.nodes[node.id];
     menuEl.append(
@@ -927,6 +980,12 @@ function refreshActionButtons(): void {
   for (const button of menuEl.querySelectorAll<HTMLButtonElement>('.action[data-recipe-id]')) {
     const recipe = world.recipes.find((candidate) => candidate.id === button.dataset.recipeId);
     if (recipe) button.disabled = !canCraft(recipe);
+  }
+
+  const rows = shopRows(state, world, state.location);
+  for (const button of menuEl.querySelectorAll<HTMLButtonElement>('.action[data-buy-index]')) {
+    const entry = rows[Number(button.dataset.buyIndex)];
+    if (entry) button.disabled = !entry.affordable;
   }
 
   for (const button of menuEl.querySelectorAll<HTMLButtonElement>('.action[data-plot-index]')) {
@@ -1178,6 +1237,36 @@ function runCraft(recipeId: string): void {
     ...synced.completed.map((def) => `任务完成：${def.title}`),
     ...deathNotices(before, synced.state),
   ]);
+  commit(synced.state, null);
+}
+
+function runBuy(nodeId: string, index: number): void {
+  const before = state;
+  const result = buyItem(state, world, nodeId, index);
+  if (!result.ok) {
+    pushBubble(SHOP_REASON[result.reason], 'notice');
+    return;
+  }
+
+  const synced = syncQuests(result.state, world.quests, { kind: 'none' }, world);
+  pushBubbles(diffState(before, synced.state));
+  pushBubble(`买入 ${result.itemName}`, 'gain');
+  audio.play('tap');
+  commit(synced.state, null);
+}
+
+function runSell(nodeId: string, uid: string): void {
+  const before = state;
+  const result = sellItem(state, world, nodeId, uid);
+  if (!result.ok) {
+    pushBubble(SHOP_REASON[result.reason], 'notice');
+    return;
+  }
+
+  const synced = syncQuests(result.state, world.quests, { kind: 'none' }, world);
+  pushBubbles(diffState(before, synced.state));
+  pushBubble(`卖出 ${result.itemName}`, 'gain');
+  audio.play('tap');
   commit(synced.state, null);
 }
 

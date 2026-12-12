@@ -17,6 +17,13 @@ export const LANDFORM_KINDS = [
 
 export type LandformKind = (typeof LANDFORM_KINDS)[number];
 
+/** 坊市货架：价格由地域给定，quality 缺省时按下品出货 */
+export interface ShopEntry {
+  itemId: string;
+  price: number;
+  quality?: string | undefined;
+}
+
 export interface NodeDef {
   id: string;
   name: string;
@@ -29,6 +36,8 @@ export interface NodeDef {
   facilities: string[];
   /** 地图上画成哪种地貌；缺省时由标签推断 */
   landform?: LandformKind | undefined;
+  /** 坊市货架；只有写了这项的地点才出现买卖界面 */
+  shop?: ShopEntry[] | undefined;
 }
 
 export interface NodeProgress {

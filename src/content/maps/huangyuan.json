@@ -7,99 +7,216 @@
     {
       "id": "node_hy_town",
       "name": "散修集镇",
-      "tags": ["market", "safe"],
-      "links": ["node_hy_post", "node_hy_camp", "node_hy_oasis"],
+      "tags": [
+        "market",
+        "safe"
+      ],
+      "links": [
+        "node_hy_post",
+        "node_hy_camp",
+        "node_hy_oasis"
+      ],
       "danger": 0,
-      "actions": ["seclude", "seclude_year", "seclude_decade", "seclude_century", "visit", "trade"],
-      "eventPools": ["hy_town"],
-      "facilities": ["alchemy"],
-      "landform": "market"
+      "actions": [
+        "seclude",
+        "seclude_year",
+        "seclude_decade",
+        "seclude_century",
+        "visit",
+        "trade"
+      ],
+      "eventPools": [
+        "hy_town"
+      ],
+      "facilities": [
+        "alchemy"
+      ],
+      "landform": "market",
+      "shop": [
+        {
+          "itemId": "item_qi_grass",
+          "price": 12
+        },
+        {
+          "itemId": "item_heal_pill",
+          "price": 45
+        },
+        {
+          "itemId": "item_alchemy_furnace",
+          "price": 160
+        }
+      ]
     },
     {
       "id": "node_hy_post",
       "name": "戈壁驿站",
-      "tags": ["road"],
-      "links": ["node_hy_pass", "node_hy_bones"],
+      "tags": [
+        "road"
+      ],
+      "links": [
+        "node_hy_pass",
+        "node_hy_bones"
+      ],
       "danger": 1,
-      "actions": ["travel_rest", "visit", "trade"],
-      "eventPools": ["hy_post"],
+      "actions": [
+        "travel_rest",
+        "visit",
+        "trade"
+      ],
+      "eventPools": [
+        "hy_post"
+      ],
       "facilities": [],
       "landform": "road"
     },
     {
       "id": "node_hy_mine",
       "name": "废弃矿脉",
-      "tags": ["cave", "danger"],
-      "links": ["node_hy_ruin"],
+      "tags": [
+        "cave",
+        "danger"
+      ],
+      "links": [
+        "node_hy_ruin"
+      ],
       "danger": 2,
-      "actions": ["gather", "explore"],
-      "eventPools": ["hy_mine"],
+      "actions": [
+        "gather",
+        "explore"
+      ],
+      "eventPools": [
+        "hy_mine"
+      ],
       "facilities": [],
       "landform": "cave"
     },
     {
       "id": "node_hy_ruin",
       "name": "妖墟",
-      "tags": ["ruin", "danger"],
-      "links": ["node_hy_eye"],
+      "tags": [
+        "ruin",
+        "danger"
+      ],
+      "links": [
+        "node_hy_eye"
+      ],
       "danger": 3,
-      "actions": ["explore"],
-      "eventPools": ["hy_ruin"],
+      "actions": [
+        "explore"
+      ],
+      "eventPools": [
+        "hy_ruin"
+      ],
       "facilities": [],
       "landform": "ruin"
     },
     {
       "id": "node_hy_oasis",
       "name": "灵泉绿洲",
-      "tags": ["farm", "spirit"],
-      "links": ["node_hy_bones", "node_hy_eye"],
+      "tags": [
+        "farm",
+        "spirit"
+      ],
+      "links": [
+        "node_hy_bones",
+        "node_hy_eye"
+      ],
       "danger": 0,
-      "actions": ["farm", "gather", "visit"],
-      "eventPools": ["hy_oasis"],
-      "facilities": ["farming"],
+      "actions": [
+        "farm",
+        "gather",
+        "visit"
+      ],
+      "eventPools": [
+        "hy_oasis"
+      ],
+      "facilities": [
+        "farming"
+      ],
       "landform": "field"
     },
     {
       "id": "node_hy_bones",
       "name": "古战场",
-      "tags": ["wild", "danger"],
-      "links": ["node_hy_ruin"],
+      "tags": [
+        "wild",
+        "danger"
+      ],
+      "links": [
+        "node_hy_ruin"
+      ],
       "danger": 2,
-      "actions": ["gather", "explore"],
-      "eventPools": ["hy_bones"],
+      "actions": [
+        "gather",
+        "explore"
+      ],
+      "eventPools": [
+        "hy_bones"
+      ],
       "facilities": [],
       "landform": "wild"
     },
     {
       "id": "node_hy_eye",
       "name": "风暴眼",
-      "tags": ["peak", "danger"],
+      "tags": [
+        "peak",
+        "danger"
+      ],
       "links": [],
       "danger": 3,
-      "actions": ["seclude", "seclude_year", "seclude_decade", "seclude_century", "explore"],
-      "eventPools": ["hy_eye"],
+      "actions": [
+        "seclude",
+        "seclude_year",
+        "seclude_decade",
+        "seclude_century",
+        "explore"
+      ],
+      "eventPools": [
+        "hy_eye"
+      ],
       "facilities": [],
       "landform": "peak"
     },
     {
       "id": "node_hy_camp",
       "name": "驼队营地",
-      "tags": ["village"],
-      "links": ["node_hy_pass"],
+      "tags": [
+        "village"
+      ],
+      "links": [
+        "node_hy_pass"
+      ],
       "danger": 0,
-      "actions": ["trade", "visit", "travel_rest"],
-      "eventPools": ["hy_camp"],
+      "actions": [
+        "trade",
+        "visit",
+        "travel_rest"
+      ],
+      "eventPools": [
+        "hy_camp"
+      ],
       "facilities": [],
       "landform": "village"
     },
     {
       "id": "node_hy_pass",
       "name": "断崖隘口",
-      "tags": ["road"],
-      "links": ["node_hy_mine"],
+      "tags": [
+        "road"
+      ],
+      "links": [
+        "node_hy_mine"
+      ],
       "danger": 1,
-      "actions": ["travel_rest", "visit", "gather"],
-      "eventPools": ["hy_pass"],
+      "actions": [
+        "travel_rest",
+        "visit",
+        "gather"
+      ],
+      "eventPools": [
+        "hy_pass"
+      ],
       "facilities": [],
       "landform": "gate"
     }

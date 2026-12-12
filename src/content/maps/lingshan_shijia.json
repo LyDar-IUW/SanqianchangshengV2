@@ -7,110 +7,233 @@
     {
       "id": "node_sj_estate",
       "name": "云麓祖宅",
-      "tags": ["sect", "safe"],
-      "links": ["node_sj_school", "node_sj_garden", "node_sj_vault", "node_sj_guest"],
+      "tags": [
+        "sect",
+        "safe"
+      ],
+      "links": [
+        "node_sj_school",
+        "node_sj_garden",
+        "node_sj_vault",
+        "node_sj_guest"
+      ],
       "danger": 0,
-      "actions": ["seclude", "seclude_year", "seclude_decade", "seclude_century", "visit"],
-      "eventPools": ["sj_estate"],
-      "facilities": ["alchemy"],
+      "actions": [
+        "seclude",
+        "seclude_year",
+        "seclude_decade",
+        "seclude_century",
+        "visit"
+      ],
+      "eventPools": [
+        "sj_estate"
+      ],
+      "facilities": [
+        "alchemy"
+      ],
       "landform": "gate"
     },
     {
       "id": "node_sj_school",
       "name": "族学",
-      "tags": ["sect"],
-      "links": ["node_sj_villa"],
+      "tags": [
+        "sect"
+      ],
+      "links": [
+        "node_sj_villa"
+      ],
       "danger": 0,
-      "actions": ["study", "visit"],
-      "eventPools": ["sj_school"],
+      "actions": [
+        "study",
+        "visit"
+      ],
+      "eventPools": [
+        "sj_school"
+      ],
       "facilities": [],
       "landform": "hall"
     },
     {
       "id": "node_sj_garden",
       "name": "药园",
-      "tags": ["farm", "sect"],
-      "links": ["node_sj_cave"],
+      "tags": [
+        "farm",
+        "sect"
+      ],
+      "links": [
+        "node_sj_cave"
+      ],
       "danger": 0,
-      "actions": ["farm", "gather"],
-      "eventPools": ["sj_garden"],
-      "facilities": ["farming"],
+      "actions": [
+        "farm",
+        "gather"
+      ],
+      "eventPools": [
+        "sj_garden"
+      ],
+      "facilities": [
+        "farming"
+      ],
       "landform": "field"
     },
     {
       "id": "node_sj_vault",
       "name": "藏库",
-      "tags": ["sect"],
-      "links": ["node_sj_villa"],
+      "tags": [
+        "sect"
+      ],
+      "links": [
+        "node_sj_villa"
+      ],
       "danger": 0,
-      "actions": ["trade", "visit"],
-      "eventPools": ["sj_vault"],
+      "actions": [
+        "trade",
+        "visit"
+      ],
+      "eventPools": [
+        "sj_vault"
+      ],
       "facilities": [],
       "landform": "pagoda"
     },
     {
       "id": "node_sj_guest",
       "name": "客卿院",
-      "tags": ["sect"],
-      "links": ["node_sj_backhill", "node_sj_peak"],
+      "tags": [
+        "sect"
+      ],
+      "links": [
+        "node_sj_backhill",
+        "node_sj_peak"
+      ],
       "danger": 0,
-      "actions": ["visit", "study"],
-      "eventPools": ["sj_guest"],
+      "actions": [
+        "visit",
+        "study"
+      ],
+      "eventPools": [
+        "sj_guest"
+      ],
       "facilities": [],
       "landform": "village"
     },
     {
       "id": "node_sj_villa",
       "name": "山脚别业",
-      "tags": ["market"],
-      "links": ["node_sj_backhill"],
+      "tags": [
+        "market"
+      ],
+      "links": [
+        "node_sj_backhill"
+      ],
       "danger": 0,
-      "actions": ["trade", "visit"],
-      "eventPools": ["sj_villa"],
+      "actions": [
+        "trade",
+        "visit"
+      ],
+      "eventPools": [
+        "sj_villa"
+      ],
       "facilities": [],
-      "landform": "market"
+      "landform": "market",
+      "shop": [
+        {
+          "itemId": "item_qi_grass",
+          "price": 8
+        },
+        {
+          "itemId": "item_qi_pill",
+          "price": 28
+        },
+        {
+          "itemId": "item_alchemy_furnace",
+          "price": 150
+        }
+      ]
     },
     {
       "id": "node_sj_backhill",
       "name": "后山禁地",
-      "tags": ["wild", "danger"],
-      "links": ["node_sj_ruin"],
+      "tags": [
+        "wild",
+        "danger"
+      ],
+      "links": [
+        "node_sj_ruin"
+      ],
       "danger": 2,
-      "actions": ["gather", "explore"],
-      "eventPools": ["sj_backhill"],
+      "actions": [
+        "gather",
+        "explore"
+      ],
+      "eventPools": [
+        "sj_backhill"
+      ],
       "facilities": [],
       "landform": "wild"
     },
     {
       "id": "node_sj_cave",
       "name": "寒潭洞",
-      "tags": ["cave", "spirit"],
-      "links": ["node_sj_backhill"],
+      "tags": [
+        "cave",
+        "spirit"
+      ],
+      "links": [
+        "node_sj_backhill"
+      ],
       "danger": 1,
-      "actions": ["seclude", "seclude_year", "seclude_decade", "seclude_century", "gather"],
-      "eventPools": ["sj_cave"],
+      "actions": [
+        "seclude",
+        "seclude_year",
+        "seclude_decade",
+        "seclude_century",
+        "gather"
+      ],
+      "eventPools": [
+        "sj_cave"
+      ],
       "facilities": [],
       "landform": "cave"
     },
     {
       "id": "node_sj_peak",
       "name": "望岳台",
-      "tags": ["peak"],
-      "links": ["node_sj_ruin"],
+      "tags": [
+        "peak"
+      ],
+      "links": [
+        "node_sj_ruin"
+      ],
       "danger": 1,
-      "actions": ["seclude", "seclude_year", "seclude_decade", "seclude_century", "visit"],
-      "eventPools": ["sj_peak"],
+      "actions": [
+        "seclude",
+        "seclude_year",
+        "seclude_decade",
+        "seclude_century",
+        "visit"
+      ],
+      "eventPools": [
+        "sj_peak"
+      ],
       "facilities": [],
       "landform": "peak"
     },
     {
       "id": "node_sj_ruin",
       "name": "旧族陵",
-      "tags": ["ruin", "danger"],
+      "tags": [
+        "ruin",
+        "danger"
+      ],
       "links": [],
       "danger": 2,
-      "actions": ["explore"],
-      "eventPools": ["sj_ruin"],
+      "actions": [
+        "explore"
+      ],
+      "eventPools": [
+        "sj_ruin"
+      ],
       "facilities": [],
       "landform": "ruin"
     }
