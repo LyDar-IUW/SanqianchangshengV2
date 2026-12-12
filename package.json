@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "三千长生 V2 —— 地图驱动的修仙增量 RPG（单机、离线、无运行时 LLM、零位图）",
+  "description": "三千长生 V2 —— 地图驱动的修仙增量 RPG（单机、离线、无运行时 LLM；地图与界面由代码绘制，关键美术使用生成图）",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

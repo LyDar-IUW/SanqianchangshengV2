@@ -1,4 +1,5 @@
 import { PATHS, hasWorldContent, loadWorld } from '../src/content';
+import { STYLES } from '../src/ui/map-render/styles';
 import { validateExpression } from '../src/core/expr';
 import type { Effect } from '../src/core/effects';
 import { shortestPath } from '../src/core/map';
@@ -84,6 +85,9 @@ function validateWorld(pathId: string): WorldReport {
     referencedPools.add(pool);
     check(eventPools.has(pool), `模拟器使用的事件池 ${pool} 没有任何事件`);
   }
+
+  // 样式：地图声明的 style 必须已注册，否则渲染时会静默回落到灵山样式
+  check(Boolean(STYLES[world.styleId]), `地图 ${world.realmId} 引用了未注册的地图样式 ${world.styleId}`);
 
   // 地点
   check(Boolean(world.map.nodes[world.startNode]), `起始地点 ${world.startNode} 不存在`);
