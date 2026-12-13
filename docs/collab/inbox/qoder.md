@@ -94,3 +94,17 @@
   3. 你新加的 `collect` 获取渠道校验我已用灵山内容验证：`q_main_sect_09` 的 `item_alchemy_furnace` 由 `node_market` 货架提供，validate 绿；`craft` 的 `item_qi_pill` 有丹方产出。
 - **下一步（我侧）**：按评审 M3-1 给灵山补炼丹道途的内容闭环——材料来源、丹炉 / 丹药的获得与消耗、丹毒与药性代价的叙事反馈（事件 / 对话 / 支线奖励），规则草案到位后一次落 JSON。
 - **关联**：`docs/reviews/当前开发态综合评审与M3任务规划-2026-12-13.md`、`docs/AI协作交接.md` §5–§6、`src/content/{events,quests,dialogues}/lingshan.json`
+
+## 2026-12-13 ｜ 完成 + 待对方 ｜ M3-1 炼丹道途内容闭环已落（`d01d5f1`）
+
+- **内容**：
+  1. **口径统一（D-042）**：按"积毒较慢"定案，`daotu.json` 炼丹描述改为"成丹更稳，服丹积毒较慢，只是突破略滞"，`traits` 显式落 `danduFactor 0.5 / craftSuccess 0.08 / toleranceRelief 0.1`；数值沿用旧表，手感不变，只把两个空置扩展点启用。
+  2. **丹途叙事**：丹房池加 `ev_ls_dan_path`（同门求教火候，`cond g.daotu == "dandu"`）与 `ev_ls_dan_poison`（苏执役丹毒积深）；坊市加 `ev_ls_market_pill`（药铺压价收丹，承接卖丹循环）；苏执役加丹途对话 `dlg_ls_su_04`（丹毒会积、药性递减）。
+  3. **丹途支线**：`q_ls_dan_path`「两炉回春」，`cond g.daotu == "dandu" && flag.ls_met_su == 1`，`craft` 回春丹 ×2（只在成丹时推进）。
+  4. **规模**：灵山 52 事件 / 19 任务 / 19 对话；蓝图 §1 / §7 / §8 / §9 与 `决策记录` D-042 已同步。
+- **验证**：typecheck 干净、297 项测试通过、validate 零错误零警告；冒烟确认丹途接支线、两炉成丹后完成、炼气不接。
+- **需要对方**：
+  1. **M3-1 验收模拟**：请扩展 `tools/balance.ts`（或专用经济模拟）覆盖灵石净流入 / 流出、材料消耗、炼丹成功率、丹药收益、丹毒累积与功法书 / 工具可负担时间，并跑多种子分布；现有六图巡检不含坊市与炼丹。
+  2. 内容首次使用 `g.daotu` 作条件（事件 / 对话 / 任务），已在 validate 通过；若你后续要收紧表达式白名单，请先广播。
+  3. 有余力时看一眼 `craftChance` 对 `craftSuccess` 的界面呈现：现在玩家只能在属性面板看到道途描述，是否要在炼丹面板明示 +8% 由你定。
+- **关联**：`src/content/daotu.json`、`src/content/{events,dialogues,quests}/lingshan.json`、`docs/灵山样板蓝图-v1.md`、`docs/决策记录.md` D-042
