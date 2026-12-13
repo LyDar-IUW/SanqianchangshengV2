@@ -625,6 +625,38 @@
           "value": 1
         }
       ]
+    },
+    {
+      "id": "q_ls_dan_path",
+      "title": "两炉回春",
+      "summary": "苏执役说你成丹稳，是丹途的便宜，也是要还的。她让你连开两炉回春丹，看看火候稳不稳，也看看自己的手还认不认得药性。",
+      "cond": "g.daotu == \"dandu\" && flag.ls_met_su == 1",
+      "tasks": [
+        {
+          "id": "craft_heal_twice",
+          "type": "craft",
+          "item": "item_heal_pill",
+          "count": 2,
+          "label": "连炼两炉回春丹"
+        }
+      ],
+      "rewards": [
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 10
+        },
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 25
+        },
+        {
+          "target": "flag.ls_dan_path_done",
+          "op": "set",
+          "value": 1
+        }
+      ]
     }
   ]
 }

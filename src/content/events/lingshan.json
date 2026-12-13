@@ -2364,6 +2364,145 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ev_ls_dan_path",
+      "title": "炉边的问",
+      "pools": [
+        "danfang_daily"
+      ],
+      "weight": 9,
+      "cooldown": 200,
+      "cond": "g.daotu == \"dandu\"",
+      "text": "同门捧着一炉发黑的丹胚来问你，说一样的火候，你出的丹色总比他正。你闻了闻炉边的残气，先问他昨夜的药草是不是淋过雨，再让他把炉盖留一道缝。",
+      "choices": [
+        {
+          "label": "把看火的门道教他",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            },
+            {
+              "target": "flag.ls_dan_taught",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "只说这炉还能救",
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 18
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_dan_poison",
+      "title": "袖口丹粉",
+      "pools": [
+        "danfang_daily"
+      ],
+      "weight": 7,
+      "cooldown": 150,
+      "cond": "flag.ls_met_su == 1",
+      "text": "苏执役扶着门框站了一会儿，脸色比锅底还灰。她把手缩进袖子里，说只是昨夜没睡好。你看见她袖口沾着丹粉，指节发青，那是丹毒积深才有的样子。",
+      "choices": [
+        {
+          "label": "劝她停几天丹",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "flag.ls_su_dan_warned",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "撤下炉上的丹",
+          "effects": [
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            },
+            {
+              "target": "flag.ls_su_dan_warned",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "问她近来吃了几枚",
+          "effects": [
+            {
+              "target": "g.attrs.xinmo",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "flag.ls_su_dan_asked",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_market_pill",
+      "title": "药铺看丹",
+      "pools": [
+        "market_rumor"
+      ],
+      "weight": 9,
+      "cooldown": 200,
+      "text": "药铺掌柜掰开一枚丹，对着日头看纹路，说成色还行，就是火气重了些。他把秤杆往下压了压，问你是留着自己吃，还是换几个铜钱，眼睛却一直没离开那丹。",
+      "choices": [
+        {
+          "label": "换钱",
+          "effects": [
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 8,
+                "max": 14
+              }
+            }
+          ]
+        },
+        {
+          "label": "收回来自己用",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
     }
   ],
   "hooks": [

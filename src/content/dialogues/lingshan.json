@@ -397,6 +397,44 @@
       ]
     },
     {
+      "id": "dlg_ls_su_04",
+      "npc": "npc_su",
+      "title": "丹毒",
+      "weight": 7,
+      "cond": "g.daotu == \"dandu\"",
+      "text": "苏执役看你一眼：\"转修丹途，丹毒来得慢，却不是不积。连服同一种丹，药性一层层薄下去，别指望靠一味丹吃到老。\"她说完，把炉盖掀开半寸。",
+      "choices": [
+        {
+          "label": "问她怎么换着吃",
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 20
+              }
+            },
+            {
+              "target": "flag.ls_dan_advice",
+              "op": "set",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "记在心里",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "dlg_ls_liu_01",
       "npc": "npc_liu",
       "title": "称丹",

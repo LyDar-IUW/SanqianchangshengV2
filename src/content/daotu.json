@@ -9,11 +9,16 @@
     {
       "id": "dandu",
       "name": "炼丹",
-      "description": "以丹药辅助修行：成丹更见成色，丹毒却也更难化解。",
+      "description": "以丹药辅助修行：成丹更稳，服丹积毒较慢，只是突破略滞。",
       "modifiers": [
         { "target": "yield", "value": 0.1 },
         { "target": "breakthrough", "value": -0.02 }
-      ]
+      ],
+      "traits": {
+        "danduFactor": 0.5,
+        "craftSuccess": 0.08,
+        "toleranceRelief": 0.1
+      }
     }
   ]
 }
