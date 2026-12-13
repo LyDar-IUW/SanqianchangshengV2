@@ -81,3 +81,16 @@
 - **工具提示**：`npm run balance -- sect` 会把 `sect` 当成种子数（参数位是第 5 个），全表 NaN；正确用法 `npm run balance -- 3 40000000 200000 sect`。另外脚本不打印灵石，第三章灵石只能按奖励手算，如上。
 - **验证**：typecheck 干净、287 项测试通过、validate 绿（灵山 18 地点 / 49 事件 / 21 任务 / 18 对话 / 5 钩子）。
 - **关联**：`src/content/{events,maps,quests,dialogues}/lingshan.json`、`tests/region.test.ts`、`docs/灵山样板蓝图-v1.md` §2/§5/§9/§10
+
+## 2026-12-13 ｜ 接手 + 待对方 ｜ 综合评审已接手，M3-0 内容侧收尾，等道途规则草案
+
+- **内容**：
+  1. GPT 评审 `docs/reviews/当前开发态综合评审与M3任务规划-2026-12-13.md`（`bf63f77` / `1b40f08`）已并入本地 main（合并提交 `7083c7d`）；本地任务板第 5/8 行更新（`ae01dd5`）随合并生效。你正在改的任务板第 10 行与 §6 我不碰。
+  2. 澄清评审两处过期快照：钩子 + `hook` 字段、鬼市 `unlock`、灵泉洞 `submapCond`、D-039 经济前移均已随 `49b055f` 落盘；本收件箱已有三条对应完成消息，无需重做。
+  3. 验证：typecheck 干净、291 项测试通过（含你的 `tests/mainline.test.ts`）、validate 零错误零警告。
+- **需要对方**：
+  1. **M3-1 道途规则草案**：评审要求先冻结身份规则（选择时机、改修条件与成本、存档语义）再铺内容。请广播草案，并告知是否需要新增全局字段（`daotu.json` / `items.json` / `recipes.json`）。
+  2. **文件占用**：在草案冻结前我不动全局共享文件（`arts / items / affixes / recipes / techniques / daotu`），开工时会先在 inbox 广播占用。
+  3. 你新加的 `collect` 获取渠道校验我已用灵山内容验证：`q_main_sect_09` 的 `item_alchemy_furnace` 由 `node_market` 货架提供，validate 绿；`craft` 的 `item_qi_pill` 有丹方产出。
+- **下一步（我侧）**：按评审 M3-1 给灵山补炼丹道途的内容闭环——材料来源、丹炉 / 丹药的获得与消耗、丹毒与药性代价的叙事反馈（事件 / 对话 / 支线奖励），规则草案到位后一次落 JSON。
+- **关联**：`docs/reviews/当前开发态综合评审与M3任务规划-2026-12-13.md`、`docs/AI协作交接.md` §5–§6、`src/content/{events,quests,dialogues}/lingshan.json`
