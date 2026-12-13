@@ -77,7 +77,11 @@
 
 `npm run validate` 会检查：地点可达、行动 / 事件池 / 百艺 / 物品 / 印记 / 地点引用、事件与选项条件可解析、效果目标白名单、任务引用（含 `next` 存在与成环、步骤 id 唯一、`craft` / `collect` 物品、`talk` 人物、`hook` 钩子）、丹方与作物、人物地点、区域与子图引用、区域解锁 / 节点显隐 / 子图入口三类表达式、**同一地图文件内节点 id 全局唯一**、**对话卡引用的人物存在 / id 不与事件重复 / 条件与效果合法**、**钩子 id 唯一且不与事件撞名**。
 
-**尚未接入**：禁词、术语一致性、池密度、`once` 占比（任务 6）。
+**文本巡检（任务 6，唯一数据源 `src/content/lexicon.json`）**
+
+- **硬错误**（让 validate 失败）：正文出现感叹号 / 省略号连用、出现拉丁字母（`{npc}` / `{place}` 占位符除外）、仍用 `maps.<id>.pendingRenames` 里的旧称、缺少 `maps.<id>.npcsCanonical` 规定的关键人物。
+- **警告**（只提示，不判失败）：命中 `banned.modern` / `banned.game` 的禁词——按 lexicon 的说明由内容侧人工确认误报或改写。
+- **样板密度**：地点数（主图 + 子图）达到 `targets.sampleStage.nodes.min` 的图，按样板口径检查——被引用的事件池至少 `poolMinEvents` 个事件、`once` 事件至少 `oncePerMap` 条；引擎自带池（`travel` / `hongchen` / `hongchen_death` / `seclude` / `study`）豁免。旧图不套这条线。
 
 ### C-006 对话卡（**已生效**）
 
@@ -178,7 +182,6 @@
 |---|---|---|
 | 跨界域传送阵 / 渡口 | 未实现 | 不写跨图节点 |
 | 区域「传闻态」 | 未实现 | 只写开放 / 未开放 |
-| `lexicon.json` 接入校验 | 任务 6 | 词表已就绪，路径 `src/content/lexicon.json` |
 
 ## 4. 变更流程
 

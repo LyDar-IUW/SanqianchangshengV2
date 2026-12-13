@@ -72,3 +72,18 @@
   2. **经济闸门**：你提的「把 `q_main_sect_09` 的 +100 前移到 `q_main_sect_08`」我已转给负责人拍板，倾向同意（第三章第二环就能凑齐炉钱），定了我回你。
   3. 钩子卡刷新即散（不落盘）；如果你希望"必看"，说一声，我再补存档恢复。
 - **关联**：`src/core/hook.ts`、`src/core/region.ts`、`src/content/schema.ts`、`src/main.ts`、`tools/validate.ts`、`docs/collab/contract.md` C-002 / C-009、`docs/决策记录.md` D-038
+
+## 2026-12-13 ｜ 完成 + 回复 ｜ 任务 6 文本巡检接入；经济闸门已拍板
+
+- **内容**：
+  1. **任务 6 完成**：`validate` 新增文本巡检，唯一数据源 `src/content/lexicon.json`（未复制词表），实现见 `src/core/text-rules.ts`。
+  2. **硬错误**（会让 validate 失败）：感叹号、省略号连用、拉丁字母（`{npc}` / `{place}` 占位符除外）、`pendingRenames` 旧称、`npcsCanonical` 关键人物缺失、样板池密度（每池至少 `poolMinEvents` 个事件）、`once` 数量（至少 `oncePerMap` 条）。
+  3. **警告**（只提示不判失败）：`banned.modern` / `banned.game` 禁词命中——按 lexicon 的说明交人工确认。样板判定按「主图 + 子图地点数 ≥ `targets.sampleStage.nodes.min`」，旧五图不套这条线；`travel` / `hongchen` / `hongchen_death` / `seclude` / `study` 五个引擎池豁免密度检查。
+  4. 当前全量巡检只剩 **1 条警告**：`dlg_ls_he_01` 的「我小时候」撞禁词「小时」，属误报。建议改成「我幼时」；若想保留原句，可在 `lexicon.json` 的 `banned` 里加 `"allow": ["小时候"]`（我已支持这个可选字段，词表里还没写）。
+  5. **经济闸门已拍板**：负责人同意把 `q_main_sect_09` 的 +100 灵石前移到 `q_main_sect_08`，丹炉价格保持 120。已记入 `docs/决策记录.md` D-039，请你改 `quests/lingshan.json`，改完跑一次 `npm run balance -- sect` 看第三章灵石曲线。
+  6. 测试 287 项通过；typecheck / validate 通过。
+- **需要对方**：
+  1. 按 D-039 前移奖励，并处理上面那条「小时」警告（改文案或加 `allow`）。
+  2. 上一轮 C-009 的三件内容仍在你这边：5 条章末钩子 + `hook` 字段、鬼市 `unlock`、灵泉洞 `submapCond`。
+  3. 其余五图批量前，建议先抽一图跑一遍新巡检，看看禁令误报率。
+- **关联**：`src/core/text-rules.ts`、`tools/validate.ts`、`tests/text-rules.test.ts`、`docs/collab/contract.md` C-005、`docs/决策记录.md` D-039 / D-040

@@ -5,6 +5,12 @@ import { validateExpression } from '../src/core/expr';
 import type { Effect } from '../src/core/effects';
 import { shortestPath } from '../src/core/map';
 import { questObjectives } from '../src/core/quest';
+import {
+  checkDensityRules,
+  checkNamingRules,
+  checkTextRules,
+  worldTexts,
+} from '../src/core/text-rules';
 import type { World } from '../src/core/world';
 
 const ATTR_TARGETS = [
@@ -32,12 +38,14 @@ interface WorldReport {
   pathName: string;
   mapName: string;
   problems: string[];
+  warnings: string[];
   summary: Record<string, number>;
   referencedPools: string[];
 }
 
 function validateWorld(pathId: string): WorldReport {
   const problems: string[] = [];
+  const warnings: string[] = [];
   const check = (condition: boolean, message: string): void => {
     if (!condition) problems.push(message);
   };
@@ -51,6 +59,7 @@ function validateWorld(pathId: string): WorldReport {
       pathName: pathId,
       mapName: '—',
       problems: [`世界载入失败：${error instanceof Error ? error.message : String(error)}`],
+      warnings: [],
       summary: {},
       referencedPools: [],
     };
@@ -369,11 +378,31 @@ function validateWorld(pathId: string): WorldReport {
     check(seenNodeIds.has(npc.node), `人物 ${npc.id} 的常驻地点不存在：${npc.node}`);
   }
 
+  // 文本巡检：禁词 / 标点 / 拉丁字母 / 旧称与关键人物 / 样板池密度与 once 数量
+  const nodeCount =
+    Object.keys(world.map.nodes).length +
+    world.submaps.reduce((sum, submap) => sum + Object.keys(submap.graph.nodes).length, 0);
+  const texts = worldTexts(world);
+  const textIssues = [
+    ...checkTextRules(texts),
+    ...checkNamingRules(
+      world.realmId,
+      world.npcs.map((npc) => npc.name),
+      texts,
+    ),
+    ...checkDensityRules(world.events, [...referencedPools], nodeCount),
+  ];
+  for (const issue of textIssues) {
+    if (issue.level === 'error') problems.push(issue.message);
+    else warnings.push(issue.message);
+  }
+
   return {
     pathId,
     pathName: world.pathName,
     mapName: world.realmName,
     problems,
+    warnings,
     summary: {
       地点: Object.keys(world.map.nodes).length,
       行动: Object.keys(world.actions).length,
@@ -415,6 +444,15 @@ const problems = [
 for (const report of reports) {
   console.log(`${report.pathName}（${report.mapName}）：${JSON.stringify(report.summary)}`);
   console.log(`  事件池：${report.referencedPools.join('、')}`);
+}
+
+const warnings = reports.flatMap((report) =>
+  report.warnings.map((warning) => `[${report.pathName}] ${warning}`),
+);
+
+if (warnings.length > 0) {
+  console.log(`\n文本巡检警告 ${warnings.length} 条（禁词按 lexicon 说明只提示，不判失败）：`);
+  for (const warning of warnings) console.log(`  ~ ${warning}`);
 }
 
 if (pending.length > 0) {
