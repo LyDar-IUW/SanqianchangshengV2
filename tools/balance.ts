@@ -1,4 +1,5 @@
 import { PATHS, loadWorld, realmName } from '../src/content';
+import { simulateEconomy } from './economy';
 import { cultivationPerDay, xiuweiNeed } from '../src/core/balance';
 import { attemptBreakthrough, breakthroughOdds } from '../src/core/breakthrough';
 import { neighbors } from '../src/core/map';
@@ -106,7 +107,7 @@ function settle(state: GameState, world: World): { state: GameState; events: num
 
     events += 1;
     const result = resolvePending(current, world, pending, pickSafestChoice(pending.def, pending.view));
-    const synced = syncQuests(result.state, world.quests, { kind: 'event', eventId: pending.def.id });
+    const synced = syncQuests(result.state, world.quests, { kind: 'event', eventId: pending.def.id }, world);
     current = withPending(synced.state, result.pending);
   }
 
@@ -183,7 +184,7 @@ function simulate(
     const result = picked.ok ? picked : performAction(state, world, 'visit');
     if (!result.ok) break;
 
-    const synced = syncQuests(result.state, world.quests, { kind: 'none' });
+    const synced = syncQuests(result.state, world.quests, { kind: 'none' }, world);
     const settled = settle(withPending(synced.state, result.pending), world);
     state = settled.state;
     events += settled.events;
@@ -207,11 +208,66 @@ function simulate(
   };
 }
 
+if (process.argv[2] === 'economy') {
+  const count = Number(process.argv[3] ?? 10);
+  const cycles = Number(process.argv[4] ?? 20);
+  if (!Number.isSafeInteger(count) || count < 1 || count > 1000
+    || !Number.isSafeInteger(cycles) || cycles < 1 || cycles > 1000) {
+    throw new Error('用法 npm run balance -- economy [种子数 1–1000] [周期数 1–1000]');
+  }
+  const world = loadWorld('sect');
+  console.log('受控经济切片，从第三章第二环后开始，不验证开局主线、旅行、随机事件及全局经济平衡。');
+  for (const daotu of ['lianqi', 'dandu']) {
+    for (const heat of ['wen', 'zhong', 'wu'] as const) {
+      for (const source of ['farm', 'buy'] as const) {
+        for (const disposition of ['sell', 'use'] as const) {
+          const reports = Array.from({ length: count }, (_, index) => simulateEconomy(world, {
+            seed: 20261211 + index * 977, daotu, heat, source, disposition, cycles,
+          }));
+          const distribution = (pick: (report: typeof reports[number]) => number) => {
+            const values = reports.map(pick).sort((a, b) => a - b);
+            const middle = Math.floor(values.length / 2);
+            const median = values.length % 2 === 0
+              ? (values[middle - 1]! + values[middle]!) / 2 : values[middle]!;
+            return { min: values[0], median, max: values[values.length - 1] };
+          };
+          console.log(JSON.stringify({
+            daotu, heat, source, disposition, seeds: count, cycles,
+            lingshi: distribution((r) => r.finalLingshi), netLingshi: distribution((r) => r.netLingshi),
+            spent: distribution((r) => r.spent), earned: distribution((r) => r.earned),
+            materialsBought: distribution((r) => r.materialsBought),
+            materialsHarvested: distribution((r) => r.materialsHarvested),
+            materialsConsumed: distribution((r) => r.materialsConsumed),
+            materialsRemaining: distribution((r) => r.materialsRemaining),
+            attempts: distribution((r) => r.attempts), successes: distribution((r) => r.successes),
+            successRateBySeed: distribution((r) => r.successRate), meanChance: distribution((r) => r.meanChance),
+            sold: distribution((r) => r.sold), used: distribution((r) => r.used),
+            medicineBenefit: distribution((r) => r.medicineBenefit),
+            danduAdded: distribution((r) => r.danduAdded), peakDandu: distribution((r) => r.peakDandu),
+            finalDandu: distribution((r) => r.finalDandu),
+            days: distribution((r) => r.days), toolObtained: reports.filter((r) => r.toolDay !== null).length,
+            toolDays: reports.map((r) => r.toolDay),
+            manualObtained: reports.filter((r) => r.manualDay !== null).length,
+            manualDays: reports.map((r) => r.manualDay), blocked: reports.map((r) => r.blocked),
+          }));
+        }
+      }
+    }
+  }
+  process.exit(0);
+}
+
 const seedCount = Number(process.argv[2] ?? 3);
 const maxDays = Number(process.argv[3] ?? 40_000_000);
 const maxActions = Number(process.argv[4] ?? 200_000);
 /** 只模拟某一条仙途；不传则模拟全部 */
 const onlyPath = process.argv[5];
+if (!Number.isSafeInteger(seedCount) || seedCount < 1 || seedCount > 1000
+  || !Number.isSafeInteger(maxDays) || maxDays < 1
+  || !Number.isSafeInteger(maxActions) || maxActions < 1
+  || (onlyPath !== undefined && !PATHS.some((path) => path.id === onlyPath))) {
+  throw new Error('用法 npm run balance -- [种子数 1–1000] [最大修仙日] [最大行动数] [仙途 id]');
+}
 const seeds = Array.from({ length: seedCount }, (_, index) => 20261211 + index * 977);
 
 console.log(`平衡模拟：${seedCount} 个种子，上限 ${maxDays} 修仙日 / ${maxActions} 次行动\n`);

@@ -60,7 +60,9 @@ export class Rng {
 
   constructor(state: RngState) {
     this.seed = state.seed >>> 0;
-    this.streams = { ...state.streams };
+    this.streams = Object.fromEntries(
+      Object.entries(state.streams).map(([name, stream]) => [name, { ...stream }]),
+    );
   }
 
   static create(seed: number): Rng {

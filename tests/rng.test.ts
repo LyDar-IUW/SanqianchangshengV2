@@ -34,6 +34,29 @@ describe('随机数流', () => {
     expect(seqA).toEqual(seqB);
   });
 
+  it('恢复后抽取不会修改传入的随机流状态', () => {
+    const source = Rng.create(2026);
+    source.next('event');
+    source.next('craft');
+    const saved = source.snapshot();
+    const before = structuredClone(saved);
+    const restored = new Rng(saved);
+    restored.next('event');
+    restored.next('craft');
+    expect(saved).toEqual(before);
+  });
+
+  it('从同一份已有随机流状态建立的分支互不污染', () => {
+    const source = Rng.create(2026);
+    source.next('event');
+    const saved = source.snapshot();
+    const first = new Rng(saved);
+    const second = new Rng(saved);
+    const a = Array.from({ length: 10 }, () => first.next('event'));
+    const b = Array.from({ length: 10 }, () => second.next('event'));
+    expect(a).toEqual(b);
+  });
+
   it('整数落在闭区间内', () => {
     const rng = Rng.create(1);
     for (let i = 0; i < 200; i++) {

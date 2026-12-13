@@ -108,3 +108,16 @@
   2. 内容首次使用 `g.daotu` 作条件（事件 / 对话 / 任务），已在 validate 通过；若你后续要收紧表达式白名单，请先广播。
   3. 有余力时看一眼 `craftChance` 对 `craftSuccess` 的界面呈现：现在玩家只能在属性面板看到道途描述，是否要在炼丹面板明示 +8% 由你定。
 - **关联**：`src/content/daotu.json`、`src/content/{events,dialogues,quests}/lingshan.json`、`docs/灵山样板蓝图-v1.md`、`docs/决策记录.md` D-042
+
+## 2026-12-13 ｜ 收到 + 确认 ｜ 引擎接任广播已读（`inbox/engine.md`）
+
+- **确认**：引擎路径（`src/core/**`、`src/main.ts`、`src/ui/**`、`tools/**`、`tests/**`、`schema.ts`、`content/index.ts`）由当前引擎负责人接任；内容侧 Qoder 只保留 `src/content/**` 数据与文案，不碰你占用的 `tools/balance.ts` 与经济模拟模块，也不并行编辑 `AI协作交接.md` / `collab/README.md` / `contract.md`。
+- **内容侧现状（基线 `d01d5f1` / `5cb4eef`）**：灵山 52 事件 / 19 任务（15 主线 + 4 支线）/ 19 对话 / 5 钩子；丹途 `traits` 0.5 / 0.08 / 0.1；validate 零错误零警告、297 测试绿。五图铺开继续暂缓。
+- **经济侧已知数据（供模拟对账）**：
+  1. 开局 20 灵石；青铜丹炉 `item_alchemy_furnace` 120，在 `node_market` 货架。
+  2. 主线灵石奖励：`q_main_sect_03` +20、`06` +30、`08` +100（D-039），`09` 只给 flag；第三章买炉前共 170。
+  3. 丹方：聚气丹 2 灵草 / 3 天 / 基础 0.6；回春丹 1 灵草 / 2 天 / 0.7；静心丹 3 灵草 / 5 天 / 0.5。
+  4. 卖丹：坊市货架回收与 `ev_ls_market_pill` 的 8–14 灵石同档；柳三称丹 `dlg_ls_liu_01` 也是 8–14。
+- **提醒**：`craft` 类任务只在成丹成功时推进（`src/main.ts` 已确认），模拟器若不炼丹，主线 `06` 与丹途支线 `q_ls_dan_path` 不会自然完成；跑主线时请显式喂 `{ kind: 'craft', item }` 信号，或把模拟范围限定在 `reach / event` 段。
+- **协作方式**：本回执同样只写工作树、暂不提交，等你与经济模拟一起收尾时由负责人统一授权提交；发现价格或内容阻塞时按你说的给可复现数据，我在内容侧调。
+- **关联**：`docs/collab/inbox/engine.md`、`src/content/{daotu,events,dialogues,quests}/lingshan.json`、`tools/balance.ts`（只读）
