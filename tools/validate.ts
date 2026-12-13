@@ -271,6 +271,31 @@ function validateWorld(pathId: string): WorldReport {
 
   // 任务
   const questIds = new Set(world.quests.map((quest) => quest.id));
+
+  /** 可获得物品：丹方 / 作物 / 货架 / 事件发放；collect 类任务必须落在这个集合里 */
+  const obtainable = new Set<string>();
+  for (const recipe of world.recipes) obtainable.add(recipe.output);
+  for (const crop of world.crops) obtainable.add(crop.output);
+  const addShopItems = (nodes: Iterable<{ shop?: { itemId: string }[] }>): void => {
+    for (const node of nodes) {
+      for (const entry of node.shop ?? []) obtainable.add(entry.itemId);
+    }
+  };
+  addShopItems(Object.values(world.map.nodes));
+  for (const submap of world.submaps) addShopItems(Object.values(submap.graph.nodes));
+  for (const event of world.events) {
+    for (const choice of event.choices) {
+      for (const effect of [
+        ...(choice.cost ?? []),
+        ...(choice.effects ?? []),
+        ...(choice.success ?? []),
+        ...(choice.failure ?? []),
+      ]) {
+        if (effect.target.startsWith('item.')) obtainable.add(effect.target.slice(5));
+      }
+    }
+  }
+
   for (const quest of world.quests) {
     if (quest.cond) {
       const error = validateExpression(quest.cond);
@@ -319,6 +344,18 @@ function validateWorld(pathId: string): WorldReport {
             Boolean(world.items[task.item ?? '']),
             `任务 ${quest.id} 引用了不存在的物品 ${task.item ?? ''}`,
           );
+          if (task.type === 'craft') {
+            check(
+              world.recipes.some((recipe) => recipe.output === task.item),
+              `任务 ${quest.id} 的 craft 步骤没有丹方产出 ${task.item ?? ''}`,
+            );
+          }
+          if (task.type === 'collect') {
+            check(
+              obtainable.has(task.item ?? ''),
+              `任务 ${quest.id} 的 collect 步骤没有获取渠道 ${task.item ?? ''}（丹方 / 作物 / 货架 / 事件奖励）`,
+            );
+          }
         }
         if (task.type === 'talk') {
           check(Boolean(task.npc), `任务 ${quest.id} 的 talk 步骤缺少 npc`);

@@ -19,7 +19,7 @@ import { activeMap, activeWorld, canEnterSubmap, enterSubmap, exitSubmap, visibl
 import { asEvent, pickDialogue, presentDialogue } from './core/dialogue';
 import { presentHook } from './core/hook';
 import { npcView, relationTier, type NpcView } from './core/npc';
-import { questView, syncQuests } from './core/quest';
+import { questView, syncQuests, type QuestSignal } from './core/quest';
 import { isDead, reincarnate } from './core/reincarnate';
 import { Rng } from './core/rng';
 import { readSave, writeSave } from './core/save';
@@ -845,8 +845,9 @@ function renderEnding(): void {
   endingChoicesEl.append(button);
 }
 
-function resetSession(next: GameState): void {
-  state = syncQuests(next, world.quests, { kind: 'none' }, world).state;
+/** 换场景重开一局会话；进出秘境时把落地点当作一次「抵达」，否则 reach 任务会卡住 */
+function resetSession(next: GameState, signal: QuestSignal = { kind: 'none' }): void {
+  state = syncQuests(next, world.quests, signal, world).state;
   selected = state.location;
   pending = null;
   resultView = null;
@@ -1383,13 +1384,13 @@ function enterSubmapNow(submapId: string): void {
     pushBubble('禁制未解，此地暂时进不去', 'notice');
     return;
   }
-  resetSession(next);
+  resetSession(next, { kind: 'travel', node: next.location });
 }
 
 function leaveSubmap(): void {
   const next = exitSubmap(state, world);
   if (!next) return;
-  resetSession(next);
+  resetSession(next, { kind: 'travel', node: next.location });
 }
 
 function runAction(actionId: string): void {  const before = state;
