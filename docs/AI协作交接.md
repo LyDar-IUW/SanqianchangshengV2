@@ -61,10 +61,10 @@ git push origin main
 | 2 | 对话与故人录（对话=绑定 NPC 的事件卡、关系分级） | Trae | 已完成 | C-006 已生效：`core/dialogue.ts`、故人录「交谈」、关系分级、validate 校验、`tests/dialogue.test.ts`；样例 `dialogues/lingshan.json` 7 张（内容侧可覆盖扩写） |
 | 3 | 任务链（objectives / next / craft / talk） | Trae | 已完成 | C-007 已生效：`next` 反推前驱自动接受、`objectives` 分组、`craft` / `talk` / `collect` 进度、validate 查环与引用、`tests/quest.test.ts` 6 项新用例 |
 | 4 | 术语表 `lexicon.json` + 内容生成 Skill | Qoder | 已完成（`8e6a348`） | `.qoder/skills/sanqian-content`；禁词/术语接入校验见任务 6 |
-| 5 | 灵山样板内容（5 区域 20–25 地点、五章主线、6 条 once、对话） | Qoder | 内容已齐 | 18 主图 + 4 子图地点、8 NPC、49 事件（6 条 once 齐全、每池 cond 覆盖）、18 对话卡、15 主线 + 3 支线任务；钩子事件待内容侧补写（引擎已就绪） |
+| 5 | 灵山样板内容（5 区域 20–25 地点、五章主线、6 条 once、对话） | Qoder | 已完成（`49b055f`） | 18 主图 + 4 子图地点、8 NPC、49 事件（6 条 once、每池 cond）、18 对话卡、15 主线 + 3 支线、5 条章末钩子；鬼市显隐、灵泉洞 `submapCond`、D-039 经济前移均已落 |
 | 6 | 校验升级（池密度、once 占比、禁词、术语一致性） | Trae | 已完成 | 文本巡检接入 `validate`：禁词只告警、标点 / 拉丁字母 / 旧称 / 关键人物 / 样板池密度与 once 数量判失败；唯一数据源 `src/content/lexicon.json`；`tests/text-rules.test.ts` 9 项 |
 | 7 | 其余五图按样板铺开 | Qoder | 未排期 | 样板验收后 |
-| 8 | 灵山 `landform` 补齐与专名巡检 | Qoder | 待开始 | 不依赖 schema，可先做 |
+| 8 | 灵山 `landform` 补齐与专名巡检 | Qoder | 已完成 | 主图与子图全部节点均带 `landform`；专名与旧称巡检已由 `validate` 文本巡检（任务 6）接管并通过 |
 | 9 | 内容载体补强：节点级显隐 / 子图入口门槛 / 章末钩子 | Trae | 已完成 | C-009 已生效：`node.unlock`、`node.submapCond`、`quest.hook` + `hooks[]`；validate 已接入，278 项测试通过 |
 
 完成一项就把状态改为"已完成 + 提交号"，并在下一行补上新的待办。
