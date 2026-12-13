@@ -153,6 +153,7 @@ export function loadWorld(pathId: string = DEFAULT_PATH_ID): World {
     })),
     actions: indexById(actions.actions, '行动'),
     events: [...common.events, ...own.events],
+    hooks: [...(common.hooks ?? []), ...(own.hooks ?? [])],
     quests: quests.quests,
     npcs: npcs.npcs,
     arts: ArtsFileSchema.parse(artsFile).arts,

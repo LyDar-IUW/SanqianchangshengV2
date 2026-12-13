@@ -40,8 +40,12 @@ export interface NodeDef {
   shop?: ShopEntry[] | undefined;
   /** 所属区域；缺省视为始终开放 */
   region?: string | undefined;
+  /** 节点级显隐条件；为假时不渲染、不可点选 */
+  unlock?: string | undefined;
   /** 进入后切换到的子图 id（秘境） */
   submap?: string | undefined;
+  /** 子图入口条件；为假时不能进入 */
+  submapCond?: string | undefined;
 }
 
 /** 区域：只决定"这片地方开没开"，不参与渲染 */

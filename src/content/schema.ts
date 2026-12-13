@@ -8,6 +8,7 @@ import { QuestDefSchema } from '../core/quest';
 import { TechniqueDefSchema } from '../core/technique';
 import { DaotuDefSchema } from '../core/daotu';
 import { DialogueDefSchema } from '../core/dialogue';
+import { HookDefSchema } from '../core/hook';
 
 export const ShopEntrySchema = z.object({
   itemId: z.string().min(1),
@@ -34,7 +35,11 @@ export const NodeDefSchema = z.object({
   landform: z.enum(LANDFORM_KINDS).optional(),
   shop: z.array(ShopEntrySchema).optional(),
   region: z.string().optional(),
+  /** 节点级显隐：表达式为假时不渲染、不可点选（区域开放也不显示） */
+  unlock: z.string().optional(),
   submap: z.string().optional(),
+  /** 子图入口条件：表达式为假时不能进入该节点的子图 */
+  submapCond: z.string().optional(),
 });
 
 /** 子图（秘境）：节点集与界域同构，事件/任务沿用所属界域 */
@@ -90,6 +95,8 @@ export const ActionsFileSchema = z.object({
 
 export const EventsFileSchema = z.object({
   events: z.array(EventDefSchema).min(1),
+  /** 章末钩子：可选，按地图追加 */
+  hooks: z.array(HookDefSchema).optional(),
 });
 
 export const ConflictsFileSchema = z.object({

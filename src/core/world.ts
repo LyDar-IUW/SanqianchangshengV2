@@ -8,6 +8,7 @@ import type { QuestDef } from './quest';
 import type { TechniqueDef } from './technique';
 import type { DaotuDef } from './daotu';
 import type { DialogueDef } from './dialogue';
+import type { HookDef } from './hook';
 
 export interface World {
   pathId: string;
@@ -36,6 +37,8 @@ export interface World {
   daotu: DaotuDef[];
   /** 对话卡：按 NPC 组织，复用事件引擎 */
   dialogues: DialogueDef[];
+  /** 章末钩子：任务完成时强制弹出的无选项叙事卡 */
+  hooks: HookDef[];
   recipes: RecipeDef[];
   crops: CropDef[];
   /** 每日触发一次事件检定的概率（主动行动） */

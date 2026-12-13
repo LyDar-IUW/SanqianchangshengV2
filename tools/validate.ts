@@ -98,6 +98,22 @@ function validateWorld(pathId: string): WorldReport {
     const error = validateExpression(region.unlock);
     check(error === null, `区域 ${region.id} 的解锁条件无法解析：${error ?? ''}`);
   }
+  /** 节点级条件：显隐（unlock）与子图入口（submapCond）都必须可解析 */
+  function checkNodeConditions(
+    node: { id: string; unlock?: string; submap?: string; submapCond?: string },
+    where: string,
+  ): void {
+    if (node.unlock) {
+      const error = validateExpression(node.unlock);
+      check(error === null, `${where} 的显隐条件无法解析：${error ?? ''}`);
+    }
+    if (node.submapCond) {
+      check(Boolean(node.submap), `${where} 写了 submapCond 但没有 submap`);
+      const error = validateExpression(node.submapCond);
+      check(error === null, `${where} 的进入条件无法解析：${error ?? ''}`);
+    }
+  }
+
   for (const node of Object.values(world.map.nodes)) {
     if (node.region) {
       check(regionIds.has(node.region), `地点 ${node.id} 引用了不存在的区域 ${node.region}`);
@@ -108,12 +124,16 @@ function validateWorld(pathId: string): WorldReport {
         `地点 ${node.id} 引用了不存在的子图 ${node.submap}`,
       );
     }
+    checkNodeConditions(node, `地点 ${node.id}`);
   }
   for (const submap of world.submaps) {
     check(
       Boolean(submap.graph.nodes[submap.startNode]),
       `子图 ${submap.id} 的起始地点 ${submap.startNode} 不存在`,
     );
+    for (const node of Object.values(submap.graph.nodes)) {
+      checkNodeConditions(node, `子图 ${submap.id} 的地点 ${node.id}`);
+    }
   }
 
   /** 同一地图文件内，主图与所有子图的节点 id 必须全局唯一（进度按 nodeId 记） */
@@ -229,12 +249,27 @@ function validateWorld(pathId: string): WorldReport {
     `默认道途 ${DEFAULT_DAOTU_ID} 未在 daotu.json 中定义`,
   );
 
+  // 章末钩子：id 唯一，不与事件撞名
+  const hookIds = new Set<string>();
+  for (const hook of world.hooks) {
+    check(!hookIds.has(hook.id), `钩子 id 重复：${hook.id}`);
+    check(
+      !world.events.some((event) => event.id === hook.id),
+      `钩子 ${hook.id} 与事件 id 重复`,
+    );
+    hookIds.add(hook.id);
+  }
+
   // 任务
   const questIds = new Set(world.quests.map((quest) => quest.id));
   for (const quest of world.quests) {
     if (quest.cond) {
       const error = validateExpression(quest.cond);
       check(error === null, `任务 ${quest.id} 的条件无法解析：${error ?? ''}`);
+    }
+
+    if (quest.hook) {
+      check(hookIds.has(quest.hook), `任务 ${quest.id} 引用了不存在的钩子 ${quest.hook}`);
     }
 
     check(
@@ -347,6 +382,7 @@ function validateWorld(pathId: string): WorldReport {
       任务: world.quests.length,
       人物: world.npcs.length,
       对话: world.dialogues.length,
+      钩子: world.hooks.length,
       百艺: world.arts.length,
       物品: Object.keys(world.items).length,
       词条: world.affixes.length,

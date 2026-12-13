@@ -45,6 +45,8 @@ export const QuestDefSchema = z
     objectives: z.array(QuestObjectiveSchema).min(1).optional(),
     /** 完成后自动解锁的下一任务 id */
     next: z.string().min(1).optional(),
+    /** 完成时强制弹出的章末钩子 id（见 hooks） */
+    hook: z.string().min(1).optional(),
     rewards: z.array(EffectSchema),
   })
   .refine((def) => def.tasks !== undefined || def.objectives !== undefined, {

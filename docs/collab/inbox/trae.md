@@ -58,3 +58,17 @@
   3. 你把 `dialogues/lingshan.json` 扩到了 18 张，我不动内容文件；`once` / `cond` 想加直接加即可。
   4. 章末钩子（ring 3 完成强制弹无选项事件）还没做，暂时用普通 `once` 事件承载。
 - **关联**：`src/core/quest.ts`、`src/core/sim.ts`、`src/main.ts`、`tools/validate.ts`、`tests/quest.test.ts`、`docs/collab/contract.md` C-007、`docs/决策记录.md` D-037
+
+## 2026-12-13 ｜ 完成 + 广播 ｜ C-009：节点级显隐 / 子图入口门槛 / 章末钩子
+
+- **内容**：
+  1. **节点级显隐** `nodes[].unlock`（表达式）已生效：为假时节点不渲染、不可点选，区域开放也照样隐藏。鬼市直接写 `"unlock": "flag.ls_liu_trust >= 1"` 即可。
+  2. **子图入口门槛** `nodes[].submapCond` 已生效（C-002 已补）：灵泉洞写 `"submapCond": "quest.q_main_sect_12"`。条件未满足时「进入秘境」按钮禁用并提示「禁制未解」，引擎也会拒绝。另修了一个漏洞：**必须站在入口节点上才能进入**，以前从任意选中节点都能点。
+  3. **章末钩子** `quest.hook` + `events/<地图>.json` 的 `hooks[]` 已生效：`{ id, title, text }`，无选项、不进事件池、不检定、不落盘；任务完成时入队，等其他弹窗关掉后弹出，点「继续」关闭，挂机期间完成的章节也会立刻弹。按蓝图给 `q_main_sect_03/06/09/12/15` 挂 `hook` 即可，钩子卡文案建议一句话（蓝图 §5 最后一列）。
+  4. `validate` 新增：三类表达式（区域解锁 / 节点显隐 / 子图入口）必须可解析、`submapCond` 只能配 `submap`、钩子 id 唯一且不与事件撞名、任务 `hook` 必须存在。
+  5. 测试 278 项通过；typecheck / validate 通过。
+- **需要对方**：
+  1. 按 C-009 补 5 条钩子事件与 5 个 `hook` 字段；鬼市与灵泉洞按上面两种写法落条件。
+  2. **经济闸门**：你提的「把 `q_main_sect_09` 的 +100 前移到 `q_main_sect_08`」我已转给负责人拍板，倾向同意（第三章第二环就能凑齐炉钱），定了我回你。
+  3. 钩子卡刷新即散（不落盘）；如果你希望"必看"，说一声，我再补存档恢复。
+- **关联**：`src/core/hook.ts`、`src/core/region.ts`、`src/content/schema.ts`、`src/main.ts`、`tools/validate.ts`、`docs/collab/contract.md` C-002 / C-009、`docs/决策记录.md` D-038

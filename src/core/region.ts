@@ -29,27 +29,29 @@ export function isRegionUnlocked(state: GameState, region: RegionDef | undefined
   return evaluate(region.unlock, stateContext(state));
 }
 
-/** 当前地图里可见的节点：所属区域必须已开放 */
+/** 当前地图里可见的节点：所属区域已开放，且节点自身的显隐条件成立 */
 export function visibleNodes(world: World, state: GameState): Set<string> {
   const active = activeMap(world, state);
   const unlocked = new Map<string, boolean>();
   const allowed = new Set<string>();
 
   for (const node of Object.values(active.graph.nodes)) {
-    if (!node.region) {
-      allowed.add(node.id);
-      continue;
+    if (node.region) {
+      let open = unlocked.get(node.region);
+      if (open === undefined) {
+        open = isRegionUnlocked(
+          state,
+          world.regions.find((region) => region.id === node.region),
+        );
+        unlocked.set(node.region, open);
+      }
+      if (!open) continue;
     }
 
-    let open = unlocked.get(node.region);
-    if (open === undefined) {
-      open = isRegionUnlocked(
-        state,
-        world.regions.find((region) => region.id === node.region),
-      );
-      unlocked.set(node.region, open);
-    }
-    if (open) allowed.add(node.id);
+    /** 节点级显隐：鬼市这类"按 flag 出现"的地点 */
+    if (node.unlock && !evaluate(node.unlock, stateContext(state))) continue;
+
+    allowed.add(node.id);
   }
 
   return allowed;
@@ -63,10 +65,23 @@ export function activeWorld(world: World, state: GameState): World {
   return { ...world, map: active.graph };
 }
 
+/** 子图入口是否可进：必须站在入口节点上，且入口条件成立 */
+export function canEnterSubmap(world: World, state: GameState, nodeId: string): boolean {
+  const node = world.map.nodes[nodeId];
+  if (!node?.submap) return false;
+  if (!node.submapCond) return true;
+  return evaluate(node.submapCond, stateContext(state));
+}
+
 /** 进入秘境：回到上一层时用 submapReturn 记住原地点 */
 export function enterSubmap(state: GameState, world: World, submapId: string): GameState | null {
   const submap = world.submaps.find((candidate) => candidate.id === submapId);
   if (!submap) return null;
+
+  /** 入口即当前所在节点；条件未满足（如主线未到）时不放行 */
+  const entry = world.map.nodes[state.location];
+  if (!entry || entry.submap !== submapId) return null;
+  if (!canEnterSubmap(world, state, entry.id)) return null;
 
   return {
     ...state,

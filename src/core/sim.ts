@@ -37,6 +37,8 @@ export interface PendingEvent {
   dialogue?: boolean;
   /** 对话卡所属人物 id，用于推进 talk 类任务 */
   npcId?: string;
+  /** 章末钩子卡：无选项、不写入存档，点「继续」即关 */
+  hook?: boolean;
 }
 
 export interface AdvanceResult {
@@ -370,7 +372,7 @@ export function withPending(state: GameState, pending: PendingEvent | null): Gam
   return {
     ...state,
     pendingEvent:
-      pending && !pending.dialogue
+      pending && !pending.dialogue && !pending.hook
         ? {
           eventId: pending.def.id,
           remainingDays: pending.remainingDays,

@@ -15,8 +15,9 @@ import {
   type ItemFailure,
 } from './core/item';
 import { neighbors, type ExploreState, type MapGraph } from './core/map';
-import { activeMap, activeWorld, enterSubmap, exitSubmap, visibleNodes } from './core/region';
+import { activeMap, activeWorld, canEnterSubmap, enterSubmap, exitSubmap, visibleNodes } from './core/region';
 import { asEvent, pickDialogue, presentDialogue } from './core/dialogue';
+import { presentHook } from './core/hook';
 import { npcView, relationTier, type NpcView } from './core/npc';
 import { questView, syncQuests } from './core/quest';
 import { isDead, reincarnate } from './core/reincarnate';
@@ -251,6 +252,8 @@ let questsCollapsed = narrowScreen;
 let peopleCollapsed = narrowScreen;
 let codexCollapsed = true;
 let endingShown = false;
+/** 已完成任务挂出的章末钩子；等当前弹窗关掉后按顺序补上 */
+const hookQueue: string[] = [];
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('找不到 #app 容器');
@@ -848,6 +851,7 @@ function resetSession(next: GameState): void {
   pending = null;
   resultView = null;
   breakthroughDialog = false;
+  hookQueue.length = 0;
   persist();
   view.setScene(scene());
   view.frame(revealed());
@@ -938,9 +942,16 @@ function renderNodeMenu(): void {
     menuEl.append(exit);
   } else if (node.submap) {
     const submapId = node.submap;
+    const here = node.id === state.location;
+    const unlocked = here && canEnterSubmap(world, state, node.id);
     const enter = el('button', 'go', '进入秘境');
+    enter.disabled = !unlocked;
+    if (!unlocked) enter.title = here ? '禁制未解，需先了结前事' : '需先抵达此处';
     enter.addEventListener('click', () => enterSubmapNow(submapId));
     menuEl.append(enter);
+    if (!unlocked) {
+      menuEl.append(el('small', 'action-meta', here ? '禁制未解，需先了结前事' : '需先抵达此处'));
+    }
   }
 
   if (node.id === state.location) {
@@ -1232,6 +1243,13 @@ function renderEvent(): void {
       button.addEventListener('click', () => choose(choice.index));
       eventChoicesEl.append(button);
     }
+
+    /** 章末钩子这类无选项卡片：只给一个「继续」关掉 */
+    if (pending.view.choices.length === 0) {
+      const button = el('button', 'choice', '继续');
+      button.addEventListener('click', dismissPending);
+      eventChoicesEl.append(button);
+    }
     return;
   }
 
@@ -1289,6 +1307,8 @@ function renderHud(): void {
   renderCodex();
   renderStats();
   renderNodeMenu();
+  /** 章末钩子：等其他弹窗都关掉再补上 */
+  flushHooks();
   renderEvent();
   renderEnding();
 }
@@ -1303,7 +1323,52 @@ function deathNotices(before: GameState, after: GameState): string[] {
   return notices;
 }
 
+/** 记录本批刚完成、且挂了章末钩子的任务；失败/重入都不会重复入队 */
+function queueHooks(before: GameState, after: GameState): void {
+  for (const def of world.quests) {
+    if (!def.hook) continue;
+    if (before.quests[def.id]?.status === 'done') continue;
+    if (after.quests[def.id]?.status !== 'done') continue;
+    if (!world.hooks.some((hook) => hook.id === def.hook)) continue;
+    hookQueue.push(def.hook);
+  }
+}
+
+/** 没有其他弹窗时，把队列里的钩子逐条弹出来 */
+function flushHooks(): void {
+  while (hookQueue.length > 0) {
+    if (pending || resultView || breakthroughDialog || pathPickerOpen || isDead(state)) return;
+
+    const hookId = hookQueue.shift();
+    const hook = world.hooks.find((candidate) => candidate.id === hookId);
+    if (!hook) continue;
+
+    const { def, view } = presentHook(hook);
+    pending = {
+      def,
+      view,
+      remainingDays: 0,
+      pools: [],
+      cultivation: 0,
+      eventChance: 0,
+      minGap: 0,
+      npcName: null,
+      hook: true,
+    };
+    audio.play('event');
+    return;
+  }
+}
+
+/** 钩子卡没有选项，点「继续」直接关掉 */
+function dismissPending(): void {
+  if (!pending) return;
+  pending = null;
+  renderHud();
+}
+
 function commit(next: GameState, nextPending: PendingEvent | null): void {
+  queueHooks(state, next);
   state = withPending(next, nextPending);
   pending = nextPending;
   if (nextPending) audio.play('event');
@@ -1314,7 +1379,10 @@ function commit(next: GameState, nextPending: PendingEvent | null): void {
 
 function enterSubmapNow(submapId: string): void {
   const next = enterSubmap(state, world, submapId);
-  if (!next) return;
+  if (!next) {
+    pushBubble('禁制未解，此地暂时进不去', 'notice');
+    return;
+  }
   resetSession(next);
 }
 
@@ -1371,6 +1439,7 @@ function choose(choiceIndex: number): void {
 
 function continueEvent(): void {
   resultView = null;
+  flushHooks();
   renderEvent();
 }
 
@@ -1612,11 +1681,19 @@ function applyBackground(days: number, allowEvents: boolean): void {
 
   const synced = syncQuests(state, world.quests, { kind: 'none' }, world);
   state = synced.state;
+  queueHooks(before, state);
   pushNotices([
     ...synced.completed.map((def) => `任务完成：${def.title}`),
     ...deathNotices(before, state),
   ]);
   persist();
+
+  /** 挂机期间完成的章节要立刻弹钩子，否则会等到下一次操作才出现 */
+  if (hookQueue.length > 0 && !pending && !resultView) {
+    renderHud();
+    return;
+  }
+
   renderTopBar();
   refreshActionButtons();
   /** 背景时钟里相遇的故人要及时出现在故人录，否则要等下一次事件才刷新 */

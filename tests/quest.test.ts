@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { syncQuests, questView, type QuestDef } from '../src/core/quest';
+import { QuestDefSchema, syncQuests, questView, type QuestDef } from '../src/core/quest';
 import { createInitialState, type GameState } from '../src/core/state';
 
 const defs: QuestDef[] = [
@@ -105,6 +105,18 @@ describe('任务引擎', () => {
     expect(view.objectives).toHaveLength(1);
     expect(view.objectives[0]?.title).toBe('');
     expect(view.chapter).toBeNull();
+  });
+
+  it('任务可以挂章末钩子 id', () => {
+    const def = QuestDefSchema.parse({
+      id: 'q_hook',
+      title: '钩',
+      summary: '钩',
+      hook: 'hk_test',
+      tasks: [{ id: 't', type: 'flag', flag: 'x', count: 1, label: 'x' }],
+      rewards: [],
+    });
+    expect(def.hook).toBe('hk_test');
   });
 });
 
