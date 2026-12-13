@@ -2220,6 +2220,11 @@
               "value": 1
             },
             {
+              "target": "flag.ls_liu_trust",
+              "op": "set",
+              "value": 1
+            },
+            {
               "target": "g.attrs.xinjing",
               "op": "add",
               "value": 1
@@ -2250,6 +2255,11 @@
             },
             {
               "target": "flag.ls_debt_settled",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "flag.ls_liu_trust",
               "op": "set",
               "value": 1
             },
@@ -2354,6 +2364,33 @@
           ]
         }
       ]
+    }
+  ],
+  "hooks": [
+    {
+      "id": "hk_ls_ch1",
+      "title": "执事的手",
+      "text": "执事转身之后，又多看了一眼你的手。"
+    },
+    {
+      "id": "hk_ls_ch2",
+      "title": "炉底的旧方",
+      "text": "炉底压着半张旧丹方，纸角已经熏黄。"
+    },
+    {
+      "id": "hk_ls_ch3",
+      "title": "三年前",
+      "text": "柳三说，三年前也有人拿过一样的丹方。"
+    },
+    {
+      "id": "hk_ls_ch4",
+      "title": "名录上的名字",
+      "text": "内门名录上有一个同姓的名字，被一道墨痕划掉了。"
+    },
+    {
+      "id": "hk_ls_ch5",
+      "title": "不会老的人",
+      "text": "石壁上刻着一行字：等一个不会老的人。"
     }
   ]
 }

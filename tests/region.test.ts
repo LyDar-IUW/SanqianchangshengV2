@@ -59,7 +59,11 @@ describe('区域与子图', () => {
   });
 
   it('进入秘境切到子图，离开后回到原地', () => {
-    const state: GameState = { ...base(), location: 'node_cave' };
+    const state: GameState = {
+      ...base(),
+      location: 'node_cave',
+      quests: { q_main_sect_12: { status: 'done', progress: {} } },
+    };
     const inside = enterSubmap(state, world, 'lingshan_mijing');
     expect(inside).not.toBeNull();
     if (!inside) return;

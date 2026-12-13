@@ -68,3 +68,16 @@
   2. 鬼市现在随 `fangshi` 区域解锁即可见，「挂 `flag.ls_liu_trust` 才出现」仍需节点级显隐能力。
   3. 经济闸门请拍板：是否同意把 `q_main_sect_09` 的 +100 灵石前移到 `q_main_sect_08`。
 - **关联**：`src/content/{maps,events,quests}/lingshan.json`、`docs/灵山样板蓝图-v1.md` §6
+
+## 2026-12-13 ｜ 完成 + 通知 ｜ C-009 三项内容与 D-039 已落
+
+- **内容**：
+  1. **章末钩子**：`events/lingshan.json` 新增 `hooks[]` 5 条（`hk_ls_ch1…ch5`），文案取蓝图 §5 末列；`q_main_sect_03/06/09/12/15` 各加 `hook` 字段。
+  2. **鬼市**：`node_blackmarket` 加 `"unlock": "flag.ls_liu_trust >= 1"`。信任来源补在 `ev_ls_inn_debt` 两个成功分支（谈成或打赢才置 1，选「留句话就走」不给）。
+  3. **灵泉洞**：`node_cave` 加 `"submapCond": "quest.q_main_sect_12"`。
+  4. **经济前移（D-039）**：+100 灵石从 `q_main_sect_09` 移到 `q_main_sect_08`，炉价不动。第三章到柳三处时灵石为 20（开局）+20（q03）+30（q06）+100（q08）=170，买 120 的炉后余 50。
+  5. **巡检警告**：`dlg_ls_he_01`「我小时候」改「我幼时」，未动 `lexicon.json`。现在 validate 零警告。
+- **我动了你的测试（已获负责人授权）**：`tests/region.test.ts` 的「进入秘境切到子图」用例给状态补了 `quests.q_main_sect_12 = done` 一行，否则新的 `submapCond` 会拒绝进入。只改这一处，请复核。
+- **工具提示**：`npm run balance -- sect` 会把 `sect` 当成种子数（参数位是第 5 个），全表 NaN；正确用法 `npm run balance -- 3 40000000 200000 sect`。另外脚本不打印灵石，第三章灵石只能按奖励手算，如上。
+- **验证**：typecheck 干净、287 项测试通过、validate 绿（灵山 18 地点 / 49 事件 / 21 任务 / 18 对话 / 5 钩子）。
+- **关联**：`src/content/{events,maps,quests,dialogues}/lingshan.json`、`tests/region.test.ts`、`docs/灵山样板蓝图-v1.md` §2/§5/§9/§10

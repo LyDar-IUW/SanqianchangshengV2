@@ -173,6 +173,7 @@
       "summary": "杂役院的木牌上总有干不完的活。领一块腰牌，才算真正站进这道门。",
       "chapter": 1,
       "ring": 3,
+      "hook": "hk_ls_ch1",
       "objectives": [
         {
           "id": "o1",
@@ -278,6 +279,7 @@
       "summary": "头一炉丹要自己看火。炼成之后交到案上，这一关才算过。",
       "chapter": 2,
       "ring": 3,
+      "hook": "hk_ls_ch2",
       "objectives": [
         {
           "id": "o1",
@@ -366,6 +368,11 @@
       "next": "q_main_sect_09",
       "rewards": [
         {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 100
+        },
+        {
           "target": "flag.ls_met_liu",
           "op": "set",
           "value": 1
@@ -378,6 +385,7 @@
       "summary": "一炉丹换不来一只好炉子。可炉子若到手，往后的日子就不一样了。",
       "chapter": 3,
       "ring": 3,
+      "hook": "hk_ls_ch3",
       "objectives": [
         {
           "id": "o1",
@@ -395,11 +403,6 @@
       ],
       "next": "q_main_sect_10",
       "rewards": [
-        {
-          "target": "g.attrs.lingshi",
-          "op": "add",
-          "value": 100
-        },
         {
           "target": "flag.ls_furnace_bought",
           "op": "set",
@@ -478,6 +481,7 @@
       "summary": "试炼的最后一关在后山。妖兽藏在林子里，退一步就是认输。",
       "chapter": 4,
       "ring": 3,
+      "hook": "hk_ls_ch4",
       "objectives": [
         {
           "id": "o1",
@@ -583,6 +587,7 @@
       "summary": "灵泉入腹，气海翻涌。撑过去，就是另一重天地；撑不过去，也还有退路。",
       "chapter": 5,
       "ring": 3,
+      "hook": "hk_ls_ch5",
       "objectives": [
         {
           "id": "o1",

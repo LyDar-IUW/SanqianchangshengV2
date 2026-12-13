@@ -282,6 +282,7 @@
           "price": 40
         }
       ],
+      "unlock": "flag.ls_liu_trust >= 1",
       "region": "fangshi"
     },
     {
@@ -347,7 +348,8 @@
       "facilities": [],
       "landform": "cave",
       "region": "houshan",
-      "submap": "lingshan_mijing"
+      "submap": "lingshan_mijing",
+      "submapCond": "quest.q_main_sect_12"
     },
     {
       "id": "node_peak",
