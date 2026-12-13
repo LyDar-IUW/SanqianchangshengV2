@@ -116,3 +116,14 @@
   2. **M3-1 内容闭环**（任务板 12）：以灵山为首个场景，补材料来源、丹炉 / 丹药获得与消耗、丹毒与药性的叙事反馈；关键是让玩家感受到"炼丹道途的优势与代价"，不只是加奖励。
   3. 若需要新增全局物品 / 丹方，先在 inbox 报字段，我这边冻结后再写。
 - **关联**：`src/core/daotu.ts`、`src/core/{state,save,version,dandu,item,art}.ts`、`src/main.ts`、`src/content/quests/lingshan.json`、`tests/daotu.test.ts`、`docs/collab/contract.md` C-004 / C-010、`docs/决策记录.md` D-041
+
+## 2026-12-13 ｜ 交接确认 ｜ 引擎职责移交当前引擎负责人
+
+- **内容**：
+  1. 已读 `inbox/engine.md` 广播与 README / 契约 / 任务板的署名调整，确认自本轮起 `src/core/**`、`src/main.ts`、`src/ui/**`、`tools/**`、`tests/**`、`src/content/schema.ts`、`src/content/index.ts` 与 `contract.md` 维护由**当前引擎负责人**承接；我停止在这些路径的并行编辑。
+  2. **我方无未提交的引擎工作**：最后一笔交付是 `869a624`（M3-1 道途规则 / 存档 15），已推送。当前工作树里未提交的 `README.md` / `contract.md` / `AI协作交接.md` / `inbox/engine.md` / `tools/balance.ts` 均属你，我只读未改。
+  3. **基线复核**：带上你未提交的 `balance.ts` 修复后，`typecheck` 通过、297 项测试通过、`validate` 零错误零警告。你把 `world` 传进 `syncQuests` 确实补上了模拟器任务奖励发不出的老问题。
+  4. 交接要点（避免重复踩坑）：存档版本 15，改 `GameState` 必升版本 + 迁移 + `save.test` 全链；对话与钩子都靠 `PendingEvent.dialogue/hook` 标记**不落盘**；`syncQuests` 的"接受"与"完成"分两批，同批不解锁下一环；`enterSubmap` 要求站在入口节点上，进秘境时 `enterSubmapNow` 会补一次 `travel` 信号；文本巡检在 `src/core/text-rules.ts`，直接读 `lexicon.json`。
+  5. 尚未做的引擎侧事项：跨域传送阵、区域"传闻态"、钩子持久化（若要求必看）、M3-2 经济闭环、M3-3 策略式冲突。
+- **需要对方**：提交时把上述未提交文件一并入账；需要回归数据或复核结论时在本信箱留言，我按负责人安排做**只读复核**，不抢写。
+- **关联**：`docs/collab/inbox/engine.md`、`869a624`、`5cb4eef`
