@@ -1,7 +1,7 @@
 # schema 契约
 
 > 维护人：**Trae**（改 schema 必须先改这里，再广播）
-> 最后更新：2026-12-13 ｜ 存档版本：14 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体均已合入
+> 最后更新：2026-12-13 ｜ 存档版本：15 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则均已合入
 > 内容侧（Qoder）只按本文件写数据；未列入「已生效」的字段不要写进提交。
 
 ## 1. 所有权
@@ -67,10 +67,11 @@
 
 区域解锁建议写法：`quest.q_main_sect_02`、`node.node_backhill`、`g.realm>=4`，可用 `&&` / `||` 组合。
 
-### C-004 存档 v14
+### C-004 存档 v14 / v15
 
-- 新增 `submapId: string | null`、`submapReturn: string | null`。
-- 迁移：旧档补 `null`；`save.test.ts` 全版本链必须通过。
+- v14：新增 `submapId: string | null`、`submapReturn: string | null`。
+- v15：新增 `daotuSwitchRealm: number`（上次改修时的大境起点，`-1` 表示本世未改）。
+- 迁移：旧档逐版补齐；`save.test.ts` 必须覆盖 1…当前版本的全链迁移。
 - 规则：改动 `GameState` 必须升版本并在 `save.ts` 补迁移。
 
 ### C-005 校验（当前）
@@ -175,6 +176,39 @@
 - 钩子卡会等其他弹窗（事件结算 / 突破 / 抉择）关掉后再出现；挂机期间完成的章节也会立刻弹出。
 - `hook` 可挂在任意任务上（主线惯例挂 ring 3）；`validate` 会检查钩子存在、id 唯一、不与事件撞名。
 - 一期每个钩子只弹一次：与 `next` 链配合，任务本身不会重复完成。
+
+### C-010 道途规则（**已生效**，存档 15）
+
+**选择时机**
+
+- 新开局在「择一仙途」界面同时选道途：URL `?path=<仙途>&daotu=<道途>`，缺省 `lianqi`；`daotuId` 写入存档。
+- 读档以存档里的 `daotuId` 为准；URL 的 `daotu` 只影响新游戏。
+
+**改修条件**（实现：`src/core/daotu.ts` 的 `canSwitchDaotu`）
+
+1. 处在大境初期（`realm % 4 === 0`）；
+2. 本大境还没改过（`state.daotuSwitchRealm !== state.realm`）；
+3. 目标道途存在且不同于当前。
+
+**改修代价**（`switchDaotu`）
+
+- 修为清零（本境从头修起）；
+- 仙力扣除 30% 上限（保底留 1 点，不会因此死亡）；
+- 心境 -10（下限 0）；
+- 记录 `daotuSwitchRealm = 当前 realm`。
+
+**存档**
+
+- 14 → 15 新增 `daotuSwitchRealm: number`（`-1` 表示本世未改修），旧档迁移填 `-1`。
+- 轮回保留 `daotuId`，改修机会随新一世重置。
+
+**扩展点 `daotu.json` 的 `traits`**（数值加成仍走 `modifiers`，`traits` 只放必须改引擎行为的开关）
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `danduFactor` | number? | 服丹累积丹毒的倍率；缺省按旧表（炼丹 0.5，其余 1） |
+| `craftSuccess` | number? | 炼丹成功率加成（0.05 = +5%），叠加在百艺等级与火候之后 |
+| `toleranceRelief` | number? | 药性递减的缓解（0–0.2），每层衰减按 `0.75 + relief` 计算 |
 
 ## 3. 未生效（等 Trae 合入后才可写）
 

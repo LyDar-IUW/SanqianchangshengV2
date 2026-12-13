@@ -572,6 +572,13 @@ body {
   overflow-y: auto;
 }
 
+.path-daotu {
+  margin-bottom: 0.7rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid rgba(201, 162, 39, 0.25);
+  border-radius: 6px;
+}
+
 .path-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));

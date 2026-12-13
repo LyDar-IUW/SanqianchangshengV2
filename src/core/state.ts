@@ -109,6 +109,8 @@ export const GameStateSchema = z.object({
   speed: SpeedTierSchema,
   pathId: z.string().min(1),
   daotuId: z.string().min(1),
+  /** 上次改修道途时所在的大境起点（realm 序号）；-1 表示本世尚未改修 */
+  daotuSwitchRealm: z.number().int().min(-1),
   realm: z.number().int().min(0).max(REALM_COUNT - 1),
   xiuwei: z.number().min(0),
   attrs: AttributesSchema,
@@ -183,6 +185,7 @@ export function createInitialState(params: NewGameParams): GameState {
     speed: 1,
     pathId: params.pathId,
     daotuId: params.daotuId,
+    daotuSwitchRealm: -1,
     realm,
     xiuwei: 0,
     attrs: {

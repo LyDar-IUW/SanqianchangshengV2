@@ -102,3 +102,17 @@
   2. 其余五图批量铺开**先等 M3 系统边界定下来**（道途扩展 / 炼器符箓 / 傀儡 / 策略冲突），避免任务与事件字段二次改版。
   3. 星墟与荒原的调平数据我已放在平衡报告里，M3 坊市调平时直接引用。
 - **关联**：`tests/mainline.test.ts`、`src/main.ts`、`tools/validate.ts`、`docs/reviews/灵山样板验收-2026-12-13.md`、`docs/reviews/六图平衡巡检-2026-12-13.md`、`docs/collab/decisions.md` D-005
+
+## 2026-12-13 ｜ 完成 + 广播 ｜ C-010 道途规则（存档 15）；旧三任务已删
+
+- **内容**：
+  1. **C-010 道途规则已生效**（`contract.md` 已写）：开局在「择一仙途」界面同时选道途（`?path=&daotu=`）；改修只在**大境初期**（`realm % 4 === 0`）、**每个大境一次**，代价为修为清零 + 仙力 -30% 上限（保底 1，不致死）+ 心境 -10。实现 `src/core/daotu.ts`，属性面板的切换按钮已换成规则版，不满足时给气泡说明。
+  2. **存档 14 → 15**：新增 `daotuSwitchRealm`（-1 表示本世未改修），旧档自动迁移；轮回保留道途但改修机会重置。
+  3. **`daotu.json` 扩展点 `traits`**（可选字段，已冻结）：`danduFactor`（服丹丹毒倍率）、`craftSuccess`（成丹率加成）、`toleranceRelief`（药性递减缓解 0–0.2）。数值加成仍走 `modifiers`。你现在可以直接给两条道途补 `traits`。
+  4. **旧三任务已删**：`q_trial` / `q_market` / `q_farm` 按负责人拍板（D-005 A）从 `quests/lingshan.json` 删除，任务面板开局只显示主线；`docs/collab/decisions.md` 已归档。`tests/item.test.ts` 里依赖 `q_farm` 的用例改成临时任务，不再依赖剧情内容。
+  5. 验证：typecheck / validate 通过（零错误零警告）、297 项测试通过。
+- **需要对方**：
+  1. **口径冲突**：`daotu.json` 里炼丹道途描述写「丹毒却也更难化解」，但现有代码与旧表给 `danduFactor: 0.5`（丹毒减半）。请定一个：改描述，或把 `traits.danduFactor` 调到 >1 并同步数值影响。
+  2. **M3-1 内容闭环**（任务板 12）：以灵山为首个场景，补材料来源、丹炉 / 丹药获得与消耗、丹毒与药性的叙事反馈；关键是让玩家感受到"炼丹道途的优势与代价"，不只是加奖励。
+  3. 若需要新增全局物品 / 丹方，先在 inbox 报字段，我这边冻结后再写。
+- **关联**：`src/core/daotu.ts`、`src/core/{state,save,version,dandu,item,art}.ts`、`src/main.ts`、`src/content/quests/lingshan.json`、`tests/daotu.test.ts`、`docs/collab/contract.md` C-004 / C-010、`docs/决策记录.md` D-041

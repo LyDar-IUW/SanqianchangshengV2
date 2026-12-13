@@ -264,10 +264,11 @@ export function useItem(
 
   const qualityIndex = QUALITY_IDS.indexOf(item.quality);
   const qualityScale = qualityIndex + 1;
+  const daotu = world.daotu.find((candidate) => candidate.id === state.daotuId);
 
-  /** 药性：短期内连服同一种丹药，效果按次数递减 */
+  /** 药性：短期内连服同一种丹药，效果按次数递减；道途可缓解 */
   const streak = state.pillStreak.defId === item.defId ? state.pillStreak.count : 0;
-  const scale = qualityScale * medicineTolerance(streak);
+  const scale = qualityScale * medicineTolerance(streak, daotu?.traits?.toleranceRelief ?? 0);
 
   const effects: Effect[] = def.useEffects.map((effect) =>
     typeof effect.value === 'number'
@@ -277,7 +278,7 @@ export function useItem(
 
   const outcome = applyEffects(state, effects, rng);
 
-  const gained = danduGain(qualityIndex, state.daotuId);
+  const gained = danduGain(qualityIndex, state.daotuId, daotu?.traits?.danduFactor);
   const dandu = Math.min(DANDU_MAX, outcome.state.dandu + gained);
   const next: GameState = {
     ...outcome.state,

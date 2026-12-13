@@ -67,7 +67,13 @@ export function craftChance(
 ): number {
   const level = artLevel(state, recipe.artId);
   const modifiers = collectModifiers(state, world);
-  const raw = recipe.baseSuccess + (level - 1) * 0.04 + modifiers.yield + HEAT_EFFECT[heat].success;
+  const daotu = world.daotu.find((candidate) => candidate.id === state.daotuId);
+  const raw =
+    recipe.baseSuccess +
+    (level - 1) * 0.04 +
+    modifiers.yield +
+    HEAT_EFFECT[heat].success +
+    (daotu?.traits?.craftSuccess ?? 0);
   return Math.min(0.95, Math.max(0.05, raw));
 }
 

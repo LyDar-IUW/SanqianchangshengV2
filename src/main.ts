@@ -1,5 +1,10 @@
 import './styles.css';
 import { DEFAULT_PATH_ID, PATHS, loadWorld, realmName } from './content';
+import {
+  DEFAULT_DAOTU_ID,
+  switchDaotu as switchDaotuCore,
+  type DaotuSwitchFailure,
+} from './core/daotu';
 import { artLevel, craft, craftChance, harvest, plant, HEAT_EFFECT, type CraftFailure, type FarmFailure, type Heat, type RecipeDef } from './core/art';
 import { xiuweiNeed } from './core/balance';
 import { attemptBreakthrough, breakthroughOdds } from './core/breakthrough';
@@ -22,7 +27,7 @@ import { npcView, relationTier, type NpcView } from './core/npc';
 import { questView, syncQuests, type QuestSignal } from './core/quest';
 import { isDead, reincarnate } from './core/reincarnate';
 import { Rng } from './core/rng';
-import { readSave, writeSave } from './core/save';
+import { SAVE_KEY, readSave, writeSave } from './core/save';
 import { buyItem, sellItem, sellPrice, shopRows, type ShopFailure } from './core/shop';
 import { TECHNIQUE_SLOTS, learnTechnique, type LearnFailure } from './core/technique';
 import {
@@ -65,6 +70,13 @@ const ACTION_REASON: Record<ActionFailure, string> = {
   'unknown-action': '没有这个行动',
   'not-available-here': '此地无法进行该行动',
   'not-enough-qili': '气力不足',
+};
+
+const DAOTU_REASON: Record<DaotuSwitchFailure, string> = {
+  'unknown-daotu': '没有这条道途',
+  'same-daotu': '已在此道途',
+  'not-initial-realm': '只有大境初期才能改修',
+  'already-switched': '本大境已改修过一次',
 };
 
 const TARGET_LABEL: Record<string, string> = {
@@ -215,12 +227,19 @@ function newGame(): GameState {
   return createInitialState({
     seed: TERRAIN_SEED,
     pathId: world.pathId,
-    daotuId: 'lianqi',
+    daotuId: resolveDaotuId(),
     startNode: world.startNode,
     knownNodes: neighbors(world.map, world.startNode),
     initial: world.initial,
     now: Date.now(),
   });
+}
+
+/** 开局道途：URL 的 ?daotu= 优先，非法或缺省时回到炼气 */
+function resolveDaotuId(): string {
+  const requested = new URLSearchParams(location.search).get('daotu');
+  if (requested && world.daotu.some((candidate) => candidate.id === requested)) return requested;
+  return DEFAULT_DAOTU_ID;
 }
 
 function loadGame(): GameState {
@@ -318,6 +337,7 @@ app.innerHTML = `
     <div class="event-card" role="dialog" aria-modal="true">
       <h2 class="event-title">择一仙途</h2>
       <p class="event-text" id="path-intro"></p>
+      <div class="path-daotu" id="path-daotu"></div>
       <div class="path-grid" id="path-grid"></div>
     </div>
   </div>
@@ -366,6 +386,7 @@ const deltaListEl = requireElement<HTMLElement>('#delta-list');
 const continueButton = requireElement<HTMLButtonElement>('#event-continue');
 const pathPickerEl = requireElement<HTMLElement>('#path-picker');
 const pathIntroEl = requireElement<HTMLElement>('#path-intro');
+const pathDaotuEl = requireElement<HTMLElement>('#path-daotu');
 const pathGridEl = requireElement<HTMLElement>('#path-grid');
 
 function scene(): MapScene {
@@ -594,6 +615,7 @@ function renderStats(): void {
       daotuRow.append(button);
     }
     statsEl.append(daotuRow);
+    statsEl.append(el('div', 'quest-task', '改修：仅大境初期，每个大境一次；修为清零，仙力与心境受损'));
   }
 
   statsEl.append(sectionTitle('百艺'));
@@ -871,11 +893,30 @@ function restart(): void {
 
 /** 开局选择：没有存档时自动弹出；也可以从顶栏「仙途」随时另择仙途重开 */
 let pathPickerOpen = false;
+/** 开局道途选择；与仙途一起写入 URL，读档后由存档里的 daotuId 接管 */
+let pickedDaotu = resolveDaotuId();
 
 function renderPathPicker(): void {
   pathIntroEl.textContent = savedGame.ok
-    ? '另择仙途会从头开始，当前存档将被新的仙途取代。'
-    : '初入此世，先定身份。各条仙途的起始地图、地点与初始资源各不相同。';
+    ? '另择仙途会从头开始，当前存档将被新的仙途取代。道途决定修炼方向，日后只能在大境初期改修。'
+    : '初入此世，先定身份。各条仙途的起始地图、地点与初始资源各不相同；道途决定修炼方向。';
+
+  const daotu = world.daotu.find((candidate) => candidate.id === pickedDaotu);
+  const daotuRow = el('div', 'actions persistent');
+  for (const option of world.daotu) {
+    const button = el('button', pickedDaotu === option.id ? 'mini active' : 'mini', option.name);
+    button.type = 'button';
+    button.title = option.description;
+    button.addEventListener('click', () => {
+      pickedDaotu = option.id;
+      renderPathPicker();
+    });
+    daotuRow.append(button);
+  }
+  pathDaotuEl.replaceChildren(
+    el('div', 'quest-task', `道途 · ${daotu?.description ?? ''}`),
+    daotuRow,
+  );
 
   pathGridEl.replaceChildren(
     ...PATHS.map((path) => {
@@ -892,14 +933,19 @@ function renderPathPicker(): void {
         ),
       );
       card.addEventListener('click', () => {
-        if (current) {
+        const samePath = current;
+        const sameDaotu = pickedDaotu === state.daotuId;
+        if (samePath && sameDaotu) {
           closePathPicker();
           return;
         }
-        if (savedGame.ok && !window.confirm(`当前存档属于「${world.pathName}」，另择仙途将从头开始。继续？`)) {
-          return;
+        if (savedGame.ok) {
+          if (!window.confirm('当前存档将被新的选择取代，从头开始。继续？')) return;
+          /** 同仙途换道途时 URL 不会覆盖存档，必须先清掉落盘，否则读档会忽略新选择 */
+          store.removeItem(SAVE_KEY);
         }
-        location.search = `?path=${path.id}`;
+        /** 同一条仙途换道途也要写回 URL，否则 newGame 读不到选择 */
+        location.search = `?path=${path.id}&daotu=${pickedDaotu}`;
       });
       return card;
     }),
@@ -1510,14 +1556,18 @@ function runSell(nodeId: string, uid: string): void {
 }
 
 function switchDaotu(id: string): void {
-  if (id === state.daotuId) return;
+  const before = state;
+  const result = switchDaotuCore(state, world, id);
+  if (!result.ok) {
+    pushBubble(DAOTU_REASON[result.reason], 'notice');
+    return;
+  }
 
   const target = world.daotu.find((candidate) => candidate.id === id);
-  if (!target) return;
-
-  state = { ...state, daotuId: id };
+  pushBubble(`改修${target?.name ?? id}：修为清零，仙力与心境受损`, 'notice');
+  pushBubbles(diffState(before, result.state));
+  state = result.state;
   persist();
-  pushBubble(`改修${target.name}`, 'notice');
   renderHud();
 }
 
@@ -1658,9 +1708,16 @@ requestAnimationFrame(animate);
 view.frame(revealed());
 renderHud();
 /** 没有存档（首次进入或刚清档）时先让玩家定下仙途；URL 已指定仙途则视为已选过 */
-if (!savedGame.ok && !new URLSearchParams(location.search).has('path')) openPathPicker();
-/** 开局即落盘：仙途记在存档里，刷新或去掉 URL 参数后仍回到同一条仙途 */
-persist();
+/**
+ * 没有存档且 URL 未指定仙途时先让玩家定下仙途与道途。
+ * 此时**不能**落盘：否则当选好道途再跳转时，读档会拿旧存档覆盖 URL 里的选择。
+ */
+if (!savedGame.ok && !new URLSearchParams(location.search).has('path')) {
+  openPathPicker();
+} else {
+  /** 开局即落盘：仙途与道途记在存档里，刷新或去掉 URL 参数后仍回到同一条选择 */
+  persist();
+}
 
 let lastTickAt = performance.now();
 let hiddenAt: number | null = null;
@@ -1723,7 +1780,8 @@ document.addEventListener('visibilitychange', () => {
       applyBackground(backgroundDays(elapsed, state.speed), true);
     }
     hiddenAt = Date.now();
-    persist();
+    /** 选仙途 / 道途期间不要落盘，否则会抢先写死默认选择 */
+    if (!pathPickerOpen) persist();
     return;
   }
 

@@ -12,7 +12,7 @@ import {
   rollAffixes,
   useItem,
 } from '../src/core/item';
-import { syncQuests } from '../src/core/quest';
+import { syncQuests, type QuestDef } from '../src/core/quest';
 import { Rng } from '../src/core/rng';
 import { createInitialState } from '../src/core/state';
 
@@ -159,17 +159,27 @@ describe('物品奖励', () => {
   });
 
   it('任务奖励可发放物品', () => {
-    const def = world.quests.find((quest) => quest.id === 'q_farm');
-    if (!def) throw new Error('缺少任务 q_farm');
+    /** 用临时任务，避免测试依赖某条会被内容侧增删的剧情任务 */
+    const def: QuestDef = {
+      id: 'q_test_reward',
+      title: '试作',
+      summary: '试作',
+      tasks: [{ id: 'flag', type: 'flag', flag: 'test_done', count: 1, label: '完成' }],
+      rewards: [{ target: 'item.item_qi_grass', op: 'add', value: 1 }],
+    };
 
     const result = syncQuests(
-      { ...base(), flags: {}, quests: { q_farm: { status: 'active', progress: {} } } },
+      {
+        ...base(),
+        flags: { test_done: 1 },
+        quests: { q_test_reward: { status: 'active', progress: {} } },
+      },
       [def],
-      { kind: 'event', eventId: 'ev_farm_harvest' },
+      { kind: 'none' },
       world,
     );
 
-    expect(result.completed.map((quest) => quest.id)).toEqual(['q_farm']);
+    expect(result.completed.map((quest) => quest.id)).toEqual(['q_test_reward']);
     expect(result.state.inventory.some((item) => item.defId === 'item_qi_grass')).toBe(true);
   });
 });

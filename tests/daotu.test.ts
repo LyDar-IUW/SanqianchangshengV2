@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadWorld } from '../src/content';
+import { craftChance } from '../src/core/art';
+import { canSwitchDaotu, switchDaotu } from '../src/core/daotu';
 import { DANDU_MAX, danduGain, medicineTolerance } from '../src/core/dandu';
 import { attemptBreakthrough, breakthroughOdds } from '../src/core/breakthrough';
 import { collectModifiers, createInstance, useItem } from '../src/core/item';
@@ -107,5 +109,64 @@ describe('道途', () => {
     expect(used.ok).toBe(true);
     if (!used.ok) return;
     expect(used.state.dandu).toBe(DANDU_MAX);
+  });
+
+  it('药性缓解按道途 traits 生效', () => {
+    expect(medicineTolerance(2, 0.2)).toBeGreaterThan(medicineTolerance(2));
+    expect(medicineTolerance(2, 0)).toBe(medicineTolerance(2));
+  });
+
+  it('成丹率可用 traits.craftSuccess 单独加成', () => {
+    const recipe = world.recipes[0]!;
+    const boosted = {
+      ...world,
+      daotu: world.daotu.map((def) => (def.id === 'lianqi' ? { ...def, traits: { craftSuccess: 0.1 } } : def)),
+    };
+    expect(craftChance(base(), boosted, recipe)).toBeGreaterThan(craftChance(base(), world, recipe));
+  });
+});
+
+describe('改修道途', () => {
+  it('只在通过条件时放行', () => {
+    const fresh = base('lianqi');
+    expect(canSwitchDaotu(fresh, world, 'lianqi')).toBe('same-daotu');
+    expect(canSwitchDaotu(fresh, world, 'nope')).toBe('unknown-daotu');
+    expect(canSwitchDaotu({ ...fresh, realm: 1 }, world, 'dandu')).toBe('not-initial-realm');
+    expect(canSwitchDaotu({ ...fresh, daotuSwitchRealm: 0 }, world, 'dandu')).toBe('already-switched');
+    expect(canSwitchDaotu(fresh, world, 'dandu')).toBeNull();
+  });
+
+  it('改修付出修为、仙力与心境代价，并记录本大境已用', () => {
+    const before = base('lianqi');
+    const result = switchDaotu(before, world, 'dandu');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.state.daotuId).toBe('dandu');
+    expect(result.state.daotuSwitchRealm).toBe(before.realm);
+    expect(result.state.xiuwei).toBe(0);
+    expect(result.state.attrs.xinjing).toBe(Math.max(0, before.attrs.xinjing - 10));
+    expect(result.state.attrs.xianli).toBeLessThan(before.attrs.xianli);
+    expect(before.daotuId).toBe('lianqi');
+  });
+
+  it('同一大境只能改一次，进入下一个大境后可再改', () => {
+    const first = switchDaotu(base('lianqi'), world, 'dandu');
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+
+    expect(canSwitchDaotu(first.state, world, 'lianqi')).toBe('already-switched');
+
+    const nextBigRealm: GameState = { ...first.state, realm: 4, xiuwei: 0 };
+    expect(canSwitchDaotu(nextBigRealm, world, 'lianqi')).toBeNull();
+    expect(switchDaotu(nextBigRealm, world, 'lianqi').ok).toBe(true);
+  });
+
+  it('仙力不会被改修扣到 0', () => {
+    const fragile: GameState = { ...base('lianqi'), attrs: { ...base().attrs, xianli: 5 } };
+    const result = switchDaotu(fragile, world, 'dandu');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.attrs.xianli).toBeGreaterThan(0);
   });
 });
