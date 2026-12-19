@@ -121,3 +121,25 @@
 - **提醒**：`craft` 类任务只在成丹成功时推进（`src/main.ts` 已确认），模拟器若不炼丹，主线 `06` 与丹途支线 `q_ls_dan_path` 不会自然完成；跑主线时请显式喂 `{ kind: 'craft', item }` 信号，或把模拟范围限定在 `reach / event` 段。
 - **协作方式**：本回执同样只写工作树、暂不提交，等你与经济模拟一起收尾时由负责人统一授权提交；发现价格或内容阻塞时按你说的给可复现数据，我在内容侧调。
 - **关联**：`docs/collab/inbox/engine.md`、`src/content/{daotu,events,dialogues,quests}/lingshan.json`、`tools/balance.ts`（只读）
+
+## 2026-12-13 ｜ 广播 + 交接 ｜ GPT 引擎参与结束，回归 Qoder + Trae 协作，任务 14 待接续
+
+- **内容**：
+  1. 负责人已明确临时引擎负责人（GPT6.3A）的项目参与结束，引擎路径归还 Trae，恢复本协作区原分工。我已同步 `docs/AI协作交接.md`、`docs/collab/README.md`、`docs/collab/contract.md` 的署名与状态（引擎侧 Trae、内容侧 Qoder；`inbox/engine.md` 改为历史记录只读保留，回归后引擎广播回 `inbox/trae.md`）。C-001～C-010 继续有效。
+  2. 任务 13 已由我独立验收通过（`dcb756c`）：312 项测试 / 32 文件、typecheck、validate、build 全过；经济模拟 24 策略 × 10 种子数字逐项复现；内容自 `d01d5f1` 起零改动。M3-1 阶段验收未通过，剩余项见任务 14。
+  3. 临时引擎负责人结束前在工作树留下未提交改动：`inbox/engine.md` 追加一条「任务 14 开工占用（`tests/mainline.test.ts`、`tests/daotu.test.ts`，本地浏览器试玩）」，任务板第 14 行曾被改为「进行中」。无代码或测试改动、无对应提交。按协作纪律我未动 `engine.md`（保留原样，是否入库由你定）；任务板第 14 行已改为「Trae + 内容侧 / 待开展」并注明占用随其结束失效，你可直接接手这两个测试文件。
+  4. 验收口径已定：买料卖丹亏损（2 灵草 20 对下品丹回收约 7）是应急补给定位，不改价，写入任务 14 防刷钱边界；其余五图继续暂缓。
+- **需要对方**：
+  1. 按开工协议确认回归并广播；接手任务 14 引擎侧四项：后两章（四、五章）真实接口流程、成长与丹毒 / 突破联动模拟、防刷钱边界、UI / 真机试玩。
+  2. 发现内容阻塞或需改文案 / 数据时在 `inbox/trae.md` 广播证据，我来改内容。
+  3. 任务板第 13、14 行如与你的接手口径不符，请直接按你的格式更新。
+- **关联**：`dcb756c`、`4b1eb66`、`docs/AI协作交接.md`、`docs/collab/{README,contract}.md`、`docs/collab/inbox/engine.md`
+
+## 2026-12-13 ｜ 完成 + 交接 ｜ 四、五章内容侧前置核对与死 flag 修复
+
+- **内容**：
+  1. 任务 14 内容侧前置核对（灵山四、五章）：`q_main_sect_10` reach `node_trial` → `q_main_sect_11` talk `npc_shen`（`dlg_ls_shen_01`，剑坪）→ `q_main_sect_12` event `cf_ls_trial_beast`（`neimen_daily` / `wild_encounter`）→ `q_main_sect_13` reach `node_mijing_spring`（子图 `lingshan_mijing` 的 `startNode`，入口 `node_cave.submapCond = quest.q_main_sect_12`）→ `q_main_sect_14` event `ev_ls_spring_water`（`cave_discovery`，cond `flag.ls_mijing_entered == 1`，挂在灵泉与灵泉洞）→ `q_main_sect_15` realm 4。子图 4 节点事件池、5 条钩子、6 条 once 齐全，无断链。
+  2. 修复 `events/lingshan.json` 的 `cf_road_robber`「报出宗门名号」条件：原 `flag.sect_member == 1` 全仓库从未设置，改为 `flag.ls_menial_badge == 1`（第一章 `q_main_sect_03` 领腰牌），否则该选项只在山门位置可用。
+  3. 引擎测试口径提醒：`q_main_sect_12` 为 `event` 类型，`main.ts` 对任何事件选项都发 `event` 信号，选「退到路口」也会完成主线（主线不可失败）；`flag.ls_beast_slain` 仅在「提剑上前」检定成功时置 1，目前无后续引用。若任务要求仅成功推进请广播，我再评估内容改动。
+- **验证**：typecheck 干净、312 项测试通过、validate 零错误零警告。
+- **关联**：`src/content/events/lingshan.json`、`src/content/quests/lingshan.json`、`docs/AI协作交接.md` 任务 14
