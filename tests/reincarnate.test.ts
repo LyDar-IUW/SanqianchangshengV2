@@ -128,6 +128,37 @@ describe('死亡与转世', () => {
     expect(result.state.daotuSwitchRealm).toBe(-1);
   });
 
+  it('道途带 crossLifeInsight 时转世保留已学功法，否则清空', () => {
+    const customWorld = {
+      ...world,
+      daotu: [
+        ...world.daotu,
+        {
+          id: 'insight_test',
+          name: '仙法测试',
+          description: '跨世保留功法。',
+          modifiers: [],
+          traits: { crossLifeInsight: true },
+        },
+      ],
+    };
+    const state: GameState = {
+      ...base(),
+      daotuId: 'insight_test',
+      techniques: ['tech_qi_flow', 'tech_sword_heart'],
+    };
+    const kept = reincarnate(state, customWorld, '坐化', 200);
+    expect(kept.ok).toBe(true);
+    if (!kept.ok) return;
+    expect(kept.state.daotuId).toBe('insight_test');
+    expect(kept.state.techniques).toEqual(['tech_qi_flow', 'tech_sword_heart']);
+
+    const lost = reincarnate({ ...state, daotuId: 'lianqi' }, customWorld, '坐化', 200);
+    expect(lost.ok).toBe(true);
+    if (!lost.ok) return;
+    expect(lost.state.techniques).toEqual([]);
+  });
+
   it('本源耗尽时无法转世', () => {
     const state = { ...base(), origin: 0 };
     expect(reincarnate(state, world, '仙力枯竭', 1000)).toEqual({ ok: false, reason: 'no-origin' });

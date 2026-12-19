@@ -120,11 +120,12 @@ function simulate(
   maxDays: number,
   maxActions: number,
   world: World,
+  daotuId = 'lianqi',
 ): Report {
   let state = createInitialState({
     seed,
     pathId: world.pathId,
-    daotuId: 'lianqi',
+    daotuId,
     startNode: world.startNode,
     knownNodes: neighbors(world.map, world.startNode),
     initial: world.initial,
@@ -262,11 +263,14 @@ const maxDays = Number(process.argv[3] ?? 40_000_000);
 const maxActions = Number(process.argv[4] ?? 200_000);
 /** 只模拟某一条仙途；不传则模拟全部 */
 const onlyPath = process.argv[5];
+/** 可选道途 id（默认 lianqi）；用于对比新道途与旧两途 */
+const onlyDaotu = process.argv[6];
 if (!Number.isSafeInteger(seedCount) || seedCount < 1 || seedCount > 1000
   || !Number.isSafeInteger(maxDays) || maxDays < 1
   || !Number.isSafeInteger(maxActions) || maxActions < 1
-  || (onlyPath !== undefined && !PATHS.some((path) => path.id === onlyPath))) {
-  throw new Error('用法 npm run balance -- [种子数 1–1000] [最大修仙日] [最大行动数] [仙途 id]');
+  || (onlyPath !== undefined && !PATHS.some((path) => path.id === onlyPath))
+  || (onlyDaotu !== undefined && !loadWorld(onlyPath ?? PATHS[0]!.id).daotu.some((def) => def.id === onlyDaotu))) {
+  throw new Error('用法 npm run balance -- [种子数 1–1000] [最大修仙日] [最大行动数] [仙途 id] [道途 id]');
 }
 const seeds = Array.from({ length: seedCount }, (_, index) => 20261211 + index * 977);
 
@@ -283,14 +287,15 @@ for (const path of PATHS) {
     continue;
   }
 
+  const daotuId = onlyDaotu ?? 'lianqi';
   const reports: Report[] = [];
   for (const strategy of STRATEGIES) {
     for (const seed of seeds) {
-      reports.push(simulate(strategy, seed, maxDays, maxActions, world));
+      reports.push(simulate(strategy, seed, maxDays, maxActions, world, daotuId));
     }
   }
 
-  console.log(`${path.name}（${world.realmName}）`);
+  console.log(`${path.name}（${world.realmName}${onlyDaotu ? ` · 道途 ${daotuId}` : ''}）`);
   console.log('策略              最终境界      修仙日      行动    事件   突破成/试   死亡   故人坐化');
   for (const strategy of STRATEGIES) {
     const group = reports.filter((report) => report.strategy === strategy.label);

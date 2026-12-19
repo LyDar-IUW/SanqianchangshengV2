@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { bondedBonus, nurtureCap } from './bonded-rules';
 import { DANDU_MAX, danduGain, medicineTolerance } from './dandu';
 import { registerItem } from './codex';
 import { EffectSchema, applyEffects, type Effect, type EffectDelta } from './effects';
@@ -201,10 +202,13 @@ export function addItem(state: GameState, item: ItemInstance): GameState {
 
 export function removeItem(state: GameState, uid: string): GameState {
   const equipment = state.equipment.weapon === uid ? { weapon: null } : state.equipment;
+  /** 本命法器被卖出 / 移除后绑定自动解除（C-017） */
+  const bonded = state.bonded && state.bonded.uid === uid ? null : state.bonded;
   return {
     ...state,
     inventory: state.inventory.filter((item) => item.uid !== uid),
     equipment,
+    bonded,
   };
 }
 
@@ -233,6 +237,16 @@ export function collectModifiers(state: GameState, world: World): Modifiers {
 
   const daotu = world.daotu.find((candidate) => candidate.id === state.daotuId);
   if (daotu) add(daotu.modifiers);
+
+  /** 本命法器：仅当前道途带 bondedArtifact 且绑定实例仍在行囊时提供可成长修正（C-017） */
+  if (daotu?.traits?.bondedArtifact && state.bonded) {
+    const bondedItem = state.inventory.find((item) => item.uid === state.bonded?.uid);
+    if (bondedItem && world.items[bondedItem.defId]?.kind === 'weapon') {
+      const bonus = bondedBonus(Math.min(state.bonded.nurture, nurtureCap(state.realm)));
+      total.cultivation += bonus.cultivation;
+      total.breakthrough += bonus.breakthrough;
+    }
+  }
 
   for (const techniqueId of state.techniques) {
     const technique = world.techniques.find((candidate) => candidate.id === techniqueId);

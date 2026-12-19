@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { registerItem } from './codex';
+import { gainNurture, BOND_NURTURE } from './bonded';
 import { DANDU_MAX } from './dandu';
 import { daotuTraits } from './daotu';
 import {
@@ -190,6 +191,10 @@ export function craft(state: GameState, world: World, recipeId: string, heat: He
   }
 
   next = gainArtExp(next, recipe.artId, success ? 12 : 6, art?.maxLevel ?? 10);
+  /** 炼器成功可为器魂道途的本命法器积累蕴养（C-017） */
+  if (success && recipe.artId === 'forging') {
+    next = gainNurture(next, world, BOND_NURTURE.forge);
+  }
   /** 武火急炼会反噬自身积丹毒；只有炼丹有丹毒，炼器等工艺不积丹毒 */
   if (recipe.artId === 'alchemy' && HEAT_EFFECT[heat].dandu > 0) {
     next = { ...next, dandu: Math.min(DANDU_MAX, next.dandu + HEAT_EFFECT[heat].dandu) };

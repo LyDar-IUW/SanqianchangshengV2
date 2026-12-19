@@ -528,8 +528,8 @@
 | `reforgeDiscount` | number?（0–0.5） | 重铸折扣：`灵石 = max(1, round(原值 × (1 - d)))`、`气力 = max(1, round(原值 × (1 - d)))`，`日` 不变 |
 | `techniqueCap` | `1–20` 或 `"unlimited"`? | 同时修习功法上限；缺省 4 门；数字直接作为上限，`"unlimited"` 解除上限 |
 | `spellCap` | `1–20` 或 `"unlimited"`? | 预留：仙法 / 法术槽上限（后续仙法系统启用；当前只入库校验，不改变行为） |
-| `crossLifeInsight` | boolean? | 预留：跨世保留功法 / 领悟（C-019 生效；当前只入库校验） |
-| `bondedArtifact` | boolean? | 开启「本命法器」通道（字段先冻结，引擎交互随 Task 8 落地） |
+| `crossLifeInsight` | boolean? | 轮回时保留已学功法（`state.techniques` 原样带入新世）；仅当前道途带此字段时生效（Task 8 起） |
+| `bondedArtifact` | boolean? | 开启「本命法器」通道（见下；Task 8 起已启用） |
 
 **本命法器通道（`bondedArtifact: true` 的道途可用；存档 19 新增 `bonded`）**
 
@@ -539,6 +539,12 @@
 - 收益：仅当当前道途带 `bondedArtifact` 且绑定实例仍在行囊时生效；`steps = min(12, floor(nurture / 5))`，提供 `cultivation +0.005 × steps`、`breakthrough +0.002 × steps`（计入 `collectModifiers`）。
 - 转移：把本命改绑到另一件仙器时，消耗灵石 20、气力 2、1 日，`nurture` 保留 `floor(nurture / 2)`；原绑定实例被卖出 / 移除时绑定自动解除。
 - 改修离开带 `bondedArtifact` 的道途后记录保留但不再生效 / 不再蕴养，改回后恢复。
+
+**跨世功法（`crossLifeInsight: true`）**
+
+- 轮回（`reincarnate`）时，若当前道途 `traits.crossLifeInsight === true`，已学功法 `state.techniques` 原样保留到新世；否则按原规则清空。
+- 功法保留后继续计入 `collectModifiers`；已学功法不能重复研读（`already-learned`）。与 `techniqueCap: "unlimited"` 配合形成仙法无上限的跨世积累循环。
+- 新世仍保留当前 `daotuId`、图鉴、印记、前世录与道途；其余进度照旧清空。
 
 **两条新道途字段口径（Qoder 按此写入 `daotu.json`）**
 
@@ -568,14 +574,14 @@
     { "target": "cultivation", "value": 0.03 },
     { "target": "recovery", "value": 0.1 }
   ],
-  "traits": { "techniqueCap": "unlimited" }
+  "traits": { "techniqueCap": "unlimited", "crossLifeInsight": true }
 }
 ```
 
 - 不改 `paths.json`，不新增地图 / 节点 / 物品；可选 2 条 `g.daotu == "qihun"` / `g.daotu == "xianfa"` 的条件事件或对话（不影响旧主线）。
 - 现有两条道途（`lianqi` / `dandu`）无需改动；`techniqueCap` 缺省仍为 4 门，旧行为不变。
 
-**实现与验证**：`src/core/daotu.ts`（traits schema 与读取 helper）、`src/core/art.ts`（`forgeSuccess`）、`src/core/reforge.ts`（`reforgeDiscount`）、`src/core/technique.ts`（`techniqueSlotCap`）、`src/core/state.ts` / `save.ts` / `version.ts`（v19 `bonded` 与 18→19 迁移）、`tools/validate.ts`（道途 id 唯一）、`src/main.ts`（功法上限显示 / 重铸折扣预览 / 道途说明）；`tests/daotu.test.ts`、`tests/save.test.ts`、`tests/reincarnate.test.ts`。
+**实现与验证**：`src/core/daotu.ts`（traits schema 与读取 helper）、`src/core/art.ts`（`forgeSuccess`）、`src/core/reforge.ts`（`reforgeDiscount`）、`src/core/technique.ts`（`techniqueSlotCap`）、`src/core/bonded.ts`（本命法器绑定 / 蕴养 / 收益 / 转移）、`src/core/reincarnate.ts`（`crossLifeInsight` 保留功法）、`src/core/state.ts` / `save.ts` / `version.ts`（v19 `bonded` 与 18→19 迁移）、`tools/validate.ts`（道途 id 唯一）、`src/main.ts`（功法上限显示 / 重铸折扣预览 / 道途说明 / 本命法器操作）；`tests/daotu.test.ts`、`tests/bonded.test.ts`、`tests/save.test.ts`、`tests/reincarnate.test.ts`。Task 7 先冻结字段与通用 traits；Task 8 启用本命法器交互与 `crossLifeInsight`。
 
 ## 3. 未生效（等引擎侧 Trae 实现并广播后才可写）
 

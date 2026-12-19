@@ -56,10 +56,16 @@ export function reincarnate(
     now,
   });
 
+  /** 仙法无上限的跨世积累：道途带 crossLifeInsight 时，已学功法保留到新世（C-017） */
+  const keepsTechniques = world.daotu.some(
+    (candidate) => candidate.id === state.daotuId && candidate.traits?.crossLifeInsight === true,
+  );
+
   return {
     ok: true,
     state: {
       ...fresh,
+      techniques: keepsTechniques ? [...state.techniques] : [],
       origin: state.origin - 1,
       life: state.life + 1,
       pastLives: [...state.pastLives, summary],

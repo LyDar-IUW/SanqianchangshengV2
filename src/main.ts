@@ -7,6 +7,14 @@ import {
   switchDaotu as switchDaotuCore,
   type DaotuSwitchFailure,
 } from './core/daotu';
+import {
+  BOND_TRANSFER_COST,
+  bindArtifact,
+  bondedBonus,
+  nurtureCap,
+  supportsBond,
+  type BondFailure,
+} from './core/bonded';
 import { artLevel, craft, craftChance, harvest, plant, HEAT_EFFECT, type CraftFailure, type FarmFailure, type Heat, type RecipeDef } from './core/art';
 import { xiuweiNeed } from './core/balance';
 import { attemptBreakthrough, breakthroughOdds } from './core/breakthrough';
@@ -97,6 +105,15 @@ const DAOTU_REASON: Record<DaotuSwitchFailure, string> = {
   'same-daotu': '已在此道途',
   'not-initial-realm': '只有大境初期才能改修',
   'already-switched': '本大境已改修过一次',
+};
+
+const BOND_REASON: Record<BondFailure, string> = {
+  'not-found': '找不到这件仙器',
+  'not-weapon': '只有仙器可设为本命',
+  'no-trait': '当前道途无法祭炼本命法器',
+  'same-bonded': '已是本命法器',
+  'not-enough-lingshi': '灵石不足',
+  'not-enough-qili': '气力不足',
 };
 
 const TARGET_LABEL: Record<string, string> = {
@@ -933,6 +950,35 @@ function renderStats(): void {
     statsEl.append(el('div', 'quest-task', `所在之地：${bonuses}`));
   }
 
+  const bondedRecord = state.bonded;
+  const bondedItem = bondedRecord
+    ? state.inventory.find((item) => item.uid === bondedRecord.uid)
+    : undefined;
+  const bondedDef = bondedItem ? world.items[bondedItem.defId] : undefined;
+  if (bondedRecord && bondedItem && bondedDef) {
+    statsEl.append(sectionTitle('本命法器'));
+    const bonus = bondedBonus(bondedRecord.nurture);
+    const active = supportsBond(state, world);
+    statsEl.append(
+      row(
+        `${QUALITY_LABEL[bondedItem.quality]}·${bondedDef.name}`,
+        `蕴养 ${bondedRecord.nurture} / ${nurtureCap(state.realm)}`,
+      ),
+    );
+    const bonusText = `修为 +${(bonus.cultivation * 100).toFixed(1)}% · 突破 +${(bonus.breakthrough * 100).toFixed(1)}%`;
+    statsEl.append(
+      el(
+        'div',
+        'quest-task',
+        active
+          ? bonus.steps > 0
+            ? `${bonusText}（${bonus.steps} 档）`
+            : '蕴养满 5 点后生效'
+          : '当前道途不生效',
+      ),
+    );
+  }
+
   statsEl.append(sectionTitle('行囊'));
   if (state.inventory.length === 0) {
     statsEl.append(el('div', 'row', '空'));
@@ -962,6 +1008,25 @@ function renderStats(): void {
       button.disabled = equipped;
       button.addEventListener('click', () => runEquip(item.uid));
       line.append(button);
+
+      if (supportsBond(state, world)) {
+        const isBonded = state.bonded?.uid === item.uid;
+        const bondedElsewhere = Boolean(state.bonded && state.bonded.uid !== item.uid);
+        const bondButton = el(
+          'button',
+          'mini',
+          isBonded ? '本命' : bondedElsewhere ? '改绑本命' : '设为本命',
+        );
+        bondButton.disabled = isBonded;
+        bondButton.dataset.bondUid = item.uid;
+        bondButton.title = isBonded
+          ? '已是本命法器'
+          : bondedElsewhere
+            ? `改绑耗灵石 ${BOND_TRANSFER_COST.lingshi}、气力 ${BOND_TRANSFER_COST.qili}、${BOND_TRANSFER_COST.days} 日，蕴养减半`
+            : '首次绑定免费；锻造成功 +2、重铸成功 +1 蕴养';
+        bondButton.addEventListener('click', () => runBind(item.uid));
+        line.append(bondButton);
+      }
     }
 
     if (def.kind === 'manual') {
@@ -2780,6 +2845,28 @@ function runEquip(uid: string): void {
   }
   audio.play('tap');
   commit(result.state, null);
+}
+
+function runBind(uid: string): void {
+  const before = state;
+  const result = bindArtifact(state, world, uid);
+  if (!result.ok) {
+    pushBubble(BOND_REASON[result.reason], 'notice');
+    return;
+  }
+
+  const item = state.inventory.find((candidate) => candidate.uid === uid);
+  const def = item ? world.items[item.defId] : undefined;
+  pushBubbles(diffState(before, result.state));
+  pushBubble(
+    result.transferred
+      ? `改绑本命 ${def?.name ?? ''}：蕴养减半，灵石与气力有损`
+      : `祭炼本命法器 ${def?.name ?? ''}`,
+    result.transferred ? 'notice' : 'gain',
+  );
+  audio.play(result.transferred ? 'notice' : 'success');
+  const synced = syncQuestsNow(result.state, { kind: 'none' });
+  commit(synced.state, null);
 }
 
 function goToSelected(): void {

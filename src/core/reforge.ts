@@ -1,4 +1,5 @@
 import { registerItem } from './codex';
+import { gainNurture, BOND_NURTURE } from './bonded';
 import { daotuTraits } from './daotu';
 import {
   AFFIX_SLOTS,
@@ -144,6 +145,8 @@ export function reforge(
   next = registerItem(next, updatedItem);
   const advanced = advance(next, world, cost.days, [], 0, rng, { eventChance: 0 });
   next = { ...advanced.state, rng: rng.snapshot() };
+  /** 重铸成功可为器魂道途的本命法器积累蕴养（C-017） */
+  next = gainNurture(next, world, BOND_NURTURE.reforge);
 
   return {
     ok: true,
