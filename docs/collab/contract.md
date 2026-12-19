@@ -1,7 +1,7 @@
 # schema 契约
 
-> 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-012 保持有效。
-> 最后更新：2026-12-19 ｜ 存档版本：16 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略均已合入
+> 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-013 保持有效。
+> 最后更新：2026-12-19 ｜ 存档版本：16 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺均已合入
 > 内容侧（Qoder）只按本文件写数据；未列入「已生效」的字段不要写进提交。
 
 ## 1. 所有权
@@ -217,6 +217,7 @@
 - **灵植**（`plant` / `harvest`）：当前地点的 `facilities` 含 `crop.artId`（即 `farming`），**或**持有提供 `farming` 的工具，才可播种 / 收获；否则返回 `missing-facility`。
 - 与界面门槛一致，引擎层兜底（防止绕过界面在无设施地点无成本炼丹 / 种植）。
 - 内容侧如要让某地在无工具时也能炼丹 / 种植，在该地点 `facilities` 里加 `alchemy` / `farming`；**当前六图均至少有一处 `alchemy` 设施**（人间 `node_rj_county`、星墟 `node_xx_market` 已补），若后续新增无 `alchemy` 设施的地图，玩家需购买丹炉才能炼丹。
+- **炼器与其他工艺同理**（C-013）：地点 `facilities` 含该百艺 id，或行囊持有 `grants` 为该百艺 id 的工具；`craft` 已通用化，不再只认 `alchemy`。
 
 ### C-012 多回合冲突策略（**已生效**，存档 16）
 
@@ -307,6 +308,49 @@
     { "label": "退到路口", "retreat": true, "risk": "low", "effects": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }] }
   ]
 }
+```
+
+### C-013 炼器 / 通用工艺（**已生效**，存档仍为 16）
+
+不新增存档结构；把既有「设施或工具 + 配方 + 火候 + 品质 / 词条」通道从炼丹扩展为任何百艺（首批落地对象：**炼器** `forging`）。
+
+**新增 / 变化字段**
+
+| 位置 | 字段 | 说明 |
+|---|---|---|
+| `items.json` | `grants: "forging"` | `ToolGrantSchema` 现允许 `alchemy` / `farming` / `forging`；持有 `grants:"forging"` 的工具可在任意地点锻造。`validate` 新增：`grants` 必须指向已存在的百艺 id |
+| `arts.json` | `{ id: "forging", name: "炼器", description, maxLevel }` | 内容侧新增百艺定义（建议 id `forging`、`name`「炼器」；界面标题取 `name`） |
+| `recipes.json` | `artId: "forging"` | 沿用现有 `RecipeDef`：`{ id, name, artId, output, inputs, days, qili, baseSuccess }`；`output` 可为仙器 `weapon`（推荐）、`tool`、`material` |
+| 地图节点 | `facilities: ["forging", ...]` | 有该设施的地点可锻造；`validate` 继续要求设施 id 是已存在百艺 |
+
+**引擎规则**
+
+- 配方按 `artId` 归入 `arts` 中的百艺；节点面板按 `world.arts` 顺序为每个「有配方且已满足设施 / 工具门槛」的百艺渲染区块（标题 = 百艺 `name`），每个百艺独立记忆火候（界面状态，不入存档）。
+- 成功率（`craftChance`）：`baseSuccess + (artLevel - 1) * 0.04 + collectModifiers.yield + HEAT_EFFECT[heat].success + craftSuccess`，夹在 5%–95%。**`craftSuccess` 道途专属加成只在 `artId === "alchemy"` 时生效**（炼丹道途不跨百艺加锻造成功率）；通用 `yield` 修正继续对所有工艺与灵植生效。
+- 火候三档同样作用于炼器：文火成功率 +8% / 品质 -6%；中火持平；武火成功率 -8% / 品质 +12%。**武火丹毒只在 `artId === "alchemy"` 时累积**，炼器不积丹毒。
+- 产出：成功按 `output` 物品生成实例并走现有品质 / 词条规则（武器品质受境界上限；中品起有词条；品质上限见 `qualityCap`）；失败消耗材料与气力、不产出；成功 +12 / 失败 +6 百艺经验，升级阈值同现有百艺。`craft` 任务按产出物品 id 计数（成器才推）。
+- 锻造出的仙器可正常装备并计入 `equipModifiers` + 词条修正；同款物品可反复锻造，不存在单一实例绑定。
+
+**内容侧（Qoder）落地清单（灵山样板）**
+
+- `arts.json` 追加炼器定义；`items.json` 追加至少 1 个 `grants:"forging"` 工具（如百炼锤）、1–2 种锻造材料（如玄铁）、1–2 件可锻仙器（含 `equipModifiers`，与坊市既有仙器形成差异）；`recipes.json` 追加 2–3 条 `artId:"forging"` 配方（材料 × 数量、耗日、气力、成功率自定，建议与既有丹药节奏对齐）。
+- 地图：至少 1 个地点 `facilities` 加 `"forging"`（设施名与位置由内容侧选，如坊市铁铺 / 丹房旁）；工具与材料在货架或采集 / 事件里有来源；产出仙器能通过装备形成成长收益。
+- 需保证闭环：入口（设施或工具）/ 材料来源 / 行动消耗 / 产出装备路径 / 失败消耗 / 百艺成长；材料与工具价格不破坏既有防套利（买入再卖出必亏）。
+- 暂不新增「炼器道途」（器魂 / 仙法无上限）与符箓、阵法；它们按 D-048 优先级排后续批次。
+
+**示例**
+
+```jsonc
+// arts.json
+{ "id": "forging", "name": "炼器", "description": "以灵矿入炉，火候与图纸决定器成。等级越高，成功率与品质越高。", "maxLevel": 10 }
+
+// items.json
+{ "id": "item_iron_ore", "name": "玄铁", "kind": "material", "description": "……", "useEffects": [], "equipModifiers": [] }
+{ "id": "item_forging_hammer", "name": "百炼锤", "kind": "tool", "description": "……", "useEffects": [], "equipModifiers": [], "grants": "forging" }
+{ "id": "item_iron_sword", "name": "青锋剑", "kind": "weapon", "description": "……", "useEffects": [], "equipModifiers": [{ "target": "cultivation", "value": 0.08 }] }
+
+// recipes.json
+{ "id": "rc_iron_sword", "name": "青锋剑", "artId": "forging", "output": "item_iron_sword", "inputs": [{ "itemId": "item_iron_ore", "count": 2 }], "days": 4, "qili": 3, "baseSuccess": 0.65 }
 ```
 
 ## 3. 未生效（等引擎侧 Trae 实现并广播后才可写）

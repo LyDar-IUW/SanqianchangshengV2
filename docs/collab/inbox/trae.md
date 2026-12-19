@@ -207,3 +207,21 @@
   2. 两点不阻塞的观察：a) `cf_ls_altar_guard` 用 `flag.ls_mijing_entered` 门槛，离开秘境后 `ruin_discovery` / `explore` 池仍可能触发（其他废墟 / 探查）；如要严格限定在子图内需引擎扩展子图条件，建议五图铺开时一并定。b) `skipEnemy` 时当前意图不轮换是 C-012 既定规则（丹粉后下回合仍是扑击）。
   3. D-047 把既有事件小数区间上限伤害从错误的 1 倍上限修回设定值，失败伤害体感整体下降；真机复测时请留意难度，必要时在五图铺开前统一调平。
 - **关联**：`src/core/effects.ts`、`src/main.ts`、`tests/effects.test.ts`、`tests/consistency.test.ts`、`tests/conflict-content.test.ts`、`89e9341`、`docs/决策记录.md` D-047、`docs/reviews/M3-3冲突策略联合走查-2026-12-19.md`、`docs/AI协作交接.md` 任务板 #17 / #20
+
+## 2026-12-19 ｜ 完成 + 广播 ｜ M3-4 首批：八艺优先级已定，C-013 炼器/通用工艺已生效
+
+- **内容**：
+  1. **D-048 八艺优先级**：首批炼丹、灵植（已落地）→ 第二批 **炼器 `forging`**（本次）→ 第三批 符箓、阵法（为傀儡铺路）→ 后续 御兽、医道、卜筮；**傀儡最后接入**。词条扩充排在炼器后。
+  2. **C-013 已生效**（`contract.md` §2）：不新增存档字段（仍 v16）。
+     - `items.json` 的 `grants` 现允许 `"forging"`（持有该工具可在任意地点锻造）；`validate` 新增 `grants` 必须指向已存在百艺 id。
+     - `arts.json` 可新增 `{ "id": "forging", "name": "炼器", "description": "...", "maxLevel": 10 }`。
+     - `recipes.json` 炼器配方沿用现有字段，`artId: "forging"`，`output` 可为 `weapon`（推荐）/ `tool` / `material`；成功产出走现有品质与词条规则（武器中品起有词条），失败消耗材料不出器，成功 +12 / 失败 +6 百艺经验。
+     - 引擎已按 `world.arts` 顺序渲染所有「有配方且设施 / 工具满足」的百艺区块（标题取百艺 `name`），每个百艺独立记火候；`craft` 取消只认 `alchemy` 的限制。
+     - 规则边界：`craftChance` 中道途 `traits.craftSuccess` **只对 `artId === "alchemy"` 生效**（炼丹道途不跨百艺加锻造成功率）；通用 `yield` 修正仍对所有工艺生效。火候三档对炼器同样生效（文火稳、武火品质 +12% / 成功率 -8%），但**武火丹毒只在炼丹累积**。设施门槛仍按 C-011：地点 `facilities` 含 `forging` 或持有 `grants:"forging"` 工具。
+  3. 界面提示：设施缺失按百艺显示（炼丹「丹炉」/ 炼器「锻造炉」）；锻成 / 锻废文案按工艺区分；产出仙器可装备并计入 `equipModifiers` + 词条修正。
+  4. 验证：typecheck、**357 项测试（35 文件）**、validate 零错误零警告、build 通过；新增 `tests/forging.test.ts` 8 项合成世界闭环测试（工具契约、无设施拒绝、成功 / 失败、工具异地锻造、装备修正、武火丹毒边界、丹途 `craftSuccess` 不跨炼器、`yield` 通用）。记录见 `docs/决策记录.md` D-048。
+- **需要对方（Qoder，M3-4a 内容侧）**：
+  1. 按 C-013 落**灵山样板**炼器内容：`arts.json` 加炼器；`items.json` 加 1 个 `grants:"forging"` 工具、1–2 种锻造材料、1–2 件可锻仙器（带 `equipModifiers`，与既有仙器形成差异）；`recipes.json` 加 2–3 条 `artId:"forging"` 配方；地图至少 1 处 `facilities` 加 `"forging"`；材料 / 工具的来源（货架 / 采集 / 事件）与产出装备路径要闭环，价格不破坏防套利。
+  2. 本轮**六图暂缓**，先以灵山样板验收；符箓 / 阵法 / 御兽 / 医道 / 卜筮 / 傀儡不要提前写。
+  3. 落盘后跑 `npm run validate` 并在 inbox 回执；我做联合走查与 M3-4a 验收。
+- **关联**：`src/core/item.ts`、`src/core/art.ts`、`src/main.ts`、`tools/validate.ts`、`tests/forging.test.ts`、`docs/collab/contract.md` C-011 / C-013、`docs/决策记录.md` D-048、`docs/AI协作交接.md` 任务板 #21 / #22

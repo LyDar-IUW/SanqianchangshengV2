@@ -59,7 +59,10 @@ export const HEAT_EFFECT: Record<Heat, { label: string; success: number; quality
   wu: { label: '武火', success: -0.08, quality: 0.12, dandu: 2 },
 };
 
-/** 炼丹成功率；界面用它明示不同火候的差别 */
+/**
+ * 工艺成功率（炼丹 / 炼器等共用；界面用它明示不同火候的差别）。
+ * 炼丹道途的 craftSuccess 专属加成只作用于炼丹，不跨百艺生效；通用的 yield 修正对所有工艺生效。
+ */
 export function craftChance(
   state: GameState,
   world: World,
@@ -69,12 +72,13 @@ export function craftChance(
   const level = artLevel(state, recipe.artId);
   const modifiers = collectModifiers(state, world);
   const daotu = world.daotu.find((candidate) => candidate.id === state.daotuId);
+  const craftSuccess = recipe.artId === 'alchemy' ? (daotu?.traits?.craftSuccess ?? 0) : 0;
   const raw =
     recipe.baseSuccess +
     (level - 1) * 0.04 +
     modifiers.yield +
     HEAT_EFFECT[heat].success +
-    (daotu?.traits?.craftSuccess ?? 0);
+    craftSuccess;
   return Math.min(0.95, Math.max(0.05, raw));
 }
 
@@ -179,8 +183,8 @@ export function craft(state: GameState, world: World, recipeId: string, heat: He
   }
 
   next = gainArtExp(next, recipe.artId, success ? 12 : 6, art?.maxLevel ?? 10);
-  /** 武火急炼会反噬自身，积一点丹毒 */
-  if (HEAT_EFFECT[heat].dandu > 0) {
+  /** 武火急炼会反噬自身积丹毒；只有炼丹有丹毒，炼器等工艺不积丹毒 */
+  if (recipe.artId === 'alchemy' && HEAT_EFFECT[heat].dandu > 0) {
     next = { ...next, dandu: Math.min(DANDU_MAX, next.dandu + HEAT_EFFECT[heat].dandu) };
   }
   return { ok: true, state: { ...next, rng: rng.snapshot() }, success, item };

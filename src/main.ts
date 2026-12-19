@@ -94,11 +94,24 @@ const TARGET_LABEL: Record<string, string> = {
 };
 
 const CRAFT_REASON: Record<CraftFailure, string> = {
-  'unknown-recipe': '没有这个丹方',
-  'missing-facility': '此地没有丹炉，行囊里也没有',
+  'unknown-recipe': '没有这个配方',
+  'missing-facility': '此地没有可用的百艺设施，行囊里也没有',
   'missing-material': '材料不足',
   'not-enough-qili': '气力不足',
 };
+
+/** 各工艺对应的设施名，用于门槛提示与失败文案 */
+const ART_FACILITY_LABEL: Record<string, string> = {
+  alchemy: '丹炉',
+  forging: '锻造炉',
+  farming: '灵田',
+};
+
+function craftFailureText(reason: CraftFailure, recipe: RecipeDef | undefined): string {
+  if (reason !== 'missing-facility') return CRAFT_REASON[reason];
+  const facility = recipe ? ART_FACILITY_LABEL[recipe.artId] : undefined;
+  return facility ? `此地没有${facility}，行囊里也没有` : CRAFT_REASON[reason];
+}
 
 const FARM_REASON: Record<FarmFailure, string> = {
   'unknown-crop': '没有这种灵种',
@@ -309,8 +322,11 @@ let resultView: {
 } | null = null;
 let breakthroughDialog = false;
 let statsPinned = false;
-/** 当前选择的炼丹火候；只是界面选择，不入存档 */
-let heat: Heat = 'zhong';
+/** 各百艺当前选择的火候（按 artId 记）；只是界面选择，不入存档 */
+const heats: Partial<Record<string, Heat>> = {};
+function heatFor(artId: string): Heat {
+  return heats[artId] ?? 'zhong';
+}
 /** 窄屏或竖屏默认收起面板，避免遮挡地图 */
 const narrowScreen = mobileLayout.matches;
 let questsCollapsed = narrowScreen;
@@ -1475,18 +1491,26 @@ function renderNodeMenu(): void {
     /** 百艺门槛是"有没有工具"，不是"是什么身份"：自带丹炉可在任意地点开炉 */
     const facilities = new Set<string>([...node.facilities, ...ownedFacilities(state, world)]);
 
-    if (facilities.has('alchemy')) {
-      menuEl.append(sectionTitle('炼丹'));
+    /** 按百艺分组渲染可用工艺（炼丹、炼器……），每个百艺独立记火候 */
+    for (const art of world.arts) {
+      if (!facilities.has(art.id)) continue;
+      const recipes = world.recipes.filter((recipe) => recipe.artId === art.id);
+      if (recipes.length === 0) continue;
+      const activeHeat = heatFor(art.id);
+
+      menuEl.append(sectionTitle(art.name));
 
       const heatRow = el('div', 'actions persistent');
       for (const option of Object.keys(HEAT_EFFECT) as Heat[]) {
         const effect = HEAT_EFFECT[option];
-        const button = el('button', heat === option ? 'mini active' : 'mini', effect.label);
+        const button = el('button', activeHeat === option ? 'mini active' : 'mini', effect.label);
         button.title = `成功率 ${effect.success >= 0 ? '+' : ''}${Math.round(effect.success * 100)}% · 品质 ${
           effect.quality >= 0 ? '+' : ''
-        }${Math.round(effect.quality * 100)}%${effect.dandu > 0 ? ` · 丹毒 +${effect.dandu}` : ''}`;
+        }${Math.round(effect.quality * 100)}%${
+          art.id === 'alchemy' && effect.dandu > 0 ? ` · 丹毒 +${effect.dandu}` : ''
+        }`;
         button.addEventListener('click', () => {
-          heat = option;
+          heats[art.id] = option;
           renderNodeMenu();
         });
         heatRow.append(button);
@@ -1494,7 +1518,7 @@ function renderNodeMenu(): void {
       menuEl.append(heatRow);
 
       const list = el('div', 'actions');
-      for (const recipe of world.recipes) {
+      for (const recipe of recipes) {
         const button = el('button', 'action');
         button.dataset.recipeId = recipe.id;
         button.disabled = !canCraft(recipe);
@@ -1507,8 +1531,8 @@ function renderNodeMenu(): void {
           el(
             'small',
             'action-meta',
-            `${inputs} · ${recipe.days} 日 · 气力 ${recipe.qili} · ${HEAT_EFFECT[heat].label} ${Math.round(
-              craftChance(state, world, recipe, heat) * 100,
+            `${inputs} · ${recipe.days} 日 · 气力 ${recipe.qili} · ${HEAT_EFFECT[activeHeat].label} ${Math.round(
+              craftChance(state, world, recipe, activeHeat) * 100,
             )}%`,
           ),
         );
@@ -2025,24 +2049,27 @@ function setPersistent(actionId: string | null): void {
 
 function runCraft(recipeId: string): void {
   const before = state;
-  const result = craft(state, world, recipeId, heat);
+  const recipe = world.recipes.find((candidate) => candidate.id === recipeId);
+  const activeHeat = recipe ? heatFor(recipe.artId) : 'zhong';
+  const result = craft(state, world, recipeId, activeHeat);
   if (!result.ok) {
-    pushBubble(CRAFT_REASON[result.reason], 'notice');
+    pushBubble(craftFailureText(result.reason, recipe), 'notice');
     return;
   }
 
-  /** 只有成丹才推进 craft 类任务；炼废不计 */
+  /** 只有出成器才推进 craft 类任务；炼废 / 锻废不计 */
   const signal = result.success && result.item
     ? ({ kind: 'craft', item: result.item.defId } as const)
     : ({ kind: 'none' } as const);
   const synced = syncQuests(result.state, world.quests, signal, world);
   pushBubbles(diffState(before, synced.state));
 
+  const verb = recipe?.artId === 'forging' ? '锻成' : '炼成';
   if (result.success && result.item) {
     const name = world.items[result.item.defId]?.name ?? '';
-    pushBubble(`炼成 ${QUALITY_LABEL[result.item.quality]}·${name}`, 'gain');
+    pushBubble(`${verb} ${QUALITY_LABEL[result.item.quality]}·${name}`, 'gain');
   } else {
-    pushBubble('炼丹失败', 'loss');
+    pushBubble(recipe?.artId === 'forging' ? '锻造失败' : '炼丹失败', 'loss');
   }
 
   pushNotices([

@@ -39,7 +39,7 @@ export const ItemKindSchema = z.enum(['material', 'pill', 'weapon', 'tool', 'man
 export type ItemKind = z.infer<typeof ItemKindSchema>;
 
 /** 工具提供的百艺能力：持有即可使用对应百艺，与身份、地点无关 */
-export const ToolGrantSchema = z.enum(['alchemy', 'farming']);
+export const ToolGrantSchema = z.enum(['alchemy', 'farming', 'forging']);
 export type ToolGrant = z.infer<typeof ToolGrantSchema>;
 
 export const ModifierSchema = z.object({
