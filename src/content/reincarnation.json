@@ -1,0 +1,231 @@
+{
+  "legacy": [
+    {
+      "id": "legacy_linggen",
+      "name": "灵根淬炼",
+      "description": "灵根经道韵反复淬洗，吐纳更顺，转世时也略有余财傍身。",
+      "maxRank": 3,
+      "cost": [3, 6, 10],
+      "modifiers": [{ "target": "cultivation", "value": 0.01 }],
+      "startLingshi": 5
+    },
+    {
+      "id": "legacy_daoxin",
+      "name": "道心澄明",
+      "description": "前世风雨尽化道心，临劫之时总能少一分动摇。",
+      "maxRank": 3,
+      "cost": [3, 6, 10],
+      "modifiers": [{ "target": "breakthrough", "value": 0.01 }]
+    },
+    {
+      "id": "legacy_huichun",
+      "name": "回元秘法",
+      "description": "仙力损耗后复得更快，是前世留下的一口绵长余息。",
+      "maxRank": 3,
+      "cost": [2, 5, 9],
+      "modifiers": [{ "target": "recovery", "value": 0.01 }]
+    },
+    {
+      "id": "legacy_fengwu",
+      "name": "丰物遗泽",
+      "description": "识得草木与炉火性情，入田入炉所出都添一分成色。",
+      "maxRank": 3,
+      "cost": [2, 5, 9],
+      "modifiers": [{ "target": "yield", "value": 0.01 }]
+    },
+    {
+      "id": "legacy_jiaqi",
+      "name": "积玉余荫",
+      "description": "前世攒下的家底化作余荫，转世新开时灵石更宽裕，起步更稳。",
+      "maxRank": 3,
+      "cost": [4, 7, 12],
+      "modifiers": [{ "target": "cultivation", "value": 0.01 }],
+      "startLingshi": 8
+    }
+  ],
+  "goals": [
+    {
+      "id": "goal_realm_zhuji",
+      "title": "筑基有成",
+      "description": "冲破练气桎梏，踏入筑基初期。",
+      "kind": "milestone",
+      "target": { "type": "realm", "value": 4 },
+      "legacy": 2,
+      "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+    },
+    {
+      "id": "goal_realm_jindan",
+      "title": "丹成入道",
+      "description": "金丹凝结，自此修行海阔天空。",
+      "kind": "milestone",
+      "target": { "type": "realm", "value": 8 },
+      "legacy": 3
+    },
+    {
+      "id": "goal_realm_yuanying",
+      "title": "元婴初现",
+      "description": "元婴出窍，神念可离体远游。",
+      "kind": "milestone",
+      "target": { "type": "realm", "value": 12 },
+      "legacy": 4,
+      "effects": [{ "target": "g.attrs.lingshi", "op": "add", "value": 20 }]
+    },
+    {
+      "id": "goal_day_one_year",
+      "title": "山中一载",
+      "description": "在修行路上走过整整一载春秋。",
+      "kind": "milestone",
+      "target": { "type": "day", "value": 365 },
+      "legacy": 1,
+      "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+    },
+    {
+      "id": "goal_life_second",
+      "title": "再入轮回",
+      "description": "历经一次坐化，携着道韵重入仙途。",
+      "kind": "milestone",
+      "target": { "type": "life", "value": 2 },
+      "legacy": 2,
+      "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+    },
+    {
+      "id": "goal_art_alchemy_3",
+      "title": "丹火纯青",
+      "description": "炼丹之术修至第三重，炉火已听使唤。",
+      "kind": "achievement",
+      "target": { "type": "art", "artId": "alchemy", "level": 3 },
+      "legacy": 2
+    },
+    {
+      "id": "goal_art_forging_3",
+      "title": "锤下有神",
+      "description": "炼器之术修至第三重，铁坯渐成器形。",
+      "kind": "achievement",
+      "target": { "type": "art", "artId": "forging", "level": 3 },
+      "legacy": 2
+    },
+    {
+      "id": "goal_art_talisman_2",
+      "title": "落笔成符",
+      "description": "符箓之术修至第二重，朱砂落纸有灵。",
+      "kind": "achievement",
+      "target": { "type": "art", "artId": "talisman", "level": 2 },
+      "legacy": 1
+    },
+    {
+      "id": "goal_techniques_3",
+      "title": "三法在身",
+      "description": "同时修习三门功法，根基渐厚。",
+      "kind": "achievement",
+      "target": { "type": "techniques", "value": 3 },
+      "legacy": 2
+    },
+    {
+      "id": "goal_techniques_4",
+      "title": "兼修四法",
+      "description": "同时修习四门功法，博采众长。",
+      "kind": "achievement",
+      "target": { "type": "techniques", "value": 4 },
+      "legacy": 3
+    },
+    {
+      "id": "goal_events_30",
+      "title": "红尘初涉",
+      "description": "累计经历三十桩事件与对话，渐知世事。",
+      "kind": "achievement",
+      "target": { "type": "events", "value": 30 },
+      "legacy": 2
+    },
+    {
+      "id": "goal_mark_cycle",
+      "title": "参悟轮回",
+      "description": "得轮回大道印记，洞见生死流转。",
+      "kind": "achievement",
+      "target": { "type": "mark", "markId": "mark_cycle" },
+      "legacy": 3
+    },
+    {
+      "id": "goal_codex_items_10",
+      "title": "识物初成",
+      "description": "图鉴收录十种物品。",
+      "kind": "codex",
+      "target": { "type": "codex", "category": "items", "count": 10 },
+      "legacy": 1
+    },
+    {
+      "id": "goal_codex_items_18",
+      "title": "行囊万象",
+      "description": "图鉴收录十八种物品，见识渐广。",
+      "kind": "codex",
+      "target": { "type": "codex", "category": "items", "count": 18 },
+      "legacy": 3,
+      "effects": [{ "target": "g.attrs.lingshi", "op": "add", "value": 20 }]
+    },
+    {
+      "id": "goal_codex_affixes_6",
+      "title": "百炼词成",
+      "description": "图鉴收录六种器物词条。",
+      "kind": "codex",
+      "target": { "type": "codex", "category": "affixes", "count": 6 },
+      "legacy": 2
+    },
+    {
+      "id": "goal_codex_nodes_12",
+      "title": "踏遍山河",
+      "description": "图鉴点亮十二处主图地点。",
+      "kind": "codex",
+      "target": { "type": "codex", "category": "nodes", "count": 12 },
+      "legacy": 2
+    },
+    {
+      "id": "goal_codex_events_50",
+      "title": "见闻广博",
+      "description": "图鉴收录五十桩事件与对话。",
+      "kind": "codex",
+      "target": { "type": "codex", "category": "events", "count": 50 },
+      "legacy": 3,
+      "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+    },
+    {
+      "id": "goal_maxrealm_huashen",
+      "title": "跨世化神",
+      "description": "无论哪一世，曾将境界修至化神初期。",
+      "kind": "goal",
+      "target": { "type": "maxRealm", "value": 16 },
+      "legacy": 5
+    },
+    {
+      "id": "goal_life_third",
+      "title": "三世轮回",
+      "description": "历经两度坐化，第三世重踏仙途。",
+      "kind": "goal",
+      "target": { "type": "life", "value": 3 },
+      "legacy": 4,
+      "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+    },
+    {
+      "id": "goal_life_fifth",
+      "title": "五世问道",
+      "description": "五世沉浮，道心始终不改。",
+      "kind": "goal",
+      "target": { "type": "life", "value": 5 },
+      "legacy": 5
+    },
+    {
+      "id": "goal_day_thousand",
+      "title": "千日铸道",
+      "description": "一世之内，苦修满千日。",
+      "kind": "goal",
+      "target": { "type": "day", "value": 1000 },
+      "legacy": 3,
+      "effects": [{ "target": "g.attrs.lingshi", "op": "add", "value": 15 }]
+    }
+  ],
+  "notes": [
+    "每世坐化转世可得道韵：凡身至少一分，境界越高、历日越久、完成任务越多，所得越厚。",
+    "道韵可在轮回传承中提升阶位，每阶带来永久的小幅修正，跨世保留，越往后越觉顺遂。",
+    "图鉴、大道印记、道途、前世录与已购传承跨世保留；修为、物品与功法随转世重来，仙法道途所修功法除外。",
+    "目标与成就一旦达成即记入轮回，发放道韵与小礼，不会重复领取。",
+    "传承的灵石余荫只在转世开启新世时生效，已在进行中的这一世不会追补。"
+  ]
+}
