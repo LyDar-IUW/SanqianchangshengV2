@@ -68,7 +68,7 @@ npm run typecheck; npm test; npm run validate; npm run build
 | 32 | Wave 0 Task 0：文档提炼清理与索引重建 | Trae | 已完成 | 归档到 `archive/2026-12-19/`（43 文件 / 603KB）；重建 `README` / `当前上下文速览` / 决策索引（149→11KB） / 活跃 inbox（147→5KB）/ 美术规范入口；链接检查 0 断链；已广播 Qoder |
 | 33 | Wave 0 Task 1：美术参考 + 国风风格圣经 + AI 提示词库 + 素材清单 | Trae（Qoder 协助人物设定） | 已完成 | `美术/国风美术风格与提示词库-v1.md`（8 条参考 + 色板 + 5 类提示词模板 + 负面词 + 筛选流程）、`美术/素材清单-v1.md`（目录/命名/规格/回退）、`美术规范.md` 更新 |
 | 34 | Wave 0 Task 2：阶段 0 收尾（基线 / 小调评估 / 真机清单） | Trae + Qoder + 负责人 | 已完成 | `reviews/阶段0收尾与基线-2026-12-19.md`、`reviews/Task14真机复测清单-2026-12-19.md`；星墟节奏保留、旅行日触发规则保持；荒原赠草 Qoder `e0c2f9a` 已落、Trae 复验主链 8/8 + balance 一致 |
-| 35 | Wave A：表现层（UI 风格化 / 动画 / 音频 / 首批 AI 素材） | Trae（+ 负责人筛选 + Qoder 设定） | 进行中（Task 3 已完成；Task 4–6 待办） | Task 3：国风色板/角花/卷轴轴杆/竹简竖纹/传音符/石青印章按钮/书法字体栈 + 故人录默认折叠（D-070，[记录](./reviews/新阶段-Task3-国风UI风格化-2026-12-19.md)，Edge 7/7）；下一步 Task 4 动画基础设施 + 旅途/炼丹动画 |
+| 35 | Wave A：表现层（UI 风格化 / 动画 / 音频 / 首批 AI 素材） | Trae（+ 负责人筛选 + Qoder 设定） | 进行中（Task 3–4 已完成；Task 5–6 待办） | Task 3：国风色板/角花/卷轴轴杆/竹简竖纹/传音符/石青印章按钮/书法字体栈 + 故人录默认折叠（D-070，Edge 7/7）；Task 4：动画队列/策略 + 旅途云海路线动画 + 炼丹丹炉动画 + 工艺最小反馈 + 设置「动效」开关（D-071，468 项测试，Edge 19/19，[记录](./reviews/新阶段-Task4-动画基础设施与旅途炼丹-2026-12-19.md)）；下一步 Task 5 关键动效扩展 + 音频层次 / Task 6 首批 AI 素材 |
 | 36 | Wave B1：道途框架 C-017 + 存档 v19 + 器魂 / 仙法无上限 | Trae 引擎 + Qoder 内容 | 待办（Task 7–8） | 先契约广播后开工；两条新道途玩法与平衡 |
 | 37 | Wave B2：构筑与冲突联动（C-018，存档 v20） | Trae + Qoder | 待办（Task 9） | 法宝/装备槽位、功法主动被动、符/阵/傀进冲突、词条扩充 |
 | 38 | Wave B3：轮回 meta + 成就/里程碑/目标阶梯（C-019，存档 v21） | Trae + Qoder | 待办（Task 10） | 跨世积累、目标面板 |
@@ -79,7 +79,7 @@ npm run typecheck; npm test; npm run validate; npm run build
 ## 6. 当前基线（收尾时更新）
 
 - 里程碑：**五图铺开 5/5 完成**（2026-12-19）；六图均按灵山样板（4 区域 + 1 秘境、22 地点、15 主线 + 3 支线 + 5 钩子、6 once、8 NPC / 19 对话、1 场多回合冲突）。
-- 测试：**458 项通过（49 文件）**；`typecheck` / `validate`（零错误零警告）/ `build` 全过。
+- 测试：**468 项通过（50 文件）**；`typecheck` / `validate`（零错误零警告）/ `build` 全过。
 - 存档版本：**18**（迁移链 1…18 全测）；契约 C-001 ~ C-016 生效。
 - 最新业务提交：以 `git log` 为准（五图收尾 `1a0e854`，文档整理随后提交）。
 - 已完成：M0–M3 全部计划项、Task 14 三轮修复与桌面五章截图、五图铺开内容与逐图验收。
@@ -107,3 +107,4 @@ npm run typecheck; npm test; npm run validate; npm run build
 6. 进入秘境子图会揭示起始点相邻节点（D-059）；`reach` 任务同步时已身处目标地点即完成（D-067）。
 7. 事件任务目标事件在 `advance` 每日步进后优先触发；旅行日可能在中途节点池命中，若要求严格终点可收紧 `eventPools`。
 8. 走查脚本禁用 `setInterval(fn, 250)` 冻结主循环，并用 `window.__sanqian` 调试入口；只放 `D:\temp\`。
+9. 动画走查需显式传 `?anim=0` 走禁用路径（或 `?anim=1` + 点击/等待）；动画状态与队列在 `window.__sanqian.anim`（`isActive/currentKind/effectiveEnabled/isEnabled/skip`）。动画层 `#anim-layer` 位于 `z-index:8`，事件卡 `z-index:10` 在其上。

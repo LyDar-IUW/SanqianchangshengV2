@@ -64,6 +64,7 @@ import { ambienceAt } from './ui/map-render/ambience';
 import { layoutMap } from './ui/map-render/layout';
 import type { MapScene } from './ui/map-render/render';
 import { styleFor } from './ui/map-render/styles';
+import { SceneAnimator } from './ui/anim';
 import { audio } from './ui/audio';
 import { browserStore } from './ui/storage';
 
@@ -428,6 +429,10 @@ if (!app) throw new Error('找不到 #app 容器');
 
 app.innerHTML = `
   <canvas class="map" id="map"></canvas>
+  <div class="anim-layer" id="anim-layer" hidden aria-hidden="true">
+    <canvas class="anim-canvas" id="anim-canvas"></canvas>
+    <span class="anim-hint" id="anim-hint">轻触跳过</span>
+  </div>
   <div class="hud-top">
     <header class="top-bar" id="top-bar"></header>
     <div class="side-panels">
@@ -552,6 +557,11 @@ const pathConfirmEl = requireElement<HTMLElement>('#path-confirm');
 const pathCancelButton = requireElement<HTMLButtonElement>('#path-cancel');
 const mainMenuEl = requireElement<HTMLElement>('#main-menu');
 const mainMenuContentEl = requireElement<HTMLElement>('#main-menu-content');
+const animator = new SceneAnimator({
+  layer: requireElement<HTMLElement>('#anim-layer'),
+  canvas: requireElement<HTMLCanvasElement>('#anim-canvas'),
+  hint: requireElement<HTMLElement>('#anim-hint'),
+});
 
 interface GuideInfo {
   /** 当前活动地图里第一个可定位的指引地点，地图上用金环标出 */
@@ -1657,6 +1667,12 @@ function loadSlot(key: string, name: string): void {
   pushBubble(`已读取${name}`, 'notice');
 }
 
+function toggleAnimations(): void {
+  animator.setEnabled(!animator.isEnabled());
+  pushBubble(animator.isEnabled() ? '动效已开启' : '动效已关闭', 'notice');
+  if (menuView === 'settings') renderMenu();
+}
+
 function renderSettingsMenu(): void {
   const body = el('div', 'menu-body');
   body.append(menuHeader('设置', () => openMenu(menuReturn)));
@@ -1668,6 +1684,18 @@ function renderSettingsMenu(): void {
   sound.addEventListener('click', toggleSound);
   soundRow.append(sound);
   body.append(soundRow);
+
+  const animRow = el('div', 'setting-row');
+  animRow.append(el('span', 'setting-label', '动效'));
+  const animToggle = el('button', 'mini', animator.isEnabled() ? '已开启 · 点击关闭' : '已关闭 · 点击开启');
+  animToggle.type = 'button';
+  animToggle.id = 'anim-toggle';
+  animToggle.addEventListener('click', toggleAnimations);
+  animRow.append(animToggle);
+  body.append(animRow);
+  if (animator.isReducedMotion()) {
+    body.append(el('p', 'menu-tip', '系统已开启「减弱动态效果」，旅途与炼丹动画会自动跳过。'));
+  }
 
   body.append(
     el(
@@ -2422,13 +2450,17 @@ function enterSubmapNow(submapId: string): void {
     pushBubble('禁制未解，此地暂时进不去', 'notice');
     return;
   }
+  const destination = activeMap(world, next).graph.nodes[next.location]?.name ?? '秘境';
   resetSession(next, { kind: 'travel', node: next.location });
+  void animator.playTravel({ from: null, to: null, destination });
 }
 
 function leaveSubmap(): void {
   const next = exitSubmap(state, world);
   if (!next) return;
+  const destination = activeMap(world, next).graph.nodes[next.location]?.name ?? '';
   resetSession(next, { kind: 'travel', node: next.location });
+  void animator.playTravel({ from: null, to: null, destination });
 }
 
 function runAction(actionId: string): void {  const before = state;
@@ -2524,21 +2556,46 @@ function runCraft(recipeId: string): void {
     ? ({ kind: 'craft', item: result.item.defId } as const)
     : ({ kind: 'none' } as const);
   const synced = syncQuestsNow(result.state, signal);
-  pushBubbles(diffState(before, synced.state));
 
-  const verb = recipe?.artId === 'forging' ? '锻成' : '炼成';
-  if (result.success && result.item) {
-    const name = world.items[result.item.defId]?.name ?? '';
-    pushBubble(`${verb} ${QUALITY_LABEL[result.item.quality]}·${name}`, 'gain');
-  } else {
-    pushBubble(recipe?.artId === 'forging' ? '锻造失败' : '炼丹失败', 'loss');
-  }
+  const artId = recipe?.artId ?? '';
+  const verb = artId === 'forging' ? '锻成' : '炼成';
+  const itemName = result.item ? (world.items[result.item.defId]?.name ?? '') : '';
+  const success = Boolean(result.success && result.item);
+  const resultText = result.item
+    ? `${verb} ${QUALITY_LABEL[result.item.quality]}·${itemName}`
+    : artId === 'forging'
+      ? '锻造失败'
+      : artId === 'alchemy'
+        ? '炸炉了'
+        : '此次未成';
 
-  pushNotices([
-    ...synced.completed.map((def) => `任务完成：${def.title}`),
-    ...deathNotices(before, synced.state),
-  ]);
+  /** 状态先行提交，气泡与任务提示等动画（或被跳过/禁用）结束后再结算 */
+  const settle = (): void => {
+    pushBubbles(diffState(before, synced.state));
+    if (success) {
+      pushBubble(resultText, 'gain');
+    } else {
+      pushBubble(artId === 'forging' ? '锻造失败' : '炼丹失败', 'loss');
+    }
+    pushNotices([
+      ...synced.completed.map((def) => `任务完成：${def.title}`),
+      ...deathNotices(before, synced.state),
+    ]);
+  };
+
   commit(synced.state, null);
+
+  if (artId === 'alchemy' && recipe) {
+    void animator
+      .playAlchemy({ success, heat: activeHeat, recipeName: recipe.name, resultText })
+      .then(settle);
+    return;
+  }
+  if (artId === 'forging') {
+    void animator.playForge({ success }).then(settle);
+    return;
+  }
+  void animator.playGeneric({ success }).then(settle);
 }
 
 function runReforge(uid: string, sealIndex: number | null): void {
@@ -2714,11 +2771,18 @@ function goToSelected(): void {
   if (!selected) return;
 
   const before = state;
-  const result = travelTo(state, activeWorld(world, state), selected);
+  const origin = state.location;
+  const destination = selected;
+  const result = travelTo(state, activeWorld(world, state), destination);
   if (!result.ok) {
     pushBubble(TRAVEL_REASON[result.reason], 'notice');
     return;
   }
+
+  /** 动画坐标按提交前的镜头取，状态与镜头均不受动画影响 */
+  const fromPos = view.screenPosition(origin);
+  const toPos = view.screenPosition(destination);
+  const destinationName = activeMap(world, result.state).graph.nodes[destination]?.name ?? destination;
 
   const synced = syncQuestsNow(result.state, { kind: 'travel', node: selected });
   pushBubbles([...diffState(before, synced.state), ...synced.rewards]);
@@ -2732,6 +2796,9 @@ function goToSelected(): void {
   if (!result.pending) audio.play('action');
   commit(synced.state, result.pending);
   /** 抵达新地点不再强制重置相机：保留玩家当前的缩放与视角 */
+  if (synced.state.location !== origin) {
+    void animator.playTravel({ from: fromPos, to: toPos, destination: destinationName });
+  }
 }
 
 function persist(): void {
@@ -2930,6 +2997,7 @@ if (import.meta.env.DEV) {
       applyBackground,
       scene,
       ambienceAt,
+      anim: animator,
     },
   });
 }

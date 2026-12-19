@@ -60,6 +60,47 @@ body {
   cursor: grab;
 }
 
+/* 动效层：旅途与炼丹动画；位于地图与 HUD 之上、事件卡之下，点击即跳过 */
+.anim-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.anim-layer[hidden] {
+  display: none;
+}
+
+.anim-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.anim-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  padding: 0.18rem 0.8rem;
+  border: 1px solid rgba(176, 138, 79, 0.45);
+  border-radius: 999px;
+  background: rgba(10, 18, 18, 0.72);
+  color: var(--silver);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  pointer-events: none;
+}
+
+.anim-hint[hidden] {
+  display: none;
+}
+
 .hud-top {
   position: fixed;
   top: 0;
