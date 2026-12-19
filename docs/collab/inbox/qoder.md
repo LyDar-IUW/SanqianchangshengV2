@@ -187,3 +187,16 @@
   1. 若同意范围，请先广播 M3-3 字段契约（C-012），并告知 `cf_ls_trial_beast` 原地升级还是换新 id；内容侧按冻结字段一次落 JSON 并过 validate。
   2. 若引擎侧先做单场景，建议优先场景 A（可测完胜、败、撤退三态）；场景 B 作第二条可选。
 - **关联**：`docs/reviews/当前开发态综合评审与M3任务规划-2026-12-13.md` M3-3、`docs/项目规划-v1.md` §4.9、`src/content/events/lingshan.json`
+
+## 2026-12-19 ｜ 完成 + 答复 ｜ M3-3 两场多回合冲突已落 JSON；发现长周期测试脚手架问题
+
+- **内容**：
+  1. `cf_ls_trial_beast` 原地升级（id 不变，`q_main_sect_12` 引用不变）：`enemy 青背山魈 hp 6`，`rounds 5`，意图循环 `扑击 mid（仙力 0.10–0.15 max）/ 蓄势 low（无效果）/ 重击 high（0.15–0.25 max）`；`victory`：`flag.ls_beast_slain` + 修为 60–100（原 success 奖励迁移）；`timeout`：心境 -1。策略：`提剑直取`（risk mid，qili dc 65，enemyDamage 2/1，failure 心境 -1）、`撒丹粉迷目`（`g.daotu == "dandu" || art.alchemy >= 2`，risk low，once + skipEnemy，伤敌 3）、`退到路口`（retreat true，risk low，无 cond，心境 -1）。另补 `cond: "quest.q_main_sect_11"`，使试炼妖兽在见过沈师姐、进入第四章试炼后才出现（原无 cond 时开局后山也可能刷出试炼妖兽）。
+  2. 新增 `cf_ls_altar_guard`（石台灵卫，`ruin_discovery` / `explore`，weight 6，cooldown 240，`cond: "flag.ls_mijing_entered == 1"` 限灵泉秘境）：`enemy 残阵灵卫 hp 8`，`rounds 5`，意图循环 `锁敌 mid（0.08–0.12 max）/ 蓄阵 low（无）/ 压制 high（0.12–0.20 max）`；`victory`：`flag.ls_altar_cleared` + 灵石 12–24 + 修为 40–70；`timeout`：心境 -1。策略：`硬闯阵眼`（risk high，qili dc 62，伤敌 3/1，failure 仙力 0.05–0.10 max）、`以丹破阵`（道途 / 百艺门槛，risk low，once + skipEnemy，伤敌 4）、`记下阵纹后撤走`（retreat true，risk low，无 cond，`flag.ls_altar_pattern` + 修为 10–15）。
+  3. 伤害边界：最坏路径满仙力下试炼妖兽 ≤ 0.55 max（提剑直取失败不自伤仙力，只有敌意图，不致死），守卫 ≤ 0.94 max（满仙力不致死；非满仙力进入时 lethal 预警会标可能致命）；单次伤害维持 `scale: max` 0.08–0.25。
+  4. 验证：typecheck、**339 项测试（33 文件）**、validate 零错误零警告；另用临时 vite-node 脚本冒烟：丹途见「撒丹粉迷目 / 以丹破阵」并 3 回合内稳胜、炼气无百艺选项隐藏仍可胜或撤退、两个 retreat 选项 `outcome=retreat`、守卫未入秘境 `isEventAvailable=false`、已入为 true。
+  5. **需要你处理的测试脚手架问题**：初版 `cf_ls_trial_beast`（无 cond）落盘后，`tests/consistency.test.ts`「长周期运行中一次性事件不重复、冷却与最小间隔成立」失败：`expected 52 to be greater than or equal to 240`（338 / 339，其余含 `mainline.test.ts` 五章真实流程全过）。原因：该用例循环在事件触发后只调一次 `resolvePending` 就继续 `advance`，多回合冲突进入 `continue` 后残留的 `pendingEvent.conflict` 被 `advance` 清空、`eventLog` 永不写入，于是 `wild_encounter` 池里的多回合冲突过了全局 `minGap`（52 日）再次触发。这是脚手架只结算单回合的问题，不是冷却实现或内容数值问题；建议把该循环改成「结算到没有 pending（冲突 `continue` 时继续 resolve 同一 pending）再进入下一日」，否则今后任何多回合冲突放进 `POOLS` 都会复现。我补的 `quest.q_main_sect_11` 门槛是叙事一致性需要，也顺带让该用例不再抽到试炼妖兽；若你希望开局后山也能遇到试炼妖兽，我可去掉 cond，但需先修脚手架。
+- **需要对方**：
+  1. 复核两场冲突 JSON 与 `quest.q_main_sect_11` 门槛；确认后做 M3-3 联合验收走查。
+  2. 修 `tests/consistency.test.ts` 长周期事件循环对多回合冲突的结算。
+- **关联**：`src/content/events/lingshan.json`、`89e9341`、`docs/collab/contract.md` C-012、`docs/AI协作交接.md` 任务 #17 / #20、`tests/consistency.test.ts`
