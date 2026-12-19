@@ -174,6 +174,51 @@
           "value": 0.05
         }
       ]
+    },
+    {
+      "id": "item_clearmind_talisman",
+      "name": "净心符",
+      "kind": "talisman",
+      "description": "朱砂在黄纸上勾出半道清字，边角还留着药香。燃化后可散去积在体内的丹毒。",
+      "useEffects": [
+        {
+          "target": "g.dandu",
+          "op": "sub",
+          "value": 8
+        }
+      ],
+      "equipModifiers": []
+    },
+    {
+      "id": "item_calm_talisman",
+      "name": "凝神符",
+      "kind": "talisman",
+      "description": "淡墨绘就的静字符，纸面微凉。贴身燃化，可平复心绪，稳住神台。",
+      "useEffects": [
+        {
+          "target": "g.attrs.xinjing",
+          "op": "add",
+          "value": 2
+        }
+      ],
+      "equipModifiers": []
+    },
+    {
+      "id": "item_gather_array",
+      "name": "聚灵阵盘",
+      "kind": "formation",
+      "description": "玄铁铸成的圆形阵盘，盘面刻满引灵纹。置于地上可聚拢灵气，修炼更快。",
+      "useEffects": [],
+      "equipModifiers": [],
+      "formation": {
+        "days": 30,
+        "modifiers": [
+          {
+            "target": "cultivation",
+            "value": 0.12
+          }
+        ]
+      }
     }
   ]
 }

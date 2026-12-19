@@ -17,6 +17,18 @@
       "name": "炼器",
       "description": "以灵矿入炉，火候与图纸决定器成。等级越高，成器越稳，品质越好。",
       "maxLevel": 10
+    },
+    {
+      "id": "talisman",
+      "name": "符箓",
+      "description": "以灵墨朱砂绘符，笔意与灵力决定符成。等级越高，成符越稳，符力越足。",
+      "maxLevel": 10
+    },
+    {
+      "id": "formation",
+      "name": "阵法",
+      "description": "以玄铁为盘、灵草为引布阵。等级越高，成阵越稳，阵势越强。",
+      "maxLevel": 10
     }
   ]
 }

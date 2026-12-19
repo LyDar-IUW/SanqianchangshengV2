@@ -49,6 +49,36 @@
       "days": 5,
       "qili": 4,
       "baseSuccess": 0.55
+    },
+    {
+      "id": "rc_clearmind_talisman",
+      "name": "净心符",
+      "artId": "talisman",
+      "output": "item_clearmind_talisman",
+      "inputs": [{ "itemId": "item_qi_grass", "count": 1 }],
+      "days": 1,
+      "qili": 1,
+      "baseSuccess": 0.7
+    },
+    {
+      "id": "rc_calm_talisman",
+      "name": "凝神符",
+      "artId": "talisman",
+      "output": "item_calm_talisman",
+      "inputs": [{ "itemId": "item_qi_grass", "count": 2 }],
+      "days": 2,
+      "qili": 1,
+      "baseSuccess": 0.6
+    },
+    {
+      "id": "rc_gather_array",
+      "name": "聚灵阵盘",
+      "artId": "formation",
+      "output": "item_gather_array",
+      "inputs": [{ "itemId": "item_iron_ore", "count": 1 }, { "itemId": "item_qi_grass", "count": 2 }],
+      "days": 3,
+      "qili": 2,
+      "baseSuccess": 0.6
     }
   ]
 }
