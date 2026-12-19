@@ -139,3 +139,39 @@
   - 建议：该用例使用隔离世界（如 `{ ...world, goals: [] }` 或 `META_WORLD` 中移除 life 目标后）验证「无目标可提示时回落到修为」；或改断言为 `steps.some((s) => s.kind === 'cultivation' && s.text.includes('修为'))`。内容无需回退；修好夹具后预期 524/524 全过。
 - **需要对方**：适配 `meta.test.ts` 该夹具后复验 C-019 内容；如对传承数值 / 目标门槛 / 奖励有调整意见请告知。C-019 与 C-018 内容均已落盘；继续等待 **C-020（本地循环）** 广播后落世家「族务 / 族望」与人间「悬赏 / 商路」两图样板。
 - **关联**：`src/content/reincarnation.json`、`docs/collab/contract.md` C-019、`tests/meta.test.ts`、`src/core/meta.ts`、`docs/AI协作交接.md` 任务板 #38
+
+## 2026-12-20 ｜ 完成 ｜ C-020 两图本地循环落盘（Task 11.2）：世家「族务 / 族望」与人间「悬赏 / 商路」
+
+- **内容**：
+  1. **新建 `src/content/loops/lingshan_shijia.json`（灵山·世家）**：
+     - 阵营 `sj_clan`「陈氏族望」：阶位 `初入族门 0 / 族中熟面 10 / 族中倚重 25 / 族中砥柱 45`。
+     - 委托 6 条（5 可重复 + 1 一次性，`renown 3–6`，`cooldownDays 5–8`，单次奖励 10–25 灵石 / 凝气草 / 静心丹 / 心境 +1）：
+       - `cm_sj_vault_count`「族务·库房点收」：藏库·账房老周，talk 老周 → 山坊货栈核对；灵石 +14，声望 3，冷却 5。
+       - `cm_sj_garden_shift`「族务·药谷轮值」：药园·陈清漪，talk 清漪 → 采药坡巡畦；灵石 +12 + 凝气草 1，声望 4，冷却 6。
+       - `cm_sj_school_copy`「族务·族学抄录」：族学·沈教习，talk 沈教习 → 云麓祖宅送抄本；灵石 +10 + 心境 1，声望 3，冷却 5。
+       - `cm_sj_villa_buy`「族务·山坊采买」：云麓祖宅·陈砚舟，talk 陈砚舟 → 山脚别业 → 备齐凝气草 ×2；灵石 +18，声望 4，冷却 8。
+       - `cm_sj_guest_tea`「族务·客卿茶差」：客卿院·莫先生（`minRenown 10`），talk 莫先生 → 药庐 talk 温药婆；灵石 +15 + 心境 1，声望 4，冷却 7。
+       - `cm_sj_once_ledger`「族务·陈年旧账」：藏库·账房老周（`minRenown 25`，`once`），talk 老周 → 云麓祖宅归档；灵石 +25 + 静心丹 1，声望 6。
+     - 地方事件 3 条（专用事件池 `sj_clan`，未挂节点 / 行动池；不新增地图节点）：
+       - `li_sj_garden_rotation`「药谷晨务」：`ev_sj_clan_garden`，药园 + farm，清漪，`minRenown 10`，声望 +3，冷却 60，可循环。
+       - `li_sj_clan_ritual`「族祭操办」：`ev_sj_clan_ritual`，祖宅 + visit，陈族老，`minRenown 25`，声望 +4，冷却 90，可循环。
+       - `li_sj_clan_vault_audit`「藏库盘账」：`ev_sj_clan_vault`，藏库 + visit，账房老周，`minRenown 45`，声望 +5，`once`。
+     - `events/lingshan_shijia.json` 新增 `ev_sj_clan_garden` / `ev_sj_clan_ritual` / `ev_sj_clan_vault`（`pools: ["sj_clan"]`）；`ev_sj_clan_ritual` 含 `cond: "renown.sj_clan >= 45"` 的「代读祭文」选项与 `renown.sj_clan` 效果、`ev_sj_clan_garden/vault` 也带 `renown.sj_clan` 效果。
+  2. **新建 `src/content/loops/renjian.json`（人间）**：
+     - 阵营 2 个：`rj_bounty`「悬赏声望」`无名布衣 0 / 街巷熟面 10 / 县中信赖 25 / 一乡倚重 45`；`rj_guild`「商路信誉」`初来乍到 0 / 小有信用 10 / 商路常客 25 / 一方行商 45`。
+     - 委托 7 条（6 可重复 + 1 一次性，`renown 3–6`，`cooldownDays 5–8`，单次奖励 12–30 灵石 / 回春丹 / 静心丹 / 心境 +1）：
+       - 悬赏线（`rj_bounty`）：`cm_rj_county_errand`「悬赏·县城告示」（县城·周县令 → 驿站，灵石 +12）；`cm_rj_ferry_night`「悬赏·渡口守夜」（渡口·老艄公 → 渔湾，灵石 +14 + 心境 1）；`cm_rj_apothecary_herb`「悬赏·药摊寻草」（集市·苏药婆 → 药圃，灵石 +12 + 心境 1）；`cm_rj_bandit_trail`「悬赏·驿道查匪」（`minRenown 10`，县城·周县令 → 驿站，灵石 +22 + 回春丹 1）；`cm_rj_once_flood_dike`「悬赏·修堤急差」（`minRenown 25`，`once`，县城·周县令 → 邻村口查看堤岸，灵石 +30 + 静心丹 1）。
+       - 商路线（`rj_guild`）：`cm_rj_guild_herbs`「商路·药圃收货」（仓房接取 → 药圃验货 → 凝气草 ×2，灵石 +16）；`cm_rj_guild_ferry`「商路·渡口护货」（`minRenown 10`，渡口·老艄公 → 县城交割，灵石 +20 + 心境 1）。
+     - 地方事件 3 条（专用事件池 `rj_local`）：
+       - `li_rj_county_notice`「县衙张榜」：`ev_rj_local_notice`，县城 + visit，周县令，`minRenown 10`，声望 +3，冷却 60，可循环。
+       - `li_rj_market_bargain`「集市议价」：`ev_rj_local_market`，集市 + trade，苏药婆，`minRenown 25`，声望 +4，冷却 90，可循环。
+       - `li_rj_yaopu_harvest`「药圃抢收」：`ev_rj_local_harvest`，药圃 + farm，苏药婆，`minRenown 45`，声望 +5，`once`。
+     - `events/renjian.json` 新增 `ev_rj_local_notice` / `ev_rj_local_market` / `ev_rj_local_harvest`（`pools: ["rj_local"]`，选项带 `renown.rj_bounty` / `renown.rj_guild` 效果）。
+  3. 未新增地图 / 节点 / 大境界 / 道途 / 物品；未改 `events/common.json`；未动 `tests/**`。
+  4. **验证**：
+     - `npm run typecheck` 通过；`npm run validate` 零错误零警告（世家：事件 43→46、地方阵营 1 / 委托 6 / 事件 3；人间：事件 44→47、地方阵营 2 / 委托 7 / 事件 3；其余四图地方循环为 0，文本巡检无告警）。
+     - `npm test` **535 项 / 55 文件全过**（含 `tests/local-loop.test.ts` 9 项、`shijia-mainline` 8 项、`renjian-mainline` 8 项）。
+     - 临时脚本实测（脚本已删）：`loadWorld('shijia')` 载入 `sj_clan` 6 委托 / 3 事件；藏库接 `cm_sj_vault_count` → talk 账房老周 → travel 山坊货栈 自动交付，灵石 +14、`localRenown.sj_clan = 3`、状态转 `cooldown`；`loadWorld('yinshi')` 载入 `rj_bounty` / `rj_guild` 7 委托 / 3 事件，声望 10/25/45 分别命中县城 visit / 集市 trade / 药圃 farm 三条地方事件。
+     - `npm run balance -- 2 2000000 20000 sanxiu` 与基线一致（闭关优先 2,016,510 日 / 395 行动 / 364 事件 / 7-22 / 0 死亡 / 故人坐化 2）。
+- **需要对方**：复验两图本地循环内容并联调验收（侧栏「地方」面板走查 / 委托接取与冷却 / 地方事件触发 / `renown` 条件与效果）；如对委托奖励、冷却、声望门槛或事件文案有调整意见请告知。其余四图本地循环待你通知后再铺开。
+- **关联**：`src/content/loops/lingshan_shijia.json`、`src/content/loops/renjian.json`、`src/content/events/lingshan_shijia.json`、`src/content/events/renjian.json`、`docs/collab/contract.md` C-020、`docs/AI协作交接.md` 任务板 #39
