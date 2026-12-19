@@ -34,6 +34,80 @@
         { "tier": 1, "weight": 40, "modifiers": [{ "target": "breakthrough", "value": 0.01 }] },
         { "tier": 2, "weight": 25, "modifiers": [{ "target": "breakthrough", "value": 0.03 }] }
       ]
+    },
+    {
+      "id": "af_origin",
+      "name": "回元",
+      "slot": "prefix",
+      "only": ["weapon"],
+      "group": "recovery",
+      "tiers": [
+        { "tier": 1, "weight": 50, "modifiers": [{ "target": "recovery", "value": 0.08 }] },
+        { "tier": 2, "weight": 30, "modifiers": [{ "target": "recovery", "value": 0.16 }] },
+        { "tier": 3, "weight": 10, "modifiers": [{ "target": "recovery", "value": 0.28 }] }
+      ]
+    },
+    {
+      "id": "af_artisan",
+      "name": "养器",
+      "slot": "suffix",
+      "only": ["weapon"],
+      "group": "yield",
+      "tiers": [
+        { "tier": 1, "weight": 50, "modifiers": [{ "target": "yield", "value": 0.03 }] },
+        { "tier": 2, "weight": 30, "modifiers": [{ "target": "yield", "value": 0.06 }] },
+        { "tier": 3, "weight": 10, "modifiers": [{ "target": "yield", "value": 0.1 }] }
+      ]
+    },
+    {
+      "id": "af_greed",
+      "name": "贪功",
+      "slot": "prefix",
+      "only": ["weapon"],
+      "group": "cultivation",
+      "tiers": [
+        {
+          "tier": 1,
+          "weight": 30,
+          "modifiers": [
+            { "target": "cultivation", "value": 0.12 },
+            { "target": "breakthrough", "value": -0.03 }
+          ]
+        },
+        {
+          "tier": 2,
+          "weight": 20,
+          "modifiers": [
+            { "target": "cultivation", "value": 0.18 },
+            { "target": "breakthrough", "value": -0.05 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "af_plain",
+      "name": "守拙",
+      "slot": "suffix",
+      "only": ["weapon"],
+      "group": "breakthrough",
+      "tiers": [
+        {
+          "tier": 1,
+          "weight": 30,
+          "modifiers": [
+            { "target": "breakthrough", "value": 0.07 },
+            { "target": "cultivation", "value": -0.04 }
+          ]
+        },
+        {
+          "tier": 2,
+          "weight": 20,
+          "modifiers": [
+            { "target": "breakthrough", "value": 0.11 },
+            { "target": "cultivation", "value": -0.06 }
+          ]
+        }
+      ]
     }
   ]
 }
