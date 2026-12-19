@@ -1132,6 +1132,101 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ev_sj_clan_ritual",
+      "title": "族祭操办",
+      "pools": ["sj_clan"],
+      "weight": 10,
+      "text": "祖宅前院摆开了祭器，族中长辈陆续到场。陈族老把一册祭文递到你手里，说今日旁支嫡系都在看，祭礼的次序不能乱。廊下香炉已升起青烟，只等你点头开礼。",
+      "choices": [
+        {
+          "label": "按礼操办",
+          "effects": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 32 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "代读祭文",
+          "cond": "renown.sj_clan >= 45",
+          "effects": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 35, "max": 50 } },
+            { "target": "renown.sj_clan", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "自添祭礼",
+          "cond": "g.attrs.lingshi >= 15",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "sub", "value": 15 },
+            { "target": "renown.sj_clan", "op": "add", "value": 3 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "随众观礼",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_clan_garden",
+      "title": "药谷晨务",
+      "pools": ["sj_clan"],
+      "weight": 10,
+      "text": "药园的晨露还没散，陈清漪已经带着几个旁支子弟在畦间忙开。她直起腰看见你，扬声让你过去搭把手，说这几畦凝气草今日要翻完土。",
+      "choices": [
+        {
+          "label": "下畦翻土",
+          "effects": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 28 } }
+          ]
+        },
+        {
+          "label": "帮着辨药",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "renown.sj_clan", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "先辞一步",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_clan_vault",
+      "title": "藏库盘账",
+      "pools": ["sj_clan"],
+      "weight": 10,
+      "text": "藏库深处点起了三盏灯。账房老周把一摞泛黄的账册推到你面前，说这些年的出入都在这里，今日要一页页对个明白。窗外日影慢慢挪过石阶，算珠声一直没停。",
+      "choices": [
+        {
+          "label": "逐页核对",
+          "check": { "attr": "xinjing", "dc": 55 },
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 16, "max": 24 } },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 30 } },
+            { "target": "renown.sj_clan", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        },
+        {
+          "label": "先理大数",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 8, "max": 12 } },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 18 } }
+          ]
+        }
+      ]
     }
   ],
   "hooks": [

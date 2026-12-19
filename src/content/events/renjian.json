@@ -1068,6 +1068,89 @@
           "effects": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
         }
       ]
+    },
+    {
+      "id": "ev_rj_local_notice",
+      "title": "县衙张榜",
+      "pools": ["rj_local"],
+      "weight": 10,
+      "text": "县衙门前围了一圈人，新贴的告示墨迹还没干。周县令站在阶上，把浆糊桶递给身旁的差役，说今日要把秋粮与河工的事一并说清，免得乡邻胡乱猜疑。",
+      "choices": [
+        {
+          "label": "帮着张榜",
+          "effects": [
+            { "target": "renown.rj_bounty", "op": "add", "value": 2 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }
+          ]
+        },
+        {
+          "label": "念给众人听",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "renown.rj_bounty", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "看过便走",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_local_market",
+      "title": "集市议价",
+      "pools": ["rj_local"],
+      "weight": 10,
+      "text": "集市东头围了一群人，几户行商为一船货的价争得面红耳赤。苏药婆把你推到前头，说这位见多识广、算得清账，让众人听你评个理。",
+      "choices": [
+        {
+          "label": "按市价折算",
+          "check": { "attr": "xinjing", "dc": 50 },
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 16 } },
+            { "target": "renown.rj_guild", "op": "add", "value": 2 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        },
+        {
+          "label": "按旧例折中",
+          "effects": [
+            { "target": "renown.rj_guild", "op": "add", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_local_harvest",
+      "title": "药圃抢收",
+      "pools": ["rj_local"],
+      "weight": 10,
+      "text": "药圃里的凝气草一夜之间全熟了，叶子上的露水还没干。苏药婆卷起袖子就往田里走，回头招呼你搭手，说赶在日头升高前得收完这一畦。",
+      "choices": [
+        {
+          "label": "下田抢收",
+          "check": { "attr": "qili", "dc": 55 },
+          "success": [
+            { "target": "item.item_qi_grass", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 30 } }
+          ],
+          "failure": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        },
+        {
+          "label": "帮着晾晒",
+          "effects": [
+            { "target": "renown.rj_bounty", "op": "add", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
     }
   ],
   "hooks": [

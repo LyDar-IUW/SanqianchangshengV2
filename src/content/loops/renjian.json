@@ -1,0 +1,198 @@
+{
+  "factions": [
+    {
+      "id": "rj_bounty",
+      "name": "悬赏声望",
+      "description": "县城与集市间贴出的告示，桩桩件件都记在悬赏声望里。",
+      "tiers": [
+        { "name": "无名布衣", "value": 0 },
+        { "name": "街巷熟面", "value": 10 },
+        { "name": "县中信赖", "value": 25 },
+        { "name": "一乡倚重", "value": 45 }
+      ]
+    },
+    {
+      "id": "rj_guild",
+      "name": "商路信誉",
+      "description": "渡口与货栈之间靠的是守信，商路信誉越高，肯把货交给你的人越多。",
+      "tiers": [
+        { "name": "初来乍到", "value": 0 },
+        { "name": "小有信用", "value": 10 },
+        { "name": "商路常客", "value": 25 },
+        { "name": "一方行商", "value": 45 }
+      ]
+    }
+  ],
+  "commissions": [
+    {
+      "id": "cm_rj_county_errand",
+      "faction": "rj_bounty",
+      "title": "悬赏·县城告示",
+      "description": "县衙新贴了几张告示，周县令要找个脚程快的把公文送到驿站，再带回口信。",
+      "node": "node_rj_county",
+      "npc": "npc_rj_magistrate",
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_rj_magistrate", "count": 1, "label": "到县城向周县令领告示" },
+        { "id": "t_reach", "type": "reach", "node": "node_rj_post", "count": 1, "label": "把公文送到驿站" }
+      ],
+      "rewards": [{ "target": "g.attrs.lingshi", "op": "add", "value": 12 }],
+      "renown": 3,
+      "cooldownDays": 5
+    },
+    {
+      "id": "cm_rj_ferry_night",
+      "faction": "rj_bounty",
+      "title": "悬赏·渡口守夜",
+      "description": "夜里河雾重，渡口少了守夜的人。老艄公让你沿着堤岸走一趟，看看有没有异响。",
+      "node": "node_rj_ferry",
+      "npc": "npc_rj_boatman",
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_rj_boatman", "count": 1, "label": "到渡口找老艄公领差事" },
+        { "id": "t_reach", "type": "reach", "node": "node_rj_yuwang", "count": 1, "label": "沿河去渔湾巡一圈" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 14 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ],
+      "renown": 4,
+      "cooldownDays": 6
+    },
+    {
+      "id": "cm_rj_apothecary_herb",
+      "faction": "rj_bounty",
+      "title": "悬赏·药摊寻草",
+      "description": "药摊上少一味常见的凝气草，苏药婆腿脚不便，托你往药圃跑一趟。",
+      "node": "node_rj_market",
+      "npc": "npc_rj_apothecary",
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_rj_apothecary", "count": 1, "label": "到集市药摊问苏药婆" },
+        { "id": "t_reach", "type": "reach", "node": "node_rj_yaopu", "count": 1, "label": "去药圃采一味急用草" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 12 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ],
+      "renown": 3,
+      "cooldownDays": 5
+    },
+    {
+      "id": "cm_rj_bandit_trail",
+      "faction": "rj_bounty",
+      "title": "悬赏·驿道查匪",
+      "description": "驿道近来不太平，周县令要人往驿站走一趟，看看车辙与火痕迹，回来报个准信。",
+      "node": "node_rj_county",
+      "npc": "npc_rj_magistrate",
+      "minRenown": 10,
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_rj_magistrate", "count": 1, "label": "到县城向周县令领查访差事" },
+        { "id": "t_reach", "type": "reach", "node": "node_rj_post", "count": 1, "label": "到驿站查看驿道动静" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 22 },
+        { "target": "item.item_heal_pill", "op": "add", "value": 1 }
+      ],
+      "renown": 5,
+      "cooldownDays": 8
+    },
+    {
+      "id": "cm_rj_once_flood_dike",
+      "faction": "rj_bounty",
+      "title": "悬赏·修堤急差",
+      "description": "连日落雨，河堤塌了一角。县衙要征人手抢修，周县令把这桩急差交给了熟面的人。",
+      "node": "node_rj_county",
+      "npc": "npc_rj_magistrate",
+      "minRenown": 25,
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_rj_magistrate", "count": 1, "label": "到县城接下修堤急差" },
+        { "id": "t_reach", "type": "reach", "node": "node_rj_lincunkou", "count": 1, "label": "去邻村口查看堤岸" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 30 },
+        { "target": "item.item_calm_pill", "op": "add", "value": 1 }
+      ],
+      "renown": 6,
+      "cooldownDays": 0,
+      "once": true
+    },
+    {
+      "id": "cm_rj_guild_herbs",
+      "faction": "rj_guild",
+      "title": "商路·药圃收货",
+      "description": "仓房要往集市发一批药材，货单上写着两株凝气草，得有人去药圃验过成色再装车。",
+      "node": "node_rj_cangfang",
+      "tasks": [
+        { "id": "t_reach", "type": "reach", "node": "node_rj_yaopu", "count": 1, "label": "到药圃验看新采的凝气草" },
+        { "id": "t_collect", "type": "collect", "item": "item_qi_grass", "count": 2, "label": "凑齐两株凝气草装车" }
+      ],
+      "rewards": [{ "target": "g.attrs.lingshi", "op": "add", "value": 16 }],
+      "renown": 3,
+      "cooldownDays": 6
+    },
+    {
+      "id": "cm_rj_guild_ferry",
+      "faction": "rj_guild",
+      "title": "商路·渡口护货",
+      "description": "商队托了一批货从渡口发往县城，老艄公怕路上有闪失，请你跟着走一趟。",
+      "node": "node_rj_ferry",
+      "npc": "npc_rj_boatman",
+      "minRenown": 10,
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_rj_boatman", "count": 1, "label": "到渡口与老艄公点货" },
+        { "id": "t_reach", "type": "reach", "node": "node_rj_county", "count": 1, "label": "随货进县城交割" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 20 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ],
+      "renown": 4,
+      "cooldownDays": 7
+    }
+  ],
+  "incidents": [
+    {
+      "id": "li_rj_county_notice",
+      "faction": "rj_bounty",
+      "title": "县衙张榜",
+      "description": "县衙门前换了新榜，围了不少人。周县令见你走近，招手让你上前帮着张榜安民。",
+      "eventId": "ev_rj_local_notice",
+      "node": "node_rj_county",
+      "action": "visit",
+      "npc": "npc_rj_magistrate",
+      "minRenown": 10,
+      "renown": 3,
+      "rewards": [],
+      "cooldownDays": 60,
+      "once": false
+    },
+    {
+      "id": "li_rj_market_bargain",
+      "faction": "rj_guild",
+      "title": "集市议价",
+      "description": "集市上几户行商为一船货的价钱争得面红耳赤。苏药婆把你拉到摊前，说今日缺个说得上话的中间人。",
+      "eventId": "ev_rj_local_market",
+      "node": "node_rj_market",
+      "action": "trade",
+      "npc": "npc_rj_apothecary",
+      "minRenown": 25,
+      "renown": 4,
+      "rewards": [],
+      "cooldownDays": 90,
+      "once": false
+    },
+    {
+      "id": "li_rj_yaopu_harvest",
+      "faction": "rj_bounty",
+      "title": "药圃抢收",
+      "description": "药圃的凝气草一夜之间熟透，苏药婆怕赶不上时辰，托你在田里帮着抢收。",
+      "eventId": "ev_rj_local_harvest",
+      "node": "node_rj_yaopu",
+      "action": "farm",
+      "npc": "npc_rj_apothecary",
+      "minRenown": 45,
+      "renown": 5,
+      "rewards": [],
+      "cooldownDays": 0,
+      "once": true
+    }
+  ]
+}

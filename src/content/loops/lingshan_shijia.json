@@ -1,0 +1,170 @@
+{
+  "factions": [
+    {
+      "id": "sj_clan",
+      "name": "陈氏族望",
+      "description": "陈氏一族在灵山脚下经营数代，族中子弟的差事、月例与人情，都记在这份族望里。",
+      "tiers": [
+        { "name": "初入族门", "value": 0 },
+        { "name": "族中熟面", "value": 10 },
+        { "name": "族中倚重", "value": 25 },
+        { "name": "族中砥柱", "value": 45 }
+      ]
+    }
+  ],
+  "commissions": [
+    {
+      "id": "cm_sj_vault_count",
+      "faction": "sj_clan",
+      "title": "族务·库房点收",
+      "description": "藏库新到一批族中物资，账要对上山坊货栈的单子。老周让你跑一趟，把出入数核清。",
+      "node": "node_sj_vault",
+      "npc": "npc_sj_steward",
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_sj_steward", "count": 1, "label": "到藏库向账房老周领差事" },
+        { "id": "t_reach", "type": "reach", "node": "node_sj_huozhan", "count": 1, "label": "往山坊货栈核对入库" }
+      ],
+      "rewards": [{ "target": "g.attrs.lingshi", "op": "add", "value": 14 }],
+      "renown": 3,
+      "cooldownDays": 5
+    },
+    {
+      "id": "cm_sj_garden_shift",
+      "faction": "sj_clan",
+      "title": "族务·药谷轮值",
+      "description": "药园近日忙不过来，清漪托人带话，要个手脚稳的去采药坡轮一班。",
+      "node": "node_sj_garden",
+      "npc": "npc_sj_sister",
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_sj_sister", "count": 1, "label": "到药园找堂姐陈清漪领轮值" },
+        { "id": "t_reach", "type": "reach", "node": "node_sj_caoye", "count": 1, "label": "去采药坡巡一遍药畦" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 12 },
+        { "target": "item.item_qi_grass", "op": "add", "value": 1 }
+      ],
+      "renown": 4,
+      "cooldownDays": 6
+    },
+    {
+      "id": "cm_sj_school_copy",
+      "faction": "sj_clan",
+      "title": "族务·族学抄录",
+      "description": "族学新添了一批族规抄本，沈教习要在月课前誊齐，缺个字迹工整的人搭手。",
+      "node": "node_sj_school",
+      "npc": "npc_sj_teacher",
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_sj_teacher", "count": 1, "label": "到族学向沈教习领抄录" },
+        { "id": "t_reach", "type": "reach", "node": "node_sj_estate", "count": 1, "label": "把抄本送回云麓祖宅" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 10 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ],
+      "renown": 3,
+      "cooldownDays": 5
+    },
+    {
+      "id": "cm_sj_villa_buy",
+      "faction": "sj_clan",
+      "title": "族务·山坊采买",
+      "description": "族中月例将发，别业的货单还差几样。陈砚舟托你往山坊走一趟，把东西采买齐整。",
+      "node": "node_sj_estate",
+      "npc": "npc_sj_stewardkin",
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_sj_stewardkin", "count": 1, "label": "向旁支管事陈砚舟领采买差事" },
+        { "id": "t_reach", "type": "reach", "node": "node_sj_villa", "count": 1, "label": "到山脚别业采买" },
+        { "id": "t_collect", "type": "collect", "item": "item_qi_grass", "count": 2, "label": "备齐两株凝气草" }
+      ],
+      "rewards": [{ "target": "g.attrs.lingshi", "op": "add", "value": 18 }],
+      "renown": 4,
+      "cooldownDays": 8
+    },
+    {
+      "id": "cm_sj_guest_tea",
+      "faction": "sj_clan",
+      "title": "族务·客卿茶差",
+      "description": "客卿院的莫先生缺一味配茶的老叶，点名要药庐温药婆亲手晒的那一包。",
+      "node": "node_sj_guest",
+      "npc": "npc_sj_guest",
+      "minRenown": 10,
+      "tasks": [
+        { "id": "t_talk_guest", "type": "talk", "npc": "npc_sj_guest", "count": 1, "label": "到客卿院听莫先生吩咐" },
+        { "id": "t_talk_herbalist", "type": "talk", "npc": "npc_sj_herbalist", "count": 1, "label": "去药庐向温药婆取茶包" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 15 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ],
+      "renown": 4,
+      "cooldownDays": 7
+    },
+    {
+      "id": "cm_sj_once_ledger",
+      "faction": "sj_clan",
+      "title": "族务·陈年旧账",
+      "description": "藏库角落里压着一册多年未清的旧账，老周说缺个信得过的人帮着誊清。",
+      "node": "node_sj_vault",
+      "npc": "npc_sj_steward",
+      "minRenown": 25,
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_sj_steward", "count": 1, "label": "到藏库向账房老周问旧账" },
+        { "id": "t_reach", "type": "reach", "node": "node_sj_estate", "count": 1, "label": "把旧账送到云麓祖宅归档" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 25 },
+        { "target": "item.item_calm_pill", "op": "add", "value": 1 }
+      ],
+      "renown": 6,
+      "cooldownDays": 0,
+      "once": true
+    }
+  ],
+  "incidents": [
+    {
+      "id": "li_sj_clan_ritual",
+      "faction": "sj_clan",
+      "title": "族祭操办",
+      "description": "祖宅议事日将近，旁支与嫡系都要到场。族老点名让你帮着操办祭礼，从陈设到祭文都得经你的手。",
+      "eventId": "ev_sj_clan_ritual",
+      "node": "node_sj_estate",
+      "action": "visit",
+      "npc": "npc_sj_elder",
+      "minRenown": 25,
+      "renown": 4,
+      "rewards": [],
+      "cooldownDays": 90,
+      "once": false
+    },
+    {
+      "id": "li_sj_garden_rotation",
+      "faction": "sj_clan",
+      "title": "药谷晨务",
+      "description": "药园晨露未干，清漪已带着人在畦间忙开。她抬头看见你，扬声让你过去搭把手。",
+      "eventId": "ev_sj_clan_garden",
+      "node": "node_sj_garden",
+      "action": "farm",
+      "npc": "npc_sj_sister",
+      "minRenown": 10,
+      "renown": 3,
+      "rewards": [],
+      "cooldownDays": 60,
+      "once": false
+    },
+    {
+      "id": "li_sj_clan_vault_audit",
+      "faction": "sj_clan",
+      "title": "藏库盘账",
+      "description": "藏库多年不曾彻底盘清。老周把钥匙放在案上，说今日要请你一起把陈年旧账对个明白。",
+      "eventId": "ev_sj_clan_vault",
+      "node": "node_sj_vault",
+      "action": "visit",
+      "npc": "npc_sj_steward",
+      "minRenown": 45,
+      "renown": 5,
+      "rewards": [],
+      "cooldownDays": 0,
+      "once": true
+    }
+  ]
+}
