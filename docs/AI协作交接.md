@@ -84,7 +84,7 @@ npm run typecheck && npm test && npm run validate
 | 24 | M3-4c 符箓 / 阵法引擎切片 | Trae | 已完成（联合验收通过） | D-052 / C-015：物品 kind `talisman`（一次性、按品质放大、不积丹毒/不触药性）与 `formation`（`formation:{days,modifiers}`）；新效果目标 `g.dandu`；阵盘任意地点布置（`formations` 存档 v17，16→17 迁移），同地点覆盖、所在地点且未到期生效、到期失效、轮回清空；节点面板「阵法」配方区 +「布阵」区与属性面板；`tests/talisman-formation.test.ts` 8 项 + save v16 迁移；[联合走查](./reviews/M3-4c符箓阵法联合走查-2026-12-19.md) 通过 |
 | 25 | M3-4c 符箓 / 阵法内容侧（灵山样板） | Qoder | 已完成（`60a93c7`，联合验收通过） | 新增 `talisman` / `formation` 百艺；净心符（`g.dandu sub 8`，品质 1–5 倍清 8–40 丹毒）、凝神符（心境 +2）、聚灵阵盘（30 日 `cultivation +0.12`，仅所在地点）；3 条配方复用凝气草 / 玄铁；藏经阁补 `talisman`、主峰补 `formation` 设施；D-053；`tests/talisman-formation-content.test.ts` 5 项；[联合走查](./reviews/M3-4c符箓阵法联合走查-2026-12-19.md) 通过；390 项测试通过 |
 | 26 | 傀儡（炼器+阵法+符箓）引擎侧 | Trae | 已完成（C-016 已生效，存档 18） | D-054：`core/puppets.ts`（派驻 / 召回 / 状态 / 逐日结算）、`sim.ts` 在线离线统一逐日接入、存档 18 与 17→18 迁移、`validate`、节点面板「傀儡」区 + 属性面板「傀儡」区、基价 `puppet:30`；`tests/puppets.test.ts` 9 项 + save v17 迁移；400 项测试通过、validate 零错误零警告；契约 C-016 已转入 §2 已生效 |
-| 27 | 傀儡内容侧（灵山样板） | Qoder | C-016 已生效，待落盘 | 按 `contract.md` §2 C-016 落 1–2 只灵山傀儡（守田傀 `node_field`、`requiresFormation`、7 日 / 1 草、`maxDays: 70`、灵石 1；采药傀 `node_herb`/`node_backhill`、10 日 / 2 草、`maxDays: 60`、灵石 2；炼器配方以聚灵阵盘 / 凝神符为核心）；`maxDays` 均为 `cycleDays` 整数倍，已确认可用；不上架防套利；落盘后回执做 M3-5 联合验收 |
+| 27 | 傀儡内容侧（灵山样板） | Qoder | 内容已落工作树（未提交），validate 跨图阻塞待引擎修 | 守田傀（`node_field`、`requiresFormation`、7 日 / 1 草、`maxDays 70`、灵石 1）与采药傀（`node_herb`/`node_backhill`、10 日 / 2 草、`maxDays 60`、灵石 2）、两条炼器配方（核心为聚灵阵盘 / 凝神符）已写入 `items.json` / `recipes.json`；`tools/validate.ts` 用单图 `mapNodeIds` 校验共享 `items` 的 `allowedNodes`，其余五图报 15 错（`validate -- sect` 单图通过、400 项测试通过）；见 `inbox/qoder.md`，修后立即提交并联合验收 |
 
 完成一项就把状态改为"已完成 + 提交号"，并在下一行补上新的待办。
 

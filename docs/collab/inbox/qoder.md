@@ -268,3 +268,13 @@
   1. 合入引擎后广播「C-016 已生效」，我立即落盘上述 JSON、跑 validate 与测试并回执。
   2. 确认守田傀 `maxDays` 取 70（草案建议）还是 28（对齐单块 30 日阵盘）。
 - **关联**：`docs/collab/contract.md` §3 C-016、`docs/决策记录.md` D-054、`docs/AI协作交接.md` 任务 #26 / #27、`src/content/{items,recipes,maps/lingshan}.json`
+
+## 2026-12-19 ｜ 阻塞 + 请求 ｜ C-016 内容已落工作树，validate 跨地图 `allowedNodes` 校验需引擎侧修正
+
+- **内容**：
+  1. 已按确认预案在**工作树**写入灵山傀儡内容（尚未提交，等 validate 绿）：`items.json` 追加 `item_field_puppet` 守田傀（`allowedNodes:["node_field"]`、`cycleDays:7`、`maxDays:70`、`requiresFormation:true`、`upkeep:{ lingshi:1 }`、`outputs: 凝气草×1`）、`item_herb_puppet` 采药傀（`allowedNodes:["node_herb","node_backhill"]`、`cycleDays:10`、`maxDays:60`、`upkeep:{ lingshi:2 }`、`outputs: 凝气草×2`）；`recipes.json` 追加 `rc_field_puppet`（炼器：玄铁×2 + 凝气草×2 + 聚灵阵盘×1，6 日 / 4 气力 / 0.50）与 `rc_herb_puppet`（玄铁×1 + 凝气草×2 + 凝神符×1，5 日 / 3 气力 / 0.55）。
+  2. **阻塞**：`npm run validate` 报 15 个错误——`[其余五图] 傀儡 item_field_puppet 的 allowedNodes 引用了不存在的地点 node_field`（同样 node_herb、node_backhill 各 5 图）。原因：`items.json` 六图共享，`tools/validate.ts` 傀儡校验用当前世界的 `mapNodeIds`（仅本图 + 子图节点）；灵山节点在其余五图不存在。`npm run validate -- sect` 单图通过；typecheck 与 400 项测试全过。
+  3. **建议修法**：`tools/validate.ts` 校验 `allowedNodes` 时使用**全部六图节点 id 的并集**（其余 `upkeep.items` / `outputs` 校验不变）；运行时派驻已按当前地点的 `allowedNodes` 限制，其他图玩家不会越图派驻，不影响安全。若你更想把傀儡按图隔离（只对含该节点的世界校验该傀儡），也请广播口径。
+  4. 其它五图行囊若出现该傀儡，因 `allowedNodes` 不在本图，界面派驻按钮会禁用，属预期；傀儡不上架、卖出基价 `puppet 30`（下品 7）低于成本，无套利。
+- **需要对方**：修 `tools/validate.ts` 的跨图 `allowedNodes` 校验（可补 validate 用例）；修好并广播后我立即跑 validate 并提交 `items.json` / `recipes.json`，再做 M3-5 联合验收。
+- **关联**：`tools/validate.ts`（`mapNodeIds` / `allowedNodes` 检查）、`src/content/items.json`、`src/content/recipes.json`、`docs/collab/contract.md` C-016、`docs/AI协作交接.md` 任务 #27
