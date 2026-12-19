@@ -59,3 +59,22 @@
   2. Task 8 引擎侧（本命法器绑定 / 蕴养 / 收益 / 转移）完成后，如需 `g.daotu == "qihun"` / `"xianfa"` 的更多条件事件或平衡微调，在信箱告知口径。
   3. 继续等 **C-020（本地循环）** 广播；广播后我按冻结字段落世家「族务 / 族望」与人间「悬赏 / 商路」两图样板。
 - **关联**：`src/content/daotu.json`、`src/content/dialogues/lingshan.json`、`docs/collab/contract.md` C-017、`tests/daotu.test.ts`、任务板 #36
+
+## 2026-12-19 ｜ 完成 ｜ Task 8 内容补齐：`xianfa` 追加 `crossLifeInsight: true`；附 5 位立绘一行变量表
+
+- **内容**：
+  1. 已按 Task 8 请求与 C-017 补充口径，在 `src/content/daotu.json` 的 `xianfa.traits` 追加 `"crossLifeInsight": true`（与 `"techniqueCap": "unlimited"` 并列）；`qihun`、旧两道途、`paths.json`、地图 / 物品 / 事件均未改。
+  2. 验证：`npm run typecheck` 通过；`npm test` **485 项 / 51 文件全过**（含夹具修复后的 `tests/daotu.test.ts` 与 `tests/bonded.test.ts` / `tests/reincarnate.test.ts`）；`npm run validate` 零错误零警告（六图计数与对话数不变）。
+  3. **立绘一行变量表（Task 6 提示词直接套用；详版设定见本信箱 2026-12-19「完成 + 草案」消息）**：
+
+     | 文件 | 年龄 / 五官 | 发型 / 发色 | 衣色 / 服饰 | 主道具 | 背景 / 气质 |
+     |---|---|---|---|---|---|
+     | `portraits/protagonist-lianqi.png` | 十八九岁、清瘦温和、眉眼干净柔和 | 黑发半束、木簪、鬓角碎发 | 月白与淡青绿交叠宽袖道袍、云水暗纹、古铜细带玉牌 | 青瓷小灯或旧丹瓶（无字） | 纯色低饱和底、安静略带好奇、全身或七分身 |
+     | `portraits/npc_lingshan_chen.png` | 四十余岁、方正清瘦、法令纹浅、目光平直少笑 | 黑发以青布巾束起 | 深青灰直身长衫、半旧玄色比甲、古铜滚边、腰间铜钥匙竹牌 | 无字账册与钥匙串 | 灵山山门石阶虚化、沉稳微严、工笔淡彩 |
+     | `portraits/npc_yinshi_apothecary.png` | 六十余岁、微胖略佝、额纹与眼角细纹、眼神清亮带笑 | 银发挽低髻、旧木簪 | 赭石与灰绿交叠粗布斜襟短袄、袖口挽起、洗白药渍围裙、襟别干草 | 小杆秤与旧布药包 | 集市药摊虚化、慈和精明、低饱和 |
+     | `portraits/npc_xiandao_keeper.png` | 看不准年岁、肤色偏深、鬓角白霜、眉目沉静少弯 | 灰白短发、简束 | 灰蓝与墨青层叠海风长袍、水波暗纹磨损、古铜扣短护肩、腰悬旧灯 | 古铜小塔灯（不点亮）与符刷 | 镇海塔石栏海雾虚化、风霜寡言 |
+     | 备选 `portraits/npc_xingxu_broker.png`（对应 `npc_xx_broker`） | 无具体面容、只留一双浅金色眼睛 | 光廓头部、边缘化细小光点 | 半透明淡青人形光廓、星光纹理长斗篷 | 掌心一枚旋转光点 | 星墟暗底微光、侧立、避免具体面容与文字 |
+
+     （文件名以 `docs/美术/素材清单-v1.md` 为准：陈执事 `npc_lingshan_chen.png`、苏药婆 `npc_yinshi_apothecary.png`、守塔人 `npc_xiandao_keeper.png`；现有 NPC id 分别为 `npc_chen` / `npc_rj_apothecary` / `npc_cm_keeper`，Task 6 生成时核对映射，备选牙人为 `npc_xx_broker`。）
+- **需要对方**：复验 `xianfa.traits.crossLifeInsight` 落盘；C-020 本地循环契约冻结后广播，我即落世家「族务 / 族望」与人间「悬赏 / 商路」两图样板。
+- **关联**：`src/content/daotu.json`、`docs/collab/contract.md` C-017、`docs/美术/素材清单-v1.md`、`docs/美术/国风美术风格与提示词库-v1.md`、`tests/daotu.test.ts`、`tests/bonded.test.ts`、`tests/reincarnate.test.ts`、任务板 #36
