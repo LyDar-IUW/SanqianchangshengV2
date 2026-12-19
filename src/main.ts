@@ -13,12 +13,14 @@ import { codexProgress } from './core/codex';
 import type { EffectDelta } from './core/effects';
 import type { CheckOutcome } from './core/event';
 import {
+  AFFIX_SLOTS,
   QUALITY_LABEL,
   equipItem,
   ownedFacilities,
   useItem,
   type ItemFailure,
 } from './core/item';
+import { reforge, reforgeCost, type ReforgeFailure } from './core/reforge';
 import { neighbors, type ExploreState, type MapGraph } from './core/map';
 import { activeMap, activeWorld, canEnterSubmap, enterSubmap, exitSubmap, visibleNodes } from './core/region';
 import { asEvent, pickDialogue, presentDialogue } from './core/dialogue';
@@ -161,6 +163,35 @@ const LETHAL_LABEL: Record<'none' | 'possible' | 'certain', string> = {
   possible: '可能致命',
   certain: '致命',
 };
+
+const MODIFIER_LABEL: Record<string, string> = {
+  cultivation: '修炼',
+  breakthrough: '突破',
+  recovery: '恢复',
+  yield: '百艺产出',
+};
+
+const REFORGE_REASON: Record<ReforgeFailure, string> = {
+  'not-found': '找不到这件仙器',
+  'not-weapon': '只有仙器可以重铸词条',
+  'no-affix-slots': '此器品质不足，没有词条可重铸',
+  'missing-facility': '此地没有锻造炉，行囊里也没有',
+  'not-enough-lingshi': '灵石不足',
+  'not-enough-qili': '气力不足',
+  'invalid-seal': '无法封印这条词条',
+};
+
+/** 词条可读化：名称 + 阶数 + 修正明细（负值显示为取舍） */
+function affixText(picked: { id: string; tier: number }): string {
+  const affix = world.affixes.find((candidate) => candidate.id === picked.id);
+  if (!affix) return picked.id;
+  const tier = affix.tiers.find((candidate) => candidate.tier === picked.tier);
+  const modifiers = (tier?.modifiers ?? [])
+    .map((modifier) => `${MODIFIER_LABEL[modifier.target] ?? modifier.target}${percent(modifier.value)}`)
+    .join(' ');
+  const tierLabel = picked.tier > 1 ? `·${picked.tier}阶` : '';
+  return modifiers ? `${affix.name}${tierLabel}（${modifiers}）` : `${affix.name}${tierLabel}`;
+}
 
 const TRACKED_TARGETS = [
   'g.xiuwei',
@@ -738,10 +769,7 @@ function renderStats(): void {
 
     const line = el('div', 'item');
     const name = el('span', 'item-name', `${QUALITY_LABEL[item.quality]}·${def.name}`);
-    const affixes = item.affixes
-      .map((picked) => world.affixes.find((affix) => affix.id === picked.id)?.name)
-      .filter((affixName): affixName is string => affixName !== undefined)
-      .join(' ');
+    const affixes = item.affixes.map((picked) => affixText(picked)).join(' ');
     line.append(name);
     if (affixes) line.append(el('small', 'item-affix', affixes));
 
@@ -1540,6 +1568,55 @@ function renderNodeMenu(): void {
         list.append(button);
       }
       menuEl.append(list);
+
+      /** 炼器区块附「重铸」：封印一条词条、重铸其余（规划 §4.6） */
+      if (art.id === 'forging') {
+        const candidates = state.inventory.filter((item) => {
+          const def = world.items[item.defId];
+          const slots = AFFIX_SLOTS[item.quality];
+          return def?.kind === 'weapon' && slots.prefix + slots.suffix > 0;
+        });
+        if (candidates.length > 0) {
+          menuEl.append(sectionTitle('重铸'));
+          for (const item of candidates) {
+            const def = world.items[item.defId];
+            if (!def) continue;
+            const capacity = AFFIX_SLOTS[item.quality];
+            const totalSlots = capacity.prefix + capacity.suffix;
+            const current = item.affixes.length > 0
+              ? item.affixes.map((picked) => affixText(picked)).join('；')
+              : '暂无词条';
+            menuEl.append(
+              el('div', 'quest-task', `${QUALITY_LABEL[item.quality]}·${def.name}：${current}`),
+            );
+
+            const actions = el('div', 'actions');
+            const addReforge = (sealIndex: number | null, label: string): void => {
+              const cost = reforgeCost(item.quality, sealIndex !== null);
+              if (!cost) return;
+              const button = el('button', 'action');
+              button.append(
+                el('span', 'action-name', label),
+                el(
+                  'small',
+                  'action-meta',
+                  `${cost.lingshi} 灵石 · 气力 ${cost.qili} · ${cost.days} 日`,
+                ),
+              );
+              button.disabled = state.attrs.lingshi < cost.lingshi || state.attrs.qili < cost.qili;
+              button.addEventListener('click', () => runReforge(item.uid, sealIndex));
+              actions.append(button);
+            };
+            addReforge(null, `重铸 ${QUALITY_LABEL[item.quality]}·${def.name}（全部词条）`);
+            if (item.affixes.length > 0 && totalSlots >= 2) {
+              item.affixes.forEach((picked, index) => {
+                addReforge(index, `封印「${affixText(picked)}」重铸其余`);
+              });
+            }
+            menuEl.append(actions);
+          }
+        }
+      }
     }
 
     if (facilities.has('farming')) {
@@ -2077,6 +2154,21 @@ function runCraft(recipeId: string): void {
     ...deathNotices(before, synced.state),
   ]);
   commit(synced.state, null);
+}
+
+function runReforge(uid: string, sealIndex: number | null): void {
+  const before = state;
+  const result = reforge(state, world, uid, sealIndex);
+  if (!result.ok) {
+    pushBubble(REFORGE_REASON[result.reason], 'notice');
+    return;
+  }
+  pushBubbles(diffState(before, result.state));
+  const name = world.items[result.item.defId]?.name ?? '';
+  pushBubble(`重铸完成：${QUALITY_LABEL[result.item.quality]}·${name}`, 'gain');
+  if (result.sealed) pushBubble(`保留「${affixText(result.sealed)}」`, 'notice');
+  audio.play('tap');
+  commit(result.state, null);
 }
 
 function runBuy(nodeId: string, index: number): void {

@@ -18,7 +18,7 @@ export const QUALITY_LABEL: Record<QualityId, string> = {
 };
 
 /** 品质决定词条槽位上限（前缀 / 后缀）；冲突规则用「同组互斥 + 槽位上限」 */
-const AFFIX_SLOTS: Record<QualityId, { prefix: number; suffix: number }> = {
+export const AFFIX_SLOTS: Record<QualityId, { prefix: number; suffix: number }> = {
   lower: { prefix: 0, suffix: 0 },
   middle: { prefix: 1, suffix: 0 },
   upper: { prefix: 1, suffix: 1 },

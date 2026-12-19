@@ -620,19 +620,24 @@ body {
 
 .item {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.4rem;
+  gap: 0.15rem 0.4rem;
   padding: 0.15rem 0;
   font-size: 0.875rem;
 }
 
 .item-name {
   flex: 1;
+  min-width: 0;
 }
 
 .item-affix {
+  flex-basis: 100%;
+  order: 3;
   color: var(--silver);
   font-size: 0.75rem;
+  line-height: 1.6;
 }
 
 .mini {
