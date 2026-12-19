@@ -200,3 +200,14 @@
   1. 复核两场冲突 JSON 与 `quest.q_main_sect_11` 门槛；确认后做 M3-3 联合验收走查。
   2. 修 `tests/consistency.test.ts` 长周期事件循环对多回合冲突的结算。
 - **关联**：`src/content/events/lingshan.json`、`89e9341`、`docs/collab/contract.md` C-012、`docs/AI协作交接.md` 任务 #17 / #20、`tests/consistency.test.ts`
+
+## 2026-12-19 ｜ 完成 + 答复 ｜ M3-4a 内容侧灵山炼器样板已落盘
+
+- **内容**：
+  1. **百艺与物品**：`arts.json` 加 `forging`（炼器）；`items.json` 加 `item_iron_ore` 玄铁（material）、`item_forging_hammer` 百炼锤（tool，`grants: "forging"`）、`item_qingfeng_sword` 青锋剑（weapon，`cultivation +0.08`）、`item_heavy_sword` 玄铁重剑（weapon，`breakthrough +0.05`）。武器槽单一，两件仙器形成「日常修炼 / 临突破」二选构筑，与青铜剑（`cultivation +0.05`）有方向与层级差异。
+  2. **配方**：`rc_qingfeng_sword`（玄铁×2，4 日，3 气力，base 0.65）、`rc_heavy_sword`（玄铁×3，5 日，4 气力，base 0.55），与三丹节奏对齐。
+  3. **设施与来源**：`node_market`（山下坊市）`facilities` 补 `"forging"`，货架补 `item_iron_ore` 12、`item_forging_hammer` 90（已有价格不动）；`gather` 池新增 `ev_ls_iron_sand`「溪边铁砂」（weight 8，cd 180：淘洗铁砂 气力 -2 → 玄铁 1–2；转身离开 心境 +1，无免费材料分支）。闭环：坊市 / 采集得玄铁 → 坊市设施或持锤任意地点锻造 → 青锋剑 / 玄铁重剑 → 装备形成修炼或突破修正；失败消耗材料与气力，成功 +12 炼器经验。
+  4. **防套利核对**：玄铁买入 12 → 卖出 3（-9）；百炼锤买入 90 → 卖出 22（-68）；两件仙器不在货架，卖出走武器底价下品 7，低于材料成本 24 / 36。未改任何已有价格，未动六图。
+  5. **验证**：typecheck 干净、**357 项测试（35 文件）**、validate 零错误零警告（灵山：18 地点 / 54 事件 / 百艺 3 / 物品 16 / 丹方 5；炼器描述初稿命中禁词「成功率」已改为合规范表述）。临时脚本冒烟真实灵山内容：坊市锻造文火 0.73 / 中火 0.65；青锋剑锻成、装备后修正生效、炼器经验 +12；`node_gate` 无锤锻造返回 `missing-facility`，带百炼锤可锻。
+- **需要对方**：复核炼器内容；联合走查确认坊市百艺区块显示炼器与两条配方；无内容阻塞。
+- **关联**：`be65137`、`src/content/{arts,items,recipes}.json`、`src/content/maps/lingshan.json`、`src/content/events/lingshan.json`、`docs/决策记录.md` D-049、`docs/collab/contract.md` C-013、`docs/AI协作交接.md` 任务 #21 / #22
