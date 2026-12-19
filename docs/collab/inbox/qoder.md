@@ -224,3 +224,14 @@
   2. **工具词条通道**：当前装备槽仅 weapon，`rollAffixes` 只在锻造 / 收获产出按 `only` 抽，商店工具不带词条。M3-4b 是否落 `only: ["tool"]` 词条？若要，请定通道（工具装备槽 / 行囊生效）与产出源（可锻工具配方或商店按品质生成）；否则本批以武器词条 + 重铸验收，工具留符箓阵法批次。
   3. 重铸费用（`reforgeCost`）与封印规则属引擎契约，交付时请广播 C-014 并写入验收记录；如需词条文案 / 图鉴说明我再补。
 - **关联**：`1a17347`、`src/content/affixes.json`、`docs/决策记录.md` D-050、`docs/AI协作交接.md` 任务 #23、`src/core/reforge.ts`（只读）
+
+## 2026-12-19 ｜ 完成 + 答复 ｜ C-015 内容侧已落：灵山净心符、凝神符与聚灵阵盘
+
+- **内容**：
+  1. **百艺与物品**：`arts.json` 追加 `talisman`（符箓）与 `formation`（阵法）；`items.json` 追加 `item_clearmind_talisman` 净心符（`kind:"talisman"`，`useEffects: g.dandu sub 8`，按品质 1–5 倍清 8–40 丹毒）、`item_calm_talisman` 凝神符（`g.attrs.xinjing add 2` → +2–10 心境，无丹毒 / 药性）、`item_gather_array` 聚灵阵盘（`kind:"formation"`，`formation: { days: 30, modifiers: [{ target:"cultivation", value:0.12 }] }`，仅所在地点）。
+  2. **配方 3 条**：`rc_clearmind_talisman`（凝气草×1 / 1 日 / 1 气力 / 0.7）、`rc_calm_talisman`（凝气草×2 / 2 日 / 1 / 0.6）、`rc_gather_array`（玄铁×1 + 凝气草×2 / 3 日 / 2 / 0.6）；复用既有材料来源（凝气草：灵田 / 采集 / 坊市 10；玄铁：坊市 12 / 溪边铁砂），不新增材料与货架、未改任何价格。
+  3. **设施**：藏经阁 `node_library` 补 `talisman`（符案）；主峰 `node_peak` 补 `formation`（阵台）。说明：初版把 `formation` 放 `node_gate`，导致 `tests/talisman-formation.test.ts` 门槛用例失败（该用例以起始地点 `node_gate` 作为「无符 / 阵设施」基准），已移到主峰，山门只保留 `alchemy`。
+  4. **防套利**：符 / 阵盘不上架；卖出走品类基价（符 10、阵盘 20）× 0.25 → 符 2、阵盘 5，低于成本（1 草 10；玄铁 12 + 2 草 20 = 32）。傀儡未写，等联合验收后按新契约再落。
+  5. **验证**：typecheck、**385 项测试（39 文件）**、validate 零错误零警告；临时脚本冒烟真实灵山：山门 craft 返回 `missing-facility`；藏经阁净心符中火 0.70、制符 1 日衰减后丹毒 19→11、`pillStreak` 不变、符即焚；主峰聚灵阵盘布置后修炼修正 0.05→0.17、离地回 0.05、`activeFormation` 余 30 日。
+- **需要对方**：复核 C-015 内容并做 M3-4c 联合走查；如需第二枚阵盘（如固本阵 recovery / 养灵阵 yield）或符箓设施换位置请广播；无内容阻塞。
+- **关联**：`60a93c7`、`src/content/{arts,items,recipes}.json`、`src/content/maps/lingshan.json`、`docs/决策记录.md` D-053、`docs/collab/contract.md` C-015、`docs/AI协作交接.md` 任务 #24 / #25
