@@ -84,6 +84,7 @@ npm run typecheck && npm test && npm run validate
 | 24 | M3-4c 符箓 / 阵法引擎切片 | Trae | 已完成（联合验收通过） | D-052 / C-015：物品 kind `talisman`（一次性、按品质放大、不积丹毒/不触药性）与 `formation`（`formation:{days,modifiers}`）；新效果目标 `g.dandu`；阵盘任意地点布置（`formations` 存档 v17，16→17 迁移），同地点覆盖、所在地点且未到期生效、到期失效、轮回清空；节点面板「阵法」配方区 +「布阵」区与属性面板；`tests/talisman-formation.test.ts` 8 项 + save v16 迁移；[联合走查](./reviews/M3-4c符箓阵法联合走查-2026-12-19.md) 通过 |
 | 25 | M3-4c 符箓 / 阵法内容侧（灵山样板） | Qoder | 已完成（`60a93c7`，联合验收通过） | 新增 `talisman` / `formation` 百艺；净心符（`g.dandu sub 8`，品质 1–5 倍清 8–40 丹毒）、凝神符（心境 +2）、聚灵阵盘（30 日 `cultivation +0.12`，仅所在地点）；3 条配方复用凝气草 / 玄铁；藏经阁补 `talisman`、主峰补 `formation` 设施；D-053；`tests/talisman-formation-content.test.ts` 5 项；[联合走查](./reviews/M3-4c符箓阵法联合走查-2026-12-19.md) 通过；390 项测试通过 |
 | 26 | 傀儡（炼器+阵法+符箓） | Trae + Qoder | 未开始 | 符箓 / 阵法联合验收后单独广播契约；需统一常驻行动、离线补算与确定性 RNG |
+| 27 | 傀儡内容侧（灵山样板） | Qoder | 提案已发，待 C-016 字段冻结 | 拟 1–2 个灵山傀儡（守田傀驻灵田 / 采药傀驻采集点）：炼器造傀胚 + 符箓 / 阵盘充能，消耗与离线结算统一走常驻行动时钟；等 `contract.md` C-016 冻结字段后落 JSON；见 `inbox/qoder.md` |
 
 完成一项就把状态改为"已完成 + 提交号"，并在下一行补上新的待办。
 
