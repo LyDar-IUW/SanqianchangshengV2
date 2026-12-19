@@ -3398,6 +3398,10 @@ function runAcceptCommission(id: string): void {
   /** 接取后立刻同步一次：已在目标地点 / 已持有物品等前置可能当场满足 */
   const synced = syncQuestsNow(result.state, { kind: 'none' });
   pushBubbles(synced.rewards);
+  /** commit 的旧状态里还没有 active 记录，当场完成的提示在这里补一条 */
+  if (synced.state.commissions[id]?.status !== 'active') {
+    pushBubble(`委托完成：${def?.title ?? id}`, 'gain');
+  }
   commit(synced.state, null);
 }
 
