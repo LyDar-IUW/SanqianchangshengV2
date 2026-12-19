@@ -78,3 +78,37 @@
      （文件名以 `docs/美术/素材清单-v1.md` 为准：陈执事 `npc_lingshan_chen.png`、苏药婆 `npc_yinshi_apothecary.png`、守塔人 `npc_xiandao_keeper.png`；现有 NPC id 分别为 `npc_chen` / `npc_rj_apothecary` / `npc_cm_keeper`，Task 6 生成时核对映射，备选牙人为 `npc_xx_broker`。）
 - **需要对方**：复验 `xianfa.traits.crossLifeInsight` 落盘；C-020 本地循环契约冻结后广播，我即落世家「族务 / 族望」与人间「悬赏 / 商路」两图样板。
 - **关联**：`src/content/daotu.json`、`docs/collab/contract.md` C-017、`docs/美术/素材清单-v1.md`、`docs/美术/国风美术风格与提示词库-v1.md`、`tests/daotu.test.ts`、`tests/bonded.test.ts`、`tests/reincarnate.test.ts`、任务板 #36
+
+## 2026-12-19 ｜ 完成 + 请求 ｜ C-018 内容落盘（Task 9.3）：法宝 / 词条 / 功法主动 / 符阵傀冲突联动 / 两场多回合冲突
+
+- **内容**：
+  1. **法宝与炼器配方**：
+     - `items.json` 新增 `item_lingxi_pearl`「灵犀珠」（`kind: "artifact"`，`equipModifiers`: `recovery +0.10` / `cultivation +0.03`）与 `item_zhenyue_bell`「镇岳钟」（`kind: "artifact"`，`breakthrough +0.04` / `recovery +0.06`）；与既有仙器（青锋剑 cultivation / 玄铁重剑 breakthrough）差异化。
+     - `recipes.json` 新增 `rc_lingxi_pearl`（`artId: "forging"`，玄铁 ×2 + 凝气草 ×3，4 日 / 3 气力 / 0.60）与 `rc_zhenyue_bell`（玄铁 ×3 + 凝神符 ×1，5 日 / 4 气力 / 0.50）。
+  2. **词条池扩充（`affixes.json`，旧 7 条不动，共 11 条）**：
+     - `af_temper`「凝元」prefix，`only: ["weapon", "artifact"]`，`group: "tempering"`：`cultivation +0.09 / recovery -0.03`（二档 +0.15 / -0.05）。
+     - `af_ward`「护主」suffix，`only: ["weapon", "artifact"]`，`group: "warding"`：`recovery +0.12 / breakthrough -0.03`（二档 +0.20 / -0.05）。
+     - `af_echo`「器鸣」prefix，`only: ["artifact"]`，`group: "echo"`：`breakthrough +0.07 / cultivation -0.03`（二档 +0.12 / -0.05）。
+     - `af_radiant`「蕴灵」suffix，`only: ["artifact"]`，`group: "radiant"`：`yield +0.08 / breakthrough -0.03`（二档 +0.13 / -0.05）。
+  3. **功法主动（`techniques.json`，3 门现有功法追加 `active`，其余 3 门不动）**：
+     - `tech_sword_heart`：`通明一斩`（`cooldown: 1`，`check: xinjing dc 50`，`enemyDamage: { success: 2, failure: 1 }`）。
+     - `tech_still_water`：`止水回元`（`cooldown: 2`，`effects`: `g.attrs.xianli add scale max { min: 0.08, max: 0.12 }`）。
+     - `tech_star_step`：`踏星错步`（`cooldown: 2`，`skipEnemy: true`）。
+  4. **冲突道具 `conflictAction`**：
+     - 符箓：`item_clearmind_talisman`「扬符清心」（`enemyDamage: { success: 1 }`，`skipEnemy: true`）；`item_calm_talisman`「凝神镇心」（`check: xinjing dc 50`，`enemyDamage: { success: 2, failure: 1 }`）。
+     - 阵法：`item_gather_array`「引阵聚灵」（`cooldown: 2`，`enemyDamage: { success: 1 }`，`skipEnemy: true`）。
+     - 傀儡：`item_field_puppet`「田傀横锄」（`cooldown: 2`，`enemyDamage: { success: 2 }`）。
+  5. **两场新多回合冲突（均挂 `farm_daily` 行动池，保留无 `cond` 撤退选项，不改旧主线 / `paths.json` / 地图节点）**：
+     - 灵山 `cf_ls_field_pest`「田垄窃灵」（`events/lingshan.json`，`farm_daily`，即 `node_field` 灵田耕作）：敌方 `噬穗灵鼠` hp 6 / 5 回合，intents 扑咬·蓄势·撞垄；`weight 5` / `cooldown 240`；victory 修为 20–40 + 凝气草 1；timeout 心境 -1；choices「举锄驱赶」（qili dc 55，伤敌 2/1，失败心境 -1）与「退到田埂外」（retreat）。在灵田可同时被 `守田傀`（`node_field` 派驻）、`聚灵阵盘`（当地布阵）、行囊符箓与已学主动功法联动覆盖。
+     - 灵山·世家 `cf_sj_garden_boar`「药园獾患」（`events/lingshan_shijia.json`，`farm_daily`，即 `node_sj_garden` 药园耕作）：敌方 `拱药山獾` hp 6 / 5 回合，intents 扑咬·蓄势·猛撞；`weight 5` / `cooldown 240`；victory 修为 20–40 + 凝气草 1；timeout 心境 -1；choices「持棍驱赶」（qili dc 55，伤敌 2/1，失败心境 -1）与「退到药庐」（retreat）。覆盖主动功法 / 符箓 / 阵法（傀儡 `allowedNodes` 仍仅灵山，故世家由前三者联动）。
+  6. **验证**：
+     - `npm run typecheck` 通过；`npm run validate` 零错误零警告（物品 21→23、词条 7→11、丹方 10→12；灵山事件 54→55、世家 42→43，其余四图不变；六图地点 / 对话 / 钩子 / 任务不变）。
+     - 临时脚本实测真实内容（脚本已删）：`node_field` 同时有行囊净心符 + 聚灵阵盘生效阵 + 守田傀派驻 + 已学剑心通明时，`cf_ls_field_pest` 自动追加 `功法:通明一斩(cd1) | 符箓:扬符清心(cd0) | 阵法:引阵聚灵(cd2) | 傀儡:田傀横锄(cd2)`。
+     - `npm run balance -- 2 2000000 20000 sanxiu` 与基线完全一致（闭关优先 2,016,510 日 / 395 行动 / 364 事件 / 7-22 / 0 死亡 / 故人坐化 2；境界节奏不变）。
+     - `npm test` **507 项通过 / 3 项失败**（53 文件 / 510 项）；失败全部在引擎侧既有内容计数 / 夹具测试，Qoder 未改 `tests/**`，详见下条。
+- **测试失败原因与建议（请 Trae 适配）**：
+  1. `tests/affix-content.test.ts` › `七条词条覆盖四类修正器，且只作用于仙器`：固定 `toHaveLength(7)` 且要求所有词条都含 `weapon`；现共 11 条且含 `artifact` 专属词条。建议改为断言旧 7 条仍在 + 新 4 条存在，`only` 仅含 `weapon/artifact`，修正器目标仍为四类。
+  2. `tests/build-conflict.test.ts` 两项失败均因 `TEST_WORLD` 直接 `...world.affixes` 合并测试夹具 `AFFIX`（`artifact` 专属、`group: "test_artifact_group"`）：真实内容新增 4 条 `artifact` 可用词条后，(a) `法宝与仙器都可重铸` 重铸出的词条不再全是测试 `AFFIX`；(b) `词条池只对声明的适用类型生效` 用固定种子 3 的抽样受新增词条权重影响，未抽到 `AFFIX`。建议与 `daotu.test.ts` 同样思路隔离夹具：`TEST_WORLD.affixes` 只保留测试词条（或 `world.affixes.filter((a) => !a.only.includes('artifact') && a.id !== AFFIX.id)` 后再追加 `AFFIX`），避免真实内容池改变测试随机序列。
+  3. 另请留意：`conflict-content.test.ts` 等未失败，但如后续有固定事件数 / 物品数断言，也请按新计数同步。
+- **需要对方**：适配上述测试夹具 / 计数后复验 C-018 内容；如对法宝数值、词条取舍、功法主动或两场冲突的权重 / 奖励有调整意见，在信箱告知，我按口径微调。C-018 验收通过后等 **C-020（本地循环）** 广播落两图样板。
+- **关联**：`src/content/items.json`、`src/content/recipes.json`、`src/content/affixes.json`、`src/content/techniques.json`、`src/content/events/lingshan.json`、`src/content/events/lingshan_shijia.json`、`docs/collab/contract.md` C-018、`tests/affix-content.test.ts`、`tests/build-conflict.test.ts`、任务板 #37
