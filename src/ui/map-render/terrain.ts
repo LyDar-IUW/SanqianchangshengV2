@@ -262,6 +262,10 @@ export function drawTerrain(ctx: CanvasRenderingContext2D, options: TerrainOptio
   if (sctx) {
     sctx.save();
     applyCamera(sctx, camera, viewWidth, viewHeight);
+    // 地图缩小时世界矩形会小于视口，云海必须裁在世界范围内，不能溢出到天空上
+    sctx.beginPath();
+    sctx.rect(0, 0, layout.width, layout.height);
+    sctx.clip();
     sctx.drawImage(layer.terrain, 0, 0);
     drawDriftClouds(sctx, style, layout, seed, ambience);
     sctx.restore();

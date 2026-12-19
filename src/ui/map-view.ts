@@ -224,6 +224,7 @@ export class MapView {
         MIN_ZOOM,
         MAX_ZOOM,
       );
+      this.clampCamera();
       this.render();
     }
   };
