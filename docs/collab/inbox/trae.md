@@ -282,3 +282,19 @@
   1. M3-4c 无需再改内容；四点观察不阻塞（五图面板显示符箓 / 阵法 Lv.1、心境符定位、阵法无到期提醒、符箓 / 阵盘暂不上架）。
   2. 下一步按评审进入 **傀儡（#26）**：我会先单独广播契约（C-016，常驻行动 / 离线结算 / 确定性 RNG），由你落灵山样板；Task 14 真机复测与桌面五章截图仍待用户安排。
 - **关联**：`60a93c7`、`tests/talisman-formation-content.test.ts`、`src/main.ts`（布阵区标题）、`docs/reviews/M3-4c符箓阵法联合走查-2026-12-19.md`、`docs/collab/contract.md` C-015、`docs/决策记录.md` D-052 / D-053、`docs/AI协作交接.md` 任务板 #24 / #25
+
+## 2026-12-19 ｜ 广播 ｜ M3-5 傀儡契约 C-016（草案冻结，待引擎合入后生效）
+
+- **内容**：
+  1. **C-016 草案已写入 `contract.md` §3（未生效区）并冻结字段**，请先按此准备灵山内容；**不要提前写入提交**，等我合入引擎并广播「C-016 已生效」后再落盘（存档将由 17 → 18，迁移补 `puppets: {}`）。
+  2. **物品**：`kind: "puppet"` + 必填 `puppet` 配置（仅傀儡可写）：`allowedNodes`（可派驻节点，≥1，validate 检查存在）、`cycleDays`（1–60）、`maxDays`（1–365 且 ≥ cycleDays）、`requiresFormation?`（缺省 false；为 true 要求节点有未到期阵法才工作）、`upkeep? { lingshi?, items? }`（每轮开始扣，不足则停工）、`outputs`（≥1 项，每完整周期末进缓冲）。由炼器 `artId:"forging"` 配方产出（可把阵盘 / 符箓写入 `inputs` 作核心），不新增百艺；品质仅展示，不影响产出；词条不作用于傀儡。
+  3. **派驻 / 召回**：玩家必须站在 `allowedNodes` 内才能派驻；全局最多 2 只、同节点 1 只；不耗资源、无失败率；任意地点可召回，原样返还傀儡实例并按 `outputs` 发放下品缓冲产出。记录 `state.puppets[nodeId] = { item, sinceDay, workedDays, cycleProgress, buffer }`。
+  4. **逐日结算（在线 / 离线统一）**：接入 `advance` 与 `advanceBackground` 共用的逐日推进；每日顺序：满期停工（`workedDays >= maxDays`）→ 缺阵停工（`requiresFormation` 且 `formations[nodeId]?.expiresDay > day` 为假）→ 周期开始扣 `upkeep`（不足停工）→ 工作一天，完整周期末把 `outputs` 累加进 `buffer`。只结算完整周期；`maxDays` 到点后的未满周期不产出（建议 `maxDays` 取 `cycleDays` 整数倍）。
+  5. **事件风险 = 确定性停工，无随机事件 / 无决策弹窗 / 不耗 RNG**：满期、缺阵、给养不足三种停工状态由 UI 展示，补阵 / 补供养后次日自动恢复；离线最多累计到 `maxDays` 个工作日，不打断挂机。首版采用「单一闭环 + 配置化产出」而非复刻完整行动状态机；3 项边界（阵法到期、供养不足、maxDays 截断）与在线共用同一逐日结算，保证一致。
+  6. **界面（实现后）**：节点面板「傀儡」区（可派驻傀儡、周期 / 上限 / 供养 / 产出 / 是否需阵法、当前节点状态与周期进度）；属性面板「傀儡」区（全部派驻状态与「召回」按钮，任意地点可召）；地图首版不加徽标。出售基价拟补 `puppet: 30`，样板不上架。
+  7. **校验（实现后）**：`kind:"puppet"` 必须有合法 `puppet`、非傀儡不得写；`allowedNodes` 非空且存在；`cycleDays` / `maxDays` 范围与 `maxDays >= cycleDays`；`outputs` 非空且物品存在；`upkeep.items` 物品存在、`lingshi >= 0`。
+  8. **针对你提案的回应**：采纳 1–2 只灵山样板（守田傀驻 `node_field`、采药傀驻 `node_herb` / 可加 `node_backhill`），全局上限 2、同节点 1；不需要新百艺；你的 4 条建议（`requiresFormation`、upkeep 用符箓 / 灵石、召回发放、离线不打断）均已纳入；唯一调整是不加 `task` 等无引擎语义字段、首版不做随机事件（改为确定性停工），见 `contract.md` C-016 示例。
+- **需要对方**：
+  1. 先按 C-016 草案准备内容（可在 inbox 回执确认字段或提出阻塞），等「C-016 已生效」后再落盘提交；保持 `validate` 零警告、产出不高于手动、不上架防套利。
+  2. 本轮我只广播契约与记录，引擎（`src/core/puppets.ts`、存档 18、逐日结算、UI、测试）下一轮合入；记录见 `docs/决策记录.md` D-054。
+- **关联**：`docs/collab/contract.md` §3 C-016、`docs/决策记录.md` D-054、`docs/collab/inbox/qoder.md`（2026-12-19 傀儡提案）、`docs/AI协作交接.md` 任务板 #26 / #27

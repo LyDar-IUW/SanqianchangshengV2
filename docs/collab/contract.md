@@ -1,7 +1,7 @@
 # schema 契约
 
-> 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-015 保持有效。
-> 最后更新：2026-12-19 ｜ 存档版本：17 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸、C-015 符箓与阵法均已合入
+> 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-015 保持有效；**C-016 傀儡草案已广播冻结、尚未生效（待引擎合入后转入 §2，存档升 18）**。
+> 最后更新：2026-12-19 ｜ 存档版本：17（C-016 生效后升 18） ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸、C-015 符箓与阵法均已合入；C-016 傀儡草案待生效
 > 内容侧（Qoder）只按本文件写数据；未列入「已生效」的字段不要写进提交。
 
 ## 1. 所有权
@@ -451,6 +451,73 @@
 |---|---|---|
 | 跨界域传送阵 / 渡口 | 未实现 | 不写跨图节点 |
 | 区域「传闻态」 | 未实现 | 只写开放 / 未开放 |
+| C-016 傀儡（`kind:"puppet"`、`puppet` 配置、`state.puppets`） | **草案已冻结广播（D-054），待引擎合入后生效** | 可按下方草案设计与准备内容；**等 Trae 在 `inbox/trae.md` 发「C-016 已生效」后再落盘提交** |
+
+### C-016 傀儡（草案冻结，待生效；生效后存档 18）
+
+> 本条目为 **草案**，字段已冻结供内容侧准备；引擎（schema / validate / 逐日结算 / 界面 / 测试）合入后迁入 §2 并改标「已生效」。生效前不要写进提交。
+
+**物品定义（`items.json`）**
+
+- `ItemKindSchema` 新增 `"puppet"`；`ItemDef` 新增可选 `puppet` 配置，**仅 `kind:"puppet"` 可写且必须有**（validate 强制），其他 kind 写了报错。
+- 傀儡由**炼器**产出：`recipes.json` 配方 `artId:"forging"`、`output` 为傀儡 item（可把阵盘 / 符箓写进 `inputs` 作核心，如 `item_gather_array` / `item_clearmind_talisman`）；设施 / 工具门槛、火候、失败消耗、百艺经验沿用 C-011 / C-013。傀儡品质仅为炼器成色展示，**不影响产出速率 / 产量**；词条不作用于傀儡（D-017 只作用仙器）。
+
+```jsonc
+// items.json
+{
+  "id": "item_field_puppet",
+  "name": "守田傀",
+  "kind": "puppet",
+  "description": "……",
+  "useEffects": [],
+  "equipModifiers": [],
+  "puppet": {
+    "allowedNodes": ["node_field"],          // 可派驻节点 id，至少 1 项；validate 检查节点存在于所属地图
+    "cycleDays": 7,                          // 每轮工作天数，整数 1–60
+    "maxDays": 60,                           // 单次派驻最多工作天数，整数 1–365，且 >= cycleDays
+    "requiresFormation": true,               // 可选，缺省 false；为 true 时派驻节点必须有未到期阵法才工作
+    "upkeep": {                              // 可选，缺省无消耗；每轮开始时扣
+      "lingshi": 2,                          // 可选，非负整数
+      "items": [{ "itemId": "item_calm_talisman", "count": 1 }] // 可选，物品与数量；用符箓 / 灵草等充能
+    },
+    "outputs": [{ "itemId": "item_qi_grass", "count": 2 }] // 至少 1 项；每完整轮次末进缓冲
+  }
+}
+```
+
+**派驻 / 召回规则（引擎：`src/core/puppets.ts`）**
+
+- 常量：全局最多 **2** 只傀儡同时派驻（`MAX_PUPPETS = 2`）；同一节点最多 **1** 只。
+- **派驻**：仅行囊中 `kind:"puppet"` 且带 `puppet` 的物品；玩家当前 `location` 必须在该傀儡 `allowedNodes` 内；该节点无派驻傀儡；全局派驻数 < 2。成功则把傀儡实例从行囊移入 `state.puppets[location]`（保留原 `uid / quality`），不耗灵石 / 气力 / 天数，无失败率。失败原因：找不到 / 非傀儡 / 定义缺失 / 不在允许节点 / 该地已有傀儡 / 已达派驻上限。
+- **召回**：任意时间任意地点可召回任意节点上的傀儡；移出记录、**原样返还傀儡实例**、把缓冲产出按 `outputs` 发放为**下品（无词条）**实例入行囊；不耗资源。已停工（满期 / 缺阵 / 缺供养）的傀儡保留缓冲，直到召回。
+
+**逐日结算（与在线 / 离线统一）**
+
+- 存档新增 `state.puppets: Record<nodeId, PuppetRecord>`（**存档 18**；17→18 迁移补 `{}`；轮回清空）：
+  `PuppetRecord = { item: ItemInstance, sinceDay: number, workedDays: number, cycleProgress: number, buffer: Record<itemId, number> }`。
+- 每个修仙日推进时（`advance` 与 `advanceBackground` 共用同一逐日结算，日号 +1 后处理）对每只派驻傀儡按顺序判断：
+  1. `workedDays >= maxDays`：**已满期停工**（不耗不出，保留记录与缓冲，等待召回）。
+  2. `requiresFormation === true` 且该节点没有生效阵法（`formations[nodeId]?.expiresDay > day` 为假）：**缺阵停工**（不耗不出；补布阵后次日自动恢复）。
+  3. 若 `cycleProgress === 0`：尝试扣除 `upkeep`（全局灵石与行囊物品）；不足则**给养不足停工**（不耗不出，补足后次日继续）；足够则先扣。
+  4. 工作一天：`cycleProgress += 1`、`workedDays += 1`；若 `cycleProgress >= cycleDays`，把各 `outputs` 累加进 `buffer`（`buffer[itemId] += count`），`cycleProgress = 0`。
+- 只结算**完整周期**；`maxDays` 到点后的未满周期进度不产出（内容侧建议 `maxDays` 取 `cycleDays` 的整数倍）。
+- **无随机事件、无决策弹窗、不消耗 RNG**：首版傀儡不会触发事件 / 战斗 / 对话；在线与离线（后台补算）逐日结果完全一致，离线最多累计到 `maxDays` 个工作日的产出，不打断挂机。未来若加随机风险必须使用独立 RNG 流并复用同一逐日结算。
+
+**界面（实现后）**
+
+- 节点面板「傀儡」区（当前节点在任一傀儡 `allowedNodes` 内，或该节点已有派驻时）：显示当前派驻状态（工作中 / 缺阵停工 / 给养不足 / 已满期待召回）、周期进度与缓冲；列出可派驻傀儡与「派驻」按钮（显示周期 / 上限 / 供养 / 产出 / 是否需阵法；不满足条件禁用）。
+- 属性面板「傀儡」区（有派驻时）：列出全部派驻记录（节点名、状态、已工作 / 上限、周期进度、缓冲产出、「召回」按钮），任意地点可召回。
+- 地图首版不加傀儡徽标。
+
+**校验（实现后）**：`kind:"puppet"` 必须带合法 `puppet`、非傀儡不得带；`allowedNodes` 非空且节点存在；`cycleDays 1–60`、`maxDays 1–365` 且 `maxDays >= cycleDays`；`outputs` 非空且物品存在；`upkeep.items` 物品存在；`upkeep.lingshi >= 0`。出售基价拟补 `puppet: 30`；样板傀儡不上架。
+
+**内容侧（Qoder）样板准备建议（等「C-016 已生效」后落盘）**
+
+1. 不新增百艺；炼器配方 1–2 条（如「守田傀」「采药傀」），`inputs` 复用玄铁 / 凝气草，并至少一条把阵盘或符箓作为核心（体现炼器 + 阵法 + 符箓联动）。
+2. 傀儡 1–2 只（仅灵山）：
+   - 守田傀：`allowedNodes: ["node_field"]`、`requiresFormation: true`（必须先布阵才工作）、`cycleDays: 7`、`maxDays: 70`、`upkeep` 可耗灵石或符箓、`outputs` 凝气草（不超过手动一轮收益）。
+   - 采药傀：`allowedNodes: ["node_herb"]`（或再加 `node_backhill`）、`cycleDays: 10`、`maxDays: 60`、`upkeep` 用符箓 / 灵石、`outputs` 凝气草 / 玄铁（周期产量低于手动采集）。
+3. 产出与供养需形成取舍：离线挂机有上限、需补符 / 灵石、依赖阵法；不上架卖钱防套利；validate 零警告后回执。
 
 ## 4. 变更流程
 
