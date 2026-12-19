@@ -43,7 +43,8 @@
         { "target": "recovery", "value": 0.1 }
       ],
       "traits": {
-        "techniqueCap": "unlimited"
+        "techniqueCap": "unlimited",
+        "crossLifeInsight": true
       }
     }
   ]
