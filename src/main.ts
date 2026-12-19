@@ -1649,7 +1649,8 @@ function renderNodeMenu(): void {
     });
     const currentFormation = activeFormation(state, world);
     if (currentFormation || formationItems.length > 0) {
-      menuEl.append(sectionTitle('阵法'));
+      /** 与上方「阵法」配方区块区分：这里是布置 / 查看已布阵法 */
+      menuEl.append(sectionTitle('布阵'));
       if (currentFormation?.def.formation) {
         const bonusText = currentFormation.def.formation.modifiers
           .map((modifier) => `${MODIFIER_LABEL[modifier.target] ?? modifier.target}${percent(modifier.value)}`)
