@@ -7,6 +7,7 @@ import { buildMap } from '../core/map';
 import type { NpcDef } from '../core/npc';
 import type { QuestDef } from '../core/quest';
 import type { World } from '../core/world';
+import { ReincarnationFileSchema } from '../core/meta';
 import actionsFile from './actions.json';
 import affixesFile from './affixes.json';
 import artsFile from './arts.json';
@@ -66,6 +67,8 @@ const eventFiles = import.meta.glob('./events/*.json', { eager: true, import: 'd
 const questFiles = import.meta.glob('./quests/*.json', { eager: true, import: 'default' });
 const npcFiles = import.meta.glob('./npcs/*.json', { eager: true, import: 'default' });
 const dialogueFiles = import.meta.glob('./dialogues/*.json', { eager: true, import: 'default' });
+/** 轮回 meta（C-019）可选：没有该文件时传承与目标为空表 */
+const reincarnationFiles = import.meta.glob('./reincarnation.json', { eager: true, import: 'default' });
 
 function pick(files: Record<string, unknown>, key: string, label: string): unknown {
   const file = files[key];
@@ -129,6 +132,10 @@ export function loadWorld(pathId: string = DEFAULT_PATH_ID): World {
   /** 对话卡按地图可选：没有该文件的界域就没有对话 */
   const dialogueFile = dialogueFiles[`./dialogues/${map.id}.json`];
   const dialogues = dialogueFile ? DialoguesFileSchema.parse(dialogueFile) : { dialogues: [] };
+  const reincarnationFile = reincarnationFiles['./reincarnation.json'];
+  const reincarnation = reincarnationFile
+    ? ReincarnationFileSchema.parse(reincarnationFile)
+    : { legacy: [], goals: [], notes: [] };
 
   return {
     pathId: path.id,
@@ -154,6 +161,9 @@ export function loadWorld(pathId: string = DEFAULT_PATH_ID): World {
     actions: indexById(actions.actions, '行动'),
     events: [...common.events, ...own.events],
     hooks: [...(common.hooks ?? []), ...(own.hooks ?? [])],
+    legacyUpgrades: reincarnation.legacy,
+    goals: reincarnation.goals,
+    cycleNotes: reincarnation.notes,
     quests: quests.quests,
     npcs: npcs.npcs,
     arts: ArtsFileSchema.parse(artsFile).arts,

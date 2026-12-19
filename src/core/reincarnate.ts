@@ -1,4 +1,5 @@
 import { neighbors } from './map';
+import { legacyGain, legacyStartLingshi } from './meta';
 import { createInitialState, type GameState } from './state';
 import type { World } from './world';
 
@@ -33,7 +34,8 @@ export type ReincarnateResult =
 
 /**
  * 转世：消耗一点仙道本源，从头开始。
- * 保留：本源（减一）、前世录、图鉴、随机种子与仙途道途。
+ * 保留：本源（减一）、前世录、图鉴、印记、随机种子、仙途道途、轮回道韵 / 传承 / 已达成目标（C-019）。
+ * 获得：道韵 `legacyGain`；传承 `startLingshi` 叠加到新世初始灵石。
  * 清除：境界、修为、属性、灵石、行囊、装备、百艺、灵田、任务、事件记录、地图探索、故人录。
  * 本源耗尽时死亡即轮回中断，由调用方决定如何收场。
  */
@@ -61,16 +63,22 @@ export function reincarnate(
     (candidate) => candidate.id === state.daotuId && candidate.traits?.crossLifeInsight === true,
   );
 
+  const startBonus = legacyStartLingshi(state, world);
+
   return {
     ok: true,
     state: {
       ...fresh,
+      attrs: { ...fresh.attrs, lingshi: fresh.attrs.lingshi + startBonus },
       techniques: keepsTechniques ? [...state.techniques] : [],
       origin: state.origin - 1,
       life: state.life + 1,
       pastLives: [...state.pastLives, summary],
       codex: state.codex,
       marks: state.marks,
+      legacy: state.legacy + legacyGain(state),
+      legacyRanks: state.legacyRanks,
+      achievements: state.achievements,
       rng: state.rng,
     },
   };

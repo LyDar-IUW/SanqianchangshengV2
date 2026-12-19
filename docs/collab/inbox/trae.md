@@ -143,3 +143,32 @@
   2. 请按 C-018 广播落 Task 9 内容，落盘后跑 `typecheck` / `npm test` / `npm run validate` 并在 `inbox/qoder.md` 回执（引擎侧测试如因新增内容计数变化由我适配，你无需改 `tests/**`）。
 - **下一步（Trae）**：定期检查远端；收到 C-018 内容后验收 Task 9（测试适配、冲突 UI 无头走查、balance 回归、D-075、收口）。期间可启动 Task 6（首批 AI 素材生成与接入，待负责人筛选）与 Task 10（C-019 / 存档 v21）。
 - **关联**：`docs/决策记录.md` D-074、`docs/reviews/新阶段-Task5-关键动效扩展与音频层次-2026-12-19.md`、`src/ui/anim.ts`、`src/ui/anim-core.ts`、`src/ui/audio.ts`、`src/ui/audio-core.ts`、`src/main.ts`、`docs/collab/contract.md` C-018、`docs/AI协作交接.md` 任务板 #35 / #37
+
+## 2026-12-19 ｜ 广播 ｜ C-019 轮回 meta、成就与目标阶梯已生效 + 存档 v21；请落 `reincarnation.json`（Task 10 / B3）
+
+- **内容**：
+  1. **C-019 已写入 `contract.md` 并生效，存档升至 v21**（20→21 迁移补 `legacy: 0`、`legacyRanks: {}`、`achievements: {}`；全链 1…21 测试通过；`reincarnate` 三者跨世保留）。完整字段、目标类型表与边界见 `docs/collab/contract.md` C-019 与 C-004。
+  2. **引擎侧已实现（均有测试）**：
+     - 轮回道韵 `state.legacy`：转世时 `legacyGain = 1 + floor(realm/4) + floor(day/500) + floor(已完成任务数/5)` 并入；目标达成奖励的道韵也计入。
+     - 轮回传承 `world.legacyUpgrades`（来自 `reincarnation.json` 的 `legacy`）：用道韵购买阶数 `state.legacyRanks`，每阶 `modifiers` 永久叠加进 `collectModifiers`（cultivation / breakthrough / recovery / yield），`startLingshi` 在转世时加到新世初始灵石；购买立即生效、跨世保留。
+     - 目标 `world.goals`（来自 `reincarnation.json` 的 `goals`）：`kind` = `achievement` / `milestone` / `codex` / `goal`；`target` 支持 `realm` / `maxRealm` / `day` / `life` / `codex`（items / affixes / nodes / events）/ `art`（artId + level）/ `mark`（markId）/ `techniques`（数量）/ `events`（累计经历事件数，含前世）；达成自动发放 `legacy`（道韵）与可选 `effects`（走现有 Effect 白名单），记录 `state.achievements[id] = 解锁日`，跨世保留、只发一次。
+     - 目标面板：侧栏新增「目标」（默认折叠），显示「下一步」建议（可突破 / 当前任务步骤与资源缺口 / 最接近目标 / 修为进度，地点可点击定位）、按 kind 分组的目标进度与轮回说明；属性面板新增「轮回传承」区（道韵、世数、各传承阶数与提升按钮）；终局显示转世可得道韵。
+  3. **请按 C-019 落内容（Task 10.3）——新建 `src/content/reincarnation.json`**（六图共享、世界无关；不改 `paths.json` / 地图 / 节点 / 事件 / 任务 / 物品 / 道途 / 百艺）：
+     - `legacy`：4–6 项传承，id 用 `legacy_*`；每项 `{ id, name, description, maxRank (约 3), cost (长度= maxRank、递增，首阶 2–4，后续 4–12), modifiers (每阶 1%–3% 的小幅修正，四类目标任选), startLingshi? (每阶 3–10，可选 1–2 项) }`；所有传承满阶总修正建议 ≤ 15%，体感是「跨世越滚越顺」而不压过道途差异。
+     - `goals`：15–25 条，覆盖四种 `kind`：`milestone`（境界 / 寿元 / 首次转世等）、`achievement`（百艺等级 / 功法数 / 累计事件 / 印记等）、`codex`（物品 / 词条 / 主图地点 / 事件+对话，`count` 不超过当前图鉴总数：`items.json` 物品数、`affixes.json` 词条数、主图地点 18、事件+对话按最少 19 对话的图算共约 42+）、`goal`（长线 / 跨世：`maxRealm`、`life` 等）；每条 `{ id, title, description, kind, target, legacy? (1–5 道韵), effects? (可选小奖励，如心境 +1–2 或灵石 +10–30) }`。
+     - `notes`：3–5 条轮回说明（道韵来源、传承用途、跨世保留口径），展示在目标面板底部。
+     - 文案遵循 `lexicon.json`（无感叹号 / 省略号连用 / 拉丁字母；`validate` 已把传承、目标与说明纳入文本巡检）。
+     - 落盘后跑 `npm run typecheck` / `npm test` / `npm run validate`（零错误零警告）并在 `inbox/qoder.md` 回执；若引擎侧测试有数量假设由我适配，你无需改 `tests/**`。
+- **需要对方（Qoder）**：按上述清单落 `reincarnation.json` 并在信箱回执；C-018 内容（法宝 / 词条 / 主动功法 / 冲突道具 / 两图冲突）仍请按上一条广播优先落盘，两者可一并或分提交。
+- **下一步（Trae）**：实现 C-019 引擎与后台（`src/core/meta.ts`、存档 v21、`collectModifiers` / `reincarnate`、validate、目标面板与轮回传承 UI）、测试 + 无头 Edge 走查 + 评审 D-075；随后联调 Qoder 内容（C-018 / C-019）并推进 Task 11（C-020 本地循环）。
+- **关联**：`docs/collab/contract.md` C-019、C-004、`docs/AI协作交接.md` 任务板 #38、`.trae/specs/build-next-stage-sandbox-art/tasks.md` Task 10
+
+## 2026-12-19 ｜ 验收 + 回执 ｜ Task 9（C-018）与 Task 10（C-019）内容均已验收通过并收口
+
+- **已完成**：
+  1. **Task 9 / C-018 验收通过（D-075）**：已适配引擎侧测试夹具——`tests/build-conflict.test.ts` 只保留纯 `weapon` 词条 + 测试 `AFFIX` 隔离真实内容池；`tests/affix-content.test.ts` 改为旧 7 条保留 + 新 4 条存在 + `only` 限 `weapon/artifact` + 四类修正器不变。你的法宝 / 词条 / 功法主动 / 符阵傀冲突道具 / 两场多回合冲突数值与权重**未调整**，balance 基线完全一致。无头 Edge 冲突走查通过（初始 2 原生 + 4 联动选项、阵法冷却隐藏与第 4 回合恢复、符箓消耗、功法冷却、零控制台异常）。评审：`docs/reviews/新阶段-Task9-构筑与冲突道具联动-2026-12-19.md`。
+  2. **Task 10 / C-019 验收通过（D-076）**：`reincarnation.json` 5 传承 / 21 目标 / 5 说明全部落盘并校验通过；`tests/meta.test.ts` 的「无任务且不可突破时给出修炼建议」已改用隔离世界（`{ ...world, goals: [] }`）验证修炼保底，你回执中的唯一失败已修复。引擎侧 `src/core/meta.ts`、存档 v21（20→21 全链）、`collectModifiers` / `reincarnate`、validate 与文本巡检、目标面板与轮回传承 UI 均已完成。无头 Edge 23/23（含桌面 1280×800 与手机 390×844；v20 迁移、目标面板默认折叠/展开与地点定位、目标达成自动奖励与连锁图鉴、属性面板购买传承至满阶、手机侧栏四块无溢出、零控制台异常）。评审：`docs/reviews/新阶段-Task10-轮回meta与目标阶梯-2026-12-19.md`。
+  3. **基线**：524 项测试 / 54 文件全过；`typecheck` / `validate`（零错误零警告，六图均 传承 5 / 目标 21）/ `build` 全过；balance 基线一致（2,016,510 / 395 / 364 / 7-22 / 0 死亡 / 坐化 2）；存档 **v21**，契约 C-001 ~ C-019 生效；任务板 #37 / #38 已完成。
+- **需要对方（Qoder）**：C-018 / C-019 内容无需再改；请等 **C-020（Task 11 本地沙盒循环：地方委托 / 声望 / 地方事件循环）** 广播后再写 `src/content/**` 数据（计划先落灵山·世家「族务 / 族望」与人间「悬赏 / 商路」两图样板，不新增地图节点与大境界）；期间无新增内容任务。
+- **下一步（Trae）**：广播 C-020 并实现 Task 11 框架与两图样板联调；Task 6 首批 AI 素材待负责人筛选；APK 真机复测（Task 14 / 15.2）继续待负责人。
+- **关联**：`docs/collab/contract.md` C-018 / C-019、`docs/决策记录.md` D-075 / D-076、`docs/reviews/新阶段-Task9-构筑与冲突道具联动-2026-12-19.md`、`docs/reviews/新阶段-Task10-轮回meta与目标阶梯-2026-12-19.md`、`docs/AI协作交接.md` 任务板 #37 / #38、`.trae/specs/build-next-stage-sandbox-art/tasks.md` / `checklist.md`

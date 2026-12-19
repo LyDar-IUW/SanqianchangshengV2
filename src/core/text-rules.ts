@@ -94,6 +94,17 @@ export function worldTexts(world: World): TextEntry[] {
     add(`人物 ${npc.id}`, npc.note);
   }
 
+  /** 轮回 meta（C-019）：传承、目标与轮回说明同样纳入文本巡检 */
+  for (const upgrade of world.legacyUpgrades ?? []) {
+    add(`传承 ${upgrade.id}`, upgrade.name);
+    add(`传承 ${upgrade.id}`, upgrade.description);
+  }
+  for (const goal of world.goals ?? []) {
+    add(`目标 ${goal.id}`, goal.title);
+    add(`目标 ${goal.id}`, goal.description);
+  }
+  (world.cycleNotes ?? []).forEach((note, index) => add(`轮回说明 ${index}`, note));
+
   for (const dialogue of world.dialogues) {
     add(`对话 ${dialogue.id}`, dialogue.title);
     add(`对话 ${dialogue.id}`, dialogue.text);

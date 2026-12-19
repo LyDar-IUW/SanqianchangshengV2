@@ -224,6 +224,35 @@ describe('存档', () => {
     });
   });
 
+  it('版本 20 迁移补齐轮回 meta 字段', () => {
+    const legacy = newState() as unknown as Record<string, unknown>;
+    delete legacy.legacy;
+    delete legacy.legacyRanks;
+    delete legacy.achievements;
+    const result = decodeSave(envelopeOf(20, legacy));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.legacy).toBe(0);
+    expect(result.state.legacyRanks).toEqual({});
+    expect(result.state.achievements).toEqual({});
+  });
+
+  it('存档往返保留道韵、传承阶数与目标解锁记录（v21）', () => {
+    const state = newState();
+    const enriched = {
+      ...state,
+      legacy: 9,
+      legacyRanks: { legacy_linggen: 2 },
+      achievements: { goal_realm_zhuji: 360, goal_codex_items: 500 },
+    };
+    const result = decodeSave(encodeSave(enriched, 6000));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.legacy).toBe(9);
+    expect(result.state.legacyRanks).toEqual({ legacy_linggen: 2 });
+    expect(result.state.achievements).toEqual({ goal_realm_zhuji: 360, goal_codex_items: 500 });
+  });
+
   it('存档往返保留法宝槽与冲突冷却记录（v20）', () => {
     const state = newState();
     const enriched = {

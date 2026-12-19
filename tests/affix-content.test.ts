@@ -31,13 +31,16 @@ function stateWithWeapon(
 }
 
 describe('M3-4b 灵山武器构筑词条内容', () => {
-  it('七条词条覆盖四类修正器，且只作用于仙器', () => {
-    expect(world.affixes).toHaveLength(7);
+  it('旧七条保留且新增构筑词条，只作用于仙器或法宝并覆盖四类修正器', () => {
     const ids = world.affixes.map((affix) => affix.id);
-    expect(ids).toEqual(
-      expect.arrayContaining(['af_spirit', 'af_steady', 'af_clear', 'af_origin', 'af_artisan', 'af_greed', 'af_plain']),
-    );
-    expect(world.affixes.every((affix) => affix.only.includes('weapon'))).toBe(true);
+    const legacyIds = ['af_spirit', 'af_steady', 'af_clear', 'af_origin', 'af_artisan', 'af_greed', 'af_plain'];
+    expect(ids).toEqual(expect.arrayContaining(legacyIds));
+    /** C-018 扩充：新增 2–4 条构筑向词条（weapon / artifact） */
+    expect(ids).toEqual(expect.arrayContaining(['af_temper', 'af_ward', 'af_echo', 'af_radiant']));
+    expect(world.affixes.every((affix) => affix.only.every((kind) => kind === 'weapon' || kind === 'artifact'))).toBe(true);
+    for (const id of legacyIds) {
+      expect(world.affixes.find((affix) => affix.id === id)?.only).toContain('weapon');
+    }
 
     const targets = new Set(
       world.affixes.flatMap((affix) => affix.tiers.flatMap((tier) => tier.modifiers.map((m) => m.target))),

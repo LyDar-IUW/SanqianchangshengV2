@@ -9,6 +9,7 @@ import type { TechniqueDef } from './technique';
 import type { DaotuDef } from './daotu';
 import type { DialogueDef } from './dialogue';
 import type { HookDef } from './hook';
+import type { GoalDef, LegacyUpgradeDef } from './meta';
 
 export interface World {
   pathId: string;
@@ -39,6 +40,12 @@ export interface World {
   dialogues: DialogueDef[];
   /** 章末钩子：任务完成时强制弹出的无选项叙事卡 */
   hooks: HookDef[];
+  /** 轮回传承升级表（C-019；无 reincarnation.json 时为空） */
+  legacyUpgrades: LegacyUpgradeDef[];
+  /** 成就 / 里程碑 / 图鉴目标 / 长线目标（C-019） */
+  goals: GoalDef[];
+  /** 轮回说明条目（C-019，展示于目标面板） */
+  cycleNotes: string[];
   recipes: RecipeDef[];
   crops: CropDef[];
   /** 每日触发一次事件检定的概率（主动行动） */

@@ -49,6 +49,15 @@ import { neighbors, type ExploreState, type MapGraph } from './core/map';
 import { activeMap, activeWorld, canEnterSubmap, enterSubmap, exitSubmap, visibleNodes } from './core/region';
 import { asEvent, fallbackDialogue, pickDialogue, presentDialogue } from './core/dialogue';
 import { nodePlaceLabel, questTaskGuidance, type TaskGuidance } from './core/guidance';
+import {
+  buyLegacyRank,
+  evaluateAchievements,
+  goalStatuses,
+  legacyGain,
+  nextSteps,
+  type GoalKind,
+  type LegacyFailure,
+} from './core/meta';
 import { presentHook } from './core/hook';
 import { npcView, relationTier, type NpcView } from './core/npc';
 import { questTasks, questView, syncQuests, type QuestSignal, type SyncResult } from './core/quest';
@@ -111,6 +120,12 @@ const DAOTU_REASON: Record<DaotuSwitchFailure, string> = {
   'same-daotu': '已在此道途',
   'not-initial-realm': '只有大境初期才能改修',
   'already-switched': '本大境已改修过一次',
+};
+
+const LEGACY_REASON: Record<LegacyFailure, string> = {
+  'unknown-legacy': '没有这项传承',
+  'max-rank': '这项传承已满阶',
+  'not-enough-legacy': '道韵不足',
 };
 
 const BOND_REASON: Record<BondFailure, string> = {
@@ -445,6 +460,7 @@ let questsCollapsed = false;
 /** 故人录默认折叠（桌面与手机一致），避免长列表遮挡地图；点标题可展开 */
 let peopleCollapsed = true;
 let codexCollapsed = true;
+let goalsCollapsed = true;
 let endingShown = false;
 /** 已完成任务挂出的章末钩子；等当前弹窗关掉后按顺序补上 */
 const hookQueue: string[] = [];
@@ -476,6 +492,14 @@ app.innerHTML = `
           <span class="quests-caret" aria-hidden="true">▾</span>
         </button>
         <div class="quest-list" id="quest-list"></div>
+      </aside>
+      <aside class="quests" id="goals">
+        <button class="quests-toggle" id="goals-toggle" aria-expanded="false" aria-controls="goals-list">
+          <span class="quests-title">目标</span>
+          <span class="quests-count" id="goals-count"></span>
+          <span class="quests-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="quest-list" id="goals-list" hidden></div>
       </aside>
       <aside class="quests" id="codex">
         <button class="quests-toggle" id="codex-toggle" aria-expanded="false" aria-controls="codex-list">
@@ -557,6 +581,9 @@ const peopleListEl = requireElement<HTMLElement>('#people-list');
 const codexToggle = requireElement<HTMLButtonElement>('#codex-toggle');
 const codexCountEl = requireElement<HTMLElement>('#codex-count');
 const codexListEl = requireElement<HTMLElement>('#codex-list');
+const goalsToggle = requireElement<HTMLButtonElement>('#goals-toggle');
+const goalsCountEl = requireElement<HTMLElement>('#goals-count');
+const goalsListEl = requireElement<HTMLElement>('#goals-list');
 const endingEl = requireElement<HTMLElement>('#ending');
 const endingTitleEl = requireElement<HTMLElement>('#ending-title');
 const endingTextEl = requireElement<HTMLElement>('#ending-text');
@@ -937,6 +964,31 @@ function renderStats(): void {
     }
   }
 
+  statsEl.append(sectionTitle('轮回传承'));
+  statsEl.append(row('道韵', String(state.legacy)), row('世数', `第 ${state.life} 世`));
+  if (world.legacyUpgrades.length > 0) {
+    for (const upgrade of world.legacyUpgrades) {
+      const rank = state.legacyRanks[upgrade.id] ?? 0;
+      const maxed = rank >= upgrade.maxRank;
+      const cost = upgrade.cost[rank] ?? 0;
+      const line = el('div', 'item');
+      line.append(
+        el('span', 'item-name', `${upgrade.name} · ${rank}/${upgrade.maxRank}`),
+        el('small', 'item-affix', upgrade.description),
+      );
+      const button = el('button', 'mini', maxed ? '已满阶' : `提升（${cost} 道韵）`);
+      button.type = 'button';
+      button.disabled = maxed || state.legacy < cost;
+      button.dataset.legacyId = upgrade.id;
+      button.title = maxed ? '已达上限' : `消耗 ${cost} 道韵提升一阶`;
+      button.addEventListener('click', () => runBuyLegacy(upgrade.id));
+      line.append(button);
+      statsEl.append(line);
+    }
+  } else {
+    statsEl.append(el('div', 'quest-task', '转世与达成目标可得道韵，用以兑换传承。'));
+  }
+
   const assignedPuppets = Object.entries(state.puppets);
   if (assignedPuppets.length > 0) {
     statsEl.append(sectionTitle('傀儡'));
@@ -1260,6 +1312,72 @@ function renderCodex(): void {
   codexListEl.scrollTop = prevScroll;
 }
 
+function renderGoals(): void {
+  const statuses = goalStatuses(state, world);
+  const unlocked = statuses.filter((status) => status.unlockedDay !== null).length;
+  const steps = nextSteps(state, world);
+  goalsCountEl.textContent = statuses.length > 0 ? `${unlocked}/${statuses.length}` : '指引';
+  goalsListEl.hidden = goalsCollapsed;
+  goalsToggle.setAttribute('aria-expanded', String(!goalsCollapsed));
+  const prevScroll = goalsListEl.scrollTop;
+  goalsListEl.replaceChildren();
+  if (goalsCollapsed) return;
+
+  if (steps.length > 0) {
+    goalsListEl.append(el('h3', 'quest-title', '下一步'));
+    for (const step of steps) {
+      const line = el('div', 'quest-task');
+      line.dataset.stepKind = step.kind;
+      line.append(el('span', 'quest-mark', '↳'), el('span', 'quest-label', step.text));
+      goalsListEl.append(line);
+      const nodeId = step.nodeId;
+      if (nodeId && activeMap(world, state).graph.nodes[nodeId] && state.nodes[nodeId]) {
+        const button = el('button', 'quest-guide', '↳ 点击定位目标地点');
+        button.type = 'button';
+        button.dataset.goalNode = nodeId;
+        button.title = '点击定位到目标地点';
+        button.addEventListener('click', () => focusNode(nodeId));
+        goalsListEl.append(button);
+      }
+    }
+  }
+
+  const groups: readonly [GoalKind, string][] = [
+    ['milestone', '里程碑'],
+    ['achievement', '成就'],
+    ['codex', '图鉴目标'],
+    ['goal', '长线目标'],
+  ];
+  for (const [kind, label] of groups) {
+    const list = statuses.filter((status) => status.def.kind === kind);
+    if (list.length === 0) continue;
+    const doneCount = list.filter((status) => status.unlockedDay !== null).length;
+    goalsListEl.append(el('h3', 'quest-title', `${label} ${doneCount}/${list.length}`));
+    for (const status of list) {
+      const done = status.unlockedDay !== null;
+      const rowEl = el('div', done ? 'quest-task done' : 'quest-task');
+      rowEl.dataset.goalId = status.def.id;
+      rowEl.title = status.def.description;
+      const progressText = done
+        ? `已达成 · 第 ${status.unlockedDay} 日`
+        : `${Math.floor(status.current)}/${status.target}`;
+      rowEl.append(
+        el('span', 'quest-mark', done ? '◆' : '◇'),
+        el('span', 'quest-label', `${status.def.title} · ${progressText}`),
+      );
+      goalsListEl.append(rowEl);
+    }
+  }
+
+  if (world.cycleNotes.length > 0) {
+    goalsListEl.append(el('h3', 'quest-title', '轮回说明'));
+    for (const note of world.cycleNotes) {
+      goalsListEl.append(el('div', 'quest-task', note));
+    }
+  }
+  goalsListEl.scrollTop = prevScroll;
+}
+
 function renderEnding(): void {
   if (!isDead(state)) {
     endingEl.hidden = true;
@@ -1286,6 +1404,7 @@ function renderEnding(): void {
       'delta',
       `经历事件 ${Object.keys(state.eventLog).length} 次 · 结识故人 ${Object.keys(state.npcs).length} 位`,
     ),
+    el('li', 'delta', `转世可得道韵 ${legacyGain(state)}（现有 ${state.legacy}）`),
   );
 
   endingChoicesEl.replaceChildren();
@@ -1320,8 +1439,21 @@ function syncQuestsNow(stateBefore: GameState, signal: QuestSignal): SyncResult 
   return combined;
 }
 
+/** 结算新达成目标：发放道韵 / 效果并提示；无新达成时原样返回 */
+function settleAchievements(next: GameState): GameState {
+  const outcome = evaluateAchievements(next, world);
+  if (outcome.unlocked.length === 0) return outcome.state;
+
+  for (const goal of outcome.unlocked) pushBubble(`达成：${goal.title}`, 'gain');
+  pushBubbles(outcome.deltas);
+  const gained = outcome.state.legacy - next.legacy;
+  if (gained > 0) pushBubble(`道韵 +${gained}`, 'gain');
+  audio.play('success');
+  return outcome.state;
+}
+
 function resetSession(next: GameState, signal: QuestSignal = { kind: 'none' }): void {
-  state = syncQuestsNow(next, signal).state;
+  state = syncQuestsNow(settleAchievements(next), signal).state;
   selected = mobileLayout.matches ? null : state.location;
   pending = null;
   resultView = null;
@@ -1334,9 +1466,12 @@ function resetSession(next: GameState, signal: QuestSignal = { kind: 'none' }): 
 }
 
 function doReincarnate(): void {
+  const before = state;
   const result = reincarnate(state, world, '仙力枯竭', Date.now());
   if (!result.ok) return;
   resetSession(result.state);
+  const gained = result.state.legacy - before.legacy;
+  if (gained > 0) pushBubble(`轮回道韵 +${gained}`, 'gain');
 }
 
 function restart(): void {
@@ -2543,6 +2678,7 @@ function renderHud(): void {
   renderTopBar();
   renderQuests();
   renderPeople();
+  renderGoals();
   renderCodex();
   renderStats();
   renderNodeMenu();
@@ -2619,9 +2755,10 @@ function commit(
   nextPending: PendingEvent | null,
   options: { chapter?: boolean } = {},
 ): void {
-  const completed = newlyCompletedQuests(state, next);
-  queueHooks(state, next);
-  state = withPending(next, nextPending);
+  const settled = settleAchievements(next);
+  const completed = newlyCompletedQuests(state, settled);
+  queueHooks(state, settled);
+  state = withPending(settled, nextPending);
   pending = nextPending;
   if (nextPending) audio.play('event');
   persist();
@@ -2935,7 +3072,7 @@ function switchDaotu(id: string): void {
   pushBubble(`改修${target?.name ?? id}：修为清零，仙力与心境受损`, 'notice');
   pushBubbles(diffState(before, result.state));
   audio.play('notice');
-  state = result.state;
+  state = settleAchievements(result.state);
   persist();
   renderHud();
 }
@@ -3011,6 +3148,18 @@ function runEquip(uid: string): void {
     return;
   }
   audio.play('tap');
+  commit(result.state, null);
+}
+
+function runBuyLegacy(id: string): void {
+  const result = buyLegacyRank(state, world, id);
+  if (!result.ok) {
+    pushBubble(LEGACY_REASON[result.reason], 'notice');
+    return;
+  }
+  const def = world.legacyUpgrades.find((upgrade) => upgrade.id === id);
+  pushBubble(`传承提升：${def?.name ?? id}（${result.rank}/${def?.maxRank ?? result.rank} 阶）`, 'gain');
+  audio.play('success');
   commit(result.state, null);
 }
 
@@ -3103,6 +3252,10 @@ codexToggle.addEventListener('click', () => {
   codexCollapsed = !codexCollapsed;
   renderCodex();
 });
+goalsToggle.addEventListener('click', () => {
+  goalsCollapsed = !goalsCollapsed;
+  renderGoals();
+});
 pathCancelButton.addEventListener('click', () => {
   pathConfirm = null;
   closePathPicker();
@@ -3193,6 +3346,7 @@ function applyBackground(days: number, allowEvents: boolean): void {
   pending = result.pending;
 
   if (result.pending) {
+    state = settleAchievements(state);
     persist();
     view.setScene(scene());
     renderHud();
@@ -3202,7 +3356,7 @@ function applyBackground(days: number, allowEvents: boolean): void {
   if (state.day === before.day) return;
 
   const synced = syncQuestsNow(state, { kind: 'none' });
-  state = synced.state;
+  state = settleAchievements(synced.state);
   queueHooks(before, state);
   pushNotices([
     ...synced.completed.map((def) => `任务完成：${def.title}`),
@@ -3220,6 +3374,7 @@ function applyBackground(days: number, allowEvents: boolean): void {
   refreshActionButtons();
   /** 背景时钟里相遇的故人要及时出现在故人录，否则要等下一次事件才刷新 */
   renderPeople();
+  renderGoals();
 }
 
 function tick(): void {
@@ -3269,6 +3424,9 @@ if (import.meta.env.DEV) {
       ambienceAt,
       anim: animator,
       audio,
+      goals: () => goalStatuses(state, world),
+      steps: () => nextSteps(state, world),
+      legacyGain: () => legacyGain(state),
     },
   });
 }

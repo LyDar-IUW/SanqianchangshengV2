@@ -315,6 +315,15 @@ export function collectModifiers(state: GameState, world: World): Modifiers {
   addEquipped(state.equipment.weapon);
   addEquipped(state.equipment.artifact);
 
+  /** 轮回传承：每阶叠加修正，跨世永久生效（C-019） */
+  for (const upgrade of world.legacyUpgrades ?? []) {
+    const rank = state.legacyRanks[upgrade.id] ?? 0;
+    if (rank <= 0) continue;
+    for (const modifier of upgrade.modifiers) {
+      total[modifier.target] += modifier.value * rank;
+    }
+  }
+
   return total;
 }
 

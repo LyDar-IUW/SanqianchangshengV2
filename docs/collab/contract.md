@@ -1,7 +1,7 @@
 # schema 契约
 
-> 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-017 保持有效。
-> 最后更新：2026-12-19 ｜ 存档版本：20 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸、C-015 符箓与阵法、C-016 傀儡、C-017 道途扩展框架、C-018 构筑与冲突道具联动均已合入
+> 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-019 保持有效。
+> 最后更新：2026-12-19 ｜ 存档版本：21 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸、C-015 符箓与阵法、C-016 傀儡、C-017 道途扩展框架、C-018 构筑与冲突道具联动、C-019 轮回 meta 与目标阶梯均已合入
 > 内容侧（Qoder）只按本文件写数据；未列入「已生效」的字段不要写进提交。
 
 ## 1. 所有权
@@ -76,6 +76,7 @@
 - v18：新增 `puppets: Record<nodeId, { item, sinceDay, workedDays, cycleProgress, buffer }>`（C-016 傀儡；旧档 17→18 迁移补 `{}`；轮回清空）。
 - v19：新增 `bonded: { uid: string; nurture: number } | null`（C-017 本命法器；旧档 18→19 迁移补 `null`；轮回清空）。
 - v20：`equipment` 扩为 `{ weapon: string | null; artifact: string | null }`（C-018 法宝槽；旧档 19→20 迁移补 `artifact: null`）；`pendingEvent.conflict` 允许 `cooldowns?: Record<string, number>`（C-018 冲突冷却，键 → 可再次使用的回合号；旧档补 `{}`）。
+- v21：新增 `legacy: number`（轮回道韵，跨世保留）、`legacyRanks: Record<string, number>`（已购传承阶数，跨世保留）、`achievements: Record<string, number>`（已解锁目标 id → 解锁日，跨世保留）；旧档 20→21 迁移补 `0 / {} / {}`。
 - 迁移：旧档逐版补齐；`save.test.ts` 必须覆盖 1…当前版本的全链迁移。
 - 规则：改动 `GameState` 必须升版本并在 `save.ts` 补迁移。
 
@@ -669,6 +670,95 @@
 6. 落盘后跑 `npm run typecheck` / `npm test` / `npm run validate`（零错误零警告）并在 `inbox/qoder.md` 回执。
 
 **实现与验证**：`src/core/item.ts`（`artifact`、`conflictAction`、双槽装备与修正汇总）、`src/core/technique.ts`（`active`）、`src/core/event.ts`（`choice.cooldown`、`ConflictState.cooldowns`、冲突视图追加选项）、`src/core/conflict-kit.ts`（自动选项生成）、`src/core/conflict.ts`（统一回合结算与冷却写入）、`src/core/sim.ts`（存档恢复与重建视图带世界）、`src/core/state.ts` / `save.ts` / `version.ts`（v20 与 19→20 迁移）、`tools/validate.ts`、`src/main.ts`、`src/styles.css`；`tests/build-conflict.test.ts`、`tests/save.test.ts`。
+
+### C-019 轮回 meta、成就与目标阶梯（**已生效**，存档 21）
+
+不新增地图 / 节点 / 物品 / 大境界。在既有转世（`origin` / `pastLives` / `codex` / `marks` / `daotu`）上补齐「轮回道韵 + 传承」「成就 / 里程碑 / 图鉴目标 / 长线目标」「目标面板与下一步建议」。
+
+**内容文件：`src/content/reincarnation.json`（六图共享、世界无关；可缺省，缺省视作空表）**
+
+```jsonc
+{
+  "legacy": [                                     // 轮回传承：用道韵购买，跨世保留、永久生效
+    {
+      "id": "legacy_linggen",
+      "name": "灵根淬炼",
+      "description": "……",
+      "maxRank": 3,                               // 1–10
+      "cost": [3, 6, 10],                         // 长度必须等于 maxRank；第 n 阶消耗 cost[n-1]
+      "modifiers": [{ "target": "cultivation", "value": 0.02 }], // 每阶叠加；四类修正同前
+      "startLingshi": 5                           // 可选：每拥有 1 阶，转世新世初始灵石 +5（缺省 0）
+    }
+  ],
+  "goals": [                                      // 成就 / 里程碑 / 图鉴目标 / 长线目标
+    {
+      "id": "goal_realm_zhuji",
+      "title": "筑基有成",
+      "description": "……",
+      "kind": "milestone",                        // achievement 成就 / milestone 里程碑 / codex 图鉴目标 / goal 长线目标
+      "target": { "type": "realm", "value": 4 },
+      "legacy": 2,                                // 可选：达成奖励道韵（缺省 0）
+      "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }] // 可选：沿用 Effect[]（白名单校验）
+    }
+  ],
+  "notes": ["……"]                                // 可选：轮回说明，展示于目标面板底部
+}
+```
+
+**目标条件 `target`（世界无关，六图共享；validate 校验引用与上限）**
+
+| type | 字段 | 进度当前值 | 达成条件 |
+|---|---|---|---|
+| `realm` | `value`（0–39） | 当前境界 `state.realm` | ≥ value |
+| `maxRealm` | `value`（0–39） | 当前世与全部前世录的最高境界 | ≥ value（跨世） |
+| `day` | `value`（≥1） | 本世寿元 `state.day` | ≥ value |
+| `life` | `value`（≥1） | 当前第几世 `state.life` | ≥ value（跨世；第 N 世即轮回 N−1 次） |
+| `codex` | `category`: `items` / `affixes` / `nodes` / `events`，`count` | 图鉴发现数（同 `codexProgress`：`events` 含对话；`nodes` 仅主图） | found ≥ count；validate 检查 count ≤ 当前图鉴上限 |
+| `art` | `artId`、`level`（2 至该百艺 maxLevel） | `artLevel(state, artId)` | ≥ level |
+| `mark` | `markId` | 拥有该印记 1 / 0 | 拥有 |
+| `techniques` | `value`（≥1） | 已学功法数 `state.techniques.length` | ≥ value |
+| `events` | `value`（≥1） | 累计经历事件数（当前 `eventLog` 条数 + 前世录 `events` 合计） | ≥ value（跨世） |
+
+- 目标按 `world.goals` 顺序结算；`id` 唯一；`kind` 不影响机制，只影响面板分组展示。
+- 奖励在主循环结算后由 `evaluateAchievements` 自动发放一次：`legacy` 加进道韵、`effects` 走 `applyEffects`（`item.*` 走 `grantItems` 按境界抽品质并登记图鉴；可触发其他目标，按序循环至稳定）。
+- **已解锁记录写入 `state.achievements[id] = 解锁日`**，跨世保留，不会重复发放。
+
+**轮回道韵与传承（实现：`src/core/meta.ts`）**
+
+- 存档 v21 新增：`legacy: number`（道韵）、`legacyRanks: Record<upgradeId, rank>`、`achievements: Record<goalId, day>`；20→21 迁移补 `0 / {} / {}`；`reincarnate` 三者全部保留跨世。
+- **道韵获取**：`legacyGain(state) = 1 + floor(realm / 4) + floor(day / 500) + floor(已完成任务数 / 5)`（最少 1）；转世时并入 `state.legacy`（同时保留原有本源扣减、前世录、图鉴、印记、道途、跨世功法）。目标达成奖励的 `legacy` 立即计入。
+- **传承购买**（`buyLegacyRank(state, world, id)`）：当前阶 < `maxRank` 且 `state.legacy ≥ cost[当前阶]`；扣道韵、阶数 +1；失败原因 `unknown-legacy` / `max-rank` / `not-enough-legacy`。已购传承立即计入 `collectModifiers`（每阶 `modifiers` 相加，跨世永久生效）；`startLingshi` 只在**转世**创建新世时叠加（每阶相加，新世初始灵石 = 开局基准 + 总加成），不回溯已进行中的当前世。
+- 新开局（非转世）道韵 0、无传承；只有转世带入已购传承与道韵。
+
+**下一步建议（实现：`nextSteps(state, world)`，目标面板展示）**
+
+按优先级返回至多 3 条：
+1. 可突破时：`breakthrough`（附成功率）；
+2. 首个活动任务的未完成步骤：`quest`（复用 `questTaskGuidance` 的地点 / 人物指引）；`collect` / `craft` 缺资源时为 `resource`（附现有 / 缺口或缺少材料明细）；
+3. 尚未达成目标中进度比最高的一项：`goal`（`current/target`）；
+4. 没有任务与突破可提示时：`cultivation`（本境修为进度）。
+
+**界面**
+
+- 侧栏新增「目标」面板（默认折叠，与图鉴一致）：展开显示「下一步」建议（可定位地点按钮）与按 `kind` 分组的目标进度（`当前/上限`、已达成日、悬停看描述）与轮回说明。
+- 属性面板新增「轮回传承」区：显示道韵、世数、各项传承阶数与「提升（N 道韵）」按钮（道韵不足 / 已满阶禁用）。
+- 终局结算显示「转世可得道韵 N」；转世后气泡提示所得道韵；目标达成时气泡提示「达成：标题」及奖励。
+
+**校验（`validate` 已接入）**
+
+- 传承：id 唯一、`cost.length === maxRank`；目标：id 唯一、`art` / `mark` 引用存在、`art.level ≤ maxLevel`、`codex.count ≤ 当前图鉴上限`、`effects` 走效果白名单。
+- 文本巡检把传承名称 / 描述、目标标题 / 描述、轮回说明纳入 `worldTexts`。
+
+**内容侧（Qoder）落地清单**
+
+1. 新建 `src/content/reincarnation.json`（六图共享、世界无关）：
+   - `legacy` 4–6 项传承：id `legacy_*`，`maxRank` 3 左右，`cost` 递增（首阶 2–4、后续 4–12），`modifiers` 每阶取小幅（单项 1%–3%，cultivation / breakthrough / recovery / yield），可配 1–2 项带 `startLingshi`（每阶 3–10）；避免单条或多条叠加后失衡（总修正建议 ≤ 15%）。
+   - `goals` 15–25 条，覆盖四种 `kind`：里程碑（境界 / 寿元 / 首世突破）、成就（百艺等级 / 功法数 / 累计事件 / 印记）、图鉴目标（`codex` 物品 / 词条 / 地点 / 事件，`count` 需 ≤ 当前图鉴上限：物品总数见 `items.json`，词条见 `affixes.json`，主图地点 18，事件+对话至少 40）、长线目标（`maxRealm` / `life` 跨世）；每条给 1–5 道韵，少量可附 `effects` 小奖励（如心境 +1–2 或灵石 +10–30；避免给大额资源或破坏防套利）。
+   - `notes` 3–5 条轮回说明（道韵来源、传承用途、跨世保留口径）。
+2. 不改 `paths.json`、地图、节点、事件、任务；不新增物品 / 道途 / 百艺。
+3. 落盘后跑 `npm run typecheck` / `npm test` / `npm run validate`（零错误零警告）并在 `inbox/qoder.md` 回执；引擎侧测试的脆性计数由我适配（你无需改 `tests/**`）。
+
+**实现与验证**：`src/core/meta.ts`（schema、道韵、传承购买、目标进度 / 结算、下一步建议）、`src/core/state.ts` / `save.ts` / `version.ts`（v21 与 20→21 迁移）、`src/core/item.ts`（传承修正并入 `collectModifiers`）、`src/core/reincarnate.ts`（道韵与初始灵石加成）、`src/core/world.ts` / `src/content/index.ts`（可选 `reincarnation.json`）、`src/core/text-rules.ts`、`tools/validate.ts`、`src/main.ts` / `src/styles.css`；`tests/meta.test.ts`、`tests/save.test.ts`、`tests/reincarnate.test.ts`。
 
 ## 3. 未生效（等引擎侧 Trae 实现并广播后才可写）
 

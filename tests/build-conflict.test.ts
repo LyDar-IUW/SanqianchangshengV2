@@ -150,7 +150,13 @@ const TEST_WORLD: World = {
     [FORMATION.id]: FORMATION,
     [PUPPET.id]: PUPPET,
   },
-  affixes: [...world.affixes.filter((affix) => affix.id !== AFFIX.id), AFFIX],
+  /** 夹具隔离：只保留纯 weapon 词条再加测试 artifact 词条，避免真实内容池改变确定性抽样 */
+  affixes: [
+    ...world.affixes.filter(
+      (affix) => affix.id !== AFFIX.id && affix.only.every((kind) => kind === 'weapon'),
+    ),
+    AFFIX,
+  ],
   techniques: [...world.techniques.filter((technique) => technique.id !== ACTIVE_TECH.id), ACTIVE_TECH],
   events: [...world.events.filter((event) => event.id !== CONFLICT.id), CONFLICT],
 };

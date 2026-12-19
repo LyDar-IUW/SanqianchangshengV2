@@ -403,6 +403,53 @@ function validateWorld(pathId: string): WorldReport {
     daotuIds.add(daotu.id);
   }
 
+  // 轮回 meta（C-019）：传承与目标的结构 / 引用 / 上限校验
+  const legacyIds = new Set<string>();
+  for (const upgrade of world.legacyUpgrades ?? []) {
+    check(!legacyIds.has(upgrade.id), `传承 id 重复：${upgrade.id}`);
+    legacyIds.add(upgrade.id);
+    check(
+      upgrade.cost.length === upgrade.maxRank,
+      `传承 ${upgrade.id} 的 cost 长度（${upgrade.cost.length}）必须等于 maxRank（${upgrade.maxRank}）`,
+    );
+  }
+
+  const codexTotals = {
+    items: Object.keys(world.items).length,
+    affixes: world.affixes.length,
+    nodes: Object.keys(world.map.nodes).length,
+    events: world.events.length + world.dialogues.length,
+  };
+  const goalIds = new Set<string>();
+  for (const goal of world.goals ?? []) {
+    check(!goalIds.has(goal.id), `目标 id 重复：${goal.id}`);
+    goalIds.add(goal.id);
+    const target = goal.target;
+    if (target.type === 'art') {
+      const art = world.arts.find((candidate) => candidate.id === target.artId);
+      check(Boolean(art), `目标 ${goal.id} 引用了不存在的百艺 ${target.artId}`);
+      if (art) {
+        check(
+          target.level <= art.maxLevel,
+          `目标 ${goal.id} 的百艺等级 ${target.level} 超过 ${target.artId} 的上限 ${art.maxLevel}`,
+        );
+      }
+    }
+    if (target.type === 'mark') {
+      check(
+        world.marks.some((mark) => mark.id === target.markId),
+        `目标 ${goal.id} 引用了不存在的大道印记 ${target.markId}`,
+      );
+    }
+    if (target.type === 'codex') {
+      check(
+        target.count <= codexTotals[target.category],
+        `目标 ${goal.id} 的图鉴数量 ${target.count} 超过 ${target.category} 当前上限 ${codexTotals[target.category]}`,
+      );
+    }
+    checkEffects(goal.effects, `目标 ${goal.id} 的奖励`);
+  }
+
   // 章末钩子：id 唯一，不与事件撞名
   const hookIds = new Set<string>();
   for (const hook of world.hooks) {
@@ -600,6 +647,8 @@ function validateWorld(pathId: string): WorldReport {
       人物: world.npcs.length,
       对话: world.dialogues.length,
       钩子: world.hooks.length,
+      传承: (world.legacyUpgrades ?? []).length,
+      目标: (world.goals ?? []).length,
       百艺: world.arts.length,
       物品: Object.keys(world.items).length,
       词条: world.affixes.length,

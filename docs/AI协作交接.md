@@ -45,7 +45,7 @@ npm run typecheck; npm test; npm run validate; npm run build
 
 ## 4. 变更纪律
 
-1. **存档结构变更必须带迁移**：改 `GameState` 就升 `SCHEMA_VERSION`，`save.ts` 补迁移，`save.test.ts` 覆盖 1…当前版本全链。当前 v20（后续按 v21 升版）。
+1. **存档结构变更必须带迁移**：改 `GameState` 就升 `SCHEMA_VERSION`，`save.ts` 补迁移，`save.test.ts` 覆盖 1…当前版本全链。当前 v21（后续按 v22 升版）。
 2. **先契约后内容**：改 schema / 引擎行为先更新 `collab/contract.md` 并广播；`npm run validate` 必须零错误零警告。
 3. **不改已确认决策**：要改先在 `决策记录.md` 追加新条目说明取代关系。
 4. **双线并行**：Trae 引擎/表现层/契约/测试；Qoder 内容；同一文件不并行。Qoder 新内容必须等对应契约广播后开工。
@@ -70,20 +70,20 @@ npm run typecheck; npm test; npm run validate; npm run build
 | 34 | Wave 0 Task 2：阶段 0 收尾（基线 / 小调评估 / 真机清单） | Trae + Qoder + 负责人 | 已完成 | `reviews/阶段0收尾与基线-2026-12-19.md`、`reviews/Task14真机复测清单-2026-12-19.md`；星墟节奏保留、旅行日触发规则保持；荒原赠草 Qoder `e0c2f9a` 已落、Trae 复验主链 8/8 + balance 一致 |
 | 35 | Wave A：表现层（UI 风格化 / 动画 / 音频 / 首批 AI 素材） | Trae（+ 负责人筛选 + Qoder 设定） | 进行中（Task 3–5 已完成；Task 6 待办；APK 音频实测待负责人） | Task 3：国风色板/角花/卷轴轴杆/竹简竖纹/传音符/石青印章按钮/书法字体栈 + 故人录默认折叠（D-070，Edge 7/7）；Task 4：动画队列/策略 + 旅途云海路线动画 + 炼丹丹炉动画 + 工艺最小反馈 + 设置「动效」开关（D-071，Edge 19/19，[记录](./reviews/新阶段-Task4-动画基础设施与旅途炼丹-2026-12-19.md)）；**Task 5：冲突/突破雷劫/重铸获得/章节钩子过场动效 + 动效强度（完整/简约）+ 分图 BGM/环境音/新音效 + 音量分组与静音持久化 + 设置页滑块（D-074，510 项测试 / 53 文件，Edge 39/39，[记录](./reviews/新阶段-Task5-关键动效扩展与音频层次-2026-12-19.md)）**；下一步 Task 6 首批 AI 素材（待负责人筛选） |
 | 36 | Wave B1：道途框架 C-017 + 存档 v19 + 器魂 / 仙法无上限 | Trae 引擎 + Qoder 内容 | 已完成（Task 7 / Task 8 收口；486 项测试 / 51 文件） | Task 7：C-017 已广播、道途数据驱动 + 三 trait、存档 v19 `bonded`、Edge 7/7（D-072，[记录](./reviews/新阶段-Task7-道途扩展框架与存档v19-2026-12-19.md)）；Task 8：本命法器通道（`bonded-rules.ts` / `bonded.ts`，绑定 / 蕴养 / 改绑 / 收益 / 解除）+ `crossLifeInsight` 跨世功法 + balance 可选道途对比（qihun -0.45% / xianfa +0.59%）、Edge 9/9（D-073，[记录](./reviews/新阶段-Task8-器魂与仙法无上限-2026-12-19.md)）；Qoder `021d4d6` 落 `qihun` / `xianfa` 与灵山两条对话，`33395d6` 补 `xianfa.traits.crossLifeInsight = true` 并复验 |
-| 37 | Wave B2：构筑与冲突联动（C-018，存档 v20） | Trae + Qoder | 进行中（Trae 引擎/契约已完成，等 Qoder 内容落盘验收） | 契约 C-018 已广播并生效、存档 v20 全链迁移；引擎（`artifact` 法宝双槽、词条池 `weapon/artifact`、功法 `active`、`conflict-kit.ts` 符/阵/傀/主动功法进多回合冲突与冷却恢复、事件选项 `cooldown`）已推送 `92bc654` + `7ee0595`，新增 `tests/build-conflict.test.ts` 10 项、`save.test.ts` +2；待 Qoder 落内容（词条/法宝/功法 active/冲突道具/两图冲突）后适配内容侧测试、走查与收口（D-075 待写） |
-| 38 | Wave B3：轮回 meta + 成就/里程碑/目标阶梯（C-019，存档 v21） | Trae + Qoder | 待办（Task 10） | 跨世积累、目标面板 |
+| 37 | Wave B2：构筑与冲突联动（C-018，存档 v20） | Trae + Qoder | 已完成（Task 9 收口） | 引擎 `92bc654` + `7ee0595`；Qoder 内容 `067120a` / `6cd0086`（法宝 2 件与配方、词条 7→11、功法主动 3、符/阵/傀 `conflictAction` 4、灵山 `cf_ls_field_pest` / 世家 `cf_sj_garden_boar`）；测试夹具隔离适配后 524 项测试 / 54 文件全过、validate 零错误零警告（物品 23 / 词条 11 / 灵山 55 / 世家 43）、balance 基线一致；无头 Edge 冲突 UI 走查通过（阵法冷却隐藏与第 4 回合恢复、符箓消耗、功法冷却）；D-075 + [评审](./reviews/新阶段-Task9-构筑与冲突道具联动-2026-12-19.md) |
+| 38 | Wave B3：轮回 meta + 成就/里程碑/目标阶梯（C-019，存档 v21） | Trae + Qoder | 已完成（Task 10 收口） | 契约 C-019 + 存档 v21（`legacy` / `legacyRanks` / `achievements`，20→21 全链）；引擎 `src/core/meta.ts`（道韵公式、传承购买与 `collectModifiers` 叠加、`startLingshi` 新世生效、九类目标进度与一次性/连锁奖励、下一步建议）；UI 侧栏「目标」默认折叠 + 属性面板「轮回传承」+ 终局道韵预告；Qoder 内容 `bf830f9` / `7d6cdf2`（5 传承 / 21 目标 / 5 说明）；524 项测试 / 54 文件、validate 零错误零警告、Edge 23/23（合并 Task 9 冲突走查）；D-076 + [评审](./reviews/新阶段-Task10-轮回meta与目标阶梯-2026-12-19.md) |
 | 39 | Wave B4：本地沙盒循环框架 C-020 + 两图样板 | Trae + Qoder | 待办（Task 11） | 先做框架与 2 图样板，不新增地图；其余图后补 |
 | 40 | Wave B5：六图平衡/经济回归 | Trae + Qoder | 待办（Task 12） | 新系统纳入 balance/economy；旧主线仍可通关 |
 | 41 | Wave C：新系统百科/引导 + 存档导入导出/设置 + 最终验收 | Trae + Qoder | 待办（Task 13–15） | 真机 APK 复测仍依赖负责人 |
 
 ## 6. 当前基线（收尾时更新）
 
-- 里程碑：**五图铺开 5/5 完成**（2026-12-19）；六图均按灵山样板（4 区域 + 1 秘境、22 地点、15 主线 + 3 支线 + 5 钩子、6 once、8 NPC / 19 对话、1 场多回合冲突）；新阶段 Wave 0 全部完成，Wave A Task 3/4/5 完成，Wave B Task 7/8 完成，Task 9 引擎/契约完成待内容验收。
-- 测试：**510 项通过（53 文件）**；`typecheck` / `validate`（零错误零警告）/ `build` 全过；balance 基线 `sanxiu` 一致（2,016,510 / 395 / 364 / 7-22 / 0 死亡 / 坐化 2）。
-- 存档版本：**20**（迁移链 1…20 全测）；契约 C-001 ~ C-018 生效。
-- 最新业务提交：以 `git log` 为准（Task 9 引擎 `7ee0595`，Task 5 随后提交）。
-- 已完成：M0–M3 全部计划项、Task 14 三轮修复与桌面五章截图、五图铺开内容与逐图验收、新阶段 Task 0/1/2/3/4/5/7/8。
-- 待验收：Task 14 真机复测（新 `dist` 重打包 APK；Task 5 音频真机扬声器/切图与静音分组随之复测）；Task 9 Qoder 内容落盘验收；新阶段其余 Task 按 `tasks.md` / `checklist.md`。
+- 里程碑：**五图铺开 5/5 完成**（2026-12-19）；六图均按灵山样板（4 区域 + 1 秘境、22 地点、15 主线 + 3 支线 + 5 钩子、6 once、8 NPC / 19 对话、1 场多回合冲突）；新阶段 Wave 0 全部完成，Wave A Task 3/4/5 完成，Wave B Task 7/8/9/10 完成（Task 9 构筑与冲突联动 C-018 收口；Task 10 轮回 meta 与目标阶梯 C-019 收口）。
+- 测试：**524 项通过（54 文件）**；`typecheck` / `validate`（零错误零警告）/ `build` 全过；balance 基线 `sanxiu` 一致（2,016,510 / 395 / 364 / 7-22 / 0 死亡 / 坐化 2）。
+- 存档版本：**21**（迁移链 1…21 全测）；契约 C-001 ~ C-019 生效。
+- 最新业务提交：以 `git log` 为准（Task 9 引擎 `7ee0595`、Qoder 内容 `067120a` / `6cd0086`；Task 10 契约/引擎/收尾与 Qoder 内容 `bf830f9` / `7d6cdf2`）。
+- 已完成：M0–M3 全部计划项、Task 14 三轮修复与桌面五章截图、五图铺开内容与逐图验收、新阶段 Task 0/1/2/3/4/5/7/8/9/10。
+- 待验收：Task 14 真机复测（新 `dist` 重打包 APK；Task 5 音频真机扬声器/切图与静音分组随之复测）；新阶段 Task 6（首批 AI 素材，待负责人筛选）、Task 11–15 按 `tasks.md` / `checklist.md`。
 - 已知观察（不阻塞）：荒原首炉闸门偏紧（已有补充来源）、星墟前期节奏偏慢、事件旅行日途中地点提前触发（人间/荒原/沧溟/星墟）、部分图横/竖屏节点间距接近 60；桌面故人录遮挡地图已由 Task 3 默认折叠缓解；新节点缺立绘待 Task 6。
 
 ## 7. 交接模板（一方停下时写给另一方）

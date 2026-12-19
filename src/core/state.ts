@@ -191,6 +191,12 @@ export const GameStateSchema = z.object({
   codex: CodexSchema,
   /** 已领悟的大道印记；跨轮回保留 */
   marks: z.array(z.string()),
+  /** 轮回道韵：转世与达成目标获得，可兑换传承；跨世保留（C-019，存档 v21） */
+  legacy: z.number().int().min(0),
+  /** 已购轮回传承阶数：升级 id → 阶数；跨世保留 */
+  legacyRanks: z.record(z.string(), z.number().int().min(0)),
+  /** 已解锁目标（成就 / 里程碑 / 图鉴 / 长线）：目标 id → 解锁日；跨世保留 */
+  achievements: z.record(z.string(), z.number().int().min(0)),
   /** 背景时钟累积的不足一日的余数 */
   timeCarry: z.number().min(0),
   rng: RngStateSchema,
@@ -275,6 +281,9 @@ export function createInitialState(params: NewGameParams): GameState {
     pastLives: [],
     codex: { items: {}, nodes: [], events: [] },
     marks: [],
+    legacy: 0,
+    legacyRanks: {},
+    achievements: {},
     timeCarry: 0,
     rng: { seed, streams: {} },
   };
