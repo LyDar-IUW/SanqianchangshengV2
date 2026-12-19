@@ -61,11 +61,34 @@
       ]
     },
     {
+      "id": "ev_sj_once_rule",
+      "title": "影壁石训",
+      "pools": ["sj_estate"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.sj_school_found == 1",
+      "text": "祖宅影壁背面刻着几行小字，被风雨磨得只剩轮廓。你伸手拂去浮灰，看清头一句：族中子弟，先学守规，再谈修行。落款是三代前的族长。",
+      "choices": [
+        {
+          "label": "拓在纸上",
+          "effects": [
+            { "target": "flag.sj_stone_rule", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "默念一遍就走",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
       "id": "ev_sj_exam",
       "title": "族学考校",
       "pools": ["sj_school"],
       "weight": 10,
       "cooldown": 150,
+      "cond": "flag.sj_ready_exam == 1",
       "text": "族学月考，教习在堂上逐一点名。轮到你时，案上摆着三枚残缺的阵盘，要你当场说出其中灵气流转的脉络。",
       "choices": [
         {
@@ -79,6 +102,31 @@
           "effects": [
             { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } },
             { "target": "g.attrs.qili", "op": "sub", "value": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_once_lamp",
+      "title": "讲堂留灯",
+      "pools": ["sj_school"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.sj_met_teacher == 1",
+      "text": "族学散课后，讲堂里只剩一盏灯还亮着。沈教习坐在灯下批改课业，案角压着一张没有落款的字条。她听见脚步声，没有抬头，只把灯芯拨亮了些。",
+      "choices": [
+        {
+          "label": "把灯挪近些",
+          "effects": [
+            { "target": "flag.sj_lamp", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "替她掩上门",
+          "effects": [
+            { "target": "flag.sj_lamp", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
           ]
         }
       ]
@@ -140,6 +188,88 @@
       ]
     },
     {
+      "id": "ev_sj_root_rot",
+      "title": "药畦烂根",
+      "pools": ["farm_daily"],
+      "weight": 9,
+      "cooldown": 120,
+      "cond": "flag.sj_garden_entered == 1",
+      "text": "药畦一角起了烂根，叶片还青，拔起来底下已经发黑。老仆说这是水走岔了道，得把病株清掉，再把土翻开晾一晾，不然要连累整畦。",
+      "choices": [
+        {
+          "label": "清株翻土",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "item.item_qi_grass", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 5, "max": 10 } }
+          ]
+        },
+        {
+          "label": "引水改道",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "flag.sj_root_fixed", "op": "set", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_dew",
+      "title": "晨露采药",
+      "pools": ["sj_garden"],
+      "weight": 9,
+      "cooldown": 120,
+      "text": "{place}的草叶上挂着厚露，天没亮透，药香先浮起来。这个时辰采下的凝气草药性最足，只是露水浸得指尖发僵，蹲久了腿也麻。你挽起袖子，沿着畦埂一株株挑过去。",
+      "choices": [
+        {
+          "label": "趁露采一篮",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "item.item_qi_grass", "op": "add", "value": { "min": 1, "max": 2 } }
+          ]
+        },
+        {
+          "label": "只采发亮的",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "item.item_qi_grass", "op": "add", "value": { "min": 2, "max": 3 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_sister_ledger",
+      "title": "药园私账",
+      "pools": ["sj_garden"],
+      "weight": 8,
+      "cooldown": 200,
+      "cond": "flag.sj_met_sister == 1",
+      "text": "陈清漪把一本小册子塞到你手里，扉页没有署名。册上记着近半年药园少掉的几味灵草，数目不大，却都对得上族中几位旁支子弟的名字。她低声问你怎么看。",
+      "choices": [
+        {
+          "label": "陪她报族老",
+          "effects": [
+            { "target": "flag.sj_sister_report", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "替她把账抹平",
+          "effects": [
+            { "target": "flag.sj_sister_hide", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        },
+        {
+          "label": "让她拿主意",
+          "effects": [
+            { "target": "flag.sj_sister_self", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
       "id": "ev_sj_ledger",
       "title": "藏库账册",
       "pools": ["sj_vault"],
@@ -162,6 +292,52 @@
         {
           "label": "推说不懂",
           "effects": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_vault_count",
+      "title": "库房清点",
+      "pools": ["sj_vault"],
+      "weight": 8,
+      "cooldown": 150,
+      "text": "藏库盘点，架上的玉瓶与灵石袋要逐件过目。账房在门口念数，你在架间应声，念到第三排时，他停了停，说有一格对不上。你回头看去，那格柜门虚掩着，锁扣上有新划的痕。",
+      "choices": [
+        {
+          "label": "开柜细查",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 8, "max": 16 } },
+            { "target": "flag.sj_vault_checked", "op": "set", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
+          "label": "照账记下",
+          "effects": [{ "target": "g.attrs.lingshi", "op": "add", "value": { "min": 5, "max": 10 } }]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_once_debt",
+      "title": "藏库旧账",
+      "pools": ["sj_vault"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.sj_met_steward == 1",
+      "text": "藏库最底层压着一本封皮发黑的旧账。账房老周说这是二十年前一笔没销的支出，经手人那一栏被人用小刀刮去了，只剩一点墨痕，像名字，又不全像。",
+      "choices": [
+        {
+          "label": "帮老周补缺页",
+          "effects": [
+            { "target": "flag.sj_old_debt", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }
+          ]
+        },
+        {
+          "label": "合上账本",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
         }
       ]
     },
@@ -191,6 +367,52 @@
       ]
     },
     {
+      "id": "ev_sj_guest_riddle",
+      "title": "茶中三问",
+      "pools": ["sj_guest"],
+      "weight": 8,
+      "cooldown": 180,
+      "text": "{place}的茶炉上温着一壶旧茶。莫先生不问你修为，也不问你年岁，只问了三件事：米从哪来，雨从哪落，人死了往哪去。三个问题问完，他把茶推到你面前。",
+      "choices": [
+        {
+          "label": "照心里答",
+          "check": { "attr": "xinjing", "dc": 50 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 40 } }],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "反问先生",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_once_guest",
+      "title": "茶边名帖",
+      "pools": ["sj_guest"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.sj_met_guest == 1",
+      "text": "客卿院茶炉边压着一张旧名帖，边角焦了一半。莫先生的名字写在最下方，笔锋却比旁人都轻，像是随时准备把这一行抹去。他自己看了一眼，笑说旧纸而已。",
+      "choices": [
+        {
+          "label": "记下名帖上的姓",
+          "effects": [
+            { "target": "flag.sj_guest_name", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "替他添炭煮水",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
       "id": "ev_sj_fair",
       "title": "别业市集",
       "pools": ["sj_villa", "travel"],
@@ -215,6 +437,57 @@
         {
           "label": "转身回山",
           "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_villa_bargain",
+      "title": "坊口讨价",
+      "pools": ["sj_villa"],
+      "weight": 9,
+      "cooldown": 90,
+      "text": "山脚别业的摊前，一名散修把一株凝气草的要价抬了又抬。摊主不恼，只把袖口一拢，报了个更低的数。两人你来我往，谁也不肯先松口。",
+      "choices": [
+        {
+          "label": "帮摊主说两句",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 6, "max": 12 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }]
+        },
+        {
+          "label": "袖手走开",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_kin_stipend",
+      "title": "旁支月例",
+      "pools": ["sj_villa"],
+      "weight": 8,
+      "cooldown": 240,
+      "cond": "flag.sj_met_steward == 1",
+      "text": "货栈后堂坐着几个旁支子弟，桌上摊着几份月例单。管事陈砚舟把算盘推到你面前，说这一季的数目对不上，想请你帮着看看，是账错了，还是人错了。",
+      "choices": [
+        {
+          "label": "逐项核对",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "flag.sj_kin_checked", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }
+          ],
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
+          "label": "先听他们说",
+          "effects": [
+            { "target": "flag.sj_kin_heard", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
         }
       ]
     },
@@ -277,6 +550,32 @@
       ]
     },
     {
+      "id": "ev_sj_backhill_track",
+      "title": "石上兽迹",
+      "pools": ["sj_backhill"],
+      "weight": 9,
+      "cooldown": 150,
+      "text": "{place}的湿土上留着几枚深爪印，间距比寻常野兽宽出许多。爪印绕着石牌走了一圈，最后停在禁地深处，像是故意留下给人看的。你蹲下身量了量，爪印边上还有一道新断的藤。",
+      "choices": [
+        {
+          "label": "循迹跟一段",
+          "check": { "attr": "xianli", "dc": 50 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } },
+            { "target": "flag.sj_beast_track", "op": "set", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.08, "max": 0.16 } }
+          ]
+        },
+        {
+          "label": "先回禁地外",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
       "id": "ev_sj_cold",
       "title": "寒潭",
       "pools": ["sj_cave"],
@@ -305,6 +604,49 @@
       ]
     },
     {
+      "id": "ev_sj_cave_breath",
+      "title": "潭畔吐纳",
+      "pools": ["sj_cave"],
+      "weight": 9,
+      "cooldown": 120,
+      "text": "{place}的寒气顺着石壁往下沉，积在水面上，吸进肺里带着一丝清苦。你照着族学里学的法子调息，呼出的白气在面前久久不散。坐到第三轮，指尖渐渐暖了。",
+      "choices": [
+        {
+          "label": "再坐一炷香",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } }
+          ]
+        },
+        {
+          "label": "收势起身",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_once_cold",
+      "title": "潭壁残字",
+      "pools": ["sj_cave"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.sj_garden_entered == 1",
+      "text": "寒潭水退了一线，潭壁露出半行刻字。字迹泡得发白，横竖却极硬，像是用剑尖一笔一笔凿出来的。水汽漫上来，字迹渐渐又模糊了。",
+      "choices": [
+        {
+          "label": "照着字迹描一遍",
+          "effects": [
+            { "target": "flag.sj_cold_word", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } }
+          ]
+        },
+        {
+          "label": "静立看它隐去",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        }
+      ]
+    },
+    {
       "id": "ev_sj_view",
       "title": "望岳",
       "pools": ["sj_peak"],
@@ -325,6 +667,54 @@
             { "target": "g.attrs.xinjing", "op": "add", "value": 4 },
             { "target": "g.attrs.xinmo", "op": "add", "value": 2 }
           ]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_peak_cloud",
+      "title": "云海翻涌",
+      "pools": ["sj_peak"],
+      "weight": 9,
+      "cooldown": 150,
+      "cond": "flag.sj_garden_entered == 1",
+      "text": "{place}下的云海翻了个身，远处的山脊时隐时现。有几只白鸟贴着云边飞过，叫声被风扯得很远。你站在崖边，忽然觉得胸中那口闷气散了。",
+      "choices": [
+        {
+          "label": "临风长立",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "闭目听风",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
+            { "target": "g.attrs.xinmo", "op": "sub", "value": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_peak_wind",
+      "title": "崖上横风",
+      "pools": ["sj_peak"],
+      "weight": 8,
+      "cooldown": 180,
+      "text": "望岳台上的风一阵紧过一阵，吹得衣角猎猎作响。族中旧话说，能在崖上站稳的人，才扛得住族里的事。你迎着风站定，脚下石砖微微发凉。",
+      "choices": [
+        {
+          "label": "迎风站稳",
+          "check": { "attr": "qili", "dc": 45 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }]
+        },
+        {
+          "label": "下台缓步",
+          "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 1 }]
         }
       ]
     },
@@ -358,6 +748,134 @@
       ]
     },
     {
+      "id": "ev_sj_clantablet",
+      "title": "族碑拓文",
+      "pools": ["sj_ruin"],
+      "weight": 8,
+      "cooldown": 120,
+      "cond": "flag.sj_jing_entered == 1",
+      "text": "族碑立在石室尽头，碑面密密麻麻刻着陈氏历代名字。最末一行只刻到一半，石屑还新。你展开纸，沿着笔画把那些名字一个个拓下来。",
+      "choices": [
+        {
+          "label": "细拓慢描",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 45 } },
+            { "target": "flag.sj_rubbing", "op": "set", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "只拓末行",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_keeper_roster",
+      "title": "族谱缺页",
+      "pools": ["sj_ruin"],
+      "weight": 8,
+      "cooldown": 240,
+      "cond": "quest.q_main_sj_14",
+      "text": "守陵人把一册残谱摊在碑座上，翻到中间时，纸页齐齐断了一截。断口很齐，像是被人裁走的。他指着缺页前后两个名字，说这中间原本该有一个人。",
+      "choices": [
+        {
+          "label": "问那个人是谁",
+          "effects": [
+            { "target": "flag.sj_roster_asked", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } }
+          ]
+        },
+        {
+          "label": "记下两个名字",
+          "effects": [
+            { "target": "flag.sj_roster_found", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_once_tomb",
+      "title": "冢前新灰",
+      "pools": ["sj_ruin"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.sj_jing_entered == 1",
+      "text": "归魂冢的冢门前摆着一只无字的陶碗，碗底积着新灰。族中从没有人提过这里还有祭祀，可香灰是新的，风一吹，连成细细的一线。",
+      "choices": [
+        {
+          "label": "添一把新灰",
+          "effects": [
+            { "target": "flag.sj_tomb_offering", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "循灰迹查看",
+          "effects": [
+            { "target": "flag.sj_tomb_offering", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_gather_moss",
+      "title": "石上青苔",
+      "pools": ["gather"],
+      "weight": 9,
+      "cooldown": 120,
+      "text": "{place}背阴的石面上覆着一层厚苔，掀开来，底下藏着几株发亮的小草。族中老仆说过，背阴处的草性子最柔，入药不烈，只是沾了满手青汁。",
+      "choices": [
+        {
+          "label": "连苔带根采",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "item.item_qi_grass", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "只掐叶尖",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "item.item_qi_grass", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_gather_vine",
+      "title": "藤间野果",
+      "pools": ["gather"],
+      "weight": 9,
+      "cooldown": 150,
+      "text": "{place}的藤蔓缠满老树，叶间垂着几串紫红的小果。果子不大，汁水却足，族学里教过这种野果能缓一缓乏气，只是采的时候要防着藤上的细刺。",
+      "choices": [
+        {
+          "label": "小心摘一串",
+          "check": { "attr": "qili", "dc": 40 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 1 }],
+          "success": [
+            { "target": "item.item_qi_grass", "op": "add", "value": 2 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 5, "max": 10 } }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.05, "max": 0.1 } }
+          ]
+        },
+        {
+          "label": "绕开藤蔓",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
       "id": "cf_sj_duel",
       "kind": "conflict",
       "title": "同辈较技",
@@ -368,6 +886,7 @@
       "choices": [
         {
           "label": "应战",
+          "risk": "mid",
           "check": { "attr": "xianli", "dc": 50 },
           "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }],
           "success": [
@@ -381,12 +900,14 @@
         },
         {
           "label": "点到为止",
+          "risk": "low",
           "check": { "attr": "xinjing", "dc": 45 },
           "success": [{ "target": "g.attrs.xinjing", "op": "add", "value": 3 }],
           "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 3 }]
         },
         {
           "label": "称病推脱",
+          "risk": "low",
           "effects": [
             { "target": "g.attrs.xinjing", "op": "sub", "value": 3 },
             { "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 5, "max": 10 } }
@@ -401,35 +922,82 @@
       "pools": ["sj_backhill", "explore"],
       "weight": 8,
       "cooldown": 120,
+      "cond": "flag.sj_trial_ready == 1",
       "text": "禁地深处的雾气忽然翻涌，一头背生骨刺的妖兽从石缝里挤出来，眼睛直盯着你腰间的灵石袋。",
+      "enemy": {
+        "name": "骨刺山魈",
+        "hp": 6,
+        "intents": [
+          {
+            "label": "扑击",
+            "text": "它伏低身子扑来，爪风扫过石面。",
+            "threat": "mid",
+            "effects": [
+              {
+                "target": "g.attrs.xianli",
+                "op": "sub",
+                "scale": "max",
+                "value": { "min": 0.1, "max": 0.15 }
+              }
+            ]
+          },
+          {
+            "label": "蓄势",
+            "text": "它伏在原地，背上的骨刺一根根竖起。",
+            "threat": "low",
+            "effects": []
+          },
+          {
+            "label": "骨刺冲撞",
+            "text": "它猛地撞出，带起一股腥风。",
+            "threat": "high",
+            "effects": [
+              {
+                "target": "g.attrs.xianli",
+                "op": "sub",
+                "scale": "max",
+                "value": { "min": 0.15, "max": 0.25 }
+              }
+            ]
+          }
+        ]
+      },
+      "rounds": 5,
+      "victory": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 20, "max": 40 } },
+        { "target": "item.item_heal_pill", "op": "add", "value": 1 }
+      ],
+      "timeout": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }],
       "choices": [
         {
           "label": "全力出手",
-          "check": { "attr": "xianli", "dc": 60 },
-          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 4 }],
-          "success": [
-            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 20, "max": 40 } },
-            { "target": "item.item_heal_pill", "op": "add", "value": 1 }
-          ],
-          "failure": [
-            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.2, "max": 0.35 } }
-          ]
+          "risk": "mid",
+          "check": { "attr": "xianli", "dc": 55 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }],
+          "enemyDamage": { "success": 2, "failure": 1 },
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
         },
         {
           "label": "以法力镇压",
+          "risk": "mid",
           "check": { "attr": "fali", "dc": 55 },
           "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 10, "max": 20 } }],
-          "success": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 30, "max": 50 } }],
-          "failure": [
-            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.15, "max": 0.3 } }
-          ]
+          "enemyDamage": { "success": 2, "failure": 1 },
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
         },
         {
-          "label": "弃袋而退",
-          "effects": [
-            { "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 15, "max": 30 } },
-            { "target": "g.attrs.qili", "op": "sub", "value": 2 }
-          ]
+          "label": "符纸定身",
+          "risk": "low",
+          "cond": "art.talisman >= 2",
+          "once": true,
+          "skipEnemy": true,
+          "enemyDamage": { "success": 3 }
+        },
+        {
+          "label": "退守石牌",
+          "risk": "low",
+          "retreat": true,
+          "effects": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
         }
       ]
     },
@@ -444,6 +1012,7 @@
       "choices": [
         {
           "label": "按族中阵理拆解",
+          "risk": "mid",
           "check": { "attr": "fali", "dc": 50 },
           "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 8, "max": 16 } }],
           "success": [
@@ -456,17 +1025,46 @@
         },
         {
           "label": "强闯过去",
+          "risk": "high",
           "check": { "attr": "xianli", "dc": 60 },
           "success": [{ "target": "g.attrs.lingshi", "op": "add", "value": { "min": 15, "max": 30 } }],
           "failure": [
-            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.2, "max": 0.4 } }
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.2, "max": 0.35 } }
           ]
         },
         {
           "label": "绕道而行",
+          "risk": "low",
           "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }]
         }
       ]
+    }
+  ],
+  "hooks": [
+    {
+      "id": "hk_sj_ch1",
+      "title": "族谱缺页",
+      "text": "族学月考的卷子收上去时，沈教习在族谱上停了停，那一页缺了一个名字。"
+    },
+    {
+      "id": "hk_sj_ch2",
+      "title": "炉灰旧印",
+      "text": "药庐的炉灰里翻出半枚旧印，印文不是陈氏任何一房的字样。"
+    },
+    {
+      "id": "hk_sj_ch3",
+      "title": "夜访",
+      "text": "山脚别业的灯灭后，有人看见一位外姓客卿在藏库外站了很久。"
+    },
+    {
+      "id": "hk_sj_ch4",
+      "title": "名录墨痕",
+      "text": "演武堂的族试名录上，有一个名字被墨痕划掉，旁边补了你的名字。"
+    },
+    {
+      "id": "hk_sj_ch5",
+      "title": "冢壁题字",
+      "text": "归魂冢的石壁上刻着一行小字：等一个不姓陈的人。"
     }
   ]
 }

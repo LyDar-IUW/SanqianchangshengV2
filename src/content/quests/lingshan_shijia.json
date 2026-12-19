@@ -1,43 +1,371 @@
 {
   "quests": [
     {
-      "id": "q_sj_main",
-      "title": "族试",
-      "summary": "族中三年一度的族试将近。教习要你先去族学应考，再上望岳台听候发落。",
-      "tasks": [
-        { "id": "reach_school", "type": "reach", "node": "node_sj_school", "count": 1, "label": "前往族学" },
-        { "id": "exam", "type": "event", "event": "ev_sj_exam", "count": 1, "label": "应族学月考" },
-        { "id": "reach_peak", "type": "reach", "node": "node_sj_peak", "count": 1, "label": "登上望岳台" }
+      "id": "q_main_sj_01",
+      "title": "族学晨钟",
+      "summary": "族中的规矩，先从认路开始。族学就在祖宅东侧，先生点名之前，你得先站到讲堂门口。",
+      "chapter": 1,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "认路",
+          "tasks": [
+            { "id": "reach_school", "type": "reach", "node": "node_sj_school", "count": 1, "label": "到族学认路" }
+          ]
+        }
       ],
+      "next": "q_main_sj_02",
+      "rewards": [{ "target": "flag.sj_school_found", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_sj_02",
+      "title": "初见教习",
+      "summary": "沈教习在族学教了十几年书，陈家的孩子见了她都先站直。去见一面，听她讲两句规矩。",
+      "chapter": 1,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_teacher", "type": "talk", "npc": "npc_sj_teacher", "count": 1, "label": "到族学找沈教习说话" }
+          ]
+        }
+      ],
+      "next": "q_main_sj_03",
+      "rewards": [
+        { "target": "flag.sj_met_teacher", "op": "set", "value": 1 },
+        { "target": "flag.sj_ready_exam", "op": "set", "value": 1 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_main_sj_03",
+      "title": "族学月考",
+      "summary": "族学月考就在这两日。三枚残缺阵盘摆在案上，答得出来，才算在族学站住了脚。",
+      "chapter": 1,
+      "ring": 3,
+      "hook": "hk_sj_ch1",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "应考",
+          "tasks": [
+            { "id": "exam", "type": "event", "event": "ev_sj_exam", "count": 1, "label": "在族学应月考" }
+          ]
+        }
+      ],
+      "next": "q_main_sj_04",
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 20 },
+        { "target": "flag.sj_exam_passed", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 30 }
+      ]
+    },
+    {
+      "id": "q_main_sj_04",
+      "title": "药谷当值",
+      "summary": "族学之后，子弟都要去药谷轮值。药园在祖宅后方，管园的老仆已经等了半日。",
+      "chapter": 2,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "报到",
+          "tasks": [
+            { "id": "reach_garden", "type": "reach", "node": "node_sj_garden", "count": 1, "label": "到药园报到" }
+          ]
+        }
+      ],
+      "next": "q_main_sj_05",
+      "rewards": [{ "target": "flag.sj_garden_entered", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_sj_05",
+      "title": "堂姐清漪",
+      "summary": "陈清漪比你早来药园三年，当值时总把轻省的活让给同辈。先去见见她。",
+      "chapter": 2,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_sister", "type": "talk", "npc": "npc_sj_sister", "count": 1, "label": "在药园见陈清漪" }
+          ]
+        }
+      ],
+      "next": "q_main_sj_06",
+      "rewards": [
+        { "target": "flag.sj_met_sister", "op": "set", "value": 1 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_main_sj_06",
+      "title": "头炉丹",
+      "summary": "药谷的规矩，当值的人要亲手炼成一炉丹才算过关。丹炉就在药庐，灵草在园里现采。",
+      "chapter": 2,
+      "ring": 3,
+      "hook": "hk_sj_ch2",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "炼丹",
+          "tasks": [
+            { "id": "craft_qi_pill", "type": "craft", "item": "item_qi_pill", "count": 1, "label": "在药庐炼一炉聚气丹交差" }
+          ]
+        }
+      ],
+      "next": "q_main_sj_07",
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 30 },
+        { "target": "flag.sj_first_pill", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 40 }
+      ]
+    },
+    {
+      "id": "q_main_sj_07",
+      "title": "山坊行价",
+      "summary": "药谷的丹熟了，就该知道往哪里换灵石。山脚别业开着市，族中弟子间的行价都在那里。",
+      "chapter": 3,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "看行价",
+          "tasks": [
+            { "id": "reach_villa", "type": "reach", "node": "node_sj_villa", "count": 1, "label": "到山脚别业看行价" }
+          ]
+        }
+      ],
+      "next": "q_main_sj_08",
+      "rewards": [{ "target": "flag.sj_villa_entered", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_sj_08",
+      "title": "藏库对账",
+      "summary": "账房老周管着藏库四十年，族中谁短过灵石他都记得。去藏库见他，把这季的账听明白。",
+      "chapter": 3,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_steward", "type": "talk", "npc": "npc_sj_steward", "count": 1, "label": "到藏库见账房老周" }
+          ]
+        }
+      ],
+      "next": "q_main_sj_09",
       "rewards": [
         { "target": "g.attrs.lingshi", "op": "add", "value": 60 },
-        { "target": "g.xiuwei", "op": "add", "value": 60 },
-        { "target": "item.item_qi_pill", "op": "add", "value": 2 }
+        { "target": "flag.sj_met_steward", "op": "set", "value": 1 }
       ]
     },
     {
-      "id": "q_sj_garden",
-      "title": "药园当值",
-      "summary": "药园的老仆忙不过来，托人带话叫你过去搭把手。",
-      "tasks": [
-        { "id": "herb", "type": "event", "event": "ev_sj_herb", "count": 1, "label": "在药园当值一次" }
+      "id": "q_main_sj_09",
+      "title": "换一座炉",
+      "summary": "族中丹房只借给考过月考的人用。想要自己开炉，得去山脚别业买一座青铜丹炉。",
+      "chapter": 3,
+      "ring": 3,
+      "hook": "hk_sj_ch3",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "换炉",
+          "tasks": [
+            { "id": "buy_furnace", "type": "collect", "item": "item_alchemy_furnace", "count": 1, "label": "在山脚别业买下青铜丹炉" }
+          ]
+        }
       ],
+      "next": "q_main_sj_10",
+      "rewards": [{ "target": "flag.sj_furnace_bought", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_sj_10",
+      "title": "演武报名",
+      "summary": "族试三年一次，报名的名册挂在演武堂的廊下。族中子弟，没人愿意空着这一笔。",
+      "chapter": 4,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "报名",
+          "tasks": [
+            { "id": "reach_yangwu", "type": "reach", "node": "node_sj_yangwu", "count": 1, "label": "到演武堂报名" }
+          ]
+        }
+      ],
+      "next": "q_main_sj_11",
+      "rewards": [{ "target": "flag.sj_trial_signed", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_sj_11",
+      "title": "客卿旧茶",
+      "summary": "客卿院的莫先生是族里唯一的外姓修士。试前请他看一眼，兴许能少走些弯路。",
+      "chapter": 4,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_guest", "type": "talk", "npc": "npc_sj_guest", "count": 1, "label": "到客卿院见莫先生" }
+          ]
+        }
+      ],
+      "next": "q_main_sj_12",
       "rewards": [
-        { "target": "g.attrs.lingshi", "op": "add", "value": 25 },
-        { "target": "item.item_qi_grass", "op": "add", "value": 3 }
+        { "target": "flag.sj_met_guest", "op": "set", "value": 1 },
+        { "target": "flag.sj_trial_ready", "op": "set", "value": 1 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
       ]
     },
     {
-      "id": "q_sj_ruin",
-      "title": "旧陵残碑",
-      "summary": "族中长辈说，旧族陵里那块断碑上记着前代的事。你若无事，不妨去看一眼。",
-      "tasks": [
-        { "id": "reach_ruin", "type": "reach", "node": "node_sj_ruin", "count": 1, "label": "前往旧族陵" },
-        { "id": "tablet", "type": "event", "event": "ev_sj_tablet", "count": 1, "label": "查看断碑" }
+      "id": "q_main_sj_12",
+      "title": "禁地除妖",
+      "summary": "族试的最后一关在后山禁地。骨刺山魈栖在深处，退一步不算丢人，可族试的名录等着填。",
+      "chapter": 4,
+      "ring": 3,
+      "hook": "hk_sj_ch4",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "除妖",
+          "tasks": [
+            { "id": "slay_beast", "type": "event", "event": "cf_sj_beast", "count": 1, "label": "到后山禁地除妖" }
+          ]
+        }
+      ],
+      "next": "q_main_sj_13",
+      "rewards": [
+        { "target": "flag.sj_trial_passed", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 80 }
+      ]
+    },
+    {
+      "id": "q_main_sj_13",
+      "title": "入归魂冢",
+      "summary": "旧族陵下有一处归魂冢，族谱上只有寥寥数语。族试过关的人，才被准许走到冢门前。",
+      "chapter": 5,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "入冢",
+          "tasks": [
+            { "id": "reach_tombgate", "type": "reach", "node": "node_sj_tombgate", "count": 1, "label": "入归魂冢到冢门" }
+          ]
+        }
+      ],
+      "next": "q_main_sj_14",
+      "rewards": [
+        { "target": "flag.sj_jing_entered", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 30 }
+      ]
+    },
+    {
+      "id": "q_main_sj_14",
+      "title": "拓下族碑",
+      "summary": "归魂冢石室尽头立着陈氏族碑，历代名字刻到最末一行，忽然断了。把碑文拓下来，带回祖宅。",
+      "chapter": 5,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "拓碑",
+          "tasks": [
+            { "id": "rub_tablet", "type": "event", "event": "ev_sj_clantablet", "count": 1, "label": "到族碑拓下碑文" }
+          ]
+        }
+      ],
+      "next": "q_main_sj_15",
+      "rewards": [
+        { "target": "flag.sj_tablet_rubbed", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 50 }
+      ]
+    },
+    {
+      "id": "q_main_sj_15",
+      "title": "破境筑基",
+      "summary": "碑文里的灵气与冢中的旧意一同涌上来。撑过这一关，才算真正入了筑基的门。",
+      "chapter": 5,
+      "ring": 3,
+      "hook": "hk_sj_ch5",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "突破",
+          "tasks": [
+            { "id": "breakthrough", "type": "realm", "realm": 4, "count": 1, "label": "闭关突破至筑基" }
+          ]
+        }
       ],
       "rewards": [
-        { "target": "g.attrs.xinjing", "op": "add", "value": 4 },
-        { "target": "item.item_calm_pill", "op": "add", "value": 1 }
+        { "target": "flag.sj_foundation", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 120 }
+      ]
+    },
+    {
+      "id": "q_sj_sister_ledger",
+      "title": "药园私账",
+      "summary": "陈清漪手里那本小册子记着药园近半年少掉的灵草，名字都对得上族中旁支。她拿不定主意，想听听你的。",
+      "cond": "flag.sj_met_sister == 1",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "对账",
+          "tasks": [
+            { "id": "sister_ledger", "type": "event", "event": "ev_sj_sister_ledger", "count": 1, "label": "在药园理清私账" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 10 },
+        { "target": "g.xiuwei", "op": "add", "value": 25 },
+        { "target": "flag.sj_sister_done", "op": "set", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_sj_kin_stipend",
+      "title": "旁支月例",
+      "summary": "陈砚舟把旁支的月例单摊在货栈后堂，说这一季的数目对不上，请你帮着看看是账错了还是人错了。",
+      "cond": "flag.sj_met_steward == 1",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "核账",
+          "tasks": [
+            { "id": "kin_stipend", "type": "event", "event": "ev_sj_kin_stipend", "count": 1, "label": "到货栈理清旁支月例" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 15 },
+        { "target": "g.xiuwei", "op": "add", "value": 20 },
+        { "target": "flag.sj_kin_done", "op": "set", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_sj_keeper_roster",
+      "title": "族谱缺页",
+      "summary": "守陵人守着一册断了页的族谱。缺页前后两个名字之间，原本该有一个人。",
+      "cond": "quest.q_main_sj_14",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "看谱",
+          "tasks": [
+            { "id": "keeper_roster", "type": "event", "event": "ev_sj_keeper_roster", "count": 1, "label": "到旧族陵听守陵人讲族谱" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "target": "g.xiuwei", "op": "add", "value": 30 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 2 },
+        { "target": "flag.sj_keeper_done", "op": "set", "value": 1 }
       ]
     }
   ]

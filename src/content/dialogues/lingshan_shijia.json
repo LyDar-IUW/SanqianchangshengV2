@@ -1,0 +1,386 @@
+{
+  "dialogues": [
+    {
+      "id": "dlg_sj_elder_01",
+      "npc": "npc_sj_elder",
+      "title": "族规",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}坐在正堂太师椅上，手里转着两枚旧玉珠。「进了云麓祖宅的门，先记住三条：不欺同族，不借外势，不动祖产。其余的，族学会教你。」",
+      "choices": [
+        {
+          "label": "记下三条",
+          "effects": [
+            { "target": "flag.sj_elder_rule", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "问第四条",
+          "effects": [
+            { "target": "flag.sj_elder_asked", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_sj_elder_02",
+      "npc": "npc_sj_elder",
+      "title": "族谱",
+      "weight": 9,
+      "cond": "flag.sj_exam_passed == 1",
+      "text": "陈族老翻开族谱，指尖在一页折角处停住。「你这一房，人丁不旺，却代代有人进族学。」他合上谱，「考过了，就该想想往后站哪一房。」",
+      "choices": [
+        {
+          "label": "愿听族老安排",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "想自己选路",
+          "effects": [
+            { "target": "flag.sj_elder_free", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_sj_elder_03",
+      "npc": "npc_sj_elder",
+      "title": "客卿",
+      "weight": 9,
+      "cond": "flag.sj_met_steward == 1",
+      "text": "「客卿院那位莫先生，在陈家坐了十年冷板凳。」陈族老望着窗外，「他不教人，也不害人。你若去请教，就只带耳朵，别带话。」",
+      "choices": [
+        {
+          "label": "记在心里",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问他的来历",
+          "effects": [
+            { "target": "flag.sj_asked_guest", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_sj_elder_04",
+      "npc": "npc_sj_elder",
+      "title": "旧铜牌",
+      "weight": 6,
+      "cond": "g.realm >= 4",
+      "text": "你突破那日，陈族老在祖宅门口等了一炷香的工夫。他把一枚旧铜牌放进你手里，牌背刻的不是陈字，而是一道模糊的纹。他说：「有些事，等你从冢里回来再讲。」",
+      "choices": [
+        {
+          "label": "收下铜牌",
+          "effects": [
+            { "target": "flag.sj_elder_token", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "问纹路来历",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 40 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_sj_teacher_01",
+      "npc": "npc_sj_teacher",
+      "title": "点名",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}的戒尺在名册上轻轻一敲。「陈家的孩子，进族学第一件事不是背口诀，是学会站着听课。」她抬眼看你，「站得直，才听得进。」",
+      "choices": [
+        {
+          "label": "站直听讲",
+          "effects": [
+            { "target": "flag.sj_teacher_first", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "问站多久",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_sj_teacher_02",
+      "npc": "npc_sj_teacher",
+      "title": "月考",
+      "weight": 9,
+      "cond": "flag.sj_ready_exam == 1",
+      "text": "沈教习把三枚残缺阵盘推到你面前。「考你的不是记性，是胆气。看错了就重看，别一上来就认输。」",
+      "choices": [
+        {
+          "label": "谢教习指点",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }]
+        },
+        {
+          "label": "先自己试",
+          "effects": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 15 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_sj_teacher_03",
+      "npc": "npc_sj_teacher",
+      "title": "留灯",
+      "weight": 8,
+      "cond": "flag.sj_exam_passed == 1",
+      "text": "课后沈教习留在讲堂，灯芯剪得很短。「你最近心浮，坐下写字比问人有用。」她递过一叠黄纸，「先抄三十遍族规，抄完再来问我别的。」",
+      "choices": [
+        {
+          "label": "接过黄纸",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问她为何留灯",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_sj_sister_01",
+      "npc": "npc_sj_sister",
+      "title": "药园",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}系着围裙从药畦里直起身，袖口沾着泥点。「来得正好，这畦凝气草要人扶苗。」她把一把小铲塞给你，「轻些铲，别碰断根。」",
+      "choices": [
+        {
+          "label": "蹲下扶苗",
+          "effects": [
+            { "target": "flag.sj_sister_first", "op": "set", "value": 1 },
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "笑她使唤人",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_sj_sister_02",
+      "npc": "npc_sj_sister",
+      "title": "当值",
+      "weight": 9,
+      "cond": "flag.sj_garden_entered == 1",
+      "text": "陈清漪把一碗凉茶放在田埂上。「族里人人当咱们这一房只会种药。」她低头笑了笑，「会种药也没什么不好，至少饿不着。」",
+      "choices": [
+        {
+          "label": "坐下喝口茶",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问她志向",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_sj_sister_03",
+      "npc": "npc_sj_sister",
+      "title": "账册",
+      "weight": 8,
+      "cond": "flag.sj_met_steward == 1",
+      "text": "陈清漪压低声音，从袖里露出一角纸页。「药园最近少的草，不止一株。」她把纸往回一收，「你先别声张，帮我看看上面的名字。」",
+      "choices": [
+        {
+          "label": "先替她收好",
+          "effects": [{ "target": "flag.sj_sister_ledger_ready", "op": "set", "value": 1 }]
+        },
+        {
+          "label": "劝她报族老",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_sj_steward_01",
+      "npc": "npc_sj_steward",
+      "title": "算盘",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}拨了拨算盘，又从镜框上方看你。「你这一房的月例，我记了十二年，一文没差。」他把一对玉珠推过来，「学不学算账，随你。」",
+      "choices": [
+        {
+          "label": "学两手",
+          "effects": [
+            { "target": "flag.sj_steward_first", "op": "set", "value": 1 },
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 5, "max": 10 } }
+          ]
+        },
+        {
+          "label": "谢过周叔",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_sj_steward_02",
+      "npc": "npc_sj_steward",
+      "title": "账实",
+      "weight": 9,
+      "cond": "flag.sj_villa_entered == 1",
+      "text": "老周翻开账册，指着一处墨迹。「库里的数，账上从来对得上。对不上的，是人心。」他抬头，「你往后要是管账，先管住自己的手。」",
+      "choices": [
+        {
+          "label": "记下这句",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "问哪处对不上",
+          "effects": [{ "target": "flag.sj_steward_hint", "op": "set", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_sj_steward_03",
+      "npc": "npc_sj_steward",
+      "title": "后门锁",
+      "weight": 8,
+      "cond": "flag.sj_met_steward == 1",
+      "text": "老周把一枚钥匙在掌心掂了掂。「藏库后门那把锁，前些日子有人动过。」他压低声，「你若是要买炉，走正门，别从后头进。」",
+      "choices": [
+        {
+          "label": "点头应下",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "多问一句",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_sj_guest_01",
+      "npc": "npc_sj_guest",
+      "title": "煮茶",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}把茶汤分作两盏，先推给你一盏。「客卿院里，茶是一直温着的。」他看你一眼，「你是这一辈里第一个走进来的人。」",
+      "choices": [
+        {
+          "label": "端茶道谢",
+          "effects": [
+            { "target": "flag.sj_guest_first", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "问为何住此",
+          "effects": [
+            { "target": "flag.sj_guest_asked", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_sj_guest_02",
+      "npc": "npc_sj_guest",
+      "title": "外姓",
+      "weight": 9,
+      "cond": "flag.sj_met_guest == 1",
+      "text": "莫先生望着窗外的山影。「陈家的族规，写得最重的一条是不借外势。」他轻轻笑了，「可这院里，只有我一个外姓人。」",
+      "choices": [
+        {
+          "label": "沉默听着",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "问他后悔吗",
+          "effects": [
+            { "target": "flag.sj_guest_regret", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_sj_guest_03",
+      "npc": "npc_sj_guest",
+      "title": "试炼",
+      "weight": 8,
+      "cond": "flag.sj_trial_signed == 1",
+      "text": "「演武堂的试，考的不止拳脚。」莫先生把你的茶续满，「到了禁地深处，退一步不丢人，丢人的是不知道该退。」",
+      "choices": [
+        {
+          "label": "谢先生提点",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问禁地有何物",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_sj_keeper_01",
+      "npc": "npc_sj_keeper",
+      "title": "守陵",
+      "weight": 10,
+      "text": "{npc}坐在旧族陵的石阶上，脚边放着一盏不亮的旧灯。「我姓陈，也没姓陈。」他拍了拍身边的位置，「坐会儿吧，陵前安静。」",
+      "choices": [
+        {
+          "label": "坐下歇脚",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问灯为何不亮",
+          "effects": [{ "target": "flag.sj_keeper_lamp", "op": "set", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_sj_stewardkin_01",
+      "npc": "npc_sj_stewardkin",
+      "title": "旁支",
+      "weight": 10,
+      "text": "{npc}夹着算盘从廊下过来，朝你拱了拱手。「旁支的账难算，月例一份不能少，话也一句不能多。」他把算盘往腋下一夹，「往后在货栈碰上，多照应。」",
+      "choices": [
+        {
+          "label": "回礼",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问货栈何时开",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 5, "max": 10 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_sj_herbalist_01",
+      "npc": "npc_sj_herbalist",
+      "title": "看火",
+      "weight": 10,
+      "text": "{npc}守在药庐的炉边，眼皮也不抬。「丹炉的火，外行看大小，内行看颜色。」她用火钳点了点炉膛，「淡了就添，急了就压，跟养孩子差不多。」",
+      "choices": [
+        {
+          "label": "讨教火候",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        },
+        {
+          "label": "帮她添炭",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    }
+  ]
+}

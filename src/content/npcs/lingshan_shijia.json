@@ -59,6 +59,26 @@
       "node": "node_sj_ruin",
       "relation": 0,
       "note": "世代守着旧陵，说先人托梦让他不要离开。"
+    },
+    {
+      "id": "npc_sj_stewardkin",
+      "name": "陈砚舟",
+      "role": "旁支管事",
+      "realm": 3,
+      "lifespan": 130,
+      "node": "node_sj_estate",
+      "relation": 0,
+      "note": "管着族中杂务与货栈出入，说话总带着算盘声。"
+    },
+    {
+      "id": "npc_sj_herbalist",
+      "name": "温药婆",
+      "role": "药庐看火人",
+      "realm": 4,
+      "lifespan": 160,
+      "node": "node_sj_yaolu",
+      "relation": 5,
+      "note": "在药庐看了半辈子火，谁家药理不清都来问她。"
     }
   ]
 }
