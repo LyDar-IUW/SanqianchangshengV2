@@ -5,7 +5,7 @@
       "name": "裂隙守望者",
       "role": "守望者",
       "realm": 20,
-      "lifespan": 800,
+      "lifespan": 900,
       "node": "node_xx_rift",
       "relation": 5,
       "note": "守在裂隙边不知多少年，说话时总带着回声。"
@@ -25,7 +25,7 @@
       "name": "祭坛抄经人",
       "role": "抄经人",
       "realm": 14,
-      "lifespan": 500,
+      "lifespan": 520,
       "node": "node_xx_altar",
       "relation": 10,
       "note": "把祭坛上的纹路一字一字抄下来，抄了半辈子。"
@@ -35,7 +35,7 @@
       "name": "观星者",
       "role": "观星者",
       "realm": 17,
-      "lifespan": 600,
+      "lifespan": 700,
       "node": "node_xx_spire",
       "relation": 5,
       "note": "终日在镜前看那片大地，从不说自己看见了什么。"
@@ -45,7 +45,7 @@
       "name": "星尘农人",
       "role": "农人",
       "realm": 5,
-      "lifespan": 200,
+      "lifespan": 160,
       "node": "node_xx_field",
       "relation": 15,
       "note": "在虚空里种了不知几茬星穗，手上的灰从没洗掉过。"
@@ -55,10 +55,30 @@
       "name": "拾荒者",
       "role": "拾荒者",
       "realm": 6,
-      "lifespan": 240,
+      "lifespan": 180,
       "node": "node_xx_husk",
       "relation": 0,
       "note": "专在残骸里捡东西，捡到过会说话的石头。"
+    },
+    {
+      "id": "npc_xx_smith",
+      "name": "万炉匠",
+      "role": "残骸坞炉匠",
+      "realm": 4,
+      "lifespan": 150,
+      "node": "node_xx_canhaiku",
+      "relation": 0,
+      "note": "守着一口用残骸铸的星炉，说虚空里的火炼得出陆上没有的器。"
+    },
+    {
+      "id": "npc_xx_nightwatch",
+      "name": "谢守夜",
+      "role": "观星台守夜人",
+      "realm": 3,
+      "lifespan": 120,
+      "node": "node_xx_spire",
+      "relation": 0,
+      "note": "每夜提灯绕台一周，说脚下稳了远处才看得清。"
     }
   ]
 }

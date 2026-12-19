@@ -3,223 +3,310 @@
   "name": "星墟",
   "style": "xingxu",
   "startNode": "node_xx_rift",
+  "regions": [
+    {
+      "id": "liegu",
+      "name": "裂谷",
+      "summary": "虚空裂隙旁的落脚之地，墟市、星尘田与拾荒营挤在浮石之间。"
+    },
+    {
+      "id": "xingdao",
+      "name": "星道",
+      "summary": "古星路穿过陨星带，星辰残骸静静悬在路畔。",
+      "unlock": "quest.q_main_xx_03"
+    },
+    {
+      "id": "jitan",
+      "name": "祭坛",
+      "summary": "星骸祭坛与观星台所在，星文的刻痕在石壁上亮着微光。",
+      "unlock": "quest.q_main_xx_06"
+    },
+    {
+      "id": "xinghai",
+      "name": "星海",
+      "summary": "寂灭之海没有上下与回声，潮星湾与星墓藏在最深处。",
+      "unlock": "quest.q_main_xx_09"
+    }
+  ],
+  "submaps": [
+    {
+      "id": "xx_xingyunxu",
+      "name": "星陨墟",
+      "startNode": "node_xx_ruingate",
+      "nodes": [
+        {
+          "id": "node_xx_ruingate",
+          "name": "墟门",
+          "tags": ["ruin", "danger"],
+          "links": ["node_xx_starcorridor"],
+          "danger": 1,
+          "actions": ["explore"],
+          "eventPools": ["xx_husk"],
+          "facilities": [],
+          "landform": "ruin"
+        },
+        {
+          "id": "node_xx_starcorridor",
+          "name": "星廊",
+          "tags": ["ruin", "spirit"],
+          "links": ["node_xx_ruingate", "node_xx_meteoraltar", "node_xx_ruinheart"],
+          "danger": 2,
+          "actions": ["explore"],
+          "eventPools": ["xx_husk", "explore"],
+          "facilities": [],
+          "landform": "ruin"
+        },
+        {
+          "id": "node_xx_meteoraltar",
+          "name": "陨台",
+          "tags": ["ruin", "spirit"],
+          "links": ["node_xx_starcorridor"],
+          "danger": 2,
+          "actions": ["explore"],
+          "eventPools": ["xx_husk"],
+          "facilities": [],
+          "landform": "ruin"
+        },
+        {
+          "id": "node_xx_ruinheart",
+          "name": "墟心",
+          "tags": ["ruin", "danger", "spirit"],
+          "links": ["node_xx_starcorridor"],
+          "danger": 2,
+          "actions": ["explore", "seclude"],
+          "eventPools": ["explore"],
+          "facilities": [],
+          "landform": "cave"
+        }
+      ]
+    }
+  ],
   "nodes": [
     {
       "id": "node_xx_rift",
       "name": "虚空裂隙",
-      "tags": [
-        "cave",
-        "safe"
-      ],
-      "links": [
-        "node_xx_road",
-        "node_xx_market",
-        "node_xx_spire"
-      ],
+      "tags": ["cave", "safe"],
+      "links": ["node_xx_market", "node_xx_road", "node_xx_field", "node_xx_xingsha", "node_xx_shihuangying"],
       "danger": 0,
-      "actions": [
-        "seclude",
-        "seclude_year",
-        "seclude_decade",
-        "seclude_century",
-        "visit"
-      ],
-      "eventPools": [
-        "xx_rift"
-      ],
+      "actions": ["seclude", "seclude_year", "seclude_decade", "seclude_century", "visit"],
+      "eventPools": ["xx_rift"],
       "facilities": [],
-      "landform": "gate"
-    },
-    {
-      "id": "node_xx_husk",
-      "name": "星辰残骸",
-      "tags": [
-        "ruin"
-      ],
-      "links": [
-        "node_xx_belt"
-      ],
-      "danger": 1,
-      "actions": [
-        "gather",
-        "explore"
-      ],
-      "eventPools": [
-        "xx_husk"
-      ],
-      "facilities": [],
-      "landform": "ruin"
-    },
-    {
-      "id": "node_xx_belt",
-      "name": "陨星带",
-      "tags": [
-        "wild",
-        "danger"
-      ],
-      "links": [
-        "node_xx_sea"
-      ],
-      "danger": 2,
-      "actions": [
-        "gather",
-        "explore"
-      ],
-      "eventPools": [
-        "xx_belt"
-      ],
-      "facilities": [],
-      "landform": "wild"
-    },
-    {
-      "id": "node_xx_road",
-      "name": "古星路",
-      "tags": [
-        "road"
-      ],
-      "links": [
-        "node_xx_husk",
-        "node_xx_altar"
-      ],
-      "danger": 1,
-      "actions": [
-        "travel_rest",
-        "visit"
-      ],
-      "eventPools": [
-        "xx_road"
-      ],
-      "facilities": [],
-      "landform": "road"
-    },
-    {
-      "id": "node_xx_altar",
-      "name": "星骸祭坛",
-      "tags": [
-        "sect",
-        "spirit"
-      ],
-      "links": [
-        "node_xx_spire"
-      ],
-      "danger": 1,
-      "actions": [
-        "study",
-        "visit",
-        "seclude"
-      ],
-      "eventPools": [
-        "xx_altar"
-      ],
-      "facilities": [],
-      "landform": "pagoda"
-    },
-    {
-      "id": "node_xx_sea",
-      "name": "寂灭之海",
-      "tags": [
-        "cave",
-        "danger"
-      ],
-      "links": [
-        "node_xx_spire"
-      ],
-      "danger": 3,
-      "actions": [
-        "explore"
-      ],
-      "eventPools": [
-        "xx_sea"
-      ],
-      "facilities": [],
-      "landform": "cave"
+      "landform": "gate",
+      "region": "liegu"
     },
     {
       "id": "node_xx_market",
       "name": "墟市",
-      "tags": [
-        "market"
-      ],
-      "links": [
-        "node_xx_field"
-      ],
+      "tags": ["market"],
+      "links": ["node_xx_rift", "node_xx_field", "node_xx_shihuangying"],
       "danger": 0,
-      "actions": [
-        "trade",
-        "visit"
-      ],
-      "eventPools": [
-        "xx_market"
-      ],
-      "facilities": [
-        "alchemy"
-      ],
+      "actions": ["trade", "visit"],
+      "eventPools": ["xx_market"],
+      "facilities": ["alchemy"],
       "landform": "market",
+      "region": "liegu",
       "shop": [
-        {
-          "itemId": "item_qi_grass",
-          "price": 14
-        },
-        {
-          "itemId": "item_heal_pill",
-          "price": 50
-        },
-        {
-          "itemId": "item_alchemy_furnace",
-          "price": 220
-        },
-        {
-          "itemId": "item_manual_sword_heart",
-          "price": 200
-        },
-        {
-          "itemId": "item_manual_star_step",
-          "price": 260
-        }
+        { "itemId": "item_qi_grass", "price": 14 },
+        { "itemId": "item_heal_pill", "price": 50 },
+        { "itemId": "item_iron_ore", "price": 12 },
+        { "itemId": "item_alchemy_furnace", "price": 220 },
+        { "itemId": "item_manual_sword_heart", "price": 200 },
+        { "itemId": "item_manual_star_step", "price": 260 }
       ]
-    },
-    {
-      "id": "node_xx_spire",
-      "name": "观星台",
-      "tags": [
-        "peak"
-      ],
-      "links": [],
-      "danger": 1,
-      "actions": [
-        "seclude",
-        "seclude_year",
-        "seclude_decade",
-        "seclude_century",
-        "visit"
-      ],
-      "eventPools": [
-        "xx_spire"
-      ],
-      "facilities": [],
-      "landform": "peak"
     },
     {
       "id": "node_xx_field",
       "name": "星尘田",
-      "tags": [
-        "farm"
-      ],
-      "links": [
-        "node_xx_sea"
-      ],
+      "tags": ["farm"],
+      "links": ["node_xx_rift", "node_xx_market", "node_xx_xingsha", "node_xx_sea"],
       "danger": 0,
-      "actions": [
-        "farm",
-        "gather"
-      ],
-      "eventPools": [
-        "xx_field"
-      ],
-      "facilities": [
-        "farming"
-      ],
-      "landform": "field"
+      "actions": ["farm", "gather"],
+      "eventPools": ["xx_field"],
+      "facilities": ["farming"],
+      "landform": "field",
+      "region": "liegu"
+    },
+    {
+      "id": "node_xx_xingsha",
+      "name": "星砂坡",
+      "tags": ["wild"],
+      "links": ["node_xx_rift", "node_xx_field"],
+      "danger": 0,
+      "actions": ["gather"],
+      "eventPools": ["xx_field"],
+      "facilities": [],
+      "landform": "wild",
+      "region": "liegu"
+    },
+    {
+      "id": "node_xx_shihuangying",
+      "name": "拾荒营",
+      "tags": ["village"],
+      "links": ["node_xx_rift", "node_xx_market"],
+      "danger": 0,
+      "actions": ["visit", "trade"],
+      "eventPools": ["xx_husk"],
+      "facilities": [],
+      "landform": "village",
+      "region": "liegu"
+    },
+    {
+      "id": "node_xx_road",
+      "name": "古星路",
+      "tags": ["road"],
+      "links": ["node_xx_rift", "node_xx_husk", "node_xx_belt", "node_xx_xingguiqiao"],
+      "danger": 1,
+      "actions": ["travel_rest", "visit"],
+      "eventPools": ["xx_road"],
+      "facilities": [],
+      "landform": "road",
+      "region": "xingdao"
+    },
+    {
+      "id": "node_xx_husk",
+      "name": "星辰残骸",
+      "tags": ["ruin"],
+      "links": ["node_xx_road", "node_xx_belt", "node_xx_xingguiqiao", "node_xx_canhaiku"],
+      "danger": 1,
+      "actions": ["gather", "explore"],
+      "eventPools": ["xx_husk"],
+      "facilities": [],
+      "landform": "ruin",
+      "region": "xingdao",
+      "submap": "xx_xingyunxu",
+      "submapCond": "quest.q_main_xx_12"
+    },
+    {
+      "id": "node_xx_belt",
+      "name": "陨星带",
+      "tags": ["wild", "danger"],
+      "links": ["node_xx_road", "node_xx_husk"],
+      "danger": 2,
+      "actions": ["gather", "explore"],
+      "eventPools": ["xx_belt"],
+      "facilities": [],
+      "landform": "wild",
+      "region": "xingdao"
+    },
+    {
+      "id": "node_xx_xingguiqiao",
+      "name": "星轨桥",
+      "tags": ["road"],
+      "links": ["node_xx_road", "node_xx_husk", "node_xx_canhaiku", "node_xx_altar"],
+      "danger": 1,
+      "actions": ["travel_rest", "gather"],
+      "eventPools": ["xx_road"],
+      "facilities": [],
+      "landform": "road",
+      "region": "xingdao"
+    },
+    {
+      "id": "node_xx_canhaiku",
+      "name": "残骸坞",
+      "tags": ["market"],
+      "links": ["node_xx_husk", "node_xx_xingguiqiao"],
+      "danger": 0,
+      "actions": ["trade", "visit"],
+      "eventPools": ["xx_belt"],
+      "facilities": ["forging"],
+      "landform": "village",
+      "region": "xingdao"
+    },
+    {
+      "id": "node_xx_altar",
+      "name": "星骸祭坛",
+      "tags": ["sect", "spirit"],
+      "links": ["node_xx_xingguiqiao", "node_xx_spire", "node_xx_xingwenbi", "node_xx_guanxingge"],
+      "danger": 1,
+      "actions": ["study", "visit", "seclude"],
+      "eventPools": ["xx_altar"],
+      "facilities": ["formation"],
+      "landform": "pagoda",
+      "region": "jitan"
+    },
+    {
+      "id": "node_xx_spire",
+      "name": "观星台",
+      "tags": ["peak"],
+      "links": ["node_xx_altar", "node_xx_guanxingge"],
+      "danger": 1,
+      "actions": ["seclude", "seclude_year", "seclude_decade", "seclude_century", "visit"],
+      "eventPools": ["xx_spire"],
+      "facilities": [],
+      "landform": "peak",
+      "region": "jitan"
+    },
+    {
+      "id": "node_xx_xingwenbi",
+      "name": "星文壁",
+      "tags": ["ruin", "spirit"],
+      "links": ["node_xx_altar", "node_xx_guanxingge"],
+      "danger": 1,
+      "actions": ["study", "visit"],
+      "eventPools": ["xx_altar"],
+      "facilities": ["talisman"],
+      "landform": "ruin",
+      "region": "jitan"
+    },
+    {
+      "id": "node_xx_guanxingge",
+      "name": "观星阁",
+      "tags": ["sect"],
+      "links": ["node_xx_altar", "node_xx_spire", "node_xx_xingwenbi"],
+      "danger": 0,
+      "actions": ["study", "visit"],
+      "eventPools": ["xx_spire"],
+      "facilities": [],
+      "landform": "hall",
+      "region": "jitan"
+    },
+    {
+      "id": "node_xx_sea",
+      "name": "寂灭之海",
+      "tags": ["cave", "danger"],
+      "links": ["node_xx_spire", "node_xx_field", "node_xx_chaoxingwan", "node_xx_tunshiyuankou"],
+      "danger": 3,
+      "actions": ["explore"],
+      "eventPools": ["xx_sea", "explore"],
+      "facilities": [],
+      "landform": "cave",
+      "region": "xinghai"
+    },
+    {
+      "id": "node_xx_chaoxingwan",
+      "name": "潮星湾",
+      "tags": ["spirit"],
+      "links": ["node_xx_sea", "node_xx_tunshiyuankou"],
+      "danger": 1,
+      "actions": ["gather", "explore"],
+      "eventPools": ["xx_sea"],
+      "facilities": [],
+      "landform": "wild",
+      "region": "xinghai"
+    },
+    {
+      "id": "node_xx_tunshiyuankou",
+      "name": "吞噬渊口",
+      "tags": ["cave", "danger"],
+      "links": ["node_xx_sea", "node_xx_chaoxingwan", "node_xx_xingmu"],
+      "danger": 2,
+      "actions": ["explore"],
+      "eventPools": ["xx_sea"],
+      "facilities": [],
+      "landform": "cave",
+      "region": "xinghai"
+    },
+    {
+      "id": "node_xx_xingmu",
+      "name": "星墓",
+      "tags": ["ruin", "danger"],
+      "links": ["node_xx_tunshiyuankou"],
+      "danger": 2,
+      "actions": ["explore"],
+      "eventPools": ["explore"],
+      "facilities": [],
+      "landform": "ruin",
+      "region": "xinghai"
     }
   ]
 }

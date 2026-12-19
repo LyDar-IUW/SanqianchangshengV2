@@ -62,6 +62,59 @@
       ]
     },
     {
+      "id": "ev_xx_gravel",
+      "title": "裂隙拾砂",
+      "pools": ["xx_rift"],
+      "weight": 10,
+      "cooldown": 150,
+      "cond": "flag.xx_ready_gravel == 1",
+      "text": "裂隙边的浮石上落着一层细砂，白里透蓝，捧起来没有分量。守望者说这是虚空潮汐留下的星砂，拾满一捧，便算摸到了星墟的门槛。",
+      "choices": [
+        {
+          "label": "仔细拾取",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
+          "label": "只拾表面的",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_once_vow",
+      "title": "裂隙旧誓",
+      "pools": ["xx_rift"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.xx_met_watcher == 1",
+      "text": "裂隙边的浮石刻着一行浅浅的旧字，被光屑磨得只剩半句：守此门者，不问归期。守望者说这是很久以前一位同僚留下的，那人换班之后，再没有回来。",
+      "choices": [
+        {
+          "label": "问那人去了哪",
+          "effects": [
+            { "target": "flag.xx_vow", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "替他把字描清",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
       "id": "ev_xx_husk_core",
       "title": "残骸星核",
       "pools": ["xx_husk", "explore"],
@@ -95,6 +148,81 @@
       ]
     },
     {
+      "id": "ev_xx_wreck_name",
+      "title": "残骸名字",
+      "pools": ["xx_husk"],
+      "weight": 8,
+      "cooldown": 240,
+      "cond": "quest.q_main_xx_14",
+      "text": "残骸最深的舱室里刻着一面名录，密密麻麻全是名字，末尾一个被划去了。拾荒者说这残骸原是一座活城，城破那夜，城里的人把名字都留在了这里。",
+      "choices": [
+        {
+          "label": "细读名录",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "flag.xx_wreck_clue", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }
+          ],
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
+          "label": "朝名录一揖",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_once_star",
+      "title": "残骸星语",
+      "pools": ["xx_husk"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.xx_husk_seen == 1",
+      "text": "夜深时，残骸的裂口里会传出极轻的声响，像很多人在很远的地方同时说话。你凑近听，只辨出一句：星落之处，仍有归人。声音便散了。",
+      "choices": [
+        {
+          "label": "记下这句",
+          "effects": [
+            { "target": "flag.xx_starwords", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "静立听下去",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_starmap",
+      "title": "星图残页",
+      "pools": ["xx_husk"],
+      "weight": 8,
+      "cooldown": 120,
+      "cond": "flag.xx_ruin_entered == 1",
+      "text": "陨台中央的星纹还亮着，纹路尽头压着一页薄薄的星图残片。残页只有半张，线条却与你在观星台见过的星路对得上，像是有人特意留在这里的。",
+      "choices": [
+        {
+          "label": "小心收起",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 45 } },
+            { "target": "flag.xx_starmap_read", "op": "set", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "只临摹星纹",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
       "id": "ev_xx_belt_fall",
       "title": "陨星雨",
       "pools": ["xx_belt", "explore"],
@@ -119,6 +247,27 @@
         },
         {
           "label": "躲入残骸后",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_belt_sand",
+      "title": "浮石陨砂",
+      "pools": ["xx_belt"],
+      "weight": 9,
+      "cooldown": 150,
+      "cond": "flag.xx_husk_seen == 1",
+      "text": "{place}的浮石缝里积着一层银灰色的砂，被星辉一照，像是一片缩小的天河。你伸手去捧，砂粒却往上飘，得用一点灵气压着，才收得进袋里。",
+      "choices": [
+        {
+          "label": "用灵气收砂",
+          "check": { "attr": "qili", "dc": 40 },
+          "success": [{ "target": "item.item_iron_ore", "op": "add", "value": 1 }],
+          "failure": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }]
+        },
+        {
+          "label": "只取一点",
           "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
         }
       ]
@@ -156,6 +305,26 @@
       ]
     },
     {
+      "id": "ev_xx_road_lamp",
+      "title": "星路引灯",
+      "pools": ["xx_road"],
+      "weight": 9,
+      "cooldown": 150,
+      "text": "{place}的浮石间悬着一盏永不熄灭的小灯，灯焰是冷的。灯下有一块石牌，刻着历代行路人的名字。风从虚空里吹来，灯焰微微偏向一边，替后来的人指路。",
+      "choices": [
+        {
+          "label": "在石牌添名",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "success": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }],
+          "failure": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }]
+        },
+        {
+          "label": "朝灯一礼",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
       "id": "ev_xx_altar_will",
       "title": "星辰意志",
       "pools": ["xx_altar"],
@@ -182,6 +351,34 @@
         {
           "label": "退出祭坛",
           "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_scribe_page",
+      "title": "抄经断页",
+      "pools": ["xx_altar"],
+      "weight": 8,
+      "cooldown": 240,
+      "cond": "flag.xx_met_scribe == 1",
+      "text": "抄经人翻着厚厚的抄本，翻到中间时手指停住。那一页只剩下半张，断口像是被星火烧出来的。他说这页记着祭坛最初的纹路，缺了它，后面的字都对不上了。",
+      "choices": [
+        {
+          "label": "帮他找断页",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "flag.xx_scribe_clue", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }
+          ],
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
+          "label": "陪他重抄一页",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
         }
       ]
     },
@@ -214,6 +411,50 @@
         {
           "label": "顺原路退回",
           "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 4 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_sea_light",
+      "title": "海下星光",
+      "pools": ["xx_sea"],
+      "weight": 9,
+      "cooldown": 150,
+      "cond": "flag.xx_chaoxing_seen == 1",
+      "text": "{place}的黑暗里有光点在移动，很慢，像沉在海底的星辰。你朝光点走了一步，脚下忽然有了实地，低头一看，是一片从虚空里长出来的光苔。",
+      "choices": [
+        {
+          "label": "采几片光苔",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "item.item_qi_grass", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "站着看它们游",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_once_sea",
+      "title": "渊口旧影",
+      "pools": ["xx_sea"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.xx_chaoxing_seen == 1",
+      "text": "潮星湾的水面映出一片不属于星墟的天，天上有山，有河，有炊烟。你眨了眨眼，那景象便碎了，只剩涟漪一圈圈荡开，像是有人隔着一片水面看着你。",
+      "choices": [
+        {
+          "label": "朝水面挥手",
+          "effects": [
+            { "target": "flag.xx_homeland", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "记住那片山水",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
         }
       ]
     },
@@ -280,6 +521,28 @@
       ]
     },
     {
+      "id": "ev_xx_once_scale",
+      "title": "墟市旧秤",
+      "pools": ["xx_market"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.xx_market_seen == 1",
+      "text": "墟市最老的摊位前摆着一杆旧秤，秤星磨得发亮。摊主说这秤称过的东西从没差过，连人心都能称出斤两来。你要不要上去站一站。",
+      "choices": [
+        {
+          "label": "站上秤盘",
+          "effects": [
+            { "target": "flag.xx_weighed", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "摆手谢过",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
       "id": "ev_xx_spire_watch",
       "title": "观星",
       "pools": ["xx_spire"],
@@ -306,6 +569,53 @@
             { "target": "g.attrs.qili", "op": "sub", "value": 2 },
             { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } }
           ]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_starmap_lost",
+      "title": "失落星图",
+      "pools": ["xx_spire"],
+      "weight": 8,
+      "cooldown": 240,
+      "cond": "flag.xx_met_broker == 1",
+      "text": "观星者从镜台后取出一只空匣，匣里本该放着一卷星图，如今只剩几粒碎光。他说星图丢在星海深处，谁若能寻回来，他便把镜中的事说给那人听。",
+      "choices": [
+        {
+          "label": "应下寻图",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "flag.xx_starmap_clue", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }
+          ],
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
+          "label": "劝他再观一次",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_once_stele",
+      "title": "观星旧碑",
+      "pools": ["xx_spire"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.xx_furnace_bought == 1",
+      "text": "观星台基座侧面嵌着一块旧碑，碑上刻着历代的观星者名字，最后一行空着，旁边刻了两个字：待谁。观星者说那两个字不是他刻的。",
+      "choices": [
+        {
+          "label": "抚过那两个字",
+          "effects": [
+            { "target": "flag.xx_spire_stele", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "问待的是谁",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
         }
       ]
     },
@@ -341,6 +651,55 @@
       ]
     },
     {
+      "id": "ev_xx_field_row",
+      "title": "星垄翻灰",
+      "pools": ["xx_field"],
+      "weight": 9,
+      "cooldown": 120,
+      "cond": "flag.xx_first_pill == 1",
+      "text": "{place}的星尘又积了半指厚，农人把木耙递给你，说这灰不翻，星穗就闷在下面出不来。你踩进灰里，脚下软软的，像踩在一层薄雪上。",
+      "choices": [
+        {
+          "label": "把整垄翻完",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "item.item_qi_grass", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 5, "max": 10 } }
+          ]
+        },
+        {
+          "label": "只翻一半",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "flag.xx_field_halved", "op": "set", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_once_seed",
+      "title": "星尘旧种",
+      "pools": ["xx_field"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.xx_met_farmer == 1",
+      "text": "农人从陶罐底摸出一粒干瘪的种子，种皮上带着细密星纹。他说这是星墟还叫星洲时留下的老种，种下去未必发芽，可不种，就真的没了。",
+      "choices": [
+        {
+          "label": "替他种下",
+          "effects": [
+            { "target": "flag.xx_oldseed", "op": "set", "value": 1 },
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "收进掌心看",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
       "id": "ev_xx_field_bloom",
       "title": "星花",
       "pools": ["farm_daily"],
@@ -364,6 +723,31 @@
           "effects": [
             { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
             { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 5, "max": 10 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_farm_weed",
+      "title": "星田杂草",
+      "pools": ["farm_daily"],
+      "weight": 9,
+      "cooldown": 120,
+      "cond": "flag.xx_first_pill == 1",
+      "text": "{place}里混进了一种会发光的杂草，缠在星穗根上，越拔越多。农人皱着眉头说，这种草在虚空里也会长，偏偏比星穗还精神。",
+      "choices": [
+        {
+          "label": "连根拔尽",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "item.item_qi_grass", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "先清这一垄",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "flag.xx_weed_cleared", "op": "set", "value": 1 }
           ]
         }
       ]
@@ -399,6 +783,51 @@
       ]
     },
     {
+      "id": "ev_xx_gather_dust",
+      "title": "裂隙星砂",
+      "pools": ["gather"],
+      "weight": 9,
+      "cooldown": 120,
+      "text": "{place}的浮尘里混着细小的星砂，落在手背上凉丝丝的。你想起守望者说过，星砂在虚空里飘了不知多少年，落进土里能养星穗，落进水里能照出人影。",
+      "choices": [
+        {
+          "label": "收进布袋",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "item.item_qi_grass", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "捻细了看",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 5, "max": 10 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_gather_crystal",
+      "title": "残骸晶粒",
+      "pools": ["gather"],
+      "weight": 9,
+      "cooldown": 150,
+      "text": "{place}的残骸裂口里嵌着成簇的晶粒，颜色像熄灭的星。你小心掰下一小块，晶粒在掌心慢慢变暖，又渐渐暗下去，像一颗星走完了自己的一生。",
+      "choices": [
+        {
+          "label": "多掰几块",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "item.item_iron_ore", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "收好一块",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
       "id": "cf_xx_hunter",
       "kind": "conflict",
       "title": "猎星者",
@@ -409,6 +838,7 @@
       "choices": [
         {
           "label": "先发制人",
+          "risk": "mid",
           "check": { "attr": "xianli", "dc": 60 },
           "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }],
           "success": [
@@ -421,6 +851,7 @@
         },
         {
           "label": "以法力周旋",
+          "risk": "mid",
           "check": { "attr": "fali", "dc": 55 },
           "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 10, "max": 20 } }],
           "success": [
@@ -433,6 +864,7 @@
         },
         {
           "label": "弃物脱身",
+          "risk": "low",
           "effects": [
             { "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 25, "max": 40 } },
             { "target": "g.attrs.qili", "op": "sub", "value": 2 }
@@ -447,35 +879,82 @@
       "pools": ["xx_belt", "explore"],
       "weight": 8,
       "cooldown": 180,
+      "cond": "flag.xx_ready_beast == 1",
       "text": "陨星带的阴影里游出一头没有形体的兽。它经过的地方，浮石一寸寸化成光屑。",
+      "enemy": {
+        "name": "无相虚空兽",
+        "hp": 6,
+        "intents": [
+          {
+            "label": "触须",
+            "text": "黑雾里探出一条触须，抽在浮石上溅起光屑。",
+            "threat": "mid",
+            "effects": [
+              {
+                "target": "g.attrs.xianli",
+                "op": "sub",
+                "scale": "max",
+                "value": { "min": 0.1, "max": 0.15 }
+              }
+            ]
+          },
+          {
+            "label": "隐没",
+            "text": "它的身形淡下去，只剩一团缓慢旋转的影。",
+            "threat": "low",
+            "effects": []
+          },
+          {
+            "label": "吞噬",
+            "text": "整片阴影骤然合拢，朝着你压下来。",
+            "threat": "high",
+            "effects": [
+              {
+                "target": "g.attrs.xianli",
+                "op": "sub",
+                "scale": "max",
+                "value": { "min": 0.15, "max": 0.25 }
+              }
+            ]
+          }
+        ]
+      },
+      "rounds": 5,
+      "victory": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 25, "max": 45 } },
+        { "target": "item.item_heal_pill", "op": "add", "value": 1 }
+      ],
+      "timeout": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }],
       "choices": [
         {
           "label": "以仙力硬撼",
-          "check": { "attr": "xianli", "dc": 60 },
-          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 4 }],
-          "success": [
-            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 25, "max": 45 } },
-            { "target": "item.item_heal_pill", "op": "add", "value": 1 }
-          ],
-          "failure": [
-            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.2, "max": 0.35 } }
-          ]
+          "risk": "mid",
+          "check": { "attr": "xianli", "dc": 55 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }],
+          "enemyDamage": { "success": 2, "failure": 1 },
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
         },
         {
           "label": "以法力禁锢",
+          "risk": "mid",
           "check": { "attr": "fali", "dc": 55 },
-          "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 12, "max": 20 } }],
-          "success": [
-            { "target": "g.xiuwei", "op": "add", "value": { "min": 35, "max": 60 } },
-            { "target": "flag.xx_beast", "op": "add", "value": 1 }
-          ],
-          "failure": [
-            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.15, "max": 0.3 } }
-          ]
+          "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 10, "max": 20 } }],
+          "enemyDamage": { "success": 2, "failure": 1 },
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
+          "label": "符纸定身",
+          "risk": "low",
+          "cond": "art.talisman >= 2",
+          "once": true,
+          "skipEnemy": true,
+          "enemyDamage": { "success": 3 }
         },
         {
           "label": "退到浮石后",
-          "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }]
+          "risk": "low",
+          "retreat": true,
+          "effects": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
         }
       ]
     },
@@ -490,6 +969,7 @@
       "choices": [
         {
           "label": "顶住压力",
+          "risk": "high",
           "check": { "attr": "xianli", "dc": 60 },
           "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 4 }],
           "success": [
@@ -501,7 +981,8 @@
           ]
         },
         {
-          "label": "按祭坛纹路卸力",
+          "label": "按纹路卸力",
+          "risk": "mid",
           "check": { "attr": "xinjing", "dc": 55 },
           "success": [
             { "target": "g.attrs.xinjing", "op": "add", "value": 4 },
@@ -511,12 +992,40 @@
         },
         {
           "label": "退出祭坛范围",
+          "risk": "low",
           "effects": [
             { "target": "g.attrs.qili", "op": "sub", "value": 3 },
             { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
           ]
         }
       ]
+    }
+  ],
+  "hooks": [
+    {
+      "id": "hk_xx_ch1",
+      "title": "星砂逆流",
+      "text": "星砂在夜里逆着虚空流向裂隙外，守望者看了很久没有说话。"
+    },
+    {
+      "id": "hk_xx_ch2",
+      "title": "星语变调",
+      "text": "残骸深处的星语变了调，像是在念一个人的名字。"
+    },
+    {
+      "id": "hk_xx_ch3",
+      "title": "旧秤翘起",
+      "text": "墟市的老秤无故翘起一头，摊主说是有新客要来了。"
+    },
+    {
+      "id": "hk_xx_ch4",
+      "title": "镜中身影",
+      "text": "观星台的镜子里多出一道身影，站在你身后半步的地方。"
+    },
+    {
+      "id": "hk_xx_ch5",
+      "title": "残页合图",
+      "text": "星图残页铺满石台，线条连成一条通往星墟之外的路。"
     }
   ]
 }

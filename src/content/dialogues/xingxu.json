@@ -1,0 +1,364 @@
+{
+  "dialogues": [
+    {
+      "id": "dlg_xx_watcher_01",
+      "npc": "npc_xx_watcher",
+      "title": "回声",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}站在裂隙边缘，声音像从很远的地方折回来。「星墟不问你从哪来，」他侧过脸，「只问你能不能在虚空里站稳。」",
+      "choices": [
+        {
+          "label": "说想站稳",
+          "effects": [
+            { "target": "flag.xx_watcher_first", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "问站不稳如何",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_xx_watcher_02",
+      "npc": "npc_xx_watcher",
+      "title": "星砂",
+      "weight": 9,
+      "cond": "flag.xx_ready_gravel == 1",
+      "text": "「星砂看着轻，落在手里却有斤两。」守望者抬手接住一粒光屑，「拾砂不是拾东西，是学会在虚空里收住自己。」",
+      "choices": [
+        {
+          "label": "照他说的做",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        },
+        {
+          "label": "问虚空里有什么",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_xx_watcher_03",
+      "npc": "npc_xx_watcher",
+      "title": "同僚",
+      "weight": 8,
+      "cond": "flag.xx_met_scribe == 1",
+      "text": "「祭坛那位抄经人，抄了半辈子纹路。」守望者望着裂隙，「他以为那些字是写给星听的。其实，是写给后来的人看的。」",
+      "choices": [
+        {
+          "label": "记在心里",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "问他守了多少年",
+          "effects": [{ "target": "flag.xx_watcher_years", "op": "set", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_xx_broker_01",
+      "npc": "npc_xx_broker",
+      "title": "光点",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}在灯下凝成一团光，声音像许多人在同时说话。「墟市不问来处，只问出价。」光团晃了晃，「你身上有什么，换什么？」",
+      "choices": [
+        {
+          "label": "说一无所有",
+          "effects": [
+            { "target": "flag.xx_broker_first", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "反问他值多少",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_xx_broker_02",
+      "npc": "npc_xx_broker",
+      "title": "行价",
+      "weight": 9,
+      "cond": "flag.xx_market_seen == 1",
+      "text": "「星墟的价钱，一日三变。」牙人的光忽明忽暗，「买炉要趁早，卖丹要趁晚。你若跟不上，就别怪墟市吞你。」",
+      "choices": [
+        {
+          "label": "谢他指点",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        },
+        {
+          "label": "问谁吞了什么",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_xx_broker_03",
+      "npc": "npc_xx_broker",
+      "title": "暗影",
+      "weight": 8,
+      "cond": "flag.xx_met_broker == 1",
+      "text": "「墟市角落那团暗影，别去碰。」牙人的声音压低，「它吃过的摊主，比墟市年头还多。你要活久些，就绕开走。」",
+      "choices": [
+        {
+          "label": "应下",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问它从哪来",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_xx_scribe_01",
+      "npc": "npc_xx_scribe",
+      "title": "抄纹",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}伏在祭坛边，一笔一笔描着石上的纹路，头也不抬。「这些字会动，抄慢了就变样。」他挪开砚台给你让出半尺位子，「要试试么？」",
+      "choices": [
+        {
+          "label": "接过笔试试",
+          "effects": [
+            { "target": "flag.xx_scribe_first", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "在一旁看他抄",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_xx_scribe_02",
+      "npc": "npc_xx_scribe",
+      "title": "石像",
+      "weight": 9,
+      "cond": "flag.xx_met_scribe == 1",
+      "text": "「祭坛上的石像不是守祭坛的。」抄经人抬起头，「它们是替祭坛记事的。谁来过，谁许过什么愿，它们都记着。」",
+      "choices": [
+        {
+          "label": "问石像会记仇吗",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问他记了什么",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_xx_scribe_03",
+      "npc": "npc_xx_scribe",
+      "title": "归路",
+      "weight": 8,
+      "cond": "flag.xx_scribe_done == 1",
+      "text": "抄经人把补好的抄本合上，长出一口气。「缺的那页回来了，后面的字总算对上了。」他看着你，「原来祭坛最初的纹路，是一条回家的路。」",
+      "choices": [
+        {
+          "label": "默念这话",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "问路通向哪里",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_xx_astronomer_01",
+      "npc": "npc_xx_astronomer",
+      "title": "镜前",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}站在镜前很久了，久得像一尊石像。「镜子里的地，是真有的。」他没有回头，「只是我们回不去，他们也过不来。」",
+      "choices": [
+        {
+          "label": "问为何过不来",
+          "effects": [
+            { "target": "flag.xx_astronomer_first", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "陪他看一会儿",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_xx_astronomer_02",
+      "npc": "npc_xx_astronomer",
+      "title": "星路",
+      "weight": 9,
+      "cond": "flag.xx_met_broker == 1",
+      "text": "「星图不是画在纸上的，是画在星路上的。」观星者终于侧过脸，「纸上的会丢，路上的不会。你走到哪里，它就在哪里亮起来。」",
+      "choices": [
+        {
+          "label": "问星路在哪",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }]
+        },
+        {
+          "label": "记下这句",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_xx_astronomer_03",
+      "npc": "npc_xx_astronomer",
+      "title": "残页",
+      "weight": 8,
+      "cond": "flag.xx_starmap_taken == 1",
+      "text": "观星者接过星图残页，对着镜子比了很久。「路是通的。」他的声音有些发颤，「只差半页，等有人把它补全。」",
+      "choices": [
+        {
+          "label": "问那半页在哪",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } }]
+        },
+        {
+          "label": "说愿去寻",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_xx_astronomer_04",
+      "npc": "npc_xx_astronomer",
+      "title": "镜中人",
+      "weight": 6,
+      "cond": "g.realm >= 4",
+      "text": "你突破那日，观星者破例让你站到镜前。镜中那片大地上，有人朝你的方向抬起了手。他轻声说：「看见了么。他们也在等我们回去。」",
+      "choices": [
+        {
+          "label": "朝镜中人挥手",
+          "effects": [
+            { "target": "flag.xx_mirror", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "记住那人模样",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 40 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_xx_farmer_01",
+      "npc": "npc_xx_farmer",
+      "title": "星穗",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}蹲在星尘田里，手上的灰怎么也拍不净。「虚空里也能长东西。」他捻起一粒发亮的灰，「只要舍得天天翻，它就有收成。」",
+      "choices": [
+        {
+          "label": "蹲下看星尘",
+          "effects": [
+            { "target": "flag.xx_farmer_first", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "问他种了多少年",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_xx_farmer_02",
+      "npc": "npc_xx_farmer",
+      "title": "星洲",
+      "weight": 9,
+      "cond": "flag.xx_met_farmer == 1",
+      "text": "「星墟以前叫星洲。」农人把陶罐抱在怀里，「地毁了，人散了，种还在。种在，星洲就没死绝。」",
+      "choices": [
+        {
+          "label": "听他说完",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问他为何不走",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_xx_farmer_03",
+      "npc": "npc_xx_farmer",
+      "title": "星花",
+      "weight": 8,
+      "cond": "flag.xx_first_pill == 1",
+      "text": "农人望向田垄尽头。「星花十年开一回，见过的人都说像极了从前故乡的花。」他笑了笑，「可惜我没见过故乡。」",
+      "choices": [
+        {
+          "label": "陪他望一会儿",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "问故乡什么样",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_xx_wanderer_01",
+      "npc": "npc_xx_wanderer",
+      "title": "拾荒",
+      "weight": 10,
+      "text": "{npc}在残骸的缝隙里翻找，背篓里装着半篓会发光的碎块。「残骸里什么都有，」他头也不抬，「就是没有白白给你的东西。」",
+      "choices": [
+        {
+          "label": "问他捡到什么",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        },
+        {
+          "label": "帮他递块碎屑",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_xx_smith_01",
+      "npc": "npc_xx_smith",
+      "title": "星炉",
+      "weight": 10,
+      "text": "{npc}守着一口用残骸铸的炉子，炉火是青色的。「虚空里的火，比陆上的冷，却能炼出陆上没有的东西。」他敲了敲炉沿，「手稳，心也得稳。」",
+      "choices": [
+        {
+          "label": "讨教火候",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        },
+        {
+          "label": "看他一锤打完",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_xx_nightwatch_01",
+      "npc": "npc_xx_nightwatch",
+      "title": "守夜",
+      "weight": 10,
+      "text": "{npc}坐在观星台的石阶上，夜里提着一盏不亮的灯。「观星的人看远处，守夜的人看脚下。」他把灯往台阶上照了照，「脚下稳了，远处才看得清。」",
+      "choices": [
+        {
+          "label": "陪他守一段",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问他看见什么",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    }
+  ]
+}

@@ -1,43 +1,371 @@
 {
   "quests": [
     {
-      "id": "q_xx_main",
-      "title": "归途",
-      "summary": "裂隙里的声音说，古星路通向大世。走一遍古星路，再上观星台看看镜子里的大地。",
-      "tasks": [
-        { "id": "reach_road", "type": "reach", "node": "node_xx_road", "count": 1, "label": "踏上古星路" },
-        { "id": "step", "type": "event", "event": "ev_xx_road_step", "count": 1, "label": "走过一段悬空石板" },
-        { "id": "reach_spire", "type": "reach", "node": "node_xx_spire", "count": 1, "label": "登上观星台" }
+      "id": "q_main_xx_01",
+      "title": "裂谷拾荒",
+      "summary": "星墟不养空手的人。裂隙旁的拾荒营里，先去看看别人是怎么活的。",
+      "chapter": 1,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "认路",
+          "tasks": [
+            { "id": "reach_shihuangying", "type": "reach", "node": "node_xx_shihuangying", "count": 1, "label": "到拾荒营认路" }
+          ]
+        }
       ],
+      "next": "q_main_xx_02",
+      "rewards": [{ "target": "flag.xx_shihuang_seen", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_xx_02",
+      "title": "裂隙守望",
+      "summary": "裂隙边守着一个不知年岁的守望者，说话总带着回声。去见他，听听星墟的规矩。",
+      "chapter": 1,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_watcher", "type": "talk", "npc": "npc_xx_watcher", "count": 1, "label": "回虚空裂隙见裂隙守望者" }
+          ]
+        }
+      ],
+      "next": "q_main_xx_03",
       "rewards": [
-        { "target": "g.xiuwei", "op": "add", "value": 70 },
-        { "target": "g.attrs.lingshi", "op": "add", "value": 30 },
-        { "target": "item.item_calm_pill", "op": "add", "value": 1 }
+        { "target": "flag.xx_met_watcher", "op": "set", "value": 1 },
+        { "target": "flag.xx_ready_gravel", "op": "set", "value": 1 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
       ]
     },
     {
-      "id": "q_xx_husk",
-      "title": "星核",
-      "summary": "星辰残骸里那颗星核还在跳。去看一眼，取不取在你。",
-      "tasks": [
-        { "id": "reach_husk", "type": "reach", "node": "node_xx_husk", "count": 1, "label": "前往星辰残骸" },
-        { "id": "core", "type": "event", "event": "ev_xx_husk_core", "count": 1, "label": "查看星核" }
+      "id": "q_main_xx_03",
+      "title": "裂隙拾砂",
+      "summary": "虚空潮汐会在裂隙边留下星砂。拾满一捧，才算摸到星墟的门槛。",
+      "chapter": 1,
+      "ring": 3,
+      "hook": "hk_xx_ch1",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "拾砂",
+          "tasks": [
+            { "id": "pick_gravel", "type": "event", "event": "ev_xx_gravel", "count": 1, "label": "到虚空裂隙拾取星砂" }
+          ]
+        }
       ],
+      "next": "q_main_xx_04",
       "rewards": [
-        { "target": "g.attrs.lingshi", "op": "add", "value": 35 },
-        { "target": "item.item_qi_grass", "op": "add", "value": 3 }
+        { "target": "g.attrs.lingshi", "op": "add", "value": 90 },
+        { "target": "flag.xx_gravel_done", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 30 }
       ]
     },
     {
-      "id": "q_xx_field",
-      "title": "星尘田",
-      "summary": "星尘田的农人说这层灰要按时翻，托你过去帮一把。",
-      "tasks": [
-        { "id": "dust", "type": "event", "event": "ev_xx_field_dust", "count": 1, "label": "翻整一次星尘" }
+      "id": "q_main_xx_04",
+      "title": "星道残骸",
+      "summary": "古星路尽头悬着一座星辰残骸，胸腔里的星核还在跳。走过去看看。",
+      "chapter": 2,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "探残骸",
+          "tasks": [
+            { "id": "reach_husk", "type": "reach", "node": "node_xx_husk", "count": 1, "label": "到星辰残骸看看" }
+          ]
+        }
+      ],
+      "next": "q_main_xx_05",
+      "rewards": [{ "target": "flag.xx_husk_seen", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_xx_05",
+      "title": "星尘农人",
+      "summary": "星尘田里有个农人，在虚空里种了不知几茬星穗。去田边见他，问问这片灰怎么活人。",
+      "chapter": 2,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_farmer", "type": "talk", "npc": "npc_xx_farmer", "count": 1, "label": "到星尘田见星尘农人" }
+          ]
+        }
+      ],
+      "next": "q_main_xx_06",
+      "rewards": [
+        { "target": "flag.xx_met_farmer", "op": "set", "value": 1 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_main_xx_06",
+      "title": "头炉丹",
+      "summary": "墟市里有一座公用丹炉，摊主们只认成色。炼成一炉聚气丹交上去，才算在星墟站住了脚。",
+      "chapter": 2,
+      "ring": 3,
+      "hook": "hk_xx_ch2",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "炼丹",
+          "tasks": [
+            { "id": "craft_qi_pill", "type": "craft", "item": "item_qi_pill", "count": 1, "label": "到墟市炼一炉聚气丹交差" }
+          ]
+        }
+      ],
+      "next": "q_main_xx_07",
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 100 },
+        { "target": "flag.xx_first_pill", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 40 }
+      ]
+    },
+    {
+      "id": "q_main_xx_07",
+      "title": "墟市行价",
+      "summary": "墟市的摊主都不是人形，用光点计价。去墟市走一走，看看星墟的买卖怎么做。",
+      "chapter": 3,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "看行情",
+          "tasks": [
+            { "id": "reach_market", "type": "reach", "node": "node_xx_market", "count": 1, "label": "到墟市看行情" }
+          ]
+        }
+      ],
+      "next": "q_main_xx_08",
+      "rewards": [{ "target": "flag.xx_market_seen", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_xx_08",
+      "title": "墟市牙人",
+      "summary": "墟市牙人没有固定形貌，只在谈价时凝成一团光。去会会他，把行价问明白。",
+      "chapter": 3,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_broker", "type": "talk", "npc": "npc_xx_broker", "count": 1, "label": "到墟市见墟市牙人" }
+          ]
+        }
+      ],
+      "next": "q_main_xx_09",
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 120 },
+        { "target": "flag.xx_met_broker", "op": "set", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_main_xx_09",
+      "title": "换一座炉",
+      "summary": "公用丹炉终究不便。墟市的货架上摆着一座青铜丹炉，攒够了就去换回来。",
+      "chapter": 3,
+      "ring": 3,
+      "hook": "hk_xx_ch3",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "换炉",
+          "tasks": [
+            { "id": "buy_furnace", "type": "collect", "item": "item_alchemy_furnace", "count": 1, "label": "到墟市买下青铜丹炉" }
+          ]
+        }
+      ],
+      "next": "q_main_xx_10",
+      "rewards": [{ "target": "flag.xx_furnace_bought", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_xx_10",
+      "title": "潮星探路",
+      "summary": "寂灭之海没有上下，潮星湾是海边少有的落脚处。先去潮星湾探探路。",
+      "chapter": 4,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "探路",
+          "tasks": [
+            { "id": "reach_chaoxingwan", "type": "reach", "node": "node_xx_chaoxingwan", "count": 1, "label": "到潮星湾探路" }
+          ]
+        }
+      ],
+      "next": "q_main_xx_11",
+      "rewards": [{ "target": "flag.xx_chaoxing_seen", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_xx_11",
+      "title": "祭坛抄经",
+      "summary": "星骸祭坛上有个抄经人，把祭坛纹路一字一字抄了半辈子。去问他虚空兽的事。",
+      "chapter": 4,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_scribe", "type": "talk", "npc": "npc_xx_scribe", "count": 1, "label": "到星骸祭坛见祭坛抄经人" }
+          ]
+        }
+      ],
+      "next": "q_main_xx_12",
+      "rewards": [
+        { "target": "flag.xx_met_scribe", "op": "set", "value": 1 },
+        { "target": "flag.xx_ready_beast", "op": "set", "value": 1 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_main_xx_12",
+      "title": "追猎虚空兽",
+      "summary": "一头没有形体的兽盘在陨星带，吞掉了半片浮石。把它了结，星道才走得通。",
+      "chapter": 4,
+      "ring": 3,
+      "hook": "hk_xx_ch4",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "猎兽",
+          "tasks": [
+            { "id": "hunt_beast", "type": "event", "event": "cf_xx_voidbeast", "count": 1, "label": "到陨星带追猎虚空兽" }
+          ]
+        }
+      ],
+      "next": "q_main_xx_13",
+      "rewards": [
+        { "target": "flag.xx_beast_slain", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 80 }
+      ]
+    },
+    {
+      "id": "q_main_xx_13",
+      "title": "入星陨墟",
+      "summary": "星辰残骸底下藏着一处星陨墟，墟门只在星核亮起时显现。走到墟门，才算摸到星墟的底。",
+      "chapter": 5,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "入墟",
+          "tasks": [
+            { "id": "reach_ruingate", "type": "reach", "node": "node_xx_ruingate", "count": 1, "label": "入星陨墟到墟门" }
+          ]
+        }
+      ],
+      "next": "q_main_xx_14",
+      "rewards": [
+        { "target": "flag.xx_ruin_entered", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 30 }
+      ]
+    },
+    {
+      "id": "q_main_xx_14",
+      "title": "星图残页",
+      "summary": "陨台中央的星纹尽头压着一页星图残片，只余半张。把它取下来，带回观星台。",
+      "chapter": 5,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "取图",
+          "tasks": [
+            { "id": "take_starmap", "type": "event", "event": "ev_xx_starmap", "count": 1, "label": "到陨台取星图残页" }
+          ]
+        }
+      ],
+      "next": "q_main_xx_15",
+      "rewards": [
+        { "target": "flag.xx_starmap_taken", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 50 }
+      ]
+    },
+    {
+      "id": "q_main_xx_15",
+      "title": "破境筑基",
+      "summary": "星图残页上的星路有半条连回了体内。撑过这一关，便入筑基。",
+      "chapter": 5,
+      "ring": 3,
+      "hook": "hk_xx_ch5",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "突破",
+          "tasks": [
+            { "id": "breakthrough", "type": "realm", "realm": 4, "count": 1, "label": "闭关突破至筑基" }
+          ]
+        }
       ],
       "rewards": [
-        { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
-        { "target": "item.item_qi_pill", "op": "add", "value": 1 }
+        { "target": "flag.xx_foundation", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 120 }
+      ]
+    },
+    {
+      "id": "q_xx_starmap_lost",
+      "title": "失落星图",
+      "summary": "观星者的空匣里本该放着一卷星图，如今只剩几粒碎光。星图丢在星海深处。",
+      "cond": "flag.xx_met_broker == 1",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "寻图",
+          "tasks": [
+            { "id": "starmap_lost", "type": "event", "event": "ev_xx_starmap_lost", "count": 1, "label": "到观星台问失落星图" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 10 },
+        { "target": "g.xiuwei", "op": "add", "value": 25 },
+        { "target": "flag.xx_starmap_done", "op": "set", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_xx_wreck_name",
+      "title": "残骸名字",
+      "summary": "残骸最深的舱室里刻着一面名录，城破那夜，城里的人把名字都留在了那里。",
+      "cond": "quest.q_main_xx_14",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "看名录",
+          "tasks": [
+            { "id": "wreck_name", "type": "event", "event": "ev_xx_wreck_name", "count": 1, "label": "到星辰残骸看残骸里的名字" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "target": "g.xiuwei", "op": "add", "value": 25 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+        { "target": "flag.xx_wreck_done", "op": "set", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_xx_scribe_page",
+      "title": "抄经断页",
+      "summary": "抄经人的抄本缺了半页，那一页记着祭坛最初的纹路，缺了它后面的字都对不上。",
+      "cond": "flag.xx_met_scribe == 1",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "找页",
+          "tasks": [
+            { "id": "scribe_page", "type": "event", "event": "ev_xx_scribe_page", "count": 1, "label": "到星骸祭坛找抄经断页" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "target": "g.xiuwei", "op": "add", "value": 25 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+        { "target": "flag.xx_scribe_done", "op": "set", "value": 1 }
       ]
     }
   ]
