@@ -74,7 +74,9 @@
       "eventPools": [
         "market_rumor"
       ],
-      "facilities": [],
+      "facilities": [
+        "forging"
+      ],
       "landform": "market",
       "shop": [
         {
@@ -94,8 +96,16 @@
           "price": 40
         },
         {
+          "itemId": "item_iron_ore",
+          "price": 12
+        },
+        {
           "itemId": "item_alchemy_furnace",
           "price": 120
+        },
+        {
+          "itemId": "item_forging_hammer",
+          "price": 90
         },
         {
           "itemId": "item_manual_qi_flow",

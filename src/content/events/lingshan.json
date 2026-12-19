@@ -2062,6 +2062,46 @@
       ]
     },
     {
+      "id": "ev_ls_iron_sand",
+      "title": "溪边铁砂",
+      "pools": [
+        "gather"
+      ],
+      "weight": 8,
+      "cooldown": 180,
+      "text": "溪水退下去一截，露出黑亮的砂粒，手一捻沉甸甸的。上游有人淘过矿，这些是冲下来的边角。你在浅滩蹲下，水很凉，砂层不厚，淘洗起来费工夫。",
+      "choices": [
+        {
+          "label": "淘洗铁砂",
+          "effects": [
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 2
+            },
+            {
+              "target": "item.item_iron_ore",
+              "op": "add",
+              "value": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "label": "转身离开",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "ev_ls_gather_rare",
       "title": "药丛有主",
       "pools": [

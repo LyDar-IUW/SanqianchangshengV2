@@ -11,6 +11,12 @@
       "name": "灵植",
       "description": "在灵田播种灵草，等级越高产量越多。",
       "maxLevel": 10
+    },
+    {
+      "id": "forging",
+      "name": "炼器",
+      "description": "以灵矿入炉，火候与图纸决定器成。等级越高，成器越稳，品质越好。",
+      "maxLevel": 10
     }
   ]
 }

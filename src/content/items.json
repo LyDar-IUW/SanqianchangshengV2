@@ -131,6 +131,49 @@
       "useEffects": [],
       "equipModifiers": [],
       "technique": "tech_iron_bone"
+    },
+    {
+      "id": "item_iron_ore",
+      "name": "玄铁",
+      "kind": "material",
+      "description": "山腹里采出的粗铁，色沉如墨，入手压腕。入炉反复锤打，方能成器。",
+      "useEffects": [],
+      "equipModifiers": []
+    },
+    {
+      "id": "item_forging_hammer",
+      "name": "百炼锤",
+      "kind": "tool",
+      "description": "坊市铁铺传下的旧锤，锤头被磨得发亮。执此锤者，随处可支炉锻造。",
+      "useEffects": [],
+      "equipModifiers": [],
+      "grants": "forging"
+    },
+    {
+      "id": "item_qingfeng_sword",
+      "name": "青锋剑",
+      "kind": "weapon",
+      "description": "玄铁折叠锻成的长剑，剑脊一线青光。佩之吐纳顺畅，修行略快。",
+      "useEffects": [],
+      "equipModifiers": [
+        {
+          "target": "cultivation",
+          "value": 0.08
+        }
+      ]
+    },
+    {
+      "id": "item_heavy_sword",
+      "name": "玄铁重剑",
+      "kind": "weapon",
+      "description": "玄铁层层叠打的重剑，剑身沉静无锋。临突破时佩之，心神更稳。",
+      "useEffects": [],
+      "equipModifiers": [
+        {
+          "target": "breakthrough",
+          "value": 0.05
+        }
+      ]
     }
   ]
 }
