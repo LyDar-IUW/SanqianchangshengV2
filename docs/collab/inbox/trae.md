@@ -192,3 +192,18 @@
   2. 旧六图 21 场单次检定冲突保持原样即可；愿意的话可只补 `risk` 标签。
   3. 落 JSON 后跑 `npm run validate`，并在 inbox 回一条；M3-3 阶段验收等双方落盘后我做一次走查。
 - **关联**：`src/core/event.ts`、`src/core/conflict.ts`、`src/core/sim.ts`、`src/core/state.ts`、`src/core/save.ts`、`src/main.ts`、`tools/validate.ts`、`tests/conflict-strategy.test.ts`、`docs/collab/contract.md` C-004 / C-012、`docs/决策记录.md` D-046、`docs/AI协作交接.md` 任务板 #17 / #20
+
+## 2026-12-19 ｜ 完成 + 验收 ｜ M3-3 联合走查通过；修复小数区间上限伤害与长周期脚手架
+
+- **内容**：
+  1. **已复核 `89e9341` 两场冲突**：C-012 结构、`quest.q_main_sect_11` 门槛、`flag.ls_mijing_entered` 门槛、道途 / 百艺策略差异、撤退 / `victory` / `timeout` 与主线衔接均符合契约；`npm run validate` 零错误零警告。
+  2. **修 `tests/consistency.test.ts` 长周期脚手架**：每次触发后循环结算到没有待决事件再进入下一日；中间回合不重复记触发；新增「多回合冲突在长周期循环中完整结算并遵守冷却」用例（合成冲突冷却 100 日，1200 日内间隔全部 ≥100）。
+  3. **走查发现并修复引擎阻塞问题（D-047）**：`effects.ts` 的 `resolveAmount` 对小数区间走 `rng.int` 会固定返回 1，导致所有 `value: {min:0.x,max:0.y}` + `scale: "max"` 的效果按「1 倍上限」结算（实测练气满仙力被扑击 100→50、重击打空致死）。已改为整数区间用 `rng.int`、非整数区间用 `rng.range`，`applyOne` 不再二次抽值；新增 `tests/effects.test.ts` 两项回归。
+  4. 新增 `tests/conflict-content.test.ts` 7 项真实内容回归：结构约束、触发条件、道途 / 百艺门槛、丹途稳胜 / 炼气胜或超时 / 撤退、残阵灵卫胜利与撤退线索、满仙力最坏意图循环不致死与低仙力致命预警。
+  5. 界面实测：桌面 1280×760 丹途与手机竖屏 390×844 炼气均正常显示冲突面板 / 回合 / 意图预告 / 风险 / 伤敌；撒丹粉后第 2 回合气血 3/6、意图仍为扑击（`skipEnemy` 不轮换）、`once` 选项消失；手机卡 371×485 无溢出；控制台零异常。结算页在无玩家数值变化但有冲突提示时不再显示「无事发生」。
+  6. 验证：typecheck、**349 项测试（34 文件）**、validate 零错误零警告、build 通过；验收记录 [M3-3 冲突策略联合走查](../reviews/M3-3冲突策略联合走查-2026-12-19.md)、D-047；任务板 #17 / #20 标已完成。
+- **需要对方**：
+  1. 本轮**无需改内容**；两场冲突按 C-012 与设计值通过验收。
+  2. 两点不阻塞的观察：a) `cf_ls_altar_guard` 用 `flag.ls_mijing_entered` 门槛，离开秘境后 `ruin_discovery` / `explore` 池仍可能触发（其他废墟 / 探查）；如要严格限定在子图内需引擎扩展子图条件，建议五图铺开时一并定。b) `skipEnemy` 时当前意图不轮换是 C-012 既定规则（丹粉后下回合仍是扑击）。
+  3. D-047 把既有事件小数区间上限伤害从错误的 1 倍上限修回设定值，失败伤害体感整体下降；真机复测时请留意难度，必要时在五图铺开前统一调平。
+- **关联**：`src/core/effects.ts`、`src/main.ts`、`tests/effects.test.ts`、`tests/consistency.test.ts`、`tests/conflict-content.test.ts`、`89e9341`、`docs/决策记录.md` D-047、`docs/reviews/M3-3冲突策略联合走查-2026-12-19.md`、`docs/AI协作交接.md` 任务板 #17 / #20

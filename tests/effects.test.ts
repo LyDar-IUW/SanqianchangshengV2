@@ -142,6 +142,33 @@ describe('早期境界的仙力伤害衰减', () => {
     expect(state.attrs.xianli - outcome.state.attrs.xianli).toBe(15);
   });
 
+  it('小数区间的上限比例伤害取浮点而非整数 1', () => {
+    const state = base();
+    for (let seed = 1; seed <= 20; seed++) {
+      const outcome = applyEffects(
+        state,
+        [{ target: 'g.attrs.xianli', op: 'sub', value: { min: 0.1, max: 0.15 }, scale: 'max' }],
+        Rng.create(seed),
+      );
+      const loss = state.attrs.xianli - outcome.state.attrs.xianli;
+      /** 练气期衰减 0.5：0.1–0.15 × 100 × 0.5 = 5–7.5 */
+      expect(loss).toBeGreaterThanOrEqual(5);
+      expect(loss).toBeLessThanOrEqual(7.5);
+    }
+  });
+
+  it('整数区间仍按整数抽取', () => {
+    const state = base();
+    const outcome = applyEffects(
+      state,
+      [{ target: 'g.xiuwei', op: 'add', value: { min: 60, max: 100 } }],
+      Rng.create(3),
+    );
+    expect(Number.isInteger(outcome.state.xiuwei)).toBe(true);
+    expect(outcome.state.xiuwei).toBeGreaterThanOrEqual(60);
+    expect(outcome.state.xiuwei).toBeLessThanOrEqual(100);
+  });
+
   it('其他属性的扣除不受影响', () => {
     const state = base();
     const outcome = applyEffects(state, [{ target: 'g.attrs.qili', op: 'sub', value: 5 }], Rng.create(1));

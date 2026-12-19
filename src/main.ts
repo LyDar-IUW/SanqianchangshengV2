@@ -1753,7 +1753,9 @@ function renderEvent(): void {
       if (!text) continue;
       deltaListEl.append(el('li', delta.after >= delta.before ? 'delta gain' : 'delta loss', text));
     }
-    if (deltaListEl.childElementCount === 0) deltaListEl.append(el('li', 'delta', '无事发生'));
+    if (deltaListEl.childElementCount === 0 && resultView.notices.length === 0) {
+      deltaListEl.append(el('li', 'delta', '无事发生'));
+    }
     return;
   }
 

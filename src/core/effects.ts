@@ -44,10 +44,14 @@ const ATTR_BOUNDS: Record<string, { key: 'xianli' | 'fali' | 'qili' | 'lingshi' 
 
 function resolveAmount(value: Effect['value'], rng: Rng): number {
   if (typeof value === 'number') return value;
-  return rng.int('event', value.min, value.max);
+  const low = Math.min(value.min, value.max);
+  const high = Math.max(value.min, value.max);
+  /** 整数区间保持整数抽取；按上限比例的小数区间（如 0.1–0.15 配合 scale: max）必须取浮点 */
+  if (Number.isInteger(low) && Number.isInteger(high)) return rng.int('event', low, high);
+  return rng.range('event', low, high);
 }
 
-function applyOne(state: GameState, effect: Effect, raw: number, rng: Rng): EffectDelta | null {
+function applyOne(state: GameState, effect: Effect, raw: number): EffectDelta | null {
   if (effect.target === 'g.day') {
     const before = state.day;
     state.day = Math.max(0, before + raw);
@@ -72,7 +76,7 @@ function applyOne(state: GameState, effect: Effect, raw: number, rng: Rng): Effe
   if (!bound) return null;
 
   const before = state.attrs[bound.key];
-  let amount = effect.scale === 'max' ? resolveAmount(effect.value, rng) * bound.max(state) : raw;
+  let amount = effect.scale === 'max' ? raw * bound.max(state) : raw;
   /** 早期境界仙力偏薄：扣仙力的效果按境界衰减，避免练气期被单次重击抹掉 */
   if (bound.key === 'xianli' && effect.op === 'sub') {
     amount *= earlyRealmDamageScale(state.realm);
@@ -146,7 +150,7 @@ export function applyEffects(
       continue;
     }
 
-    const delta = applyOne(next, effect, amount, rng);
+    const delta = applyOne(next, effect, amount);
     if (delta) {
       deltas.push(delta);
       continue;

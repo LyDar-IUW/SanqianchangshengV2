@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadWorld } from '../src/content';
+import type { EventDef } from '../src/core/event';
 import { syncQuests } from '../src/core/quest';
 import { Rng } from '../src/core/rng';
 import { decodeSave, encodeSave } from '../src/core/save';
@@ -154,15 +155,19 @@ describe('事件冷却、去重与触发条件', () => {
       const result = advance(state, world, 1, POOLS, 0, rng);
       state = result.state;
 
-      const pending = result.pending;
-      if (!pending) continue;
+      let pending = result.pending;
+      for (let guard = 0; pending && guard < 20; guard++) {
+        /** 多回合冲突的中间回合不是新的一次触发，不重复记录 */
+        if (!pending.conflict || pending.conflict.round === 1) {
+          triggered.push({ id: pending.def.id, day: state.day });
+        }
 
-      triggered.push({ id: pending.def.id, day: state.day });
-
-      const choice = pending.view.choices[0];
-      if (!choice) continue;
-      const resolved = resolvePending(state, world, pending, choice.index);
-      state = withPending(resolved.state, resolved.pending);
+        const choice = pending.view.choices[0];
+        if (!choice) break;
+        const resolved = resolvePending(state, world, pending, choice.index);
+        state = withPending(resolved.state, resolved.pending);
+        pending = resolved.pending;
+      }
     }
 
     expect(triggered.length).toBeGreaterThan(0);
@@ -185,6 +190,69 @@ describe('事件冷却、去重与触发条件', () => {
       if (isHongchen(current.id)) continue;
       expect(current.day - previous.day).toBeGreaterThanOrEqual(world.eventMinGapDays);
     }
+  });
+
+  it('多回合冲突在长周期循环中完整结算并遵守冷却', () => {
+    const conflict: EventDef = {
+      id: 'test_loop_conflict',
+      kind: 'conflict',
+      title: '循环冲突',
+      pools: ['loop_test'],
+      weight: 1,
+      cooldown: 100,
+      text: '用于验证多回合冲突与冷却。',
+      enemy: {
+        name: '木人',
+        hp: 4,
+        intents: [
+          {
+            label: '重击',
+            text: '木人挥臂砸下。',
+            threat: 'high',
+            effects: [
+              {
+                target: 'g.attrs.xianli',
+                op: 'sub',
+                scale: 'max',
+                value: { min: 0.05, max: 0.08 },
+              },
+            ],
+          },
+        ],
+      },
+      rounds: 3,
+      timeout: [{ target: 'g.attrs.xinjing', op: 'sub', value: 1 }],
+      choices: [
+        { label: '攻击', enemyDamage: { success: 2, failure: 1 }, effects: [] },
+        { label: '退走', retreat: true, effects: [] },
+      ],
+    };
+    const testWorld = { ...world, events: [conflict] };
+    let state = initial(31);
+    const rng = new Rng(state.rng);
+    const triggeredDays: number[] = [];
+
+    for (let i = 0; i < 1200; i++) {
+      const result = advance(state, testWorld, 1, ['loop_test'], 0, rng);
+      state = result.state;
+
+      let pending = result.pending;
+      for (let guard = 0; pending && guard < 10; guard++) {
+        if (!pending.conflict || pending.conflict.round === 1) triggeredDays.push(state.day);
+        const choice = pending.view.choices[0];
+        if (!choice) break;
+        const resolved = resolvePending(state, testWorld, pending, choice.index);
+        state = withPending(resolved.state, resolved.pending);
+        pending = resolved.pending;
+      }
+    }
+
+    expect(triggeredDays.length).toBeGreaterThan(1);
+    for (let i = 1; i < triggeredDays.length; i++) {
+      expect(triggeredDays[i]! - triggeredDays[i - 1]!).toBeGreaterThanOrEqual(100);
+    }
+    expect(state.pendingEvent).toBeNull();
+    expect(state.eventLog[conflict.id]).toBeDefined();
   });
 });
 
