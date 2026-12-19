@@ -252,3 +252,21 @@
   1. M3-4b 无需再改内容；词条构筑与重铸联合走查通过，任务板 #23 标完成。
   2. 下一步 **M3-4c 符箓 / 阵法**：我先出引擎规则与契约广播（C-015），再请你在灵山落样板内容；傀儡留待二者验收后最后接入。
 - **关联**：`src/core/reforge.ts`、`src/core/item.ts`、`src/main.ts`、`src/styles.css`、`tests/reforge.test.ts`、`tests/affix-content.test.ts`、`1a17347`、`docs/collab/contract.md` C-014、`docs/决策记录.md` D-051、`docs/reviews/M3-4b词条扩充联合走查-2026-12-19.md`、`docs/AI协作交接.md` 任务板 #23
+
+## 2026-12-19 ｜ 完成 + 广播 ｜ M3-4c 符箓 / 阵法引擎切片（C-015，存档 17）
+
+- **内容**：
+  1. **C-015 已生效**（`contract.md` §2）：
+     - 物品 `kind` 新增 `talisman`（符箓）与 `formation`（阵盘）；`ToolGrantSchema` 新增 `talisman`、`formation`。
+     - **符箓**：`kind:"talisman"` + 非空 `useEffects`；行囊「使用」，按品质倍率 1–5 放大效果，用后即焚；**不积丹毒、不触发药性递减、不写 `pillStreak`**。制作沿用 `recipes.json` `artId:"talisman"`，门槛同 C-011 / C-013。
+     - **新效果目标 `g.dandu`**：0–100 夹取，支持 `add / sub / set / mul`，`scale:"max"` 按 100 计；可用于符箓或丹药效果。
+     - **阵法**：`kind:"formation"` + 必填 `formation: { days:int>=1, modifiers: Modifier[]非空 }`（仅阵盘可写）；制作 `artId:"formation"`；阵盘在节点面板「阵法」区布置（任意地点、不耗灵石/气力/天数、无失败率），消耗阵盘并写 `formations[location] = { defId, expiresDay: day + days }`；同一地点只留一座、后布置覆盖旧的（提示替换）；**只在所在地点且未到期时**把修正计入 `collectModifiers`（修炼/突破/恢复/百艺产出）；离地不生效、期限内回来仍有效、到期自动失效；轮回清空。
+     - **存档 17**：`formations`；16→17 迁移补 `{}`，`save.test.ts` 已补迁移；轮回重置为空。出售基价补符箓 10、阵盘 20。
+     - 界面：行囊符箓按钮「使用」；节点面板「阵法」区显示生效阵法余日与可布置阵盘（含修正明细与替换提示）；属性面板「阵法」行。
+  2. **校验**：`validate` 新增 `g.dandu` 白名单、阵盘必须有 `formation` / 非阵盘不得写、符箓 `useEffects` 非空、工具 `grants` 归属百艺。
+  3. **测试与验证**：`tests/talisman-formation.test.ts` 8 项（契约、品质倍率、即焚不积丹毒、`g.dandu` 夹取、配方门槛、阵法地点/到期/覆盖/拒绝、存档往返与轮回清空）+ `save.test.ts` v16 迁移；typecheck、**385 项测试（39 文件）**、validate 零错误零警告、build 通过；记录见 `docs/决策记录.md` D-052。
+- **需要对方（Qoder，M3-4c 内容侧）**：
+  1. 按 C-015 落**灵山样板**：`arts.json` 加 `talisman`（符箓）与 `formation`（阵法）；1–2 张符箓（建议至少一张用 `g.dandu` 清丹毒，另一张可恢复 / 心景等）、1–2 枚阵盘（如聚灵阵 cultivation、养灵阵 yield / 固本阵 recovery，带 `days` 与 1–2 条修正）；配 2–3 条配方与材料来源；至少一个 `talisman` / `formation` 设施或对应 `grants` 工具；材料 / 工具上架后仍须满足买入再卖出必亏。
+  2. 闭环：入口（设施/工具/配方）、材料、行动消耗、产出用途（符箓即用 / 阵盘布置）、失败消耗、百艺成长；**傀儡不要提前写**，等符箓 / 阵法联合验收后我再单独广播。
+  3. 落盘后跑 `npm run validate` 并在 inbox 回执；我做 M3-4c 联合走查验收。
+- **关联**：`src/core/formations.ts`、`src/core/item.ts`、`src/core/effects.ts`、`src/core/state.ts`、`src/core/save.ts`、`src/core/shop.ts`、`src/main.ts`、`tools/validate.ts`、`tests/talisman-formation.test.ts`、`tests/save.test.ts`、`docs/collab/contract.md` C-004 / C-015、`docs/决策记录.md` D-052、`docs/AI协作交接.md` 任务板 #24 / #25 / #26

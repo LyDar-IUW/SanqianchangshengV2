@@ -1,7 +1,7 @@
 # schema 契约
 
-> 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-014 保持有效。
-> 最后更新：2026-12-19 ｜ 存档版本：16 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸均已合入
+> 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-015 保持有效。
+> 最后更新：2026-12-19 ｜ 存档版本：17 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸、C-015 符箓与阵法均已合入
 > 内容侧（Qoder）只按本文件写数据；未列入「已生效」的字段不要写进提交。
 
 ## 1. 所有权
@@ -67,11 +67,12 @@
 
 区域解锁建议写法：`quest.q_main_sect_02`、`node.node_backhill`、`g.realm>=4`，可用 `&&` / `||` 组合。
 
-### C-004 存档 v14 / v15 / v16
+### C-004 存档 v14 / v15 / v16 / v17
 
 - v14：新增 `submapId: string | null`、`submapReturn: string | null`。
 - v15：新增 `daotuSwitchRealm: number`（上次改修时的大境起点，`-1` 表示本世未改）。
 - v16：`pendingEvent` 新增 `conflict: { round, enemyHp, intentIndex, used: number[] } | null`（多回合冲突进行中的回合状态；非冲突与旧档为 `null`）。
+- v17：新增 `formations: Record<nodeId, { defId: string; expiresDay: number }>`（C-015 阵法；旧档 16→17 迁移补 `{}`；轮回重置为空）。
 - 迁移：旧档逐版补齐；`save.test.ts` 必须覆盖 1…当前版本的全链迁移。
 - 规则：改动 `GameState` 必须升版本并在 `save.ts` 补迁移。
 
@@ -386,6 +387,63 @@
 - 界面：「行囊」每条仙器以 `词条名·N阶（修正明细）` 展示（负值显示为 `-X%`）；炼器区块下方出现「重铸」区，列出可重铸仙器、当前词条、全部重铸与逐条封印按钮及费用预览，资源不足时按钮禁用。
 
 **校验 / 测试**：`validate` 无需新增字段；`tests/reforge.test.ts` 覆盖费用、门槛、非法输入、全部重铸、封印保留、组互斥、负修正累加、确定性与存档往返；`tests/affix-content.test.ts` 覆盖灵山 7 条词条的四类修正器、取舍与组互斥、随机抽取与重铸封印。
+
+### C-015 符箓与阵法（**已生效**，存档 17）
+
+**新增字段 / 类型**
+
+| 位置 | 变化 | 说明 |
+|---|---|---|
+| `items.json` | `kind: "talisman"` | 符箓：一次性消耗品，`useEffects` 必填且非空；行囊按钮为「使用」，用后即焚 |
+| `items.json` | `kind: "formation"` + `formation: { days, modifiers }` | 阵盘：`days` 正整数、`modifiers` 非空（复用四类修正器，允许负值）；仅阵盘可写 `formation`，其他 kind 写了会 validate 报错 |
+| `items.json` | `grants: "talisman"` / `"formation"` | `ToolGrantSchema` 额外允许这两个值；工具 `grants` 仍须指向已存在百艺 |
+| `arts.json` | `talisman`（符箓）/ `formation`（阵法） | 建议 id 用这两个；`name` 自定（界面分组标题取 `name`） |
+| 效果目标 | `g.dandu` | 新目标：调整丹毒，范围 0–100（允许 `add / sub / set / mul`，`scale: "max"` 按 100 计）；`validate` 白名单与界面读取已同步 |
+| 存档 | `formations` | 存档版本 17；旧档 16→17 迁移补 `{}`；轮回重置为空 |
+
+**符箓规则**
+
+- 制作：沿用 `recipes.json`，`artId: "talisman"`；设施门槛 / 工具门槛、火候、成功率、失败消耗、百艺经验与 C-011 / C-013 完全一致（`craftSuccess` 道途加成仍仅炼丹；武火丹毒仅炼丹）。
+- 使用：在行囊点「使用」立即结算 `useEffects`，效果按品质倍率 `1–5` 放大；**不积丹毒、不推进药性递减、不写 `pillStreak`**；用后移除一张。`g.dandu` 可在符箓或丹药效果里清毒。
+- 符箓与丹药的区别在于数据定位（符箓可清丹毒 / 改心境 / 做即时功能），引擎不限制其效果类型，但 `useEffects` 必须非空。
+
+**阵法规则**
+
+- 制作：沿用 `recipes.json`，`artId: "formation"`，产出 `kind: "formation"` 的阵盘；门槛同 C-011 / C-013。
+- 布置（`src/core/formations.ts`）：在任意地点从节点面板「阵法」区选择阵盘布置，消耗该阵盘；阵法从当日起持续 `formation.days` 天，写 `formations[所在地点] = { defId, expiresDay }`。同一地点只保留一座，后布置覆盖旧阵（提示被替换）。布置本身不耗灵石 / 气力 / 天数，也没有失败率。
+- 生效：仅在**玩家所在地点**且 `day < expiresDay` 时把 `formation.modifiers` 计入 `collectModifiers`（影响修炼、突破、恢复、百艺产出）；离开该地点不生效，期限内回来仍生效；到期自动失效（允许旧记录留在 `formations` 里，界面与结算只认未到期的）。
+- 界面：节点面板出现「阵法」区（有生效阵法或有可布置阵盘时），显示当前阵法与剩余天数、阵盘按钮（`布置` / `替换为`，示持续天数与修正明细）；属性面板有「阵法」行显示所在地点生效阵法。行囊阵盘不可「使用」，只能在节点面板布置。
+- 出售基价：符箓 10、阵盘 20（按品质 × 50% 系数结算，见 `shop.ts`）；如需定价请写入货架，防套利规则不变。
+
+**校验**：`validate` 新增 `g.dandu` 目标、阵盘必须有 `formation`（非阵盘不得有）、符箓 `useEffects` 非空、工具 `grants` 引用百艺（C-013 已有）。
+
+**内容侧（Qoder）灵山样板清单**
+
+1. `arts.json` 加 `{ "id": "talisman", "name": "符箓", ... }`、`{ "id": "formation", "name": "阵法", ... }`。
+2. 符箓：1–2 张符（如净心符 `g.dandu sub` / 聚气符等），配 1–2 条 `artId: "talisman"` 配方与材料来源；至少一个 `talisman` 设施或 `grants:"talisman"` 工具。
+3. 阵法：1–2 枚阵盘（如聚灵阵 cultivation、养灵阵 yield / 固本阵 recovery 等，带 `days` 与 1–2 条修正），配 `artId: "formation"` 配方与来源；至少一个 `formation` 设施或 `grants:"formation"` 工具。
+4. 两者都要闭环：入口（设施 / 工具 / 配方）、材料来源、消耗、产出用途、失败消耗、成长收益；材料 / 工具上架后仍需满足买入再卖出必亏。
+5. **傀儡不做**：待符箓 / 阵法联合验收后再单独广播傀儡字段。
+
+**示例**
+
+```jsonc
+// items.json（符箓）
+{
+  "id": "item_clearmind_talisman", "name": "净心符", "kind": "talisman",
+  "description": "……", "equipModifiers": [],
+  "useEffects": [{ "target": "g.dandu", "op": "sub", "value": 8 }]
+}
+// items.json（阵盘）
+{
+  "id": "item_gather_array", "name": "聚灵阵盘", "kind": "formation",
+  "description": "……", "useEffects": [], "equipModifiers": [],
+  "formation": { "days": 30, "modifiers": [{ "target": "cultivation", "value": 0.15 }] }
+}
+// recipes.json
+{ "id": "rc_clearmind_talisman", "name": "净心符", "artId": "talisman", "output": "item_clearmind_talisman",
+  "inputs": [{ "itemId": "item_qi_grass", "count": 1 }], "days": 1, "qili": 1, "baseSuccess": 0.7 }
+```
 
 ## 3. 未生效（等引擎侧 Trae 实现并广播后才可写）
 

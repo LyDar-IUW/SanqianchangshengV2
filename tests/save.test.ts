@@ -161,4 +161,13 @@ describe('存档', () => {
     if (!result.ok) return;
     expect(result.state.pendingEvent?.conflict).toBeNull();
   });
+
+  it('版本 16 迁移补齐 formations 字段', () => {
+    const legacy = newState() as unknown as Record<string, unknown>;
+    delete legacy.formations;
+    const result = decodeSave(envelopeOf(16, legacy));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.formations).toEqual({});
+  });
 });

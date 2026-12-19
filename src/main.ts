@@ -21,6 +21,11 @@ import {
   type ItemFailure,
 } from './core/item';
 import { reforge, reforgeCost, type ReforgeFailure } from './core/reforge';
+import {
+  activeFormation,
+  deployFormation,
+  type DeployFormationFailure,
+} from './core/formations';
 import { neighbors, type ExploreState, type MapGraph } from './core/map';
 import { activeMap, activeWorld, canEnterSubmap, enterSubmap, exitSubmap, visibleNodes } from './core/region';
 import { asEvent, pickDialogue, presentDialogue } from './core/dialogue';
@@ -126,8 +131,14 @@ const FARM_REASON: Record<FarmFailure, string> = {
 
 const ITEM_REASON: Record<ItemFailure, string> = {
   'not-found': '找不到这件物品',
-  'not-usable': '此物不可服用',
+  'not-usable': '此物不可服用或使用',
   'not-equippable': '此物不可装备',
+};
+
+const FORMATION_REASON: Record<DeployFormationFailure, string> = {
+  'not-found': '找不到这枚阵盘',
+  'not-formation': '这不是可以布置的阵盘',
+  'invalid-formation': '阵盘上的阵纹残缺，无法布置',
 };
 
 const LEARN_REASON: Record<LearnFailure, string> = {
@@ -543,6 +554,8 @@ function readTarget(current: GameState, target: string): number {
   switch (target) {
     case 'g.xiuwei':
       return current.xiuwei;
+    case 'g.dandu':
+      return current.dandu;
     case 'g.day':
       return current.day;
     case 'g.attrs.xianli':
@@ -756,6 +769,16 @@ function renderStats(): void {
     }
   }
 
+  const formation = activeFormation(state, world);
+  if (formation?.def.formation) {
+    statsEl.append(sectionTitle('阵法'));
+    statsEl.append(row(formation.def.name, `余 ${formation.remainingDays} 日`));
+    const bonuses = formation.def.formation.modifiers
+      .map((modifier) => `${MODIFIER_LABEL[modifier.target] ?? modifier.target}${percent(modifier.value)}`)
+      .join(' ');
+    statsEl.append(el('div', 'quest-task', `所在之地：${bonuses}`));
+  }
+
   statsEl.append(sectionTitle('行囊'));
   if (state.inventory.length === 0) {
     statsEl.append(el('div', 'row', '空'));
@@ -773,8 +796,8 @@ function renderStats(): void {
     line.append(name);
     if (affixes) line.append(el('small', 'item-affix', affixes));
 
-    if (def.kind === 'pill') {
-      const button = el('button', 'mini', '服用');
+    if (def.kind === 'pill' || def.kind === 'talisman') {
+      const button = el('button', 'mini', def.kind === 'talisman' ? '使用' : '服用');
       button.addEventListener('click', () => runUseItem(item.uid));
       line.append(button);
     }
@@ -1619,6 +1642,55 @@ function renderNodeMenu(): void {
       }
     }
 
+    /** 阵法：显示当前地点生效中的阵法，并允许把行囊里的阵盘布置在此处 */
+    const formationItems = state.inventory.filter((item) => {
+      const def = world.items[item.defId];
+      return def?.kind === 'formation' && Boolean(def.formation);
+    });
+    const currentFormation = activeFormation(state, world);
+    if (currentFormation || formationItems.length > 0) {
+      menuEl.append(sectionTitle('阵法'));
+      if (currentFormation?.def.formation) {
+        const bonusText = currentFormation.def.formation.modifiers
+          .map((modifier) => `${MODIFIER_LABEL[modifier.target] ?? modifier.target}${percent(modifier.value)}`)
+          .join(' ');
+        menuEl.append(
+          el(
+            'div',
+            'quest-task done',
+            `生效中：${currentFormation.def.name}（余 ${currentFormation.remainingDays} 日）· ${bonusText}`,
+          ),
+        );
+      }
+      if (formationItems.length > 0) {
+        const list = el('div', 'actions');
+        for (const item of formationItems) {
+          const def = world.items[item.defId];
+          if (!def?.formation) continue;
+          const bonusText = def.formation.modifiers
+            .map((modifier) => `${MODIFIER_LABEL[modifier.target] ?? modifier.target}${percent(modifier.value)}`)
+            .join(' ');
+          const button = el('button', 'action');
+          button.dataset.deployUid = item.uid;
+          button.append(
+            el(
+              'span',
+              'action-name',
+              `${currentFormation ? '替换为' : '布置'} ${QUALITY_LABEL[item.quality]}·${def.name}`,
+            ),
+            el(
+              'small',
+              'action-meta',
+              `持续 ${def.formation.days} 日 · 所在地点生效 · ${bonusText} · 消耗阵盘`,
+            ),
+          );
+          button.addEventListener('click', () => runDeployFormation(item.uid));
+          list.append(button);
+        }
+        menuEl.append(list);
+      }
+    }
+
     if (facilities.has('farming')) {
       menuEl.append(sectionTitle('灵田'));
       const list = el('div', 'actions');
@@ -2168,6 +2240,21 @@ function runReforge(uid: string, sealIndex: number | null): void {
   pushBubble(`重铸完成：${QUALITY_LABEL[result.item.quality]}·${name}`, 'gain');
   if (result.sealed) pushBubble(`保留「${affixText(result.sealed)}」`, 'notice');
   audio.play('tap');
+  commit(result.state, null);
+}
+
+function runDeployFormation(uid: string): void {
+  const result = deployFormation(state, world, uid);
+  if (!result.ok) {
+    pushBubble(FORMATION_REASON[result.reason], 'notice');
+    return;
+  }
+  pushBubble(`布置阵法：${result.def.name}（${result.def.formation?.days ?? 0} 日）`, 'gain');
+  if (result.replaced) {
+    const old = world.items[result.replaced.defId]?.name ?? '旧阵';
+    pushBubble(`旧阵「${old}」已被替换`, 'notice');
+  }
+  audio.play('success');
   commit(result.state, null);
 }
 

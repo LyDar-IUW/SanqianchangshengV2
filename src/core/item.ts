@@ -35,11 +35,25 @@ export function qualityCap(realmIndex: number): QualityId {
   return 'lower';
 }
 
-export const ItemKindSchema = z.enum(['material', 'pill', 'weapon', 'tool', 'manual']);
+export const ItemKindSchema = z.enum([
+  'material',
+  'pill',
+  'weapon',
+  'tool',
+  'manual',
+  'talisman',
+  'formation',
+]);
 export type ItemKind = z.infer<typeof ItemKindSchema>;
 
 /** 工具提供的百艺能力：持有即可使用对应百艺，与身份、地点无关 */
-export const ToolGrantSchema = z.enum(['alchemy', 'farming', 'forging']);
+export const ToolGrantSchema = z.enum([
+  'alchemy',
+  'farming',
+  'forging',
+  'talisman',
+  'formation',
+]);
 export type ToolGrant = z.infer<typeof ToolGrantSchema>;
 
 export const ModifierSchema = z.object({
@@ -58,12 +72,19 @@ export const MarkDefSchema = z.object({
 
 export type MarkDef = z.infer<typeof MarkDefSchema>;
 
+/** 阵盘布下的阵法：持续天数与常驻修正（只在所在地点、且未到期时生效） */
+export const FormationDefSchema = z.object({
+  days: z.number().int().min(1),
+  modifiers: z.array(ModifierSchema).min(1),
+});
+export type FormationDef = z.infer<typeof FormationDefSchema>;
+
 export const ItemDefSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   kind: ItemKindSchema,
   description: z.string().min(1),
-  /** 使用后的效果（丹药） */
+  /** 使用后的效果（丹药、符箓） */
   useEffects: z.array(EffectSchema),
   /** 装备后的修正（仙器） */
   equipModifiers: z.array(ModifierSchema),
@@ -71,6 +92,8 @@ export const ItemDefSchema = z.object({
   grants: ToolGrantSchema.optional(),
   /** 功法书所记载的功法 id；研读后学会 */
   technique: z.string().min(1).optional(),
+  /** 阵盘布阵效果；仅 kind = "formation" 可写 */
+  formation: FormationDefSchema.optional(),
 });
 
 export type ItemDef = z.infer<typeof ItemDefSchema>;
@@ -193,6 +216,13 @@ export function collectModifiers(state: GameState, world: World): Modifiers {
     if (technique) add(technique.modifiers);
   }
 
+  /** 所在地点已布置且未到期的阵法提供常驻修正 */
+  const formation = state.formations[state.location];
+  if (formation && formation.expiresDay > state.day) {
+    const formationDef = world.items[formation.defId];
+    if (formationDef?.formation) add(formationDef.formation.modifiers);
+  }
+
   const uid = state.equipment.weapon;
   const equipped = uid ? findItem(state, uid) : undefined;
   if (!equipped) return total;
@@ -260,10 +290,24 @@ export function useItem(
   if (!item) return { ok: false, reason: 'not-found' };
 
   const def = world.items[item.defId];
-  if (!def || def.kind !== 'pill') return { ok: false, reason: 'not-usable' };
+  if (!def || (def.kind !== 'pill' && def.kind !== 'talisman')) {
+    return { ok: false, reason: 'not-usable' };
+  }
 
   const qualityIndex = QUALITY_IDS.indexOf(item.quality);
   const qualityScale = qualityIndex + 1;
+
+  /** 符箓：按品质放大效果，用后即焚，不积丹毒、不触发药性递减 */
+  if (def.kind === 'talisman') {
+    const effects: Effect[] = def.useEffects.map((effect) =>
+      typeof effect.value === 'number'
+        ? { ...effect, value: effect.value * qualityScale }
+        : { ...effect, value: { min: effect.value.min * qualityScale, max: effect.value.max * qualityScale } },
+    );
+    const outcome = applyEffects(state, effects, rng);
+    return { ok: true, state: removeItem(outcome.state, uid), deltas: outcome.deltas };
+  }
+
   const daotu = world.daotu.find((candidate) => candidate.id === state.daotuId);
 
   /** 药性：短期内连服同一种丹药，效果按次数递减；道途可缓解 */

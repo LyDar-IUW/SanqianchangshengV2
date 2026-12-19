@@ -106,6 +106,14 @@ export const CodexSchema = z.object({
 
 export type PendingEventRecord = z.infer<typeof PendingEventRecordSchema>;
 
+/** 已布置的阵法：按地点记录，同一地点只保留一座，到期后失效 */
+export const FormationRecordSchema = z.object({
+  defId: z.string().min(1),
+  expiresDay: z.number().int().min(0),
+});
+
+export type FormationRecord = z.infer<typeof FormationRecordSchema>;
+
 export const SpeedTierSchema = z.custom<SpeedTier>(
   (value) => typeof value === 'number' && (SPEED_TIERS as readonly number[]).includes(value),
   { message: '倍速档必须是 1 / 4 / 16' },
@@ -144,6 +152,8 @@ export const GameStateSchema = z.object({
   submapId: z.string().nullable(),
   /** 进入子图前所在地点，离开时回到这里 */
   submapReturn: z.string().nullable(),
+  /** 各地点已布置的阵法（存档 17）；同一地点只保留一座 */
+  formations: z.record(z.string(), FormationRecordSchema),
   plots: z.array(PlotSchema),
   nextUid: z.number().int().min(1),
   /** 常驻行动：在线挂机与离线补算期间持续执行的行动 */
@@ -224,6 +234,7 @@ export function createInitialState(params: NewGameParams): GameState {
     pillStreak: { defId: null, count: 0 },
     submapId: null,
     submapReturn: null,
+    formations: {},
     plots: [
       { cropId: null, readyDay: 0 },
       { cropId: null, readyDay: 0 },

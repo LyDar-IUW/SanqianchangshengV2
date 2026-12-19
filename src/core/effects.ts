@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { earlyRealmDamageScale } from './balance';
+import { DANDU_MAX } from './dandu';
 import type { Rng } from './rng';
 import type { GameState } from './state';
 
@@ -62,6 +63,29 @@ function applyOne(state: GameState, effect: Effect, raw: number): EffectDelta | 
     const before = state.xiuwei;
     state.xiuwei = Math.max(0, before + raw);
     return { target: effect.target, before, after: state.xiuwei };
+  }
+
+  if (effect.target === 'g.dandu') {
+    const before = state.dandu;
+    const amount = effect.scale === 'max' ? raw * DANDU_MAX : raw;
+    let next: number;
+    switch (effect.op) {
+      case 'add':
+        next = before + amount;
+        break;
+      case 'sub':
+        next = before - amount;
+        break;
+      case 'mul':
+        next = before * amount;
+        break;
+      case 'set':
+        next = amount;
+        break;
+    }
+    const after = Math.min(DANDU_MAX, Math.max(0, next));
+    state.dandu = after;
+    return { target: effect.target, before, after };
   }
 
   if (effect.target.startsWith('flag.')) {

@@ -21,7 +21,7 @@ const ATTR_TARGETS = [
   'g.attrs.xinjing',
   'g.attrs.xinmo',
 ];
-const SCALAR_TARGETS = ['g.day', 'g.xiuwei'];
+const SCALAR_TARGETS = ['g.day', 'g.xiuwei', 'g.dandu'];
 
 function isValidTarget(target: string): boolean {
   return (
@@ -291,6 +291,14 @@ function validateWorld(pathId: string): WorldReport {
         world.arts.some((art) => art.id === item.grants),
         `工具 ${item.id} 提供的百艺不存在：${item.grants}`,
       );
+    }
+    if (item.kind === 'formation') {
+      check(Boolean(item.formation), `阵盘 ${item.id} 缺少 formation 配置`);
+    } else {
+      check(!item.formation, `物品 ${item.id} 不是阵盘（${item.kind}），不能写 formation`);
+    }
+    if (item.kind === 'talisman') {
+      check(item.useEffects.length > 0, `符箓 ${item.id} 没有任何 useEffects`);
     }
   }
 
