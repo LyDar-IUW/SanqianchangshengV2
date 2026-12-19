@@ -150,6 +150,27 @@ export function questTaskGuidance(
       const nodeId = task.node ?? null;
       const name = nodeId ? nodeName(world, nodeId) : null;
       if (!nodeId || !name) return null;
+
+      /** 目标在秘境子图：人在里面就直接指节点，人在外面则指秘境入口 */
+      if (!world.map.nodes[nodeId]) {
+        const submap = world.submaps.find((candidate) => candidate.graph.nodes[nodeId]);
+        if (submap && state.submapId === submap.id) {
+          return {
+            nodeId,
+            npcId: null,
+            text: state.location === nodeId ? `已在「${name}」` : `前往「${name}」`,
+          };
+        }
+        if (submap) {
+          const entry = Object.values(world.map.nodes).find((node) => node.submap === submap.id);
+          return {
+            nodeId: entry?.id ?? null,
+            npcId: null,
+            text: `经「${entry?.name ?? '入口'}」进入「${submap.name}」`,
+          };
+        }
+      }
+
       return {
         nodeId,
         npcId: null,

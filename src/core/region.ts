@@ -1,6 +1,6 @@
 import { stateContext } from './event';
 import { evaluate } from './expr';
-import type { MapGraph, RegionDef } from './map';
+import { neighbors, type MapGraph, type RegionDef } from './map';
 import type { GameState } from './state';
 import type { World } from './world';
 
@@ -83,16 +83,25 @@ export function enterSubmap(state: GameState, world: World, submapId: string): G
   if (!entry || entry.submap !== submapId) return null;
   if (!canEnterSubmap(world, state, entry.id)) return null;
 
+  /** 落地即探索起始点，并把相邻结点标为已知，玩家才能在秘境里继续移动探寻 */
+  const nodes: GameState['nodes'] = {
+    ...state.nodes,
+    [submap.startNode]: { explore: 'explored', visits: 1 },
+  };
+  for (const next of neighbors(submap.graph, submap.startNode)) {
+    const current = nodes[next];
+    if (!current || current.explore === 'unknown') {
+      nodes[next] = { explore: 'known', visits: current?.visits ?? 0 };
+    }
+  }
+
   return {
     ...state,
     submapId: submap.id,
     submapReturn: state.location,
     location: submap.startNode,
     persistentAction: null,
-    nodes: {
-      ...state.nodes,
-      [submap.startNode]: { explore: 'explored', visits: 1 },
-    },
+    nodes,
   };
 }
 
