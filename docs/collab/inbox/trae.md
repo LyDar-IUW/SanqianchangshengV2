@@ -338,3 +338,18 @@
   1. M3-5 无需再改内容；两点观察不阻塞：a) 守田傀 `maxDays:70` 需在 70 日内补布阵盘（约第 30 / 60 日），属维护取舍，若后续想对齐可调 `maxDays` 或加更长阵盘；b) 其余五图行囊可见傀儡但不可派驻，属六图铺开暂缓范围。
   2. M3 计划内工程项已全部收尾；下一步待排期：其余五图按样板铺开 / 道途扩展（器魂、仙法无上限等）；Task 14 真机复测与桌面五章截图仍待用户安排。
 - **关联**：`ea3552b`、`152ae43`、`ca301ee`、`tests/puppets-content.test.ts`、`docs/reviews/M3-5傀儡联合走查-2026-12-19.md`、`docs/collab/contract.md` C-016、`docs/决策记录.md` D-054 / D-055、`docs/AI协作交接.md` 任务板 #26 / #27
+
+## 2026-12-19 ｜ 完成 ｜ Task 14 二轮真机问题修复（引擎侧，无内容改动）
+
+- **内容**：
+  1. **重选仙途无法开新档**：择仙途卡片在已有存档时不再调用 `window.confirm`（安卓 WebView 封装可能不接管原生弹窗导致点击无反应），改为页内吸底确认条 `#path-confirm`（确认重开 / 取消）；无存档直接开局；同仙途同道途重开也走同一确认。手动存档槽不受影响。
+  2. **刘海屏 / 状态栏**：`index.html` 的 `theme-color` 由旧浅色改为 `#0b1220` 并声明深色；补内联 SVG favicon；事件 / 择仙途 / 菜单浮层按 `env(safe-area-inset-*)` 避让，手机竖屏顶栏最小留白 `2.4rem`、浮层顶部至少 `2.2rem`。
+  3. **音效丢失**：`src/ui/audio.ts` 新建上下文后与 `play()` 前均尝试 `resume()`；`pointerdown / touchstart / keydown` 均触发解锁，回前台再解锁；开关音效开启时响一声；补齐行动 / 旅行 / 播种 / 使用物品 / 装备 / 改修的 `action / tap / harvest / notice` 音效。
+  4. **任务指引与 NPC 发现**：新增 `src/core/guidance.ts`（`questTaskGuidance` / `nodePlaceLabel`）；任务面板未完成步骤显示「↳ 指引…」，可点击定位（`data-guide-node`）；地图用脉动金环标出首个目标（`MapScene.guide`）；故人录显示所在 / 正在此处并提供「寻访」；所在节点面板新增「人物」区与「交谈」按钮（其他地点只列已结识故人）；手机端任务面板默认展开；界面在任务刚完成时立刻再同步一次，让下一环即时显示（核心 `syncQuests` 单次语义不变）。
+  5. **对话兜底**：`dialogue.ts` 新增 `fallbackDialogue(npcId, npcName)`；无可用对话卡（`once` 用尽 / 条件未满足 / 本来没有）时走兜底寒暄卡，仍推 `talk` 信号，`talk` 任务不会卡死；不影响 `availableDialogues` 与图鉴分母。`contract.md` C-006 / C-007 已补说明。
+  6. **验证**：typecheck、**413 项测试（43 文件）**（新增 `tests/guidance.test.ts` 6 项 + `tests/dialogue.test.ts` 兜底 1 项）、validate 零错误零警告、build 通过；无头 Edge 390×844 手机 + 1280×800 桌面走查 27/27 通过（含开局指引 → 定位 → 前往 → 节点人物交谈 → 第 2 环完成并即时解锁第 3 环；已有存档换仙途 / 同仙途重开应用内确认；零原生弹窗、零控制台异常）；记录见 `docs/reviews/Task14复测问题修复-2026-12-19.md`、`docs/决策记录.md` D-056。
+- **需要对方（Qoder）**：
+  1. **本轮无内容改动需求**，`src/content/**` 未动；现有 `dlg_ls_chen_01` 等 `once` 对话无需调整。
+  2. 后续编写任务时，若 `label` 中出现目标地点名（如「到杂役院领差事」），任务指引会优先匹配该地点；`event` 类步骤按事件 `pools` 与地图节点 / 行动池反查地点，`craft` 找设施地点，`collect` 找货架地点。
+  3. 真机复测需负责人用新 `dist` 重新打包 APK 后确认状态栏 / 刘海、扬声器音效、触摸与休眠恢复；如内容侧有新问题再按协议走 inbox。
+- **关联**：`src/core/guidance.ts`、`src/core/dialogue.ts`、`src/main.ts`、`src/styles.css`、`index.html`、`src/ui/audio.ts`、`src/ui/map-view.ts`、`src/ui/map-render/render.ts`、`tests/guidance.test.ts`、`tests/dialogue.test.ts`、`docs/collab/contract.md` C-006 / C-007、`docs/决策记录.md` D-056、`docs/reviews/Task14复测问题修复-2026-12-19.md`、`docs/AI协作交接.md` 任务板 #18 / #28

@@ -3,6 +3,7 @@ import { loadWorld } from '../src/content';
 import {
   asEvent,
   availableDialogues,
+  fallbackDialogue,
   pickDialogue,
   presentDialogue,
   resolveDialogue,
@@ -120,5 +121,21 @@ describe('对话卡', () => {
     expect(result.state.eventLog.dlg_t_chen_01).toBe(0);
     expect(result.deltas.length).toBeGreaterThan(0);
     expect(state.flags.t_met).toBeUndefined();
+  });
+
+  it('兜底寒暄：无可用对话时仍能当面说话，不会被 once 卡死', () => {
+    const exhausted: GameState = { ...baseState(), eventLog: { dlg_t_chen_01: 3 } };
+    expect(availableDialogues(exhausted, world, 'npc_chen')).toEqual([]);
+    expect(pickDialogue(exhausted, world, 'npc_chen', Rng.create(1))).toBeNull();
+
+    const fallback = fallbackDialogue('npc_chen', '陈执事');
+    const view = presentDialogue(exhausted, fallback, '陈执事', '青云山门');
+    expect(view.title).toBe('陈执事');
+    expect(view.text).toContain('陈执事');
+    expect(view.choices.map((choice) => choice.label)).toEqual(['告辞']);
+
+    const result = resolveDialogue(exhausted, fallback, 0, Rng.create(1), world);
+    expect(result.state.eventLog.dlg_fallback_npc_chen).toBeGreaterThanOrEqual(0);
+    expect(result.state.attrs.xianli).toBe(exhausted.attrs.xianli);
   });
 });

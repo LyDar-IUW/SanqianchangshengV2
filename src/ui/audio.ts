@@ -95,7 +95,7 @@ class AudioEngine {
   /** 首次用户交互后调用，创建并恢复音频上下文 */
   unlock(): void {
     if (this.context) {
-      if (this.context.state === 'suspended') void this.context.resume();
+      this.resumeIfNeeded();
       return;
     }
 
@@ -112,10 +112,24 @@ class AudioEngine {
     this.master.gain.value = this.muted ? 0 : 0.6;
     this.master.connect(this.context.destination);
     this.startAmbience();
+    /** 部分安卓 WebView 在首次交互里创建仍是 suspended，需要手动恢复 */
+    this.resumeIfNeeded();
+  }
+
+  private resumeIfNeeded(): void {
+    if (!this.context) return;
+    if (this.context.state === 'suspended') {
+      try {
+        void this.context.resume();
+      } catch {
+        // 恢复失败时等下一次用户交互重试
+      }
+    }
   }
 
   play(id: SoundId): void {
     if (this.muted || !this.context || !this.master) return;
+    this.resumeIfNeeded();
 
     const now = this.context.currentTime;
     for (const tone of SOUNDS[id]) {

@@ -117,6 +117,7 @@
 - **一期关系变化用 flag 承载**（如 `flag.su_helped`），暂不支持 `npc.<id>.relation` 效果目标。
 - 实现：`src/core/dialogue.ts`（`asEvent` / `availableDialogues` / `pickDialogue` / `presentDialogue` / `resolveDialogue`）、`relationTier`（`src/core/npc.ts`）、故人录「交谈」入口（`src/main.ts`）。
 - 对话借事件卡展示：**不推进修仙日、不写入存档**（刷新即散）；选项照常结算效果，`once` 通过 `eventLog` 去重，对话 id 也计入事件图鉴。
+- **兜底寒暄**：人物当前没有可用对话卡时（条件未满足、`once` 用尽或本来没有对话），`openDialogue` 会构造一张不写入世界对话表的寒暄卡（`dlg_fallback_<npcId>`，唯一选项「告辞」），保证 `talk` 类任务可完成、不会卡死；不影响 `availableDialogues` 抽取与图鉴分母。
 
 ### C-007 任务链字段（**已生效**）
 
@@ -135,7 +136,8 @@
 
 - `tasks` 与 `objectives` **二选一**（schema 与 validate 都会拦）；步骤 id 在同一任务内（含跨 objectives）必须唯一，进度按步骤 id 记。
 - 链式解锁由 `next` 反推：某任务的所有前驱都 `done` 之后，它才会被自动接受（`syncQuests`），再叠加自身的 `cond`。
-- 同一批结算里刚完成的任务**不会**立刻解锁下一环，下一次同步（下一次行动 / 事件 / 背景日推进）生效。
+- 同一批结算里刚完成的任务**不会**立刻解锁下一环，下一次同步（下一次行动 / 事件 / 背景日推进）生效；**界面**在任务完成时会立刻再做一次同步，让刚解锁的下一环即时显示（核心 `syncQuests` 单次语义不变）。
+- **任务指引**：界面按步骤类型给出目标地点 / 人物（`src/core/guidance.ts` 的 `questTaskGuidance`，如 `reach` 指向节点、`talk` 指向人物所在地、`event` 按 `pools` 找触发地点、`craft` 找设施地点、`collect` 找货架地点），地图用金环标出首个目标；任务文案里点到地点名（如「到杂役院领差事」）会优先匹配该地点。
 - `craft` 只认**成丹**：炼失败不计数，按产出物品 id 匹配；`talk` 只认对话卡结算（普通事件不算）；`collect` 看**当前持有量**，进度只增不减（卖了不会回退）。
 - 主线约定：每章 3 环；id 用 `q_main_<地图前缀>_01…15`。
 

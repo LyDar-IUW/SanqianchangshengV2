@@ -37,10 +37,11 @@ import {
 } from './core/puppets';
 import { neighbors, type ExploreState, type MapGraph } from './core/map';
 import { activeMap, activeWorld, canEnterSubmap, enterSubmap, exitSubmap, visibleNodes } from './core/region';
-import { asEvent, pickDialogue, presentDialogue } from './core/dialogue';
+import { asEvent, fallbackDialogue, pickDialogue, presentDialogue } from './core/dialogue';
+import { nodePlaceLabel, questTaskGuidance, type TaskGuidance } from './core/guidance';
 import { presentHook } from './core/hook';
 import { npcView, relationTier, type NpcView } from './core/npc';
-import { questView, syncQuests, type QuestSignal } from './core/quest';
+import { questTasks, questView, syncQuests, type QuestSignal, type SyncResult } from './core/quest';
 import { isDead, reincarnate } from './core/reincarnate';
 import { Rng } from './core/rng';
 import { SAVE_KEY, decodeSave, encodeSave, readSave, writeSave } from './core/save';
@@ -395,7 +396,7 @@ function loadGame(): GameState {
   return advanceBackground(loaded.state, world, offlineDays(seconds), false).state;
 }
 
-let state = syncQuests(loadGame(), world.quests, { kind: 'none' }, world).state;
+let state = syncQuestsNow(loadGame(), { kind: 'none' }).state;
 /** 窄屏 / 竖屏不自动弹出节点面板，先看全图；点击地点后再从底部展开 */
 let selected: string | null = mobileLayout.matches ? null : state.location;
 let pending: PendingEvent | null = restorePending(state, activeWorld(world, state));
@@ -412,9 +413,9 @@ const heats: Partial<Record<string, Heat>> = {};
 function heatFor(artId: string): Heat {
   return heats[artId] ?? 'zhong';
 }
-/** 窄屏或竖屏默认收起面板，避免遮挡地图 */
+/** 窄屏或竖屏默认收起面板，避免遮挡地图；任务常驻展开，方便看清当前目标 */
 const narrowScreen = mobileLayout.matches;
-let questsCollapsed = narrowScreen;
+let questsCollapsed = false;
 let peopleCollapsed = narrowScreen;
 let codexCollapsed = true;
 let endingShown = false;
@@ -487,7 +488,10 @@ app.innerHTML = `
       <p class="event-text" id="path-intro"></p>
       <div class="path-daotu" id="path-daotu"></div>
       <div class="path-grid" id="path-grid"></div>
-      <div class="path-footer"><button class="mini" id="path-cancel" type="button">返回</button></div>
+      <div class="path-footer">
+        <div class="path-confirm" id="path-confirm" hidden></div>
+        <button class="mini" id="path-cancel" type="button">返回</button>
+      </div>
     </div>
   </div>
   <div class="event menu-overlay" id="main-menu" hidden>
@@ -543,9 +547,64 @@ const pathPickerEl = requireElement<HTMLElement>('#path-picker');
 const pathIntroEl = requireElement<HTMLElement>('#path-intro');
 const pathDaotuEl = requireElement<HTMLElement>('#path-daotu');
 const pathGridEl = requireElement<HTMLElement>('#path-grid');
+const pathConfirmEl = requireElement<HTMLElement>('#path-confirm');
 const pathCancelButton = requireElement<HTMLButtonElement>('#path-cancel');
 const mainMenuEl = requireElement<HTMLElement>('#main-menu');
 const mainMenuContentEl = requireElement<HTMLElement>('#main-menu-content');
+
+interface GuideInfo {
+  /** 当前活动地图里第一个可定位的指引地点，地图上用金环标出 */
+  primaryNode: string | null;
+  /** 各任务步骤的指引：key 为 `${questId}#${taskId}` */
+  byTask: Map<string, TaskGuidance>;
+}
+
+let guideMemo: { state: GameState; info: GuideInfo } | null = null;
+
+/** 按当前状态计算各活动任务的步骤指引；同一份状态只算一次 */
+function guideInfo(): GuideInfo {
+  if (guideMemo && guideMemo.state === state) return guideMemo.info;
+
+  const active = activeMap(world, state);
+  const byTask = new Map<string, TaskGuidance>();
+  let primaryNode: string | null = null;
+
+  for (const def of world.quests) {
+    const record = state.quests[def.id];
+    if (record?.status !== 'active') continue;
+    for (const task of questTasks(def)) {
+      if ((record.progress[task.id] ?? 0) >= task.count) continue;
+      const guidance = questTaskGuidance(task, world, state);
+      if (!guidance) continue;
+      byTask.set(`${def.id}#${task.id}`, guidance);
+      if (
+        primaryNode === null &&
+        guidance.nodeId &&
+        active.graph.nodes[guidance.nodeId] &&
+        state.nodes[guidance.nodeId]
+      ) {
+        primaryNode = guidance.nodeId;
+      }
+    }
+  }
+
+  const info: GuideInfo = { primaryNode, byTask };
+  guideMemo = { state, info };
+  return info;
+}
+
+/** 把镜头移到任务目标或人物所在地，并选中该地点 */
+function focusNode(nodeId: string): void {
+  const active = activeMap(world, state);
+  if (!active.graph.nodes[nodeId] || !state.nodes[nodeId]) {
+    pushBubble('尚不知此处方位，先沿已知路径探访', 'notice');
+    return;
+  }
+  selected = nodeId;
+  view.setScene(scene());
+  view.focus(nodeId);
+  renderNodeMenu();
+}
 
 function scene(): MapScene {
   const active = activeMap(world, state);
@@ -555,6 +614,7 @@ function scene(): MapScene {
     progress: state.nodes,
     location: state.location,
     selected,
+    guide: guideInfo().primaryNode,
     terrainSeed: TERRAIN_SEED,
     ambience: ambienceAt(performance.now() / 1000),
     style,
@@ -726,6 +786,8 @@ function soundChip(): HTMLElement {
 function toggleSound(): void {
   audio.unlock();
   audio.setMuted(!audio.isMuted());
+  /** 开启时响一声，让玩家确认音效确实可用 */
+  if (!audio.isMuted()) audio.play('notice');
   renderTopBar();
   if (menuView === 'settings') renderMenu();
 }
@@ -903,6 +965,7 @@ function renderQuests(): void {
   questsCountEl.textContent = String(active.length);
   questListEl.hidden = questsCollapsed;
   questsToggle.setAttribute('aria-expanded', String(!questsCollapsed));
+  const guide = guideInfo();
 
   for (const def of active) {
     const view = questView(def, state.quests[def.id]?.progress);
@@ -922,6 +985,29 @@ function renderQuests(): void {
           el('span', 'quest-label', task.text ? `${task.label} ${task.text}` : task.label),
         );
         item.append(line);
+      }
+      const objectiveDef = def.objectives?.find((candidate) => candidate.id === objective.id);
+      for (const taskDef of objectiveDef?.tasks ?? []) {
+        const record = state.quests[def.id];
+        if ((record?.progress[taskDef.id] ?? 0) >= taskDef.count) continue;
+        const guidance = guide.byTask.get(`${def.id}#${taskDef.id}`);
+        if (!guidance) continue;
+
+        const canLocate =
+          guidance.nodeId !== null &&
+          Boolean(activeMap(world, state).graph.nodes[guidance.nodeId]) &&
+          Boolean(state.nodes[guidance.nodeId]);
+        if (canLocate && guidance.nodeId) {
+          const targetNode = guidance.nodeId;
+          const button = el('button', 'quest-guide', `↳ ${guidance.text}`);
+          button.type = 'button';
+          button.dataset.guideNode = targetNode;
+          button.title = '点击定位到目标地点';
+          button.addEventListener('click', () => focusNode(targetNode));
+          item.append(button);
+        } else {
+          item.append(el('div', 'quest-guide', `↳ ${guidance.text}`));
+        }
       }
     }
     questListEl.append(item);
@@ -959,10 +1045,31 @@ function renderPeople(): void {
 
     /** 只有人在此处、且尚在世时才能当面交谈；对话卡按 talk:<npcId> 建池 */
     const def = world.npcs.find((candidate) => candidate.id === view.id);
+    const place = def ? nodePlaceLabel(world, def.node) : null;
+    if (def && place) {
+      item.append(
+        el(
+          'div',
+          def.node === state.location ? 'quest-task done' : 'quest-task',
+          def.node === state.location ? `正在此处 · ${place}` : `所在：${place}`,
+        ),
+      );
+    }
+
     if (view.alive && def?.node === state.location) {
       const talk = el('button', 'mini', '交谈');
+      talk.dataset.talkNpc = view.id;
       talk.addEventListener('click', () => openDialogue(view.id));
       item.append(talk);
+    } else if (view.alive && def && def.node !== state.location) {
+      const locate = def.node && activeMap(world, state).graph.nodes[def.node] && state.nodes[def.node];
+      if (locate) {
+        const visit = el('button', 'mini', '寻访');
+        visit.dataset.visitNpc = view.id;
+        visit.title = `在地图上定位 ${def.name}`;
+        visit.addEventListener('click', () => focusNode(def.node));
+        item.append(visit);
+      }
     }
     peopleListEl.append(item);
   }
@@ -987,11 +1094,8 @@ function openDialogue(npcId: string): void {
   }
 
   const rng = new Rng(state.rng);
-  const card = pickDialogue(state, world, npcId, rng);
-  if (!card) {
-    pushBubble(`${def.name}没有多说什么`, 'notice');
-    return;
-  }
+  /** 对话卡抽尽或条件未满足时走兜底寒暄，保证 talk 类任务不会卡死 */
+  const card = pickDialogue(state, world, npcId, rng) ?? fallbackDialogue(npcId, def.name);
 
   const placeName = activeMap(world, state).graph.nodes[state.location]?.name ?? state.location;
   const dialogue: PendingEvent = {
@@ -1086,8 +1190,26 @@ function renderEnding(): void {
 }
 
 /** 换场景重开一局会话；进出秘境时把落地点当作一次「抵达」，否则 reach 任务会卡住 */
+function syncQuestsNow(stateBefore: GameState, signal: QuestSignal): SyncResult {
+  let combined = syncQuests(stateBefore, world.quests, signal, world);
+  /** 完成当批不会解锁下一环：界面立刻再同步一次，让新任务即时出现在面板上 */
+  for (let pass = 0; pass < 3 && combined.completed.length > 0; pass++) {
+    const follow = syncQuests(combined.state, world.quests, { kind: 'none' }, world);
+    if (follow.completed.length === 0) {
+      combined = { ...combined, state: follow.state };
+      break;
+    }
+    combined = {
+      state: follow.state,
+      completed: [...combined.completed, ...follow.completed],
+      rewards: [...combined.rewards, ...follow.rewards],
+    };
+  }
+  return combined;
+}
+
 function resetSession(next: GameState, signal: QuestSignal = { kind: 'none' }): void {
-  state = syncQuests(next, world.quests, signal, world).state;
+  state = syncQuestsNow(next, signal).state;
   selected = mobileLayout.matches ? null : state.location;
   pending = null;
   resultView = null;
@@ -1113,6 +1235,37 @@ function restart(): void {
 let pathPickerOpen = false;
 /** 开局道途选择；与仙途一起写入 URL，读档后由存档里的 daotuId 接管 */
 let pickedDaotu = resolveDaotuId();
+/** 择仙途页内的二次确认（不依赖 WebView 原生弹窗，安卓 APK 同样可用） */
+let pathConfirm: { message: string; run: () => void } | null = null;
+
+function renderPathConfirm(): void {
+  if (!pathConfirm) {
+    pathConfirmEl.hidden = true;
+    pathConfirmEl.replaceChildren();
+    return;
+  }
+
+  pathConfirmEl.hidden = false;
+  const actions = el('div', 'menu-confirm-actions');
+  const yes = el('button', 'mini danger', '确认重开');
+  yes.type = 'button';
+  yes.dataset.confirmNewGame = 'yes';
+  yes.addEventListener('click', () => {
+    const run = pathConfirm?.run;
+    pathConfirm = null;
+    run?.();
+  });
+  const no = el('button', 'mini', '取消');
+  no.type = 'button';
+  no.dataset.confirmNewGame = 'no';
+  no.addEventListener('click', () => {
+    pathConfirm = null;
+    renderPathPicker();
+  });
+  actions.append(yes, no);
+  pathConfirmEl.replaceChildren(el('div', 'menu-confirm-text', pathConfirm.message), actions);
+  pathConfirmEl.scrollIntoView({ block: 'nearest' });
+}
 
 function renderPathPicker(): void {
   pathIntroEl.textContent = savedGame.ok
@@ -1127,6 +1280,7 @@ function renderPathPicker(): void {
     button.title = option.description;
     button.addEventListener('click', () => {
       pickedDaotu = option.id;
+      pathConfirm = null;
       renderPathPicker();
     });
     daotuRow.append(button);
@@ -1141,6 +1295,7 @@ function renderPathPicker(): void {
       const current = path.id === world.pathId;
       const card = el('button', current ? 'path-card current' : 'path-card');
       card.type = 'button';
+      card.dataset.pathId = path.id;
       card.append(
         el('span', 'path-name', current ? `${path.name}（当前）` : path.name),
         el('span', 'path-summary', path.summary),
@@ -1151,33 +1306,32 @@ function renderPathPicker(): void {
         ),
       );
       card.addEventListener('click', () => {
-        const samePath = current;
-        const sameDaotu = pickedDaotu === state.daotuId;
-        if (samePath && sameDaotu) {
-          /** 从标题选择「新的修行」：同仙途同道途也要从头开始 */
-          if (pathPickerReturn === 'title') {
-            if (savedGame.ok && !window.confirm('当前存档将被新的选择取代，从头开始。继续？')) return;
+        const restartSame = current && pickedDaotu === state.daotuId;
+        const run = (): void => {
+          if (restartSame) {
+            /** 同仙途同道途：不重载页面，直接从头开局 */
             closePathPicker();
             resetSession(newGame(pickedDaotu));
             return;
           }
-          /** 无存档时选回的正是当前默认开局，补一次落盘再进入 */
-          if (!savedGame.ok) persist();
+          /** 换仙途或同仙途换道途：先清掉自动存档再带参数重载，避免旧档忽略新选择 */
+          if (savedGame.ok) store.removeItem(SAVE_KEY);
           closePathPicker();
-          if (pathPickerReturn) openMenu(pathPickerReturn);
+          location.search = `?path=${path.id}&daotu=${pickedDaotu}`;
+        };
+
+        if (savedGame.ok) {
+          pathConfirm = { message: '当前存档将被新的选择取代，从头开始。继续？', run };
+          renderPathConfirm();
           return;
         }
-        if (savedGame.ok) {
-          if (!window.confirm('当前存档将被新的选择取代，从头开始。继续？')) return;
-          /** 同仙途换道途时 URL 不会覆盖存档，必须先清掉落盘，否则读档会忽略新选择 */
-          store.removeItem(SAVE_KEY);
-        }
-        /** 同一条仙途换道途也要写回 URL，否则 newGame 读不到选择 */
-        location.search = `?path=${path.id}&daotu=${pickedDaotu}`;
+        run();
       });
       return card;
     }),
   );
+
+  renderPathConfirm();
 }
 
 /** 从标题菜单还是暂停菜单进入择仙途；取消时回到对应菜单 */
@@ -1185,12 +1339,15 @@ let pathPickerReturn: 'title' | 'pause' | null = null;
 
 function openPathPicker(returnTo: 'title' | 'pause' | null = null): void {
   pathPickerReturn = returnTo;
+  pathConfirm = null;
   renderPathPicker();
   pathPickerOpen = true;
   pathPickerEl.hidden = false;
+  pathPickerEl.querySelector<HTMLElement>('.event-card')?.scrollTo({ top: 0 });
 }
 
 function closePathPicker(): void {
+  pathConfirm = null;
   pathPickerOpen = false;
   pathPickerEl.hidden = true;
 }
@@ -1492,7 +1649,7 @@ function loadSlot(key: string, name: string): void {
     return;
   }
 
-  const synced = syncQuests(loaded, world.quests, { kind: 'none' }, world);
+  const synced = syncQuestsNow(loaded, { kind: 'none' });
   closeMenu();
   resetSession(synced.state);
   savedGame = readSave(store);
@@ -1571,6 +1728,30 @@ function renderNodeMenu(): void {
     menuEl.append(enter);
     if (!unlocked) {
       menuEl.append(el('small', 'action-meta', here ? '禁制未解，需先了结前事' : '需先抵达此处'));
+    }
+  }
+
+  /** 人物：当前所在地点直接列出常驻人物并可当面交谈；其他地点只提示已结识的故人 */
+  const npcsHere = world.npcs.filter(
+    (def) => def.node === node.id && (node.id === state.location || state.npcs[def.id]),
+  );
+  if (npcsHere.length > 0) {
+    menuEl.append(sectionTitle('人物'));
+    for (const def of npcsHere) {
+      const record = state.npcs[def.id];
+      const alive = record?.alive !== false;
+      const line = el('div', 'item');
+      line.append(
+        el('span', 'item-name', `${def.name} · ${def.role}`),
+        el('small', 'item-affix', alive ? def.note : '已坐化'),
+      );
+      if (node.id === state.location && alive) {
+        const talk = el('button', 'mini', '交谈');
+        talk.dataset.talkNpc = def.id;
+        talk.addEventListener('click', () => openDialogue(def.id));
+        line.append(talk);
+      }
+      menuEl.append(line);
     }
   }
 
@@ -2138,7 +2319,7 @@ function renderEvent(): void {
 function attemptNow(): void {
   const before = state;
   const result = attemptBreakthrough(state, world);
-  const synced = syncQuests(result.state, world.quests, { kind: 'none' }, world);
+  const synced = syncQuestsNow(result.state, { kind: 'none' });
 
   breakthroughDialog = false;
   resultView = {
@@ -2256,12 +2437,13 @@ function runAction(actionId: string): void {  const before = state;
     return;
   }
 
-  const synced = syncQuests(result.state, world.quests, { kind: 'none' }, world);
+  const synced = syncQuestsNow(result.state, { kind: 'none' });
   pushBubbles([...diffState(before, synced.state), ...synced.rewards]);
   pushNotices([
     ...synced.completed.map((def) => `任务完成：${def.title}`),
     ...deathNotices(before, synced.state),
   ]);
+  if (!result.pending) audio.play('action');
   commit(synced.state, result.pending);
 }
 
@@ -2282,7 +2464,7 @@ function choose(choiceIndex: number): void {
       : conflict && conflict.outcome === 'continue'
         ? ({ kind: 'none' } as const)
         : ({ kind: 'event', eventId: pending.def.id } as const);
-  const synced = syncQuests(result.state, world.quests, signal, world);
+  const synced = syncQuestsNow(result.state, signal);
 
   const conflictNotices: string[] = [];
   if (conflict) {
@@ -2340,7 +2522,7 @@ function runCraft(recipeId: string): void {
   const signal = result.success && result.item
     ? ({ kind: 'craft', item: result.item.defId } as const)
     : ({ kind: 'none' } as const);
-  const synced = syncQuests(result.state, world.quests, signal, world);
+  const synced = syncQuestsNow(result.state, signal);
   pushBubbles(diffState(before, synced.state));
 
   const verb = recipe?.artId === 'forging' ? '锻成' : '炼成';
@@ -2429,7 +2611,7 @@ function runBuy(nodeId: string, index: number): void {
     return;
   }
 
-  const synced = syncQuests(result.state, world.quests, { kind: 'none' }, world);
+  const synced = syncQuestsNow(result.state, { kind: 'none' });
   pushBubbles(diffState(before, synced.state));
   pushBubble(`买入 ${result.itemName}`, 'gain');
   audio.play('tap');
@@ -2444,7 +2626,7 @@ function runSell(nodeId: string, uid: string): void {
     return;
   }
 
-  const synced = syncQuests(result.state, world.quests, { kind: 'none' }, world);
+  const synced = syncQuestsNow(result.state, { kind: 'none' });
   pushBubbles(diffState(before, synced.state));
   pushBubble(`卖出 ${result.itemName}`, 'gain');
   audio.play('tap');
@@ -2462,6 +2644,7 @@ function switchDaotu(id: string): void {
   const target = world.daotu.find((candidate) => candidate.id === id);
   pushBubble(`改修${target?.name ?? id}：修为清零，仙力与心境受损`, 'notice');
   pushBubbles(diffState(before, result.state));
+  audio.play('notice');
   state = result.state;
   persist();
   renderHud();
@@ -2474,7 +2657,7 @@ function runLearn(uid: string): void {  const before = state;
     return;
   }
 
-  const synced = syncQuests(result.state, world.quests, { kind: 'none' }, world);
+  const synced = syncQuestsNow(result.state, { kind: 'none' });
   pushBubbles(diffState(before, synced.state));
   pushBubble(`参悟 ${result.technique.name}`, 'gain');
   audio.play('success');
@@ -2486,6 +2669,7 @@ function runPlant(cropId: string): void {  const result = plant(state, world, cr
     pushBubble(FARM_REASON[result.reason], 'notice');
     return;
   }
+  audio.play('tap');
   commit(result.state, null);
 }
 
@@ -2496,7 +2680,7 @@ function runHarvest(index: number): void {
     return;
   }
 
-  const synced = syncQuests(result.state, world.quests, { kind: 'none' }, world);
+  const synced = syncQuestsNow(result.state, { kind: 'none' });
   audio.play('harvest');
   pushBubble(`收获 ${result.items.length} 株`, 'gain');
   commit(synced.state, null);
@@ -2511,6 +2695,7 @@ function runUseItem(uid: string): void {
   }
 
   pushBubbles(result.deltas);
+  audio.play('harvest');
   commit({ ...result.state, rng: rng.snapshot() }, null);
 }
 
@@ -2520,6 +2705,7 @@ function runEquip(uid: string): void {
     pushBubble(ITEM_REASON[result.reason], 'notice');
     return;
   }
+  audio.play('tap');
   commit(result.state, null);
 }
 
@@ -2533,7 +2719,7 @@ function goToSelected(): void {
     return;
   }
 
-  const synced = syncQuests(result.state, world.quests, { kind: 'travel', node: selected }, world);
+  const synced = syncQuestsNow(result.state, { kind: 'travel', node: selected });
   pushBubbles([...diffState(before, synced.state), ...synced.rewards]);
   pushNotices([
     ...synced.completed.map((def) => `任务完成：${def.title}`),
@@ -2542,6 +2728,7 @@ function goToSelected(): void {
 
   /** 窄屏抵达新地点后收起面板，回到地图；桌面端仍自动选中新地点 */
   selected = mobileLayout.matches ? null : synced.state.location;
+  if (!result.pending) audio.play('action');
   commit(synced.state, result.pending);
   /** 抵达新地点不再强制重置相机：保留玩家当前的缩放与视角 */
 }
@@ -2579,6 +2766,7 @@ codexToggle.addEventListener('click', () => {
   renderCodex();
 });
 pathCancelButton.addEventListener('click', () => {
+  pathConfirm = null;
   closePathPicker();
   if (pathPickerReturn) openMenu(pathPickerReturn);
 });
@@ -2628,7 +2816,10 @@ window.addEventListener('resize', () => {
   });
 });
 
-window.addEventListener('pointerdown', () => audio.unlock());
+/** 首次交互即解锁音频；触屏、键盘一并监听，部分安卓 WebView 只认 touchstart */
+for (const eventName of ['pointerdown', 'touchstart', 'keydown'] as const) {
+  window.addEventListener(eventName, () => audio.unlock(), { passive: true });
+}
 
 /** 昼夜、星辰与季节持续变化，需要定时重绘；标签页隐藏时浏览器会暂停动画帧 */
 let lastAmbientDraw = 0;
@@ -2672,7 +2863,7 @@ function applyBackground(days: number, allowEvents: boolean): void {
 
   if (state.day === before.day) return;
 
-  const synced = syncQuests(state, world.quests, { kind: 'none' }, world);
+  const synced = syncQuestsNow(state, { kind: 'none' });
   state = synced.state;
   queueHooks(before, state);
   pushNotices([
@@ -2723,6 +2914,7 @@ document.addEventListener('visibilitychange', () => {
   const since = hiddenAt;
   hiddenAt = null;
   lastTickAt = performance.now();
+  audio.unlock();
   if (since === null || menuView !== 'closed' || pending || resultView || breakthroughDialog || pathPickerOpen) return;
   applyBackground(offlineDays((Date.now() - since) / 1000), false);
 });

@@ -75,6 +75,21 @@ export class MapView {
     if (this.viewWidth > 1) this.applyFrame();
   }
 
+  /** 把镜头移到某个地点上（任务指引 / 寻访人物），保留当前缩放但不低于可读倍率 */
+  focus(nodeId: string): void {
+    const point = this.scene.layout.positions[nodeId];
+    if (!point) return;
+
+    const bounds = this.zoomBounds();
+    const zoom = clamp(Math.max(this.camera.zoom, 0.9), bounds.min, bounds.max);
+    this.camera.zoom = zoom;
+    this.camera.x = point.x;
+    const offsetY = (this.insets.top - this.insets.bottom) / 2;
+    this.camera.y = point.y - offsetY / zoom;
+    this.clampCamera();
+    this.render();
+  }
+
   /** 地点在画布内的像素坐标；用于定位与自动化验证 */
   screenPosition(nodeId: string): Point | null {
     const point = this.scene.layout.positions[nodeId];

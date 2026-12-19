@@ -22,6 +22,8 @@ export interface MapScene {
   progress: Record<string, NodeProgress>;
   location: string;
   selected: string | null;
+  /** 当前任务指引的目标地点；地图上用脉动金环标出 */
+  guide?: string | null;
   terrainSeed: number;
   ambience: Ambience;
   style: MapStyle;
@@ -149,6 +151,28 @@ function drawHereMarker(ctx: CanvasRenderingContext2D, at: Point): void {
   }
 }
 
+/** 任务指引标记：脉动金环加顶上菱形，和所在地标记区分开 */
+function drawGuideMarker(ctx: CanvasRenderingContext2D, at: Point, time: number): void {
+  const pulse = 1 + 0.1 * Math.sin(time * 3);
+  const ring = (NODE_RADIUS + 14) * pulse;
+
+  ctx.strokeStyle = PALETTE.goldLight;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.arc(at.x, at.y, ring, 0, TAU);
+  ctx.stroke();
+
+  const tipY = at.y - ring - 9;
+  ctx.fillStyle = PALETTE.goldLight;
+  ctx.beginPath();
+  ctx.moveTo(at.x, tipY - 5);
+  ctx.lineTo(at.x + 4.5, tipY);
+  ctx.lineTo(at.x, tipY + 5);
+  ctx.lineTo(at.x - 4.5, tipY);
+  ctx.closePath();
+  ctx.fill();
+}
+
 function drawNode(
   ctx: CanvasRenderingContext2D,
   node: NodeDef,
@@ -156,10 +180,13 @@ function drawNode(
   at: Point,
   isHere: boolean,
   isSelected: boolean,
+  isGuide: boolean,
+  time: number,
 ): void {
   if (isSelected) drawSelection(ctx, at, PALETTE.goldLight);
   drawMarker(ctx, at, progress);
   if (isHere) drawHereMarker(ctx, at);
+  if (isGuide) drawGuideMarker(ctx, at, time);
 
   ctx.font = LABEL_FONT;
   ctx.textAlign = 'center';
@@ -229,6 +256,8 @@ export function drawMap(
       project(world, camera, viewWidth, viewHeight),
       node.id === scene.location,
       node.id === scene.selected,
+      node.id === scene.guide,
+      scene.ambience.time,
     );
   }
 }

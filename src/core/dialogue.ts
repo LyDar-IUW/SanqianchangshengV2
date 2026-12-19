@@ -56,6 +56,21 @@ export function pickDialogue(
   return list[index] ?? null;
 }
 
+/**
+ * 兜底寒暄：该人物当前没有可用对话卡时（条件未满足、once 已用尽或本来就没有对话）仍能当面说话。
+ * 不写入世界对话表、不参与抽取，只保证 talk 类任务不会因对话耗尽而卡死。
+ */
+export function fallbackDialogue(npcId: string, npcName: string): DialogueDef {
+  return {
+    id: `dlg_fallback_${npcId}`,
+    npc: npcId,
+    title: npcName,
+    text: `{npc}只点了点头，没有再多说什么。`,
+    weight: 1,
+    choices: [{ label: '告辞' }],
+  };
+}
+
 export function presentDialogue(
   state: GameState,
   def: DialogueDef,
