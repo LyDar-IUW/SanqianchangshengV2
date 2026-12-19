@@ -16,7 +16,7 @@
 | 领域 | 文件 | 状态/说明 |
 |---|---|---|
 | 协作协议 | [collab/README.md](./collab/README.md) | 双线并行目录、消息格式、开工/收尾与并发纪律 |
-| 契约（字段/行为） | [collab/contract.md](./collab/contract.md) | C-001 ~ C-019 生效；改 schema / 引擎行为先改这里并广播 |
+| 契约（字段/行为） | [collab/contract.md](./collab/contract.md) | C-001 ~ C-020 生效；改 schema / 引擎行为先改这里并广播 |
 | 活跃信箱 | [collab/inbox/trae.md](./collab/inbox/trae.md)（Trae→Qoder）、[collab/inbox/qoder.md](./collab/inbox/qoder.md)（Qoder→Trae） | 只留活跃线程；旧消息在归档 |
 | 决策 | [决策记录.md](./决策记录.md) | 现行规则 + 决策索引；新决策追加于此（简明），阶段收尾归档长背景 |
 | 内容写作 | [内容写作规范.md](./内容写作规范.md) | Qoder 内容生产口径、命名、密度、禁词（配 `src/content/lexicon.json`） |
@@ -28,7 +28,7 @@
 ## 3. 当前阶段与近期参考
 
 - **上一阶段已完成**：五图铺开 5/5（灵山·世家、人间、荒原、沧溟、星墟）；各图联合走查记录见 [`archive/2026-12-19/reviews/`](./archive/2026-12-19/reviews/)。
-- **新阶段进行中**：`国风表现层 × 沙盒玩法纵深（双线并行）`（D-068）；测试 **524 项 / 54 文件**；存档 **v21**；契约 C-001 ~ C-019；已完成 Task 0–5、7、8、9、10（含 Qoder C-017 / C-018 / C-019 内容验收：新道途、构筑与冲突联动、轮回 `reincarnation.json`）；下一步 Task 11（C-020 本地沙盒循环）；规格/任务表 `.trae/specs/build-next-stage-sandbox-art/`；仓库内任务板见 [`AI协作交接.md`](./AI协作交接.md) 任务板 #31 ~ #41。
+- **新阶段进行中**：`国风表现层 × 沙盒玩法纵深（双线并行）`（D-068）；测试 **535 项 / 55 文件**；存档 **v22**；契约 C-001 ~ C-020；已完成 Task 0–5、7、8、9、10（含 Qoder C-017 / C-018 / C-019 内容验收：新道途、构筑与冲突联动、轮回 `reincarnation.json`）；Task 11（C-020 本地沙盒循环）引擎/契约/UI 已完成并推送，等 Qoder 两图 `loops/*.json` 内容验收；规格/任务表 `.trae/specs/build-next-stage-sandbox-art/`；仓库内任务板见 [`AI协作交接.md`](./AI协作交接.md) 任务板 #31 ~ #41。
 - **待用户**：Task 14 真机 APK 复测（新 `dist` 重打包；顶部/状态栏、音效/BGM、动效性能、触摸、休眠恢复；Task 5 音频实测随同）。
 
 ## 4. 文档维护约定
