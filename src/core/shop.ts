@@ -19,6 +19,7 @@ const SELL_BASE: Record<ItemKind, number> = {
   manual: 60,
   talisman: 10,
   formation: 20,
+  puppet: 30,
 };
 
 /** 卖出价 = 基准价 × 50% × 品质系数（下品 0.5，仙品 1.5） */

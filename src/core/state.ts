@@ -114,6 +114,17 @@ export const FormationRecordSchema = z.object({
 
 export type FormationRecord = z.infer<typeof FormationRecordSchema>;
 
+/** 已派驻的傀儡记录：按节点记录，同一节点最多一只（C-016，存档 18） */
+export const PuppetRecordSchema = z.object({
+  item: ItemInstanceSchema,
+  sinceDay: z.number().int().min(0),
+  workedDays: z.number().int().min(0),
+  cycleProgress: z.number().int().min(0),
+  buffer: z.record(z.string(), z.number().int().min(0)),
+});
+
+export type PuppetRecord = z.infer<typeof PuppetRecordSchema>;
+
 export const SpeedTierSchema = z.custom<SpeedTier>(
   (value) => typeof value === 'number' && (SPEED_TIERS as readonly number[]).includes(value),
   { message: '倍速档必须是 1 / 4 / 16' },
@@ -154,6 +165,8 @@ export const GameStateSchema = z.object({
   submapReturn: z.string().nullable(),
   /** 各地点已布置的阵法（存档 17）；同一地点只保留一座 */
   formations: z.record(z.string(), FormationRecordSchema),
+  /** 各地点已派驻的傀儡（存档 18）；同一地点最多一只 */
+  puppets: z.record(z.string(), PuppetRecordSchema),
   plots: z.array(PlotSchema),
   nextUid: z.number().int().min(1),
   /** 常驻行动：在线挂机与离线补算期间持续执行的行动 */
@@ -235,6 +248,7 @@ export function createInitialState(params: NewGameParams): GameState {
     submapId: null,
     submapReturn: null,
     formations: {},
+    puppets: {},
     plots: [
       { cropId: null, readyDay: 0 },
       { cropId: null, readyDay: 0 },

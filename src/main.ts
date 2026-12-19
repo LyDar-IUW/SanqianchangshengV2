@@ -18,6 +18,7 @@ import {
   equipItem,
   ownedFacilities,
   useItem,
+  type ItemDef,
   type ItemFailure,
 } from './core/item';
 import { reforge, reforgeCost, type ReforgeFailure } from './core/reforge';
@@ -26,6 +27,14 @@ import {
   deployFormation,
   type DeployFormationFailure,
 } from './core/formations';
+import {
+  MAX_PUPPETS,
+  dispatchPuppet,
+  puppetStatus,
+  recallPuppet,
+  type DispatchPuppetFailure,
+  type PuppetStatus,
+} from './core/puppets';
 import { neighbors, type ExploreState, type MapGraph } from './core/map';
 import { activeMap, activeWorld, canEnterSubmap, enterSubmap, exitSubmap, visibleNodes } from './core/region';
 import { asEvent, pickDialogue, presentDialogue } from './core/dialogue';
@@ -140,6 +149,40 @@ const FORMATION_REASON: Record<DeployFormationFailure, string> = {
   'not-formation': '这不是可以布置的阵盘',
   'invalid-formation': '阵盘上的阵纹残缺，无法布置',
 };
+
+const PUPPET_DISPATCH_REASON: Record<DispatchPuppetFailure, string> = {
+  'not-found': '找不到这只傀儡',
+  'not-puppet': '这不是可派驻的傀儡',
+  'invalid-puppet': '这只傀儡灵枢缺损，无法派驻',
+  'wrong-node': '此地不是它可以值守的地方',
+  'node-occupied': '此地已经有一只在值守',
+  'limit-reached': `同时最多派驻 ${MAX_PUPPETS} 只傀儡`,
+};
+
+const PUPPET_STATUS_LABEL: Record<PuppetStatus, string> = {
+  working: '值守中',
+  halted: '已满期，待召回',
+  'missing-formation': '缺阵法停工',
+  starved: '给养不足停工',
+};
+
+function puppetConfigText(def: ItemDef): string {
+  const config = def.puppet;
+  if (!config) return '';
+  const parts = [`周期 ${config.cycleDays} 日`, `上限 ${config.maxDays} 日`];
+  const outputs = config.outputs
+    .map((output) => `${world.items[output.itemId]?.name ?? output.itemId}×${output.count}`)
+    .join(' ');
+  parts.push(`产出 ${outputs}`);
+  const upkeep: string[] = [];
+  if ((config.upkeep?.lingshi ?? 0) > 0) upkeep.push(`灵石 ${config.upkeep?.lingshi}`);
+  for (const need of config.upkeep?.items ?? []) {
+    upkeep.push(`${world.items[need.itemId]?.name ?? need.itemId}×${need.count}`);
+  }
+  if (upkeep.length > 0) parts.push(`每轮供养 ${upkeep.join(' + ')}`);
+  if (config.requiresFormation) parts.push('须有阵法');
+  return parts.join(' · ');
+}
 
 const LEARN_REASON: Record<LearnFailure, string> = {
   'not-found': '没有这本功法书',
@@ -766,6 +809,35 @@ function renderStats(): void {
     for (const markId of state.marks) {
       const mark = world.marks.find((candidate) => candidate.id === markId);
       if (mark) statsEl.append(row(mark.name, ''));
+    }
+  }
+
+  const assignedPuppets = Object.entries(state.puppets);
+  if (assignedPuppets.length > 0) {
+    statsEl.append(sectionTitle('傀儡'));
+    for (const [nodeId, record] of assignedPuppets) {
+      const def = world.items[record.item.defId];
+      if (!def?.puppet) continue;
+      const status = puppetStatus(state, world, nodeId) ?? 'working';
+      const nodeName = world.map.nodes[nodeId]?.name ?? nodeId;
+      const bufferText = Object.entries(record.buffer)
+        .filter(([, count]) => count > 0)
+        .map(([itemId, count]) => `${world.items[itemId]?.name ?? itemId}×${count}`)
+        .join(' ');
+      const line = el('div', 'item');
+      line.append(
+        el('span', 'item-name', `${def.name} · ${nodeName}`),
+        el(
+          'small',
+          'item-affix',
+          `${PUPPET_STATUS_LABEL[status]} · 已工作 ${record.workedDays}/${def.puppet.maxDays} 日 · 本轮 ${record.cycleProgress}/${def.puppet.cycleDays} 日${bufferText ? ` · 待取 ${bufferText}` : ''}`,
+        ),
+      );
+      const button = el('button', 'mini', '召回');
+      button.dataset.recallNode = nodeId;
+      button.addEventListener('click', () => runRecallPuppet(nodeId));
+      line.append(button);
+      statsEl.append(line);
     }
   }
 
@@ -1692,6 +1764,63 @@ function renderNodeMenu(): void {
       }
     }
 
+    /** 傀儡：当前节点可派驻 / 已有派驻时显示 */
+    const stationed = state.puppets[state.location];
+    const deployablePuppets = state.inventory.filter((item) => {
+      const def = world.items[item.defId];
+      return (
+        def?.kind === 'puppet' &&
+        Boolean(def.puppet?.allowedNodes.includes(state.location))
+      );
+    });
+    if (stationed || deployablePuppets.length > 0) {
+      menuEl.append(sectionTitle('傀儡'));
+      if (stationed) {
+        const def = world.items[stationed.item.defId];
+        if (def?.puppet) {
+          const status = puppetStatus(state, world, state.location) ?? 'working';
+          const bufferText = Object.entries(stationed.buffer)
+            .filter(([, count]) => count > 0)
+            .map(([itemId, count]) => `${world.items[itemId]?.name ?? itemId}×${count}`)
+            .join(' ');
+          menuEl.append(
+            el(
+              'div',
+              'quest-task done',
+              `值守中：${def.name} · ${PUPPET_STATUS_LABEL[status]} · 已工作 ${stationed.workedDays}/${def.puppet.maxDays} 日 · 本轮 ${stationed.cycleProgress}/${def.puppet.cycleDays} 日${bufferText ? ` · 待取 ${bufferText}` : ''}`,
+            ),
+          );
+        }
+      }
+      if (deployablePuppets.length > 0) {
+        const list = el('div', 'actions');
+        for (const item of deployablePuppets) {
+          const def = world.items[item.defId];
+          if (!def?.puppet) continue;
+          const blocked =
+            Boolean(stationed) || Object.keys(state.puppets).length >= MAX_PUPPETS;
+          const formationWarning =
+            def.puppet.requiresFormation && !activeFormation(state, world)
+              ? ' · 此地无生效阵法，派驻后会停工'
+              : '';
+          const button = el('button', 'action');
+          button.dataset.dispatchUid = item.uid;
+          button.disabled = blocked;
+          button.append(
+            el('span', 'action-name', `派驻 ${QUALITY_LABEL[item.quality]}·${def.name}`),
+            el(
+              'small',
+              'action-meta',
+              `${puppetConfigText(def)}${formationWarning}`,
+            ),
+          );
+          button.addEventListener('click', () => runDispatchPuppet(item.uid));
+          list.append(button);
+        }
+        menuEl.append(list);
+      }
+    }
+
     if (facilities.has('farming')) {
       menuEl.append(sectionTitle('灵田'));
       const list = el('div', 'actions');
@@ -2256,6 +2385,39 @@ function runDeployFormation(uid: string): void {
     pushBubble(`旧阵「${old}」已被替换`, 'notice');
   }
   audio.play('success');
+  commit(result.state, null);
+}
+
+function runDispatchPuppet(uid: string): void {
+  const result = dispatchPuppet(state, world, uid);
+  if (!result.ok) {
+    pushBubble(PUPPET_DISPATCH_REASON[result.reason], 'notice');
+    return;
+  }
+  const def = world.items[result.record.item.defId];
+  pushBubble(`派驻傀儡：${def?.name ?? ''}`, 'gain');
+  if (def?.puppet?.requiresFormation && !activeFormation(result.state, world)) {
+    pushBubble('此地尚无生效阵法，傀儡暂不能开工', 'notice');
+  }
+  audio.play('success');
+  commit(result.state, null);
+}
+
+function runRecallPuppet(nodeId: string): void {
+  const result = recallPuppet(state, world, nodeId);
+  if (!result.ok) {
+    pushBubble('此地没有派驻的傀儡', 'notice');
+    return;
+  }
+  const name = world.items[result.item.defId]?.name ?? '';
+  pushBubble(`召回傀儡：${name}`, 'gain');
+  if (result.outputs.length > 0) {
+    const text = result.outputs
+      .map((output) => `${world.items[output.itemId]?.name ?? output.itemId}×${output.count}`)
+      .join(' ');
+    pushBubble(`取回产出：${text}`, 'gain');
+  }
+  audio.play('tap');
   commit(result.state, null);
 }
 

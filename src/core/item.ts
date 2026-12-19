@@ -43,6 +43,7 @@ export const ItemKindSchema = z.enum([
   'manual',
   'talisman',
   'formation',
+  'puppet',
 ]);
 export type ItemKind = z.infer<typeof ItemKindSchema>;
 
@@ -79,6 +80,26 @@ export const FormationDefSchema = z.object({
 });
 export type FormationDef = z.infer<typeof FormationDefSchema>;
 
+const PuppetUpkeepSchema = z.object({
+  lingshi: z.number().int().min(0).optional(),
+  items: z
+    .array(z.object({ itemId: z.string().min(1), count: z.number().int().min(1) }))
+    .optional(),
+});
+
+/** 傀儡派驻配置：可派驻节点、工作周期、驻留上限、供养、产出与是否依赖阵法（C-016） */
+export const PuppetDefSchema = z.object({
+  allowedNodes: z.array(z.string().min(1)).min(1),
+  cycleDays: z.number().int().min(1).max(60),
+  maxDays: z.number().int().min(1).max(365),
+  requiresFormation: z.boolean().optional(),
+  upkeep: PuppetUpkeepSchema.optional(),
+  outputs: z
+    .array(z.object({ itemId: z.string().min(1), count: z.number().int().min(1) }))
+    .min(1),
+});
+export type PuppetDef = z.infer<typeof PuppetDefSchema>;
+
 export const ItemDefSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -94,6 +115,8 @@ export const ItemDefSchema = z.object({
   technique: z.string().min(1).optional(),
   /** 阵盘布阵效果；仅 kind = "formation" 可写 */
   formation: FormationDefSchema.optional(),
+  /** 傀儡派驻配置；仅 kind = "puppet" 可写 */
+  puppet: PuppetDefSchema.optional(),
 });
 
 export type ItemDef = z.infer<typeof ItemDefSchema>;

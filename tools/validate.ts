@@ -279,6 +279,10 @@ function validateWorld(pathId: string): WorldReport {
   }
 
   // 功法：功法书必须指向存在的功法
+  const mapNodeIds = new Set<string>(Object.keys(world.map.nodes));
+  for (const submap of world.submaps) {
+    for (const nodeId of Object.keys(submap.graph.nodes)) mapNodeIds.add(nodeId);
+  }
   for (const item of Object.values(world.items)) {
     if (item.technique) {
       check(
@@ -299,6 +303,39 @@ function validateWorld(pathId: string): WorldReport {
     }
     if (item.kind === 'talisman') {
       check(item.useEffects.length > 0, `符箓 ${item.id} 没有任何 useEffects`);
+    }
+    if (item.kind === 'puppet') {
+      const config = item.puppet;
+      check(Boolean(config), `傀儡 ${item.id} 缺少 puppet 配置`);
+      if (config) {
+        check(
+          config.maxDays >= config.cycleDays,
+          `傀儡 ${item.id} 的 maxDays（${config.maxDays}）不能小于 cycleDays（${config.cycleDays}）`,
+        );
+        const seenNodes = new Set<string>();
+        for (const nodeId of config.allowedNodes) {
+          check(
+            mapNodeIds.has(nodeId),
+            `傀儡 ${item.id} 的 allowedNodes 引用了不存在的地点 ${nodeId}`,
+          );
+          check(!seenNodes.has(nodeId), `傀儡 ${item.id} 的 allowedNodes 重复：${nodeId}`);
+          seenNodes.add(nodeId);
+        }
+        for (const output of config.outputs) {
+          check(
+            Boolean(world.items[output.itemId]),
+            `傀儡 ${item.id} 的产出引用了不存在的物品 ${output.itemId}`,
+          );
+        }
+        for (const need of config.upkeep?.items ?? []) {
+          check(
+            Boolean(world.items[need.itemId]),
+            `傀儡 ${item.id} 的供养引用了不存在的物品 ${need.itemId}`,
+          );
+        }
+      }
+    } else {
+      check(!item.puppet, `物品 ${item.id} 不是傀儡（${item.kind}），不能写 puppet`);
     }
   }
 

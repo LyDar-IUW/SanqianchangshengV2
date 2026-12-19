@@ -16,6 +16,7 @@ import {
 } from './event';
 import { collectModifiers } from './item';
 import { ageNpcs, meetNpcs } from './npc';
+import { settlePuppetsDay } from './puppets';
 import { Rng } from './rng';
 import type { GameState } from './state';
 import { travel, type TravelFailure } from './travel';
@@ -192,7 +193,7 @@ export function advance(
       return { state: withPending(meetNpcs(current, world.npcs), null), pending: null };
     }
 
-    current = ageNpcs(stepDay(current, cultivation, recovery), world.npcs);
+    current = settlePuppetsDay(ageNpcs(stepDay(current, cultivation, recovery), world.npcs), world);
 
     if (current.day - gapFrom < minGap) continue;
 

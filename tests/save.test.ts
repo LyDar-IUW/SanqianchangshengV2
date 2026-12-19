@@ -170,4 +170,13 @@ describe('存档', () => {
     if (!result.ok) return;
     expect(result.state.formations).toEqual({});
   });
+
+  it('版本 17 迁移补齐 puppets 字段', () => {
+    const legacy = newState() as unknown as Record<string, unknown>;
+    delete legacy.puppets;
+    const result = decodeSave(envelopeOf(17, legacy));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.puppets).toEqual({});
+  });
 });
