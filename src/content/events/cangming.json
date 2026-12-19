@@ -56,6 +56,56 @@
       ]
     },
     {
+      "id": "ev_cm_once_bell",
+      "title": "潮钟自鸣",
+      "pools": ["cm_city"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.cm_hall_seen == 1",
+      "text": "仙城临海的石台上挂着一口旧铜钟，钟身被海风蚀出细细的砂眼。守钟的童子说这钟不敲自鸣，只有潮水涨到某一条线时，钟声才会顺着风传进城里。",
+      "choices": [
+        {
+          "label": "伸手轻触钟身",
+          "effects": [
+            { "target": "flag.cm_bell", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "静听钟声",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "ev_cm_tide_class",
+      "title": "潮课抄录",
+      "pools": ["cm_city"],
+      "weight": 10,
+      "cooldown": 150,
+      "cond": "flag.cm_ready_lecture == 1",
+      "text": "讲经台前的潮课开讲，讲师不翻书，只让人闭眼听潮。你面前的案上摆着一卷空白的课稿，墨已经研好，要求把听见的潮声一句句记下来。",
+      "choices": [
+        {
+          "label": "闭眼细听",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ],
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
+          "label": "照着前页抄",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
       "id": "ev_cm_tide",
       "title": "潮汐",
       "pools": ["cm_harbor", "travel"],
@@ -79,6 +129,30 @@
         },
         {
           "label": "回港避潮",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_cm_harbor_ledger",
+      "title": "港务船簿",
+      "pools": ["cm_harbor"],
+      "weight": 9,
+      "cooldown": 150,
+      "cond": "flag.cm_lecture_done == 1",
+      "text": "{place}的船簿堆到了房梁。港务使按着簿子骂人，说昨日少了一船货，船老大咬定是海风刮走的。两边吵得厉害，都看你手里的笔。",
+      "choices": [
+        {
+          "label": "细查船簿",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 6, "max": 12 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }]
+        },
+        {
+          "label": "劝两边消消气",
           "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
         }
       ]
@@ -111,6 +185,55 @@
       ]
     },
     {
+      "id": "ev_cm_pearl_lost",
+      "title": "礁底失珠",
+      "pools": ["cm_reef"],
+      "weight": 8,
+      "cooldown": 240,
+      "cond": "flag.cm_met_diver == 1",
+      "text": "采珠女把空了的贝篓翻给你看，篓底只剩几片碎贝。她说昨夜有一网珠贝被割了绳，连篓一起沉进礁缝，附近水面上浮着一截陌生的缆绳。",
+      "choices": [
+        {
+          "label": "潜下去找",
+          "check": { "attr": "xianli", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }],
+          "success": [
+            { "target": "flag.cm_pearl_clue", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.06, "max": 0.12 } }
+          ]
+        },
+        {
+          "label": "劝她先报港务",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_cm_once_shell",
+      "title": "厚贝藏纹",
+      "pools": ["cm_reef"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.cm_met_diver == 1",
+      "text": "采珠女递给你一枚打不开的厚贝，壳面上天然生着几道纹路，像字又不全像。她说这贝是礁底最老的，多少年了没人见过它张口。你接过来，壳里传来轻轻的水声。",
+      "choices": [
+        {
+          "label": "贴着耳朵听",
+          "effects": [
+            { "target": "flag.cm_shell", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "收进怀里",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
       "id": "ev_cm_fair_trade",
       "title": "海市",
       "pools": ["cm_fair"],
@@ -137,6 +260,49 @@
             { "target": "flag.cm_fair", "op": "add", "value": 1 },
             { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
           ]
+        }
+      ]
+    },
+    {
+      "id": "ev_cm_fair_bid",
+      "title": "海市暗价",
+      "pools": ["cm_fair"],
+      "weight": 9,
+      "cooldown": 120,
+      "text": "{place}的摊前，两个人同时看中了一块带色的旧玉。蒙面摊主不开口，只伸出三根手指。来人各自加了一轮价，摊主却把玉往你面前推了推，让你说句公道话。",
+      "choices": [
+        {
+          "label": "替摊主定价",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "success": [{ "target": "g.attrs.lingshi", "op": "add", "value": { "min": 8, "max": 15 } }],
+          "failure": [{ "target": "g.attrs.lingshi", "op": "sub", "value": 5 }]
+        },
+        {
+          "label": "退后一步不管",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_cm_fair_row",
+      "title": "海市夜灯",
+      "pools": ["cm_fair"],
+      "weight": 9,
+      "cooldown": 150,
+      "text": "{place}的夜市支起成排的油灯，海风把灯影吹得来回晃。你在摊间走着，有人兜售旧海图，有人换卖半瓶丹药，也有人只把货压在袖子里，等识货的人开口。",
+      "choices": [
+        {
+          "label": "买两张海图",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "success": [
+            { "target": "flag.cm_oldmap", "op": "set", "value": 1 },
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 5, "max": 10 } }
+          ],
+          "failure": [{ "target": "g.attrs.lingshi", "op": "sub", "value": 6 }]
+        },
+        {
+          "label": "只看不买",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
         }
       ]
     },
@@ -174,6 +340,54 @@
       ]
     },
     {
+      "id": "ev_cm_wreck_ghost",
+      "title": "船舱异响",
+      "pools": ["cm_wreck"],
+      "weight": 9,
+      "cooldown": 180,
+      "cond": "flag.cm_market_seen == 1",
+      "text": "{place}的龙骨在潮水里轻轻作响，像有人在舱里敲木板。你循声摸过去，只见一只倒扣的铁锅在舱板上一下一下地磕，底下压着一截生锈的铁链。",
+      "choices": [
+        {
+          "label": "挪开铁锅",
+          "check": { "attr": "qili", "dc": 45 },
+          "success": [
+            { "target": "item.item_iron_ore", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.05, "max": 0.1 } }
+          ]
+        },
+        {
+          "label": "记下位置",
+          "effects": [{ "target": "flag.cm_wreck_spot", "op": "set", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_cm_once_cargo",
+      "title": "舱底铜箱",
+      "pools": ["cm_wreck"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.cm_market_seen == 1",
+      "text": "沉船最底层的货舱里压着一只铜角木箱，封条上的字早被海水泡烂，箱角却钉着一枚仙城官铸的印记。你试着抬了抬，箱子比看上去沉得多。",
+      "choices": [
+        {
+          "label": "撬开看一看",
+          "effects": [
+            { "target": "flag.cm_oldchest", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "记下位置离开",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
       "id": "ev_cm_eye_whisper",
       "title": "海眼低语",
       "pools": ["cm_eye", "explore"],
@@ -204,6 +418,56 @@
       ]
     },
     {
+      "id": "ev_cm_tidepearl",
+      "title": "潮坛珠光",
+      "pools": ["cm_eye"],
+      "weight": 8,
+      "cooldown": 120,
+      "cond": "flag.cm_guixu_entered == 1",
+      "text": "潮祭坛正中浮着一颗鸽卵大的潮珠，珠身映着整个海面的光。你伸手去取，珠面忽然荡开一圈涟漪，像是有什么东西在水下睁开了眼。坛边潮声骤起。",
+      "choices": [
+        {
+          "label": "探手取珠",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 45 } },
+            { "target": "flag.cm_pearl_read", "op": "set", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "只记珠纹",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_cm_once_pearl",
+      "title": "渊底珠影",
+      "pools": ["cm_eye"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.cm_guixu_entered == 1",
+      "text": "归墟海眼的水色比传闻里清得多，清得能看见极深的地方浮着一团柔光。那光不像潮珠，倒像是有人在水底提着一盏灯，一站就是很多年。",
+      "choices": [
+        {
+          "label": "朝水里一揖",
+          "effects": [
+            { "target": "flag.cm_pearl_shadow", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "细看那团光",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
       "id": "ev_cm_terrace_salt",
       "title": "灵田",
       "pools": ["cm_terrace", "farm_daily"],
@@ -228,6 +492,57 @@
         {
           "label": "只收近处的",
           "effects": [{ "target": "item.item_qi_grass", "op": "add", "value": { "min": 1, "max": 2 } }]
+        }
+      ]
+    },
+    {
+      "id": "ev_cm_terrace_weed",
+      "title": "海草缠苗",
+      "pools": ["cm_terrace"],
+      "weight": 9,
+      "cooldown": 120,
+      "cond": "flag.cm_terrace_seen == 1",
+      "text": "{place}的田垄边爬满了海草，缠在灵草的根上。老农说海草长得快，一夜就能缠满一垄，得趁潮水没涨上来之前拔干净，不然田就荒了。",
+      "choices": [
+        {
+          "label": "弯腰拔草",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "item.item_qi_grass", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 5, "max": 10 } }
+          ]
+        },
+        {
+          "label": "只割草叶",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "flag.cm_weed_cut", "op": "set", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_cm_once_salt",
+      "title": "盐田分水",
+      "pools": ["cm_terrace"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.cm_terrace_seen == 1",
+      "text": "灵田岛外沿的盐田旁立着一块矮石，石上刻着分水的刻线。老农说这石头管着岛上人吃水的份例，谁多占一分，来年海潮就会多漫一尺。",
+      "choices": [
+        {
+          "label": "照刻线量一遍",
+          "effects": [
+            { "target": "flag.cm_saltrule", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "帮老农整石线",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
         }
       ]
     },
@@ -261,6 +576,32 @@
       ]
     },
     {
+      "id": "ev_cm_saltwind",
+      "title": "灵田盐风",
+      "pools": ["farm_daily"],
+      "weight": 9,
+      "cooldown": 150,
+      "cond": "flag.cm_terrace_seen == 1",
+      "text": "{place}上的风带着咸味，吹得灵草叶尖发白。老农说要引淡水来淋，不然盐分会顺着根往上走。你看着田边那口蓄水的小池，池底已见了泥。",
+      "choices": [
+        {
+          "label": "帮忙引水",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "item.item_qi_grass", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 5, "max": 10 } }
+          ]
+        },
+        {
+          "label": "清一清池底",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
       "id": "ev_cm_pagoda_script",
       "title": "镇海塔",
       "pools": ["cm_pagoda"],
@@ -289,6 +630,56 @@
       ]
     },
     {
+      "id": "ev_cm_keeper_oil",
+      "title": "塔灯油账",
+      "pools": ["cm_pagoda"],
+      "weight": 8,
+      "cooldown": 240,
+      "cond": "flag.cm_met_keeper == 1",
+      "text": "守塔人把一本灯油账摊在膝头，账页被海风吹得哗哗响。他说塔灯每夜要添三回油，可这月的油罐少了半罐，账上却一笔不差，像是有人只偷油不落账。",
+      "choices": [
+        {
+          "label": "帮他查账",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "flag.cm_oil_clue", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }
+          ],
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
+          "label": "陪他守一夜灯",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_cm_once_lamp",
+      "title": "塔灯长明",
+      "pools": ["cm_pagoda"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.cm_met_keeper == 1",
+      "text": "镇海塔顶的塔灯亮了不知多少年。守塔人把灯芯拨亮，说这灯添的是油，烧的是塔下所有人的安稳。灯灭一夜，海就记住一夜。他说完，把灯罩轻轻合上。",
+      "choices": [
+        {
+          "label": "记下这句话",
+          "effects": [
+            { "target": "flag.cm_tower_lamp", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "帮他添一勺油",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
       "id": "ev_cm_peak_tide",
       "title": "望潮",
       "pools": ["cm_peak"],
@@ -309,6 +700,54 @@
             { "target": "g.attrs.xinjing", "op": "add", "value": 4 },
             { "target": "g.attrs.qili", "op": "sub", "value": 2 }
           ]
+        }
+      ]
+    },
+    {
+      "id": "ev_cm_peak_cloud",
+      "title": "望潮白雾",
+      "pools": ["cm_peak"],
+      "weight": 9,
+      "cooldown": 150,
+      "cond": "flag.cm_lecture_done == 1",
+      "text": "{place}下的海面浮着一层白雾，雾随潮水慢慢推上岸，又从崖脚下退回去。远处有船影一闪而过，快得像是被风剪断的一截线。你看了很久，潮声从脚底一直响到头顶。",
+      "choices": [
+        {
+          "label": "临风静立",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "闭目听潮",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_cm_peak_song",
+      "title": "台上潮歌",
+      "pools": ["cm_peak"],
+      "weight": 8,
+      "cooldown": 180,
+      "text": "{place}上有个老船工在低声唱潮歌，调子简单，词却很长，从一月的潮一直唱到十二月的潮。他唱完一段，回头冲你笑了笑，说会唱这歌的人，海才肯送他回家。",
+      "choices": [
+        {
+          "label": "学着唱一段",
+          "check": { "attr": "xinjing", "dc": 40 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }]
+        },
+        {
+          "label": "给他打拍子",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
         }
       ]
     },
@@ -337,6 +776,59 @@
         {
           "label": "听老渔夫讲古",
           "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_cm_boat_missing",
+      "title": "小船未归",
+      "pools": ["cm_village"],
+      "weight": 8,
+      "cooldown": 240,
+      "cond": "flag.cm_market_seen == 1",
+      "text": "老渔夫蹲在滩头补网，说同村有一条小船三天没回港。船上两个后生，走时只带了淡水和半篓鱼饵。潮水一天退两回，滩上连片船板都没冲回来。",
+      "choices": [
+        {
+          "label": "替他理航线",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "flag.cm_boat_clue", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }
+          ],
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
+          "label": "帮他补网",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_cm_village_mend",
+      "title": "晒场补网",
+      "pools": ["cm_village"],
+      "weight": 9,
+      "cooldown": 120,
+      "cond": "flag.cm_market_seen == 1",
+      "text": "{place}的晒场上铺开一张大网，几个妇人低头穿梭，梭子在网眼里来回飞。老渔夫冲你招手，说船上正缺个手快的，补完这一张，分你半篓鱼干。",
+      "choices": [
+        {
+          "label": "坐下穿梭",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 5, "max": 10 } }
+          ]
+        },
+        {
+          "label": "帮着搬鱼篓",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
         }
       ]
     },
@@ -371,6 +863,54 @@
       ]
     },
     {
+      "id": "ev_cm_gather_shell",
+      "title": "礁缝采贝",
+      "pools": ["gather"],
+      "weight": 9,
+      "cooldown": 120,
+      "text": "{place}的礁石缝里嵌着一片小贝，壳面沾着青苔，掰下来才知道里头肉满。老辈人说潮退之后的礁石最养人，赶巧了能捡够一餐，赶不巧就只剩空壳。",
+      "choices": [
+        {
+          "label": "沿礁缝细找",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "item.item_qi_grass", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "随手掰几个",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 5, "max": 10 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_cm_gather_kelp",
+      "title": "浅水捞青",
+      "pools": ["gather"],
+      "weight": 9,
+      "cooldown": 150,
+      "text": "{place}的浅水里飘着一绺绺海带，被浪推得一起一伏。渔家把它叫浪里青，说晒干后能入药，也能压一压海鱼的腥气。你挽起裤脚，探手去够。",
+      "choices": [
+        {
+          "label": "多捞两把",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "item.item_qi_grass", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "只捞一绺",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
       "id": "cf_cm_pirate",
       "kind": "conflict",
       "title": "海盗",
@@ -381,6 +921,7 @@
       "choices": [
         {
           "label": "迎上去",
+          "risk": "mid",
           "check": { "attr": "xianli", "dc": 55 },
           "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }],
           "success": [
@@ -393,6 +934,7 @@
         },
         {
           "label": "以法力击退",
+          "risk": "mid",
           "check": { "attr": "fali", "dc": 55 },
           "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 10, "max": 20 } }],
           "success": [
@@ -405,6 +947,7 @@
         },
         {
           "label": "退入内港",
+          "risk": "low",
           "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }]
         }
       ]
@@ -416,32 +959,82 @@
       "pools": ["cm_reef"],
       "weight": 8,
       "cooldown": 150,
+      "cond": "flag.cm_ready_serpent == 1",
       "text": "珊瑚礁的缝隙里游出一条通体青黑的海蛇，鳞片在日光下泛着冷光。它没有退，反而朝你游来。",
+      "enemy": {
+        "name": "青鳞海蛇",
+        "hp": 6,
+        "intents": [
+          {
+            "label": "尾扫",
+            "text": "蛇尾贴着礁面横扫而来，带起一片水花。",
+            "threat": "mid",
+            "effects": [
+              {
+                "target": "g.attrs.xianli",
+                "op": "sub",
+                "scale": "max",
+                "value": { "min": 0.1, "max": 0.15 }
+              }
+            ]
+          },
+          {
+            "label": "盘踞",
+            "text": "它盘起蛇身，鳞片一张一合，发出细碎的响声。",
+            "threat": "low",
+            "effects": []
+          },
+          {
+            "label": "毒噬",
+            "text": "蛇首骤然前探，口中毒牙泛着青黑的光。",
+            "threat": "high",
+            "effects": [
+              {
+                "target": "g.attrs.xianli",
+                "op": "sub",
+                "scale": "max",
+                "value": { "min": 0.15, "max": 0.25 }
+              }
+            ]
+          }
+        ]
+      },
+      "rounds": 5,
+      "victory": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 20, "max": 35 } },
+        { "target": "item.item_heal_pill", "op": "add", "value": 1 }
+      ],
+      "timeout": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }],
       "choices": [
         {
           "label": "出手斩杀",
+          "risk": "mid",
           "check": { "attr": "xianli", "dc": 55 },
           "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }],
-          "success": [
-            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 20, "max": 35 } },
-            { "target": "item.item_heal_pill", "op": "add", "value": 1 }
-          ],
-          "failure": [
-            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.15, "max": 0.3 } }
-          ]
+          "enemyDamage": { "success": 2, "failure": 1 },
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
         },
         {
           "label": "以法力逼退",
+          "risk": "mid",
           "check": { "attr": "fali", "dc": 50 },
           "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 8, "max": 16 } }],
-          "success": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 45 } }],
-          "failure": [
-            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.1, "max": 0.2 } }
-          ]
+          "enemyDamage": { "success": 2, "failure": 1 },
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
+          "label": "符纸定身",
+          "risk": "low",
+          "cond": "art.talisman >= 2",
+          "once": true,
+          "skipEnemy": true,
+          "enemyDamage": { "success": 3 }
         },
         {
           "label": "缓缓后退",
-          "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }]
+          "risk": "low",
+          "retreat": true,
+          "effects": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
         }
       ]
     },
@@ -456,6 +1049,7 @@
       "choices": [
         {
           "label": "按阵理拆解",
+          "risk": "mid",
           "check": { "attr": "fali", "dc": 55 },
           "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 10, "max": 20 } }],
           "success": [
@@ -468,6 +1062,7 @@
         },
         {
           "label": "硬闯过去",
+          "risk": "high",
           "check": { "attr": "xianli", "dc": 60 },
           "success": [{ "target": "g.attrs.lingshi", "op": "add", "value": { "min": 20, "max": 35 } }],
           "failure": [
@@ -476,9 +1071,37 @@
         },
         {
           "label": "退到石柱外",
+          "risk": "low",
           "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }]
         }
       ]
+    }
+  ],
+  "hooks": [
+    {
+      "id": "hk_cm_ch1",
+      "title": "潮位失常",
+      "text": "今夜的潮位比历书高出半尺，守塔人在塔顶站了一整夜。"
+    },
+    {
+      "id": "hk_cm_ch2",
+      "title": "无名船",
+      "text": "海市的泊位上多出一艘无名船，船身没有吃水线。"
+    },
+    {
+      "id": "hk_cm_ch3",
+      "title": "灯灭一夜",
+      "text": "镇海塔的灯灭了一夜，城里却没有一个人记得。"
+    },
+    {
+      "id": "hk_cm_ch4",
+      "title": "龙骨旧字",
+      "text": "沉船龙骨上刻着几个陆地上的字，被人用刀刮去了一半。"
+    },
+    {
+      "id": "hk_cm_ch5",
+      "title": "海眼应声",
+      "text": "海眼深处的潮声忽然变了调，像是有人在门后应了一声。"
     }
   ]
 }

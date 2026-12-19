@@ -3,267 +3,318 @@
   "name": "沧溟",
   "style": "cangming",
   "startNode": "node_cm_city",
+  "regions": [
+    {
+      "id": "xiancheng",
+      "name": "仙城",
+      "summary": "仙人在上的蓬莱仙城，律令刻在石上，潮课开在讲经台。"
+    },
+    {
+      "id": "hangdao",
+      "name": "航道",
+      "summary": "渡海港外的礁盘、沉船与灵田岛，岛上凡俗的生计都连着潮水。",
+      "unlock": "quest.q_main_cm_03"
+    },
+    {
+      "id": "haishi",
+      "name": "海市",
+      "summary": "夜里开张的海市与渔村，仙凡在此换货，也在此讲价。",
+      "unlock": "quest.q_main_cm_06"
+    },
+    {
+      "id": "haiyan",
+      "name": "海眼",
+      "summary": "海眼与镇海阵台所在，潮汐的源头藏在看不见底的深处。",
+      "unlock": "quest.q_main_cm_09"
+    }
+  ],
+  "submaps": [
+    {
+      "id": "cm_guixu",
+      "name": "归墟海眼",
+      "startNode": "node_cm_tidgate",
+      "nodes": [
+        {
+          "id": "node_cm_tidgate",
+          "name": "潮门",
+          "tags": ["ruin", "danger"],
+          "links": ["node_cm_pearlcorridor"],
+          "danger": 1,
+          "actions": ["explore"],
+          "eventPools": ["cm_eye"],
+          "facilities": [],
+          "landform": "cave"
+        },
+        {
+          "id": "node_cm_pearlcorridor",
+          "name": "珠廊",
+          "tags": ["ruin", "spirit"],
+          "links": ["node_cm_tidgate", "node_cm_tidealtar", "node_cm_ruinheart"],
+          "danger": 2,
+          "actions": ["explore"],
+          "eventPools": ["cm_eye", "explore"],
+          "facilities": [],
+          "landform": "cave"
+        },
+        {
+          "id": "node_cm_tidealtar",
+          "name": "潮祭坛",
+          "tags": ["ruin", "spirit"],
+          "links": ["node_cm_pearlcorridor"],
+          "danger": 2,
+          "actions": ["explore"],
+          "eventPools": ["cm_eye"],
+          "facilities": [],
+          "landform": "ruin"
+        },
+        {
+          "id": "node_cm_ruinheart",
+          "name": "墟心",
+          "tags": ["ruin", "danger", "spirit"],
+          "links": ["node_cm_pearlcorridor"],
+          "danger": 2,
+          "actions": ["explore", "seclude"],
+          "eventPools": ["explore"],
+          "facilities": [],
+          "landform": "cave"
+        }
+      ]
+    }
+  ],
   "nodes": [
     {
       "id": "node_cm_city",
       "name": "蓬莱仙城",
-      "tags": [
-        "sect",
-        "market",
-        "safe"
-      ],
-      "links": [
-        "node_cm_harbor",
-        "node_cm_pagoda",
-        "node_cm_terrace",
-        "node_cm_peak"
-      ],
+      "tags": ["sect", "market", "safe"],
+      "links": ["node_cm_pagoda", "node_cm_peak", "node_cm_harbor", "node_cm_terrace", "node_cm_danlou", "node_cm_jiangjing"],
       "danger": 0,
-      "actions": [
-        "seclude",
-        "seclude_year",
-        "seclude_decade",
-        "seclude_century",
-        "visit",
-        "trade"
-      ],
-      "eventPools": [
-        "cm_city"
-      ],
-      "facilities": [
-        "alchemy"
-      ],
+      "actions": ["seclude", "seclude_year", "seclude_decade", "seclude_century", "visit", "trade"],
+      "eventPools": ["cm_city"],
+      "facilities": ["alchemy"],
       "landform": "gate",
+      "region": "xiancheng",
       "shop": [
-        {
-          "itemId": "item_qi_grass",
-          "price": 9
-        },
-        {
-          "itemId": "item_qi_pill",
-          "price": 28
-        },
-        {
-          "itemId": "item_alchemy_furnace",
-          "price": 200
-        },
-        {
-          "itemId": "item_manual_still_water",
-          "price": 150
-        },
-        {
-          "itemId": "item_manual_star_step",
-          "price": 220
-        }
+        { "itemId": "item_qi_grass", "price": 9 },
+        { "itemId": "item_qi_pill", "price": 28 },
+        { "itemId": "item_iron_ore", "price": 10 },
+        { "itemId": "item_alchemy_furnace", "price": 200 },
+        { "itemId": "item_manual_still_water", "price": 150 },
+        { "itemId": "item_manual_star_step", "price": 220 }
       ]
+    },
+    {
+      "id": "node_cm_pagoda",
+      "name": "镇海塔",
+      "tags": ["sect"],
+      "links": ["node_cm_city", "node_cm_peak"],
+      "danger": 0,
+      "actions": ["study", "visit"],
+      "eventPools": ["cm_pagoda"],
+      "facilities": [],
+      "landform": "pagoda",
+      "region": "xiancheng"
+    },
+    {
+      "id": "node_cm_peak",
+      "name": "望潮台",
+      "tags": ["peak"],
+      "links": ["node_cm_city", "node_cm_pagoda", "node_cm_eye"],
+      "danger": 1,
+      "actions": ["seclude", "seclude_year", "seclude_decade", "seclude_century", "visit"],
+      "eventPools": ["cm_peak"],
+      "facilities": [],
+      "landform": "peak",
+      "region": "xiancheng"
+    },
+    {
+      "id": "node_cm_danlou",
+      "name": "丹楼",
+      "tags": ["sect"],
+      "links": ["node_cm_city", "node_cm_jiangjing"],
+      "danger": 0,
+      "actions": ["study", "visit"],
+      "eventPools": ["cm_city"],
+      "facilities": ["alchemy"],
+      "landform": "hall",
+      "region": "xiancheng"
+    },
+    {
+      "id": "node_cm_jiangjing",
+      "name": "讲经台",
+      "tags": ["sect"],
+      "links": ["node_cm_city", "node_cm_danlou"],
+      "danger": 0,
+      "actions": ["study", "visit"],
+      "eventPools": ["cm_city"],
+      "facilities": ["talisman"],
+      "landform": "hall",
+      "region": "xiancheng"
     },
     {
       "id": "node_cm_harbor",
       "name": "渡海港",
-      "tags": [
-        "road",
-        "market"
-      ],
-      "links": [
-        "node_cm_reef",
-        "node_cm_village",
-        "node_cm_fair"
-      ],
+      "tags": ["road", "market"],
+      "links": ["node_cm_city", "node_cm_reef", "node_cm_wreck", "node_cm_village", "node_cm_fair", "node_cm_xiuchuanwu"],
       "danger": 1,
-      "actions": [
-        "trade",
-        "visit",
-        "travel_rest"
-      ],
-      "eventPools": [
-        "cm_harbor"
-      ],
+      "actions": ["trade", "visit", "travel_rest"],
+      "eventPools": ["cm_harbor"],
       "facilities": [],
       "landform": "road",
+      "region": "hangdao",
       "shop": [
-        {
-          "itemId": "item_qi_grass",
-          "price": 9
-        }
+        { "itemId": "item_qi_grass", "price": 9 }
       ]
     },
     {
       "id": "node_cm_reef",
       "name": "珊瑚礁",
-      "tags": [
-        "wild",
-        "spirit"
-      ],
-      "links": [
-        "node_cm_wreck"
-      ],
+      "tags": ["wild", "spirit"],
+      "links": ["node_cm_harbor", "node_cm_wreck", "node_cm_anjao"],
       "danger": 1,
-      "actions": [
-        "gather"
-      ],
-      "eventPools": [
-        "cm_reef"
-      ],
+      "actions": ["gather"],
+      "eventPools": ["cm_reef"],
       "facilities": [],
-      "landform": "wild"
-    },
-    {
-      "id": "node_cm_fair",
-      "name": "海市",
-      "tags": [
-        "market"
-      ],
-      "links": [
-        "node_cm_wreck"
-      ],
-      "danger": 0,
-      "actions": [
-        "trade",
-        "visit"
-      ],
-      "eventPools": [
-        "cm_fair"
-      ],
-      "facilities": [],
-      "landform": "market",
-      "shop": [
-        {
-          "itemId": "item_qi_pill",
-          "price": 32
-        },
-        {
-          "itemId": "item_alchemy_furnace",
-          "price": 180
-        },
-        {
-          "itemId": "item_manual_green_wood",
-          "price": 160
-        }
-      ]
+      "landform": "wild",
+      "region": "hangdao"
     },
     {
       "id": "node_cm_wreck",
       "name": "沉船遗迹",
-      "tags": [
-        "ruin",
-        "danger"
-      ],
-      "links": [
-        "node_cm_eye"
-      ],
+      "tags": ["ruin", "danger"],
+      "links": ["node_cm_harbor", "node_cm_reef", "node_cm_eye"],
       "danger": 2,
-      "actions": [
-        "explore",
-        "gather"
-      ],
-      "eventPools": [
-        "cm_wreck"
-      ],
+      "actions": ["explore", "gather"],
+      "eventPools": ["cm_wreck", "explore"],
       "facilities": [],
-      "landform": "ruin"
-    },
-    {
-      "id": "node_cm_eye",
-      "name": "海眼",
-      "tags": [
-        "cave",
-        "danger"
-      ],
-      "links": [
-        "node_cm_peak"
-      ],
-      "danger": 3,
-      "actions": [
-        "explore",
-        "seclude"
-      ],
-      "eventPools": [
-        "cm_eye"
-      ],
-      "facilities": [],
-      "landform": "cave"
+      "landform": "ruin",
+      "region": "hangdao"
     },
     {
       "id": "node_cm_terrace",
       "name": "灵田岛",
-      "tags": [
-        "farm",
-        "sect"
-      ],
-      "links": [
-        "node_cm_village"
-      ],
+      "tags": ["farm", "sect"],
+      "links": ["node_cm_city", "node_cm_village", "node_cm_xiuchuanwu"],
       "danger": 0,
-      "actions": [
-        "farm",
-        "visit"
-      ],
-      "eventPools": [
-        "cm_terrace"
-      ],
-      "facilities": [
-        "farming"
-      ],
-      "landform": "field"
+      "actions": ["farm", "visit"],
+      "eventPools": ["cm_terrace"],
+      "facilities": ["farming"],
+      "landform": "field",
+      "region": "hangdao"
     },
     {
-      "id": "node_cm_pagoda",
-      "name": "镇海塔",
-      "tags": [
-        "sect"
-      ],
-      "links": [
-        "node_cm_peak"
-      ],
+      "id": "node_cm_xiuchuanwu",
+      "name": "修船坞",
+      "tags": ["road"],
+      "links": ["node_cm_harbor", "node_cm_terrace"],
       "danger": 0,
-      "actions": [
-        "study",
-        "visit"
-      ],
-      "eventPools": [
-        "cm_pagoda"
-      ],
-      "facilities": [],
-      "landform": "pagoda"
+      "actions": ["trade", "visit"],
+      "eventPools": ["cm_harbor"],
+      "facilities": ["forging"],
+      "landform": "village",
+      "region": "hangdao"
     },
     {
-      "id": "node_cm_peak",
-      "name": "望潮台",
-      "tags": [
-        "peak"
-      ],
-      "links": [],
+      "id": "node_cm_anjao",
+      "name": "暗礁湾",
+      "tags": ["wild", "danger"],
+      "links": ["node_cm_harbor", "node_cm_reef"],
       "danger": 1,
-      "actions": [
-        "seclude",
-        "seclude_year",
-        "seclude_decade",
-        "seclude_century",
-        "visit"
-      ],
-      "eventPools": [
-        "cm_peak"
-      ],
+      "actions": ["gather", "explore"],
+      "eventPools": ["cm_reef"],
       "facilities": [],
-      "landform": "peak"
+      "landform": "wild",
+      "region": "hangdao"
+    },
+    {
+      "id": "node_cm_fair",
+      "name": "海市",
+      "tags": ["market"],
+      "links": ["node_cm_harbor", "node_cm_village", "node_cm_chaoxidu", "node_cm_shaiyanchang"],
+      "danger": 0,
+      "actions": ["trade", "visit"],
+      "eventPools": ["cm_fair"],
+      "facilities": [],
+      "landform": "market",
+      "region": "haishi",
+      "shop": [
+        { "itemId": "item_qi_pill", "price": 32 },
+        { "itemId": "item_alchemy_furnace", "price": 180 },
+        { "itemId": "item_manual_green_wood", "price": 160 }
+      ]
     },
     {
       "id": "node_cm_village",
       "name": "渔村",
-      "tags": [
-        "village"
-      ],
-      "links": [],
+      "tags": ["village"],
+      "links": ["node_cm_harbor", "node_cm_fair", "node_cm_terrace", "node_cm_chaoxidu"],
       "danger": 0,
-      "actions": [
-        "visit",
-        "trade"
-      ],
-      "eventPools": [
-        "cm_village"
-      ],
+      "actions": ["visit", "trade"],
+      "eventPools": ["cm_village"],
       "facilities": [],
-      "landform": "village"
+      "landform": "village",
+      "region": "haishi"
+    },
+    {
+      "id": "node_cm_chaoxidu",
+      "name": "潮汐渡",
+      "tags": ["road"],
+      "links": ["node_cm_fair", "node_cm_village", "node_cm_shaiyanchang"],
+      "danger": 0,
+      "actions": ["travel_rest", "visit"],
+      "eventPools": ["cm_village"],
+      "facilities": [],
+      "landform": "village",
+      "region": "haishi"
+    },
+    {
+      "id": "node_cm_shaiyanchang",
+      "name": "晒盐场",
+      "tags": ["farm"],
+      "links": ["node_cm_fair", "node_cm_chaoxidu"],
+      "danger": 0,
+      "actions": ["gather", "visit"],
+      "eventPools": ["farm_daily"],
+      "facilities": [],
+      "landform": "field",
+      "region": "haishi"
+    },
+    {
+      "id": "node_cm_eye",
+      "name": "海眼",
+      "tags": ["cave", "danger"],
+      "links": ["node_cm_wreck", "node_cm_peak", "node_cm_chaoyangya", "node_cm_zhenhaizhentai"],
+      "danger": 3,
+      "actions": ["explore", "seclude"],
+      "eventPools": ["cm_eye", "explore"],
+      "facilities": [],
+      "landform": "cave",
+      "region": "haiyan",
+      "submap": "cm_guixu",
+      "submapCond": "quest.q_main_cm_12"
+    },
+    {
+      "id": "node_cm_chaoyangya",
+      "name": "潮眼崖",
+      "tags": ["spirit", "danger"],
+      "links": ["node_cm_eye", "node_cm_zhenhaizhentai"],
+      "danger": 2,
+      "actions": ["explore", "gather"],
+      "eventPools": ["cm_eye"],
+      "facilities": [],
+      "landform": "peak",
+      "region": "haiyan"
+    },
+    {
+      "id": "node_cm_zhenhaizhentai",
+      "name": "镇海阵台",
+      "tags": ["sect", "spirit"],
+      "links": ["node_cm_eye", "node_cm_chaoyangya"],
+      "danger": 1,
+      "actions": ["study", "visit"],
+      "eventPools": ["cm_eye"],
+      "facilities": ["formation"],
+      "landform": "pagoda",
+      "region": "haiyan"
     }
   ]
 }

@@ -1,43 +1,371 @@
 {
   "quests": [
     {
-      "id": "q_cm_main",
-      "title": "出海",
-      "summary": "岛上的仙人说，与世无争不是唯一的选择。去渡海港搭一艘去大世的船，再上望潮台看一眼海。",
-      "tasks": [
-        { "id": "reach_harbor", "type": "reach", "node": "node_cm_harbor", "count": 1, "label": "前往渡海港" },
-        { "id": "voyage", "type": "event", "event": "ev_cm_voyage", "count": 1, "label": "随楼船走一段" },
-        { "id": "reach_peak", "type": "reach", "node": "node_cm_peak", "count": 1, "label": "登上望潮台" }
+      "id": "q_main_cm_01",
+      "title": "讲经台下",
+      "summary": "仙城的规矩，从听经开始。讲经台就在仙城东侧，潮课开讲之前，先去认一认台下的石阶。",
+      "chapter": 1,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "认门",
+          "tasks": [
+            { "id": "reach_jiangjing", "type": "reach", "node": "node_cm_jiangjing", "count": 1, "label": "到讲经台认门" }
+          ]
+        }
       ],
+      "next": "q_main_cm_02",
+      "rewards": [{ "target": "flag.cm_hall_seen", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_cm_02",
+      "title": "镇海守塔",
+      "summary": "镇海塔上刻着百年镇海的符咒，守塔人守了半辈子。去塔下见他，听他说说潮水的规矩。",
+      "chapter": 1,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_keeper", "type": "talk", "npc": "npc_cm_keeper", "count": 1, "label": "到镇海塔见守塔人" }
+          ]
+        }
+      ],
+      "next": "q_main_cm_03",
       "rewards": [
-        { "target": "g.xiuwei", "op": "add", "value": 60 },
-        { "target": "g.attrs.lingshi", "op": "add", "value": 40 },
-        { "target": "item.item_qi_pill", "op": "add", "value": 1 }
+        { "target": "flag.cm_met_keeper", "op": "set", "value": 1 },
+        { "target": "flag.cm_ready_lecture", "op": "set", "value": 1 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
       ]
     },
     {
-      "id": "q_cm_wreck",
-      "title": "沉船",
-      "summary": "沉船遗迹的货舱里有灵光浮动。去看一眼，撬得开算你的，撬不开也别硬撑。",
-      "tasks": [
-        { "id": "reach_wreck", "type": "reach", "node": "node_cm_wreck", "count": 1, "label": "前往沉船遗迹" },
-        { "id": "hold", "type": "event", "event": "ev_cm_wreck_hold", "count": 1, "label": "查看货舱" }
+      "id": "q_main_cm_03",
+      "title": "潮课抄录",
+      "summary": "讲经台的潮课不翻书，只让人闭眼听潮。把听见的潮声记进课稿，才算入了仙城的门。",
+      "chapter": 1,
+      "ring": 3,
+      "hook": "hk_cm_ch1",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "听课",
+          "tasks": [
+            { "id": "tide_class", "type": "event", "event": "ev_cm_tide_class", "count": 1, "label": "到讲经台听潮课抄录" }
+          ]
+        }
       ],
+      "next": "q_main_cm_04",
       "rewards": [
-        { "target": "g.attrs.lingshi", "op": "add", "value": 35 },
-        { "target": "item.item_qi_grass", "op": "add", "value": 3 }
+        { "target": "g.attrs.lingshi", "op": "add", "value": 50 },
+        { "target": "flag.cm_lecture_done", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 30 }
       ]
     },
     {
-      "id": "q_cm_terrace",
-      "title": "灵田岛",
-      "summary": "灵田岛的老农托人带话，说田垄被海风吹咸了，叫你过去搭把手。",
-      "tasks": [
-        { "id": "salt", "type": "event", "event": "ev_cm_terrace_salt", "count": 1, "label": "照看一次灵田" }
+      "id": "q_main_cm_04",
+      "title": "灵田当值",
+      "summary": "灵田岛的田垄被海风吹得发咸，岛上的老农正缺人手。过去看看，也算体验一回凡俗生计。",
+      "chapter": 2,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "当值",
+          "tasks": [
+            { "id": "reach_terrace", "type": "reach", "node": "node_cm_terrace", "count": 1, "label": "到灵田岛看田" }
+          ]
+        }
+      ],
+      "next": "q_main_cm_05",
+      "rewards": [{ "target": "flag.cm_terrace_seen", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_cm_05",
+      "title": "礁上采珠",
+      "summary": "珊瑚礁的采珠女在水里泡了半辈子，说水下的东西比岸上的讲理。去礁边见她一面。",
+      "chapter": 2,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_diver", "type": "talk", "npc": "npc_cm_diver", "count": 1, "label": "到珊瑚礁见采珠女" }
+          ]
+        }
+      ],
+      "next": "q_main_cm_06",
+      "rewards": [
+        { "target": "flag.cm_met_diver", "op": "set", "value": 1 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_main_cm_06",
+      "title": "头炉丹",
+      "summary": "仙城的丹楼肯把炉子借给新面孔。炼成一炉聚气丹交上去，才算在仙城站住了脚。",
+      "chapter": 2,
+      "ring": 3,
+      "hook": "hk_cm_ch2",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "炼丹",
+          "tasks": [
+            { "id": "craft_qi_pill", "type": "craft", "item": "item_qi_pill", "count": 1, "label": "到丹楼炼一炉聚气丹交差" }
+          ]
+        }
+      ],
+      "next": "q_main_cm_07",
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 55 },
+        { "target": "flag.cm_first_pill", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 40 }
+      ]
+    },
+    {
+      "id": "q_main_cm_07",
+      "title": "海市行价",
+      "summary": "海市只在夜里开张，蒙着脸的摊主们自有行价。去海市走一走，看看海上的买卖怎么做。",
+      "chapter": 3,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "看行情",
+          "tasks": [
+            { "id": "reach_fair", "type": "reach", "node": "node_cm_fair", "count": 1, "label": "到海市看行情" }
+          ]
+        }
+      ],
+      "next": "q_main_cm_08",
+      "rewards": [{ "target": "flag.cm_market_seen", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_cm_08",
+      "title": "海市行商",
+      "summary": "海市的行商从不摘面巾，货却是真的。去他摊前见识见识，兴许能少走些弯路。",
+      "chapter": 3,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_merchant", "type": "talk", "npc": "npc_cm_merchant", "count": 1, "label": "到海市见海市行商" }
+          ]
+        }
+      ],
+      "next": "q_main_cm_09",
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 90 },
+        { "target": "flag.cm_met_merchant", "op": "set", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_main_cm_09",
+      "title": "换一座炉",
+      "summary": "借来的炉子总要还。海市的摊上摆着一座青铜丹炉，比仙城的便宜些，攒够了就去换回来。",
+      "chapter": 3,
+      "ring": 3,
+      "hook": "hk_cm_ch3",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "换炉",
+          "tasks": [
+            { "id": "buy_furnace", "type": "collect", "item": "item_alchemy_furnace", "count": 1, "label": "到海市买下青铜丹炉" }
+          ]
+        }
+      ],
+      "next": "q_main_cm_10",
+      "rewards": [{ "target": "flag.cm_furnace_bought", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_cm_10",
+      "title": "暗礁探路",
+      "summary": "海眼附近的暗礁湾水势最乱，近来还有人在那里见过青黑的蛇影。先去探探路。",
+      "chapter": 4,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "探路",
+          "tasks": [
+            { "id": "reach_anjao", "type": "reach", "node": "node_cm_anjao", "count": 1, "label": "到暗礁湾探路" }
+          ]
+        }
+      ],
+      "next": "q_main_cm_11",
+      "rewards": [{ "target": "flag.cm_anjao_seen", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_cm_11",
+      "title": "港务问潮",
+      "summary": "渡海港的港务使掌管每一艘船，潮水里有什么东西，他比谁都清楚。去港上问一问。",
+      "chapter": 4,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_harbormaster", "type": "talk", "npc": "npc_cm_harbormaster", "count": 1, "label": "到渡海港见港务使" }
+          ]
+        }
+      ],
+      "next": "q_main_cm_12",
+      "rewards": [
+        { "target": "flag.cm_met_harbormaster", "op": "set", "value": 1 },
+        { "target": "flag.cm_ready_serpent", "op": "set", "value": 1 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_main_cm_12",
+      "title": "斩潮蛇",
+      "summary": "暗礁湾的青鳞海蛇盘踞多日，往海眼的船都不敢过。把这条海蛇了结，潮路才通。",
+      "chapter": 4,
+      "ring": 3,
+      "hook": "hk_cm_ch4",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "斩蛇",
+          "tasks": [
+            { "id": "kill_serpent", "type": "event", "event": "cf_cm_serpent", "count": 1, "label": "到暗礁湾斩潮蛇" }
+          ]
+        }
+      ],
+      "next": "q_main_cm_13",
+      "rewards": [
+        { "target": "flag.cm_serpent_slain", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 80 }
+      ]
+    },
+    {
+      "id": "q_main_cm_13",
+      "title": "入归墟海眼",
+      "summary": "海眼之下另有一处归墟，潮声从那里来。走到潮门，才算摸到沧溟最深的地方。",
+      "chapter": 5,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "入归墟",
+          "tasks": [
+            { "id": "reach_tidgate", "type": "reach", "node": "node_cm_tidgate", "count": 1, "label": "入归墟海眼到潮门" }
+          ]
+        }
+      ],
+      "next": "q_main_cm_14",
+      "rewards": [
+        { "target": "flag.cm_guixu_entered", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 30 }
+      ]
+    },
+    {
+      "id": "q_main_cm_14",
+      "title": "潮坛取珠",
+      "summary": "归墟的潮祭坛上浮着一颗潮珠，珠身映着整个海面的光。把它取下来，带回仙城。",
+      "chapter": 5,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "取珠",
+          "tasks": [
+            { "id": "take_tidepearl", "type": "event", "event": "ev_cm_tidepearl", "count": 1, "label": "到潮祭坛取潮珠" }
+          ]
+        }
+      ],
+      "next": "q_main_cm_15",
+      "rewards": [
+        { "target": "flag.cm_tidepearl_taken", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 50 }
+      ]
+    },
+    {
+      "id": "q_main_cm_15",
+      "title": "破境筑基",
+      "summary": "潮珠入怀，丹田里像有一片海在起落。撑过这一关，便入筑基。",
+      "chapter": 5,
+      "ring": 3,
+      "hook": "hk_cm_ch5",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "突破",
+          "tasks": [
+            { "id": "breakthrough", "type": "realm", "realm": 4, "count": 1, "label": "闭关突破至筑基" }
+          ]
+        }
       ],
       "rewards": [
-        { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
-        { "target": "item.item_calm_pill", "op": "add", "value": 1 }
+        { "target": "flag.cm_foundation", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 120 }
+      ]
+    },
+    {
+      "id": "q_cm_pearl_lost",
+      "title": "礁底失珠",
+      "summary": "采珠女一夜之间丢了一网珠贝，连篓带绳沉进了礁缝。",
+      "cond": "flag.cm_met_diver == 1",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "寻珠",
+          "tasks": [
+            { "id": "pearl_lost", "type": "event", "event": "ev_cm_pearl_lost", "count": 1, "label": "到珊瑚礁查失珠" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 10 },
+        { "target": "g.xiuwei", "op": "add", "value": 25 },
+        { "target": "flag.cm_pearl_done", "op": "set", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_cm_boat_missing",
+      "title": "小船未归",
+      "summary": "渔村一条小船三天没回港，船上两个后生连人带船都没了音信。",
+      "cond": "flag.cm_market_seen == 1",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "寻船",
+          "tasks": [
+            { "id": "boat_missing", "type": "event", "event": "ev_cm_boat_missing", "count": 1, "label": "到渔村问小船未归" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 15 },
+        { "target": "g.xiuwei", "op": "add", "value": 20 },
+        { "target": "flag.cm_boat_done", "op": "set", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_cm_keeper_oil",
+      "title": "塔灯油账",
+      "summary": "镇海塔的灯油账上数目不差，罐里的油却少了半罐。守塔人想请你帮着看看。",
+      "cond": "flag.cm_met_keeper == 1",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "查账",
+          "tasks": [
+            { "id": "keeper_oil", "type": "event", "event": "ev_cm_keeper_oil", "count": 1, "label": "到镇海塔查灯油账" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "target": "g.xiuwei", "op": "add", "value": 25 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+        { "target": "flag.cm_oil_done", "op": "set", "value": 1 }
       ]
     }
   ]

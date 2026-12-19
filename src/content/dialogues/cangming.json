@@ -1,0 +1,379 @@
+{
+  "dialogues": [
+    {
+      "id": "dlg_cm_elder_01",
+      "npc": "npc_cm_elder",
+      "title": "律令石",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}站在律令石前，衣袖被海风吹得笔直。「仙城的规矩只有一条：潮起潮落，各安其位。」他没有回头，「你要往上走，先学会往下看。」",
+      "choices": [
+        {
+          "label": "垂首听训",
+          "effects": [
+            { "target": "flag.cm_elder_first", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "问何为往下看",
+          "effects": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_elder_02",
+      "npc": "npc_cm_elder",
+      "title": "潮课",
+      "weight": 9,
+      "cond": "flag.cm_lecture_done == 1",
+      "text": "城主立在讲经台远处，看你抄完最后一页课稿。「听见潮声的人很多，记得住潮声的人很少。」他淡淡道，「记住它，比听它难。」",
+      "choices": [
+        {
+          "label": "记下教诲",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "问潮声何来",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_elder_03",
+      "npc": "npc_cm_elder",
+      "title": "守塔",
+      "weight": 8,
+      "cond": "flag.cm_met_keeper == 1",
+      "text": "「镇海塔下压着的东西，比塔上的符咒更老。」城主望着塔尖，「守塔人守的不是塔，是规矩。你别去动他守的东西。」",
+      "choices": [
+        {
+          "label": "应下",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问塔下是什么",
+          "effects": [
+            { "target": "flag.cm_elder_tower", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_elder_04",
+      "npc": "npc_cm_elder",
+      "title": "海眼",
+      "weight": 6,
+      "cond": "g.realm >= 4",
+      "text": "你突破那日，城主第一次在律令石外等你。他递来一枚刻着潮纹的玉牌，牌面冰凉。「归墟里的事，仙城不问。但你要记得，从海眼里出来的人，都欠海一声谢。」",
+      "choices": [
+        {
+          "label": "收下玉牌",
+          "effects": [
+            { "target": "flag.cm_elder_tide", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "问归墟旧事",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 40 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_harbormaster_01",
+      "npc": "npc_cm_harbormaster",
+      "title": "船簿",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}把一厚册船簿拍在案上，震得茶碗直跳。「进港出港，每一艘船都得过我这一笔。」他斜眼看你，「没船的人，在仙城走不远。」",
+      "choices": [
+        {
+          "label": "应一声是",
+          "effects": [
+            { "target": "flag.cm_harbor_first", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "问潮期",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_harbormaster_02",
+      "npc": "npc_cm_harbormaster",
+      "title": "风浪",
+      "weight": 9,
+      "cond": "flag.cm_lecture_done == 1",
+      "text": "港务使望着港外的白浪。「这几日风浪不对，出去的船都回来得晚。」他把茶喝完，「你若去暗礁湾，先看潮线，再看天色。」",
+      "choices": [
+        {
+          "label": "记下这话",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        },
+        {
+          "label": "问暗礁湾深浅",
+          "effects": [{ "target": "flag.cm_harbor_reef", "op": "set", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_harbormaster_03",
+      "npc": "npc_cm_harbormaster",
+      "title": "潮蛇",
+      "weight": 8,
+      "cond": "flag.cm_ready_serpent == 1",
+      "text": "「那条潮蛇在暗礁湾盘了半个月，船都不敢往海眼去了。」港务使把一枚避水符按在桌上，「你把它了结，往后渡海港的船，记你一份人情。」",
+      "choices": [
+        {
+          "label": "应下此事",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问潮蛇来历",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_diver_01",
+      "npc": "npc_cm_diver",
+      "title": "水下",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}从水里冒出头来，甩了甩湿发，把一枚珠贝抛到你脚边。「水下不兴说假话。」她抹了把脸，「岸上的人上来就讲价钱，海里的东西只认力气。」",
+      "choices": [
+        {
+          "label": "捡起珠贝",
+          "effects": [
+            { "target": "flag.cm_diver_first", "op": "set", "value": 1 },
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 4, "max": 8 } }
+          ]
+        },
+        {
+          "label": "问她水下有什么",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_diver_02",
+      "npc": "npc_cm_diver",
+      "title": "礁缝",
+      "weight": 9,
+      "cond": "flag.cm_met_diver == 1",
+      "text": "「礁缝里能藏东西，也能藏人。」采珠女把湿发别到耳后，「夜里听见礁下有响动，别急着伸手，先看水流往哪边带。」",
+      "choices": [
+        {
+          "label": "点头记住",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        },
+        {
+          "label": "问她怕不怕",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_diver_03",
+      "npc": "npc_cm_diver",
+      "title": "失珠",
+      "weight": 8,
+      "cond": "flag.cm_pearl_done == 1",
+      "text": "「那网珠贝找回来了大半。」采珠女把一枚最圆的珠子塞进你手里，「按水下的规矩，帮忙的人分头一份。拿着，别说不要。」",
+      "choices": [
+        {
+          "label": "收下珠子",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 6, "max": 12 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "让她留着",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_merchant_01",
+      "npc": "npc_cm_merchant",
+      "title": "面巾",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}隔着面巾看你，只露出一双笑眼。「海市不认脸，只认货。」他把一盏油灯往你面前拨了拨，「你要什么，先说出价来。」",
+      "choices": [
+        {
+          "label": "说想看看",
+          "effects": [
+            { "target": "flag.cm_merchant_first", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "问有什么好货",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_merchant_02",
+      "npc": "npc_cm_merchant",
+      "title": "行价",
+      "weight": 9,
+      "cond": "flag.cm_market_seen == 1",
+      "text": "「海上的买卖，讲的是快。」行商敲了敲摊面，「潮水一退，货就不值钱了。你要买什么，趁夜，趁灯还亮着。」",
+      "choices": [
+        {
+          "label": "谢他指点",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问丹炉的来历",
+          "effects": [
+            { "target": "flag.cm_merchant_stove", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_merchant_03",
+      "npc": "npc_cm_merchant",
+      "title": "无名船",
+      "weight": 8,
+      "cond": "flag.cm_furnace_bought == 1",
+      "text": "行商朝港外抬了抬下巴。「泊位上多了一艘没吃水线的船。」他压低声音，「海上的规矩，没有吃水线的船，不算船。」",
+      "choices": [
+        {
+          "label": "记在心里",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问船从哪来",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_keeper_01",
+      "npc": "npc_cm_keeper",
+      "title": "塔上",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}握着扫帚扫塔阶，每一级都扫得很慢。「塔上的字，是我一笔一笔描上去的。」他直起腰，「海会记得，人也会忘。所以要有人描。」",
+      "choices": [
+        {
+          "label": "帮他扶梯",
+          "effects": [
+            { "target": "flag.cm_keeper_first", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "问描了多少年",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_keeper_02",
+      "npc": "npc_cm_keeper",
+      "title": "潮符",
+      "weight": 9,
+      "cond": "flag.cm_met_keeper == 1",
+      "text": "「符咒不是画给人看的，是画给潮听的。」守塔人用指腹抹过墙上发白的字痕，「潮听懂了，就会绕开塔脚；听不懂，就该重描了。」",
+      "choices": [
+        {
+          "label": "细看符咒",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }]
+        },
+        {
+          "label": "问海何时会忘",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_keeper_03",
+      "npc": "npc_cm_keeper",
+      "title": "灯灭",
+      "weight": 8,
+      "cond": "flag.cm_oil_done == 1",
+      "text": "守塔人把塔灯拨亮。「那一夜灯灭，不是风，是有人动了油罐。」他看着火光，「查清楚了就好。灯在，人心就定。」",
+      "choices": [
+        {
+          "label": "望着塔灯",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "问偷油的人图什么",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_fisher_01",
+      "npc": "npc_cm_fisher",
+      "title": "海不骗人",
+      "weight": 10,
+      "text": "{npc}蹲在滩头补网，梭子走得飞快。「海不会骗人，」他头也不抬，「起风就起风，退潮就退潮。会骗人的，是看海的人。」",
+      "choices": [
+        {
+          "label": "坐下看他补网",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问他海眼的事",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 5, "max": 10 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_alchemist_01",
+      "npc": "npc_cm_alchemist",
+      "title": "看火",
+      "weight": 10,
+      "text": "{npc}守在丹楼的炉边，拿火钳敲了敲炉沿。「炉火不欺人，几分火候出几分丹。」他指了指你手边的草叶，「想开炉，先把炉温看明白。」",
+      "choices": [
+        {
+          "label": "讨教火候",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        },
+        {
+          "label": "帮着添炭",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_shipwright_01",
+      "npc": "npc_cm_shipwright",
+      "title": "补缝",
+      "weight": 10,
+      "text": "{npc}把一截新船板按进旧船的裂缝里，锤子敲得不紧不慢。「船和人一样，缝补得细，就能多走一程。」他抹了把汗，「急不得，也省不得。」",
+      "choices": [
+        {
+          "label": "看他敲完最后一锤",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "借他的锤子试试",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    }
+  ]
+}

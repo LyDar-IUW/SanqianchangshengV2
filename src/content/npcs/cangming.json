@@ -5,7 +5,7 @@
       "name": "城主",
       "role": "仙城城主",
       "realm": 24,
-      "lifespan": 900,
+      "lifespan": 1200,
       "node": "node_cm_city",
       "relation": 0,
       "note": "岛上的人只见过他三次，每次都是在律令石前。"
@@ -15,7 +15,7 @@
       "name": "港务使",
       "role": "渡海港管事",
       "realm": 6,
-      "lifespan": 220,
+      "lifespan": 200,
       "node": "node_cm_harbor",
       "relation": 5,
       "note": "掌管进出岛的每一艘船，脾气比潮水还难测。"
@@ -25,7 +25,7 @@
       "name": "采珠女",
       "role": "采珠人",
       "realm": 1,
-      "lifespan": 100,
+      "lifespan": 90,
       "node": "node_cm_reef",
       "relation": 15,
       "note": "在珊瑚礁潜了半辈子，说水下的东西比岸上的讲理。"
@@ -35,7 +35,7 @@
       "name": "海市行商",
       "role": "行商",
       "realm": 3,
-      "lifespan": 150,
+      "lifespan": 130,
       "node": "node_cm_fair",
       "relation": 0,
       "note": "只在夜里出摊，从不摘面巾，货却是真的。"
@@ -45,7 +45,7 @@
       "name": "守塔人",
       "role": "镇海塔看守",
       "realm": 15,
-      "lifespan": 500,
+      "lifespan": 600,
       "node": "node_cm_pagoda",
       "relation": 10,
       "note": "守着塔上的符咒，每一百年重描一次，从不假手他人。"
@@ -55,10 +55,30 @@
       "name": "老渔夫",
       "role": "渔民",
       "realm": 0,
-      "lifespan": 70,
+      "lifespan": 75,
       "node": "node_cm_village",
       "relation": 20,
       "note": "打了一辈子鱼，说海不会骗人，人才会。"
+    },
+    {
+      "id": "npc_cm_alchemist",
+      "name": "顾丹师",
+      "role": "丹楼执炉",
+      "realm": 5,
+      "lifespan": 180,
+      "node": "node_cm_danlou",
+      "relation": 0,
+      "note": "守着丹楼的炉火，看火比看人准。"
+    },
+    {
+      "id": "npc_cm_shipwright",
+      "name": "裴船匠",
+      "role": "修船坞匠人",
+      "realm": 1,
+      "lifespan": 85,
+      "node": "node_cm_xiuchuanwu",
+      "relation": 0,
+      "note": "补了一辈子船板，说船和人一样，缝补得好就能多走一程。"
     }
   ]
 }
