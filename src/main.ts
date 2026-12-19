@@ -76,6 +76,12 @@ import type { MapScene } from './ui/map-render/render';
 import { styleFor } from './ui/map-render/styles';
 import { SceneAnimator } from './ui/anim';
 import { audio } from './ui/audio';
+import {
+  AUDIO_GROUPS,
+  AUDIO_GROUP_LABEL,
+  sceneIdFor,
+  volumePercent,
+} from './ui/audio-core';
 import { browserStore } from './ui/storage';
 
 const TERRAIN_SEED = 20261211;
@@ -1768,6 +1774,13 @@ function toggleAnimations(): void {
   if (menuView === 'settings') renderMenu();
 }
 
+function toggleAnimIntensity(): void {
+  const next = animator.getIntensity() === 'full' ? 'lite' : 'full';
+  animator.setIntensity(next);
+  pushBubble(next === 'lite' ? '动效强度：简约' : '动效强度：完整', 'notice');
+  if (menuView === 'settings') renderMenu();
+}
+
 function renderSettingsMenu(): void {
   const body = el('div', 'menu-body');
   body.append(menuHeader('设置', () => openMenu(menuReturn)));
@@ -1780,6 +1793,33 @@ function renderSettingsMenu(): void {
   soundRow.append(sound);
   body.append(soundRow);
 
+  for (const group of AUDIO_GROUPS) {
+    const volumeRow = el('div', 'setting-row');
+    volumeRow.append(el('span', 'setting-label', `${AUDIO_GROUP_LABEL[group]}音量`));
+    const controls = el('div', 'setting-volume');
+    const range = document.createElement('input');
+    range.type = 'range';
+    range.className = 'volume-range';
+    range.id = `volume-${group}`;
+    range.min = '0';
+    range.max = '100';
+    range.step = '5';
+    range.value = String(Math.round(audio.getVolume(group) * 100));
+    range.setAttribute('aria-label', `${AUDIO_GROUP_LABEL[group]}音量`);
+    const valueEl = el('span', 'volume-value', volumePercent(audio.getVolume(group)));
+    range.addEventListener('input', () => {
+      audio.unlock();
+      audio.setVolume(group, Number(range.value) / 100);
+      valueEl.textContent = volumePercent(Number(range.value) / 100);
+    });
+    range.addEventListener('change', () => {
+      if (menuView === 'settings') renderMenu();
+    });
+    controls.append(range, valueEl);
+    volumeRow.append(controls);
+    body.append(volumeRow);
+  }
+
   const animRow = el('div', 'setting-row');
   animRow.append(el('span', 'setting-label', '动效'));
   const animToggle = el('button', 'mini', animator.isEnabled() ? '已开启 · 点击关闭' : '已关闭 · 点击开启');
@@ -1788,6 +1828,22 @@ function renderSettingsMenu(): void {
   animToggle.addEventListener('click', toggleAnimations);
   animRow.append(animToggle);
   body.append(animRow);
+
+  const intensityRow = el('div', 'setting-row');
+  intensityRow.append(el('span', 'setting-label', '动效强度'));
+  const intensityToggle = el(
+    'button',
+    'mini',
+    animator.getIntensity() === 'full' ? '完整 · 点击切换简约' : '简约 · 点击切换完整',
+  );
+  intensityToggle.type = 'button';
+  intensityToggle.id = 'anim-intensity-toggle';
+  intensityToggle.addEventListener('click', toggleAnimIntensity);
+  intensityRow.append(intensityToggle);
+  body.append(intensityRow);
+  body.append(
+    el('p', 'menu-tip', '「简约」缩短动效时长并减少粒子，适合低性能设备；关闭上方「动效」则不播放任何动画。'),
+  );
   if (animator.isReducedMotion()) {
     body.append(el('p', 'menu-tip', '系统已开启「减弱动态效果」，旅途与炼丹动画会自动跳过。'));
   }
@@ -2335,7 +2391,14 @@ function renderConflictPanel(): void {
   conflictPanelEl.replaceChildren(head, intent);
 }
 
+/** 音频随场景与氛围切换：所在秘境/地图决定 BGM 与环境音，冲突时切紧张音型 */
+function syncAudioScene(): void {
+  audio.setScene(sceneIdFor(world.realmId, Boolean(state.submapId)));
+  audio.setMood(pending?.view.kind === 'conflict' ? 'conflict' : 'calm');
+}
+
 function renderEvent(): void {
+  syncAudioScene();
   if (resultView) {
     eventEl.hidden = false;
     conflictPanelEl.hidden = true;
@@ -2468,8 +2531,12 @@ function attemptNow(): void {
 
   pushBubbles(resultView.deltas);
   pushNotices(resultView.notices);
-  audio.play(result.success ? 'breakthrough' : 'failure');
-  commit(synced.state, null);
+  audio.play(result.success ? 'breakthrough' : 'breakthrough-fail');
+  commit(synced.state, null, { chapter: false });
+  void animator.playBreakthrough({
+    success: result.success,
+    title: result.success ? `突破成功 · ${realmName(synced.state.realm)}` : '突破失败',
+  });
 }
 
 function renderHud(): void {
@@ -2527,7 +2594,8 @@ function flushHooks(): void {
       npcName: null,
       hook: true,
     };
-    audio.play('event');
+    audio.play('chapter');
+    void animator.playChapter({ title: def.title, subtitle: '章末钩子' });
     return;
   }
 }
@@ -2539,7 +2607,19 @@ function dismissPending(): void {
   renderHud();
 }
 
-function commit(next: GameState, nextPending: PendingEvent | null): void {
+/** 本批刚完成的任务（状态由非 done 变为 done） */
+function newlyCompletedQuests(before: GameState, after: GameState) {
+  return world.quests.filter(
+    (def) => before.quests[def.id]?.status !== 'done' && after.quests[def.id]?.status === 'done',
+  );
+}
+
+function commit(
+  next: GameState,
+  nextPending: PendingEvent | null,
+  options: { chapter?: boolean } = {},
+): void {
+  const completed = newlyCompletedQuests(state, next);
   queueHooks(state, next);
   state = withPending(next, nextPending);
   pending = nextPending;
@@ -2547,6 +2627,16 @@ function commit(next: GameState, nextPending: PendingEvent | null): void {
   persist();
   view.setScene(scene());
   renderHud();
+
+  /** 章节完成过场：挂了章末钩子的任务由钩子弹出时统一播放，避免与钩子弹窗错位 */
+  const chapter = completed.find((def) => !def.hook);
+  if (options.chapter !== false && chapter && !nextPending) {
+    audio.play('chapter');
+    void animator.playChapter({
+      title: `章节完成 · ${chapter.title}`,
+      subtitle: chapter.chapter ? `第 ${chapter.chapter} 章` : '主线推进',
+    });
+  }
 }
 
 function enterSubmapNow(submapId: string): void {
@@ -2557,6 +2647,7 @@ function enterSubmapNow(submapId: string): void {
   }
   const destination = activeMap(world, next).graph.nodes[next.location]?.name ?? '秘境';
   resetSession(next, { kind: 'travel', node: next.location });
+  audio.play('travel');
   void animator.playTravel({ from: null, to: null, destination });
 }
 
@@ -2565,6 +2656,7 @@ function leaveSubmap(): void {
   if (!next) return;
   const destination = activeMap(world, next).graph.nodes[next.location]?.name ?? '';
   resetSession(next, { kind: 'travel', node: next.location });
+  audio.play('travel');
   void animator.playTravel({ from: null, to: null, destination });
 }
 
@@ -2630,8 +2722,34 @@ function choose(choiceIndex: number): void {
 
   pushBubbles(resultView.deltas);
   pushNotices(resultView.notices);
-  audio.play(result.check ? (result.check.success ? 'success' : 'failure') : 'tap');
+  if (conflict) {
+    audio.play(
+      conflict.outcome === 'win'
+        ? 'victory'
+        : conflict.outcome === 'retreat'
+          ? 'retreat'
+          : conflict.damage > 0
+            ? 'strike'
+            : result.check
+              ? result.check.success
+                ? 'success'
+                : 'failure'
+              : 'tap',
+    );
+  } else {
+    audio.play(result.check ? (result.check.success ? 'success' : 'failure') : 'tap');
+  }
   commit(synced.state, result.pending);
+  if (conflict) {
+    void animator.playConflict({
+      outcome: conflict.outcome,
+      label,
+      damage: conflict.damage,
+      enemyName: conflict.enemyName,
+      enemyActed: conflict.intentLabel !== null,
+      intentLabel: conflict.intentLabel,
+    });
+  }
 }
 
 function continueEvent(): void {
@@ -2688,18 +2806,21 @@ function runCraft(recipeId: string): void {
     ]);
   };
 
-  commit(synced.state, null);
+  commit(synced.state, null, { chapter: false });
 
   if (artId === 'alchemy' && recipe) {
+    audio.play(success ? 'alchemy' : 'failure');
     void animator
       .playAlchemy({ success, heat: activeHeat, recipeName: recipe.name, resultText })
       .then(settle);
     return;
   }
   if (artId === 'forging') {
+    audio.play(success ? 'forge' : 'failure');
     void animator.playForge({ success }).then(settle);
     return;
   }
+  audio.play(success ? 'success' : 'failure');
   void animator.playGeneric({ success }).then(settle);
 }
 
@@ -2714,8 +2835,14 @@ function runReforge(uid: string, sealIndex: number | null): void {
   const name = world.items[result.item.defId]?.name ?? '';
   pushBubble(`重铸完成：${QUALITY_LABEL[result.item.quality]}·${name}`, 'gain');
   if (result.sealed) pushBubble(`保留「${affixText(result.sealed)}」`, 'notice');
-  audio.play('tap');
+  audio.play('reforge');
   commit(result.state, null);
+  void animator.playAcquire({
+    mode: 'reforge',
+    label: '重铸完成',
+    sublabel: `${QUALITY_LABEL[result.item.quality]}·${name}`,
+    success: true,
+  });
 }
 
 function runDeployFormation(uid: string): void {
@@ -2852,6 +2979,16 @@ function runHarvest(index: number): void {
   audio.play('harvest');
   pushBubble(`收获 ${result.items.length} 株`, 'gain');
   commit(synced.state, null);
+  const names = result.items
+    .map((item) => world.items[item.defId]?.name ?? item.defId)
+    .slice(0, 3)
+    .join('、');
+  void animator.playAcquire({
+    mode: 'gain',
+    label: '收获',
+    sublabel: result.items.length > 3 ? `${names} 等 ${result.items.length} 株` : names || `${result.items.length} 株`,
+    success: true,
+  });
 }
 
 function runUseItem(uid: string): void {
@@ -2929,6 +3066,7 @@ function goToSelected(): void {
   commit(synced.state, result.pending);
   /** 抵达新地点不再强制重置相机：保留玩家当前的缩放与视角 */
   if (synced.state.location !== origin) {
+    audio.play('travel');
     void animator.playTravel({ from: fromPos, to: toPos, destination: destinationName });
   }
 }
@@ -3130,6 +3268,7 @@ if (import.meta.env.DEV) {
       scene,
       ambienceAt,
       anim: animator,
+      audio,
     },
   });
 }

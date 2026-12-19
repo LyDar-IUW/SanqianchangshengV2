@@ -1,15 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ACQUIRE_ANIM_MS,
+  ANIM_INTENSITY_KEY,
   ANIM_SETTING_KEY,
   AnimationQueue,
+  BREAKTHROUGH_ANIM_MS,
+  CHAPTER_ANIM_MS,
+  CONFLICT_ANIM_MS,
+  FORGE_ANIM_MS,
+  GENERIC_ANIM_MS,
   MAX_ANIM_MS,
+  TRAVEL_ANIM_MS,
+  ALCHEMY_ANIM_MS,
   clampDuration,
   easeInOutCubic,
   easeOutCubic,
   readAnimPref,
+  readIntensityPref,
+  scaleAnimDuration,
   segment,
   shouldPlayAnim,
   writeAnimPref,
+  writeIntensityPref,
   type AnimClock,
 } from '../src/ui/anim-core';
 
@@ -128,6 +140,57 @@ describe('动画策略与工具（anim-core）', () => {
     expect(segment(0.5, 0.5, 1)).toBe(0);
     expect(segment(2, 0, 1)).toBe(1);
     expect(segment(0.25, 0, 0.5)).toBeCloseTo(0.5);
+  });
+
+  it('动效强度偏好默认完整，可切换简约并持久化，异常时回退完整', () => {
+    const storage = memoryStorage();
+    expect(readIntensityPref(storage)).toBe('full');
+    writeIntensityPref(storage, 'lite');
+    expect(storage.getItem(ANIM_INTENSITY_KEY)).toBe('lite');
+    expect(readIntensityPref(storage)).toBe('lite');
+    writeIntensityPref(storage, 'full');
+    expect(readIntensityPref(storage)).toBe('full');
+
+    const broken = {
+      getItem: () => {
+        throw new Error('denied');
+      },
+      setItem: () => {
+        throw new Error('denied');
+      },
+    };
+    expect(readIntensityPref(broken)).toBe('full');
+    expect(() => writeIntensityPref(broken, 'lite')).not.toThrow();
+    expect(readIntensityPref(null)).toBe('full');
+    expect(() => writeIntensityPref(null, 'lite')).not.toThrow();
+  });
+
+  it('简约强度按比例缩短时长且不超出上限，0 时长保持立即完成', () => {
+    expect(scaleAnimDuration(1000, 'full')).toBe(1000);
+    expect(scaleAnimDuration(1000, 'lite')).toBe(600);
+    expect(scaleAnimDuration(99999, 'full')).toBe(MAX_ANIM_MS);
+    expect(scaleAnimDuration(99999, 'lite')).toBe(Math.round(MAX_ANIM_MS * 0.6));
+    expect(scaleAnimDuration(0, 'lite')).toBe(0);
+    expect(scaleAnimDuration(1, 'lite')).toBe(1);
+    expect(scaleAnimDuration(Number.NaN, 'lite')).toBe(0);
+  });
+
+  it('Task 5 新增动效时长均在上限内，简约模式短于完整模式', () => {
+    const durations = {
+      conflict: CONFLICT_ANIM_MS,
+      breakthrough: BREAKTHROUGH_ANIM_MS,
+      acquire: ACQUIRE_ANIM_MS,
+      chapter: CHAPTER_ANIM_MS,
+      travel: TRAVEL_ANIM_MS,
+      alchemy: ALCHEMY_ANIM_MS,
+      forge: FORGE_ANIM_MS,
+      generic: GENERIC_ANIM_MS,
+    };
+    for (const duration of Object.values(durations)) {
+      expect(duration).toBeGreaterThan(0);
+      expect(duration).toBeLessThanOrEqual(MAX_ANIM_MS);
+      expect(scaleAnimDuration(duration, 'lite')).toBeLessThan(duration);
+    }
   });
 });
 

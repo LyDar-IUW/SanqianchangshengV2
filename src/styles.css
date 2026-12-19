@@ -101,6 +101,13 @@ body {
   display: none;
 }
 
+/* 冲突 / 突破 / 章节过场需要盖在事件卡之上（仍可点击跳过），其余动效仍在地图与 HUD 之上 */
+.anim-layer[data-kind='conflict'],
+.anim-layer[data-kind='breakthrough'],
+.anim-layer[data-kind='chapter'] {
+  z-index: 14;
+}
+
 .hud-top {
   position: fixed;
   top: 0;
@@ -555,6 +562,30 @@ button.quest-guide:hover {
 .setting-label {
   color: var(--gold-light);
   letter-spacing: 0.2em;
+  flex-shrink: 0;
+}
+
+.setting-volume {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.volume-range {
+  width: min(150px, 42vw);
+  accent-color: #b08a4f;
+  cursor: pointer;
+}
+
+.volume-value {
+  min-width: 2.6em;
+  text-align: right;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
 }
 
 .menu-tip {

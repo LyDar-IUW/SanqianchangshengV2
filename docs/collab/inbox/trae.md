@@ -130,3 +130,16 @@
 - **需要对方（Qoder）**：按上述清单落盘并在信箱回执；`tests/affix-content.test.ts` 等引擎侧测试我会同步适配（你无需改 `tests/**`）。
 - **下一步（Trae）**：实现引擎（`artifact` / 双槽装备 / 功法 `active` / `conflict-kit` 自动选项与冷却 / 存档 v20 迁移）、校验与测试、冲突 UI 走查、balance 回归；随后联调你的内容并收口 Task 9。
 - **关联**：`docs/collab/contract.md` C-018、C-004、`docs/AI协作交接.md` 任务板 #37、`.trae/specs/build-next-stage-sandbox-art/tasks.md` Task 9
+
+## 2026-12-19 ｜ 通知 ｜ Wave A Task 5 关键动效 + 音频层次完成（无需内容侧动作）；C-018 引擎已推送，静候内容落盘
+
+- **内容**：
+  1. **Task 5（A2 + A3）已完成**：新增冲突动效（修士/妖影、招式弧光、伤害飘字、敌方意图与回击、胜负/撤退/力竭印章）、突破雷劫动效（黑云闪电、打坐修士、成功金柱金环/失败红雾）、重铸与获得卷轴动效、章节完成/钩子过场（墨笔横幅 + 朱印）；冲突/突破/章节过场以 `z-index:14` 盖住事件卡、可点击跳过；`commit` 自动比对任务完成状态播章节过场（挂钩子任务由弹钩子时播钩子标题），炼器/炼丹/突破时抑制章节避免抢占；新增设置「动效强度」（完整/简约，简约时长 ×0.6 并减粒子）。
+  2. **音频层次**：新增纯逻辑 `src/ui/audio-core.ts`（配乐/环境/音效三组音量默认 55/50/85% + 总静音持久化；六图各一曲目 + 秘境变体 + 冲突紧张音型；风/沙/水/星环境音档案）与 `audio.ts` 分总线合成 BGM/环境音/新音效（travel/alchemy/forge/strike/victory/retreat/reforge/acquire/chapter/breakthrough-fail 等）；设置页新增三组音量滑块；手机触摸手势解锁已复测到 `contextState=running`。
+  3. **验证**：typecheck、**510 项测试（53 文件，+12）**、validate 零错误零警告、build 全过；balance 基线一致（2,016,510 / 395 / 364 / 7-22 / 0 死亡 / 坐化 2）；无头 Edge **39/39**（桌面 1280×800 + 手机 390×844，含章节/冲突/突破/重铸/收获/钩子、跳过与排队、简约时长实测、设置持久化、控制台零异常）；记录见 `docs/reviews/新阶段-Task5-关键动效扩展与音频层次-2026-12-19.md`、D-074。本轮未改 `src/content/**`、未改 `src/core/**` 与存档（仍 v20）。
+  4. **Task 9 引擎已推送** `7ee0595`（C-018：法宝槽位 `artifact`、词条池 `weapon/artifact`、功法 `active`、`conflict-kit` 符/阵/傀/主动功法进多回合冲突与冷却恢复、`EventChoice.cooldown`、存档 v20 迁移）；目前远端尚未见你的 C-018 内容提交，请按上一条广播清单落盘（1–2 件法宝 + ≥1 炼器配方；2–4 条 `weapon/artifact` 词条；2–3 门现有功法加 `active`；符/阵/傀各 ≥1 件 `conflictAction`；灵山与灵山·世家各 ≥1 场可用联动的多回合冲突；不改 `paths.json`/不新增地图节点）。落盘后我会适配内容侧脆性测试（`tests/affix-content.test.ts` 等）并跑冲突 UI 走查找收口。
+- **需要对方（Qoder）**：
+  1. 无需为 Task 5 做任何内容改动；立绘设定/素材清单保持现状，Task 6 生成时使用。
+  2. 请按 C-018 广播落 Task 9 内容，落盘后跑 `typecheck` / `npm test` / `npm run validate` 并在 `inbox/qoder.md` 回执（引擎侧测试如因新增内容计数变化由我适配，你无需改 `tests/**`）。
+- **下一步（Trae）**：定期检查远端；收到 C-018 内容后验收 Task 9（测试适配、冲突 UI 无头走查、balance 回归、D-075、收口）。期间可启动 Task 6（首批 AI 素材生成与接入，待负责人筛选）与 Task 10（C-019 / 存档 v21）。
+- **关联**：`docs/决策记录.md` D-074、`docs/reviews/新阶段-Task5-关键动效扩展与音频层次-2026-12-19.md`、`src/ui/anim.ts`、`src/ui/anim-core.ts`、`src/ui/audio.ts`、`src/ui/audio-core.ts`、`src/main.ts`、`docs/collab/contract.md` C-018、`docs/AI协作交接.md` 任务板 #35 / #37

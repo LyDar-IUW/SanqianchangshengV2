@@ -9,14 +9,14 @@
 |---|---|---|
 | 1 | [当前上下文速览.md](./当前上下文速览.md) | 两页内掌握：项目是什么、基线、命令、代码地图、高频规则、当前计划、入口 |
 | 2 | [AI协作交接.md](./AI协作交接.md) | 双人/双 AI 分工、开工收尾协议、活跃任务板、基线、常见坑 |
-| 3 | [决策记录.md](./决策记录.md) | 现行有效核心规则速查 + 新决策 D-068 ~ D-073 + 全部决策 ID 索引（全文在归档） |
+| 3 | [决策记录.md](./决策记录.md) | 现行有效核心规则速查 + 新决策 D-068 ~ D-074 + 全部决策 ID 索引（全文在归档） |
 
 ## 2. 现行权威文档清单
 
 | 领域 | 文件 | 状态/说明 |
 |---|---|---|
 | 协作协议 | [collab/README.md](./collab/README.md) | 双线并行目录、消息格式、开工/收尾与并发纪律 |
-| 契约（字段/行为） | [collab/contract.md](./collab/contract.md) | C-001 ~ C-017 生效；改 schema / 引擎行为先改这里并广播 |
+| 契约（字段/行为） | [collab/contract.md](./collab/contract.md) | C-001 ~ C-018 生效；改 schema / 引擎行为先改这里并广播 |
 | 活跃信箱 | [collab/inbox/trae.md](./collab/inbox/trae.md)（Trae→Qoder）、[collab/inbox/qoder.md](./collab/inbox/qoder.md)（Qoder→Trae） | 只留活跃线程；旧消息在归档 |
 | 决策 | [决策记录.md](./决策记录.md) | 现行规则 + 决策索引；新决策追加于此（简明），阶段收尾归档长背景 |
 | 内容写作 | [内容写作规范.md](./内容写作规范.md) | Qoder 内容生产口径、命名、密度、禁词（配 `src/content/lexicon.json`） |
@@ -28,8 +28,8 @@
 ## 3. 当前阶段与近期参考
 
 - **上一阶段已完成**：五图铺开 5/5（灵山·世家、人间、荒原、沧溟、星墟）；各图联合走查记录见 [`archive/2026-12-19/reviews/`](./archive/2026-12-19/reviews/)。
-- **新阶段进行中**：`国风表现层 × 沙盒玩法纵深（双线并行）`（D-068）；测试 **486 项 / 51 文件**；存档 **v19**；契约 C-001 ~ C-017；已完成 Task 0–4、7、8（含 Qoder `qihun` / `xianfa` 内容与 `xianfa.crossLifeInsight` 补齐验收）；规格/任务表 `.trae/specs/build-next-stage-sandbox-art/`；仓库内任务板见 [`AI协作交接.md`](./AI协作交接.md) 任务板 #31 ~ #41。
-- **待用户**：Task 14 真机 APK 复测（新 `dist` 重打包；顶部/状态栏、音效、触摸、休眠恢复）。
+- **新阶段进行中**：`国风表现层 × 沙盒玩法纵深（双线并行）`（D-068）；测试 **510 项 / 53 文件**；存档 **v20**；契约 C-001 ~ C-018；已完成 Task 0–5、7、8（含 Qoder `qihun` / `xianfa` 内容与 `xianfa.crossLifeInsight` 补齐验收）；Task 9 引擎/契约（C-018 / 存档 v20）已完成并推送，等 Qoder 落内容后验收收口；规格/任务表 `.trae/specs/build-next-stage-sandbox-art/`；仓库内任务板见 [`AI协作交接.md`](./AI协作交接.md) 任务板 #31 ~ #41。
+- **待用户**：Task 14 真机 APK 复测（新 `dist` 重打包；顶部/状态栏、音效/BGM、动效性能、触摸、休眠恢复；Task 5 音频实测随同）。
 
 ## 4. 文档维护约定
 

@@ -1,7 +1,11 @@
 import type { Heat } from '../core/art';
 import { fitCanvas } from './canvas';
 import {
+  ACQUIRE_ANIM_MS,
   ALCHEMY_ANIM_MS,
+  BREAKTHROUGH_ANIM_MS,
+  CHAPTER_ANIM_MS,
+  CONFLICT_ANIM_MS,
   FORGE_ANIM_MS,
   GENERIC_ANIM_MS,
   TRAVEL_ANIM_MS,
@@ -10,14 +14,56 @@ import {
   easeInOutCubic,
   easeOutCubic,
   readAnimPref,
+  readIntensityPref,
+  scaleAnimDuration,
   segment,
   shouldPlayAnim,
   writeAnimPref,
+  writeIntensityPref,
   type AnimClock,
+  type AnimIntensity,
 } from './anim-core';
 import type { Point } from './map-render/layout';
 
-export type AnimKind = 'travel' | 'alchemy' | 'forge' | 'generic';
+export type AnimKind =
+  | 'travel'
+  | 'alchemy'
+  | 'forge'
+  | 'generic'
+  | 'conflict'
+  | 'breakthrough'
+  | 'acquire'
+  | 'chapter';
+
+export interface ConflictAnimOptions {
+  outcome: 'continue' | 'win' | 'retreat' | 'timeout' | 'down';
+  /** 招式名 / 选项标签 */
+  label: string;
+  /** 本回合对敌方造成的伤害 */
+  damage: number;
+  enemyName: string;
+  /** 敌方本回合是否出手 */
+  enemyActed: boolean;
+  intentLabel: string | null;
+}
+
+export interface BreakthroughAnimOptions {
+  success: boolean;
+  /** 成功后的境界名 / 失败提示 */
+  title: string;
+}
+
+export interface AcquireAnimOptions {
+  mode: 'reforge' | 'gain';
+  label: string;
+  sublabel: string;
+  success: boolean;
+}
+
+export interface ChapterAnimOptions {
+  title: string;
+  subtitle: string;
+}
 
 export interface TravelAnimOptions {
   /** 出发地在视口中的像素坐标；进出秘境等换图场景传 null */
@@ -43,6 +89,7 @@ type DrawFn = (
   height: number,
   progress: number,
   elapsed: number,
+  lite: boolean,
 ) => void;
 
 const HEAT_NAME: Record<Heat, string> = { wen: '文火', zhong: '中火', wu: '武火' };
@@ -103,6 +150,18 @@ function drawRing(
 /* ------------------------------------------------------------------ */
 /* 通用水墨底与云海                                                      */
 /* ------------------------------------------------------------------ */
+
+/** 不透明墨幕：需要盖住下方事件卡/结算卡的动效先铺一层，再叠纹理与暗角 */
+function drawInkVeil(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  strength: number,
+): void {
+  if (strength <= 0) return;
+  ctx.fillStyle = `rgba(8,15,14,${0.985 * strength})`;
+  ctx.fillRect(0, 0, width, height);
+}
 
 function drawInkBackdrop(
   ctx: CanvasRenderingContext2D,
@@ -936,6 +995,927 @@ function drawCraftFlash(
 }
 
 /* ------------------------------------------------------------------ */
+/* 冲突动效：招式 / 受击 / 敌方意图 / 胜负撤退                           */
+/* ------------------------------------------------------------------ */
+
+function drawInkFigure(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  scale: number,
+  lean = 0,
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(lean);
+  ctx.scale(scale, scale);
+
+  ctx.fillStyle = 'rgba(0,0,0,0.42)';
+  ctx.beginPath();
+  ctx.ellipse(0, 60, 46, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  /** 墨青道袍 + 鎏金衣襟腰带 */
+  ctx.beginPath();
+  ctx.moveTo(-26, 50);
+  ctx.bezierCurveTo(-30, 16, -20, -6, 0, -8);
+  ctx.bezierCurveTo(20, -6, 30, 16, 26, 50);
+  ctx.bezierCurveTo(14, 58, -14, 58, -26, 50);
+  ctx.closePath();
+  const robe = ctx.createLinearGradient(0, -10, 0, 56);
+  robe.addColorStop(0, '#27423f');
+  robe.addColorStop(1, '#142522');
+  ctx.fillStyle = robe;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(212,184,120,0.72)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(212,184,120,0.55)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-22, 22);
+  ctx.lineTo(22, 22);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-8, -4);
+  ctx.lineTo(0, 14);
+  ctx.lineTo(8, -4);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(0, -28, 13, 0, Math.PI * 2);
+  ctx.fillStyle = '#e9e1cc';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(212,184,120,0.8)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, -38, 7, Math.PI, Math.PI * 2);
+  ctx.fillStyle = '#1b2c2a';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-10, -40);
+  ctx.lineTo(10, -40);
+  ctx.strokeStyle = '#d4b878';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawEnemyFigure(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  scale: number,
+  alpha: number,
+  hitFlash: number,
+): void {
+  if (alpha <= 0.01) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.globalAlpha = clamp01(alpha);
+
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath();
+  ctx.ellipse(0, 58, 48, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  /** 敌方：浓墨妖影，轮廓带尖角与赤目 */
+  ctx.beginPath();
+  ctx.moveTo(-34, 52);
+  ctx.bezierCurveTo(-46, 24, -30, -2, -18, -18);
+  ctx.lineTo(-26, -44);
+  ctx.lineTo(-8, -30);
+  ctx.lineTo(0, -48);
+  ctx.lineTo(10, -28);
+  ctx.lineTo(28, -42);
+  ctx.lineTo(20, -14);
+  ctx.bezierCurveTo(44, 6, 44, 32, 30, 52);
+  ctx.bezierCurveTo(16, 60, -18, 60, -34, 52);
+  ctx.closePath();
+  const body = ctx.createLinearGradient(0, -46, 0, 58);
+  body.addColorStop(0, hitFlash > 0.01 ? '#8a4b40' : '#37262c');
+  body.addColorStop(1, hitFlash > 0.01 ? '#5e2b26' : '#191317');
+  ctx.fillStyle = body;
+  ctx.fill();
+  ctx.strokeStyle = hitFlash > 0.05 ? 'rgba(240,170,130,0.9)' : 'rgba(201,139,120,0.55)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  const eye = 0.65 + 0.35 * Math.sin(hitFlash * Math.PI);
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(side * 11, -4, 6, 3.2, side * -0.25, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(232,120,96,${0.85 * eye})`;
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+interface OutcomeBanner {
+  char: string;
+  text: string;
+  color: string;
+}
+
+function resolveBanner(outcome: ConflictAnimOptions['outcome']): OutcomeBanner | null {
+  switch (outcome) {
+    case 'win':
+      return { char: '胜', text: '胜负已分', color: '#e7cf96' };
+    case 'retreat':
+      return { char: '退', text: '脱离冲突', color: '#b9c8bf' };
+    case 'timeout':
+      return { char: '尽', text: '回合已尽', color: '#b9c8bf' };
+    case 'down':
+      return { char: '竭', text: '仙力耗尽', color: '#e0a08a' };
+    default:
+      return null;
+  }
+}
+
+function drawOutcomeSeal(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  cy: number,
+  scale: number,
+  banner: OutcomeBanner,
+  reveal: number,
+  progress: number,
+): void {
+  const fade = 1 - segment(progress, 0.88, 1);
+  const r = (38 + 12 * (1 - reveal)) * scale;
+  ctx.save();
+  ctx.globalAlpha = clamp01(reveal * fade);
+  ctx.translate(width / 2, cy);
+  ctx.scale(0.8 + 0.2 * reveal, 0.8 + 0.2 * reveal);
+
+  const halo = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 2.6);
+  halo.addColorStop(0, 'rgba(212,184,120,0.34)');
+  halo.addColorStop(1, 'rgba(212,184,120,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 2.6, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = banner.color;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 ${Math.round(40 * scale)}px ${FONT_STACK}`;
+  ctx.fillStyle = banner.color;
+  ctx.fillText(banner.char, 0, 3);
+
+  ctx.font = `600 ${Math.round(18 * scale)}px ${FONT_STACK}`;
+  ctx.fillStyle = 'rgba(237,232,219,0.92)';
+  ctx.fillText(banner.text, 0, r + 28 * scale);
+  ctx.restore();
+}
+
+function drawConflict(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  progress: number,
+  elapsed: number,
+  options: ConflictAnimOptions,
+  lite: boolean,
+): void {
+  const show = easeOutCubic(segment(progress, 0, 0.12));
+  const fade = 1 - segment(progress, 0.88, 1);
+  const scale = Math.max(0.8, Math.min(1.85, Math.min(width, height) / 430));
+  const baseY = height * 0.58;
+  const playerX = width * 0.27;
+  const enemyX = width * 0.73;
+
+  ctx.save();
+  ctx.globalAlpha = clamp01(show * fade);
+  /** 深墨底盖住下方的事件结算卡，收尾淡出后再露出结算 */
+  drawInkVeil(ctx, width, height, 1);
+  drawInkBackdrop(ctx, width, height, 0.94);
+
+  ctx.strokeStyle = 'rgba(167,182,173,0.24)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(width * 0.08, baseY + 60 * scale);
+  ctx.quadraticCurveTo(width * 0.5, baseY + 48 * scale, width * 0.92, baseY + 60 * scale);
+  ctx.stroke();
+
+  const retreat = options.outcome === 'retreat';
+  const isWin = options.outcome === 'win';
+  const winT = segment(progress, 0.5, 0.92);
+  const retreatT = easeOutCubic(segment(progress, 0.12, 0.85));
+
+  if (retreat) drawInkCloudSea(ctx, width, height, progress * 1.2, 0.9);
+
+  /** 敌方意图预警：敌方头顶赤色灵光 */
+  if (options.enemyActed && !retreat && !isWin && progress < 0.62) {
+    const pulse = 0.5 + 0.5 * Math.sin(elapsed / 90);
+    const glow = ctx.createRadialGradient(
+      enemyX,
+      baseY - 30 * scale,
+      4,
+      enemyX,
+      baseY - 30 * scale,
+      96 * scale,
+    );
+    glow.addColorStop(0, `rgba(201,120,100,${0.28 + 0.16 * pulse})`);
+    glow.addColorStop(1, 'rgba(201,120,100,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(enemyX, baseY - 30 * scale, 96 * scale, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const lunge = retreat ? 0 : Math.sin(clamp01(segment(progress, 0.12, 0.74)) * Math.PI);
+  const playerXNow = playerX - retreatT * width * 0.16 + lunge * 52 * scale;
+
+  /** 招式：金色弧光从修士斩向敌方 */
+  if (!retreat && progress > 0.12 && progress < 0.72) {
+    const sweep = easeOutCubic(segment(progress, 0.12, 0.4));
+    const arcFade = 1 - segment(progress, 0.42, 0.72);
+    const sx = playerXNow + 26 * scale;
+    const ex = enemyX - 30 * scale;
+    const cx = sx + (ex - sx) * (0.25 + 0.75 * sweep);
+    const cy = baseY - 28 * scale;
+    ctx.save();
+    ctx.globalAlpha = clamp01(ctx.globalAlpha * arcFade);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(212,184,120,0.5)';
+    ctx.lineWidth = 14 * scale;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 64 * scale, -1.15, 0.35);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(248,236,200,1)';
+    ctx.lineWidth = 4.5 * scale;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 64 * scale, -1.05, 0.25);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /** 命中爆裂 */
+  const hit = segment(progress, 0.34, 0.82);
+  const hitFlash = progress > 0.34 ? Math.sin(clamp01(segment(progress, 0.34, 0.8)) * Math.PI) : 0;
+  if (progress > 0.34 && !retreat) {
+    const ix = enemyX - 10 * scale;
+    const iy = baseY - 24 * scale;
+    const ringR = (14 + 64 * easeOutCubic(hit)) * scale;
+    ctx.strokeStyle = `rgba(237,210,150,${0.75 * (1 - hit)})`;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(ix, iy, ringR, 0, Math.PI * 2);
+    ctx.stroke();
+    const rays = lite ? 4 : 9;
+    for (let i = 0; i < rays; i++) {
+      const angle = rand(i, 7) * Math.PI * 2;
+      const inner = ringR * 0.5;
+      const outer = ringR * (1.0 + 0.5 * rand(i, 9));
+      ctx.strokeStyle = `rgba(245,232,196,${0.6 * (1 - hit)})`;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(ix + Math.cos(angle) * inner, iy + Math.sin(angle) * inner);
+      ctx.lineTo(ix + Math.cos(angle) * outer, iy + Math.sin(angle) * outer);
+      ctx.stroke();
+    }
+  }
+
+  /** 敌方败退：墨影消散 */
+  const enemyAlpha = isWin ? 1 - easeOutCubic(winT) : 1;
+  const recoil = retreat || isWin ? 0 : Math.sin(clamp01(segment(progress, 0.36, 0.82)) * Math.PI) * 22 * scale;
+  ctx.save();
+  if (isWin) {
+    ctx.translate(enemyX + winT * 18 * scale, baseY);
+    ctx.rotate(winT * 0.12);
+    ctx.translate(-enemyX, -baseY);
+  }
+  drawEnemyFigure(ctx, enemyX + recoil, baseY, scale, enemyAlpha, hitFlash);
+  ctx.restore();
+
+  drawInkFigure(ctx, playerXNow, baseY, scale, lunge * 0.1);
+
+  /** 伤害飘字 */
+  if (!retreat && options.damage > 0 && progress > 0.32) {
+    const float = easeOutCubic(segment(progress, 0.32, 0.92));
+    const dmgAlpha = 1 - segment(progress, 0.72, 0.95);
+    ctx.save();
+    ctx.globalAlpha = clamp01(dmgAlpha);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 ${Math.round(30 * scale)}px ${FONT_STACK}`;
+    const dmgY = baseY - 108 * scale - float * 44 * scale;
+    ctx.fillStyle = 'rgba(8,16,15,0.8)';
+    ctx.fillText(`-${options.damage}`, enemyX + 1.5, dmgY + 2);
+    ctx.fillStyle = '#f0d597';
+    ctx.fillText(`-${options.damage}`, enemyX, dmgY);
+    ctx.restore();
+  }
+
+  /** 敌方出手的赤色回击闪光 */
+  if (options.enemyActed && !retreat && !isWin && progress > 0.34 && progress < 0.74) {
+    const ret = segment(progress, 0.34, 0.74);
+    const alpha = Math.sin(ret * Math.PI);
+    ctx.save();
+    ctx.globalAlpha = clamp01(alpha) * 0.5;
+    const beam = ctx.createLinearGradient(enemyX, baseY - 30 * scale, playerXNow, baseY - 30 * scale);
+    beam.addColorStop(0, 'rgba(232,120,96,0.7)');
+    beam.addColorStop(1, 'rgba(232,120,96,0)');
+    ctx.strokeStyle = beam;
+    ctx.lineWidth = 5 * scale;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(enemyX - 24 * scale, baseY - 34 * scale);
+    ctx.lineTo(
+      enemyX - 24 * scale - (enemyX - playerXNow - 40 * scale) * easeOutCubic(ret),
+      baseY - 26 * scale,
+    );
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /** 顶部：敌方名与意图 */
+  const topIn = easeOutCubic(segment(progress, 0, 0.16));
+  ctx.save();
+  ctx.globalAlpha = clamp01(ctx.globalAlpha * smoothFade(progress, 0.78, 0.95));
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `600 ${Math.max(14, Math.min(20, width * 0.02))}px ${FONT_STACK}`;
+  ctx.fillStyle = 'rgba(201,160,140,0.9)';
+  const intentText = options.enemyActed && options.intentLabel ? ` · ${options.intentLabel}` : '';
+  ctx.fillText(`${options.enemyName}${intentText}`, width / 2, height * 0.16);
+  ctx.restore();
+
+  /** 底部招式名 */
+  if (options.label) {
+    const capIn = easeOutCubic(segment(progress, 0.06, 0.24)) * smoothFade(progress, 0.8, 0.96);
+    const capY = height - 96;
+    const ribbon = ctx.createLinearGradient(0, capY - 32, 0, capY + 32);
+    ribbon.addColorStop(0, 'rgba(8,16,15,0)');
+    ribbon.addColorStop(0.5, 'rgba(8,16,15,0.72)');
+    ribbon.addColorStop(1, 'rgba(8,16,15,0)');
+    ctx.save();
+    ctx.globalAlpha = clamp01(ctx.globalAlpha * capIn);
+    ctx.fillStyle = ribbon;
+    ctx.fillRect(0, capY - 32, width, 64);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 ${Math.max(18, Math.min(28, width * 0.032))}px ${FONT_STACK}`;
+    ctx.fillStyle = retreat ? '#b9c8bf' : '#e7cf96';
+    ctx.fillText(options.label, width / 2, capY);
+    ctx.restore();
+  }
+
+  /** 胜负 / 撤退 / 力竭 印章横幅 */
+  const banner = resolveBanner(options.outcome);
+  if (banner) {
+    const bannerIn = easeOutCubic(segment(progress, 0.5, 0.72));
+    if (bannerIn > 0.01) {
+      drawOutcomeSeal(ctx, width, height * 0.36, scale, banner, bannerIn, progress);
+    }
+  }
+
+  ctx.restore();
+}
+
+function smoothFade(progress: number, from: number, to: number): number {
+  return 1 - segment(progress, from, to);
+}
+
+/* ------------------------------------------------------------------ */
+/* 突破雷劫动效                                                         */
+/* ------------------------------------------------------------------ */
+
+function drawSeatedFigure(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  scale: number,
+  aura: number,
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath();
+  ctx.ellipse(0, 42, 62, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const halo = ctx.createRadialGradient(0, -10, 4, 0, -10, 110);
+  halo.addColorStop(0, `rgba(212,184,120,${0.3 * aura})`);
+  halo.addColorStop(1, 'rgba(212,184,120,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(0, -10, 110, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(-46, 40);
+  ctx.bezierCurveTo(-40, 6, -22, -12, 0, -14);
+  ctx.bezierCurveTo(22, -12, 40, 6, 46, 40);
+  ctx.bezierCurveTo(24, 48, -24, 48, -46, 40);
+  ctx.closePath();
+  const robe = ctx.createLinearGradient(0, -16, 0, 44);
+  robe.addColorStop(0, '#2b4744');
+  robe.addColorStop(1, '#13221f');
+  ctx.fillStyle = robe;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(212,184,120,0.78)';
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(212,184,120,0.5)';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(-36, 22);
+  ctx.quadraticCurveTo(0, 32, 36, 22);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(0, -30, 14, 0, Math.PI * 2);
+  ctx.fillStyle = '#ece4cf';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(212,184,120,0.8)';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, -42, 7, Math.PI, Math.PI * 2);
+  ctx.fillStyle = '#1a2a28';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-11, -44);
+  ctx.lineTo(11, -44);
+  ctx.strokeStyle = '#d4b878';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawLightningBolt(
+  ctx: CanvasRenderingContext2D,
+  from: Point,
+  to: Point,
+  seed: number,
+  width: number,
+  color: string,
+): void {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 14;
+  ctx.beginPath();
+  ctx.moveTo(from.x, from.y);
+  const steps = 6;
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    const jitter = i === steps ? 0 : (rand(i, seed) - 0.5) * 46;
+    ctx.lineTo(from.x + (to.x - from.x) * t + jitter, from.y + (to.y - from.y) * t);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawBreakthrough(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  progress: number,
+  elapsed: number,
+  options: BreakthroughAnimOptions,
+  lite: boolean,
+): void {
+  const show = easeOutCubic(segment(progress, 0, 0.14));
+  const fade = 1 - segment(progress, 0.88, 1);
+  const success = options.success;
+  const scale = Math.max(0.62, Math.min(1.3, Math.min(width, height) / 620));
+  const cx = width / 2;
+  const cy = height * 0.56;
+  const charge = easeOutCubic(segment(progress, 0, 0.22));
+  const storm = segment(progress, 0.12, 0.56);
+  const burst = easeOutCubic(segment(progress, 0.54, 0.8));
+  const settle = segment(progress, 0.8, 1);
+
+  ctx.save();
+  ctx.globalAlpha = clamp01(fade);
+  /** 深墨底盖住突破结算卡，动画收尾后露出 */
+  drawInkVeil(ctx, width, height, show);
+  drawInkBackdrop(ctx, width, height, show * 0.96);
+  drawInkCloudSea(ctx, width, height, progress, show * 1.05, success ? '141,192,175' : '201,139,120');
+
+  /** 上压黑云 */
+  const cloudAlpha = show * (success ? 1 - burst * 0.75 : 1 - settle * 0.4);
+  if (cloudAlpha > 0.02) {
+    const cloud = ctx.createLinearGradient(0, 0, 0, height * 0.34);
+    cloud.addColorStop(0, `rgba(8,14,14,${0.82 * cloudAlpha})`);
+    cloud.addColorStop(1, 'rgba(8,14,14,0)');
+    ctx.fillStyle = cloud;
+    ctx.fillRect(0, 0, width, height * 0.34);
+  }
+
+  /** 雷劫：自天顶劈向修士的闪电 */
+  const boltCount = lite ? 2 : 4;
+  if (storm > 0 && progress < 0.78) {
+    const boltFade = smoothFade(progress, 0.66, 0.78);
+    for (let i = 0; i < boltCount; i++) {
+      const flicker = Math.sin(elapsed / 46 + i * 2.3) > -0.25;
+      if (!flicker) continue;
+      const topX = cx + (rand(i, 11) - 0.5) * width * 0.36;
+      const bottomX = cx + (rand(i, 13) - 0.5) * 90 * scale;
+      const bottomY = cy - 42 * scale;
+      const trig = Math.sin(clamp01(storm) * Math.PI);
+      ctx.save();
+      ctx.globalAlpha = clamp01(ctx.globalAlpha * boltFade * trig * (0.55 + 0.45 * rand(i, 17)));
+      drawLightningBolt(
+        ctx,
+        { x: topX, y: height * 0.04 },
+        { x: bottomX, y: bottomY },
+        i + 3,
+        (success ? 3.4 : 4.2) * scale,
+        success ? '#f4e6bd' : '#f0a98e',
+      );
+      ctx.restore();
+    }
+  }
+
+  /** 打坐修士与护体灵光 */
+  const shield = success ? 1 + burst * 1.6 : 1 - settle * 0.5;
+  drawSeatedFigure(ctx, cx, cy, scale, clamp01(charge * shield));
+
+  if (success && progress > 0.52) {
+    /** 金光柱自顶而下与破境金环 */
+    const pillarW = (86 + 60 * burst) * scale;
+    const pillar = ctx.createLinearGradient(cx, cy - height * 0.5, cx, cy + 80 * scale);
+    pillar.addColorStop(0, 'rgba(237,224,180,0)');
+    pillar.addColorStop(0.55, `rgba(237,224,180,${0.3 * burst})`);
+    pillar.addColorStop(1, `rgba(212,184,120,${0.12 * burst})`);
+    ctx.fillStyle = pillar;
+    ctx.fillRect(cx - pillarW / 2, 0, pillarW, cy + 80 * scale);
+
+    for (let ring = 0; ring < 2; ring++) {
+      const rr = (30 + 140 * burst + ring * 46 * burst) * scale;
+      ctx.strokeStyle = `rgba(237,210,150,${(0.7 - ring * 0.25) * (1 - settle * 0.4)})`;
+      ctx.lineWidth = 3 - ring;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 12 * scale, rr, rr * 0.36, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    const rays = lite ? 6 : 12;
+    for (let i = 0; i < rays; i++) {
+      const angle = (i / rays) * Math.PI * 2 + elapsed / 900;
+      const inner = (52 + 30 * burst) * scale;
+      const outer = inner + (36 + 34 * rand(i, 21)) * burst * scale;
+      ctx.strokeStyle = `rgba(237,224,180,${0.5 * burst * (1 - settle * 0.6)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(angle) * inner, cy - 6 * scale + Math.sin(angle) * inner * 0.7);
+      ctx.lineTo(cx + Math.cos(angle) * outer, cy - 6 * scale + Math.sin(angle) * outer * 0.7);
+      ctx.stroke();
+    }
+  }
+
+  if (!success && progress > 0.56) {
+    /** 失败：红雾与震波 */
+    const shock = segment(progress, 0.56, 0.9);
+    ctx.strokeStyle = `rgba(201,139,120,${0.6 * (1 - shock)})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy - 10 * scale, (24 + 120 * easeOutCubic(shock)) * scale, 0, Math.PI * 2);
+    ctx.stroke();
+    const mist = ctx.createRadialGradient(cx, cy - 20 * scale, 6, cx, cy - 20 * scale, 150 * scale);
+    mist.addColorStop(0, `rgba(155,75,62,${0.36 * (1 - settle * 0.5)})`);
+    mist.addColorStop(1, 'rgba(155,75,62,0)');
+    ctx.fillStyle = mist;
+    ctx.beginPath();
+    ctx.arc(cx, cy - 20 * scale, 150 * scale, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  /** 底部墨色签条与标题 */
+  const titleY = height - 112;
+  const ribbon = ctx.createLinearGradient(0, titleY - 40, 0, titleY + 42);
+  ribbon.addColorStop(0, 'rgba(8,16,15,0)');
+  ribbon.addColorStop(0.35, 'rgba(8,16,15,0.78)');
+  ribbon.addColorStop(0.75, 'rgba(8,16,15,0.78)');
+  ribbon.addColorStop(1, 'rgba(8,16,15,0)');
+  ctx.fillStyle = ribbon;
+  ctx.fillRect(Math.max(0, width / 2 - 200), titleY - 40, Math.min(width, 400), 74);
+
+  const titleIn = easeOutCubic(segment(progress, 0.56, 0.76));
+  ctx.save();
+  ctx.globalAlpha = clamp01(titleIn * fade);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 ${Math.max(22, Math.min(34, width * 0.04))}px ${FONT_STACK}`;
+  ctx.fillStyle = success ? '#e7cf96' : '#e0a08a';
+  ctx.fillText(options.title, width / 2, titleY - 8);
+  ctx.font = `600 ${Math.max(13, Math.min(17, width * 0.02))}px ${FONT_STACK}`;
+  ctx.fillStyle = success ? 'rgba(185,200,191,0.9)' : 'rgba(201,160,140,0.85)';
+  ctx.fillText(success ? '雷劫已过，道基更固' : '道心受创，修为有损', width / 2, titleY + 22);
+  ctx.restore();
+
+  ctx.restore();
+}
+
+/* ------------------------------------------------------------------ */
+/* 获得 / 重铸动效（卷轴展开）                                           */
+/* ------------------------------------------------------------------ */
+
+function drawAcquire(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  progress: number,
+  elapsed: number,
+  options: AcquireAnimOptions,
+  lite: boolean,
+): void {
+  const show = easeOutCubic(segment(progress, 0, 0.16));
+  const fade = 1 - segment(progress, 0.84, 1);
+  const scale = Math.max(0.64, Math.min(1.24, Math.min(width, height) / 620));
+  const cx = width / 2;
+  const cy = height * 0.46;
+  const unroll = easeOutCubic(segment(progress, 0.04, 0.42));
+  const maxW = Math.min(width * 0.66, 470) * scale;
+  const halfW = Math.max(14, (maxW / 2) * unroll);
+  const heightBox = Math.min(height * 0.3, 150) * scale;
+  const top = cy - heightBox / 2;
+  const accent = options.success ? '212,184,120' : '201,139,120';
+
+  ctx.save();
+  ctx.globalAlpha = clamp01(fade);
+  drawInkBackdrop(ctx, width, height, show * 0.4);
+
+  const glowR = Math.max(halfW * 1.4, 120 * scale);
+  const glow = ctx.createRadialGradient(cx, cy, 10, cx, cy, glowR);
+  glow.addColorStop(0, `rgba(${accent},${0.3 * unroll})`);
+  glow.addColorStop(1, `rgba(${accent},0)`);
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+  ctx.fill();
+
+  /** 卷面 */
+  const paper = ctx.createLinearGradient(0, top, 0, top + heightBox);
+  paper.addColorStop(0, `rgba(239,229,204,${0.95 * show})`);
+  paper.addColorStop(0.5, `rgba(224,210,178,${0.95 * show})`);
+  paper.addColorStop(1, `rgba(196,177,140,${0.95 * show})`);
+  ctx.fillStyle = paper;
+  ctx.beginPath();
+  ctx.roundRect(cx - halfW, top, halfW * 2, heightBox, 6 * scale);
+  ctx.fill();
+  ctx.strokeStyle = `rgba(${accent},0.75)`;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  const innerW = Math.max(0, halfW * 2 - 20 * scale);
+  if (innerW > 4) {
+    ctx.strokeStyle = `rgba(${accent},0.4)`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(cx - halfW + 10 * scale, top + 10 * scale, innerW, heightBox - 20 * scale, 4 * scale);
+    ctx.stroke();
+  }
+
+  /** 轴杆 */
+  for (const side of [-1, 1]) {
+    const rx = cx + side * halfW;
+    const rod = ctx.createLinearGradient(rx - 8 * scale, 0, rx + 8 * scale, 0);
+    rod.addColorStop(0, '#6e4f2a');
+    rod.addColorStop(0.5, '#d4b878');
+    rod.addColorStop(1, '#6e4f2a');
+    ctx.fillStyle = rod;
+    ctx.beginPath();
+    ctx.roundRect(rx - 6 * scale, top - 14 * scale, 12 * scale, heightBox + 28 * scale, 6 * scale);
+    ctx.fill();
+    for (const endY of [top - 14 * scale, top + heightBox + 14 * scale]) {
+      ctx.beginPath();
+      ctx.arc(rx, endY, 9 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = '#a17f4b';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(240,219,171,0.7)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+  }
+
+  /** 中心灵物：重铸为星环锤形，获得为灵珠 */
+  const orbY = cy - 16 * scale;
+  const orbIn = easeOutCubic(segment(progress, 0.28, 0.52));
+  if (orbIn > 0.01) {
+    const radius = (20 + 6 * Math.sin(elapsed / 180)) * scale * orbIn;
+    const halo = ctx.createRadialGradient(cx, orbY, 2, cx, orbY, radius * 3.4);
+    halo.addColorStop(0, `rgba(255,248,224,${0.85 * orbIn})`);
+    halo.addColorStop(0.4, `rgba(${accent},${0.6 * orbIn})`);
+    halo.addColorStop(1, `rgba(${accent},0)`);
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, orbY, radius * 3.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    const body = ctx.createRadialGradient(cx - radius * 0.35, orbY - radius * 0.4, 1, cx, orbY, radius);
+    body.addColorStop(0, `rgba(255,248,224,${orbIn})`);
+    body.addColorStop(0.5, `rgba(${accent},${orbIn})`);
+    body.addColorStop(1, `rgba(120,84,38,${orbIn})`);
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.arc(cx, orbY, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (options.mode === 'reforge') {
+      ctx.strokeStyle = `rgba(${accent},${0.8 * orbIn})`;
+      ctx.lineWidth = 2 * scale;
+      ctx.beginPath();
+      ctx.arc(cx, orbY, radius * 1.7, elapsed / 260, elapsed / 260 + Math.PI * 1.15);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, orbY, radius * 1.7, elapsed / 260 + Math.PI, elapsed / 260 + Math.PI * 2.15);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(${accent},${0.85 * orbIn})`;
+      ctx.lineWidth = 2.4 * scale;
+      ctx.beginPath();
+      ctx.moveTo(cx - 16 * scale, orbY - 16 * scale);
+      ctx.lineTo(cx + 16 * scale, orbY + 16 * scale);
+      ctx.stroke();
+      ctx.fillStyle = `rgba(${accent},${orbIn})`;
+      ctx.beginPath();
+      ctx.roundRect(cx - 26 * scale, orbY - 26 * scale, 22 * scale, 12 * scale, 3 * scale);
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.arc(cx, orbY, radius * 0.55, 0.4 + elapsed / 900, 2.4 + elapsed / 900);
+      ctx.strokeStyle = `rgba(141,192,175,${0.8 * orbIn})`;
+      ctx.lineWidth = 1.6 * scale;
+      ctx.stroke();
+    }
+
+    const sparkles = lite ? 5 : 11;
+    for (let i = 0; i < sparkles; i++) {
+      const angle = rand(i, 23) * Math.PI * 2 + elapsed / 1500;
+      const dist = (36 + 70 * rand(i, 29)) * scale * orbIn;
+      const px = cx + Math.cos(angle) * dist;
+      const py = orbY + Math.sin(angle) * dist * 0.72 - segment(progress, 0.3, 0.9) * 22 * scale;
+      const twinkle = 0.4 + 0.6 * Math.abs(Math.sin(elapsed / 130 + i));
+      ctx.fillStyle = `rgba(255,244,214,${0.75 * twinkle * orbIn})`;
+      ctx.beginPath();
+      ctx.arc(px, py, (1.6 + rand(i, 31) * 1.6) * scale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  /** 卷面文字 */
+  const textIn = easeOutCubic(segment(progress, 0.34, 0.58));
+  ctx.save();
+  ctx.globalAlpha = clamp01(ctx.globalAlpha * textIn);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#2f2b22';
+  ctx.font = `700 ${Math.max(16, Math.min(22, width * 0.026))}px ${FONT_STACK}`;
+  ctx.fillText(options.label, cx, cy + heightBox * 0.24 + 4);
+  ctx.fillStyle = 'rgba(60,54,42,0.82)';
+  ctx.font = `600 ${Math.max(11, Math.min(14, width * 0.018))}px ${FONT_STACK}`;
+  ctx.fillText(options.sublabel, cx, cy + heightBox * 0.24 + 26 * scale);
+  ctx.restore();
+
+  ctx.restore();
+}
+
+/* ------------------------------------------------------------------ */
+/* 章节完成 / 钩子过场动效                                               */
+/* ------------------------------------------------------------------ */
+
+function drawChapter(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  progress: number,
+  elapsed: number,
+  options: ChapterAnimOptions,
+  lite: boolean,
+): void {
+  const show = easeOutCubic(segment(progress, 0, 0.14));
+  const fade = 1 - segment(progress, 0.86, 1);
+  const scale = Math.max(0.66, Math.min(1.25, Math.min(width, height) / 620));
+  const cx = width / 2;
+  const cy = height * 0.42;
+  const bandH = 118 * scale;
+  const sweep = easeOutCubic(segment(progress, 0.04, 0.44));
+  const left = cx - width * 0.56;
+  const right = left + width * 1.12 * sweep;
+
+  ctx.save();
+  ctx.globalAlpha = clamp01(fade);
+  /** 墨幕盖住下方的钩子/任务卡，过场结束后再露出卡片 */
+  drawInkVeil(ctx, width, height, show);
+  drawInkBackdrop(ctx, width, height, show * 0.9);
+  drawInkCloudSea(ctx, width, height, progress * 0.8, show * 0.55);
+
+  /** 横向墨笔扫过 */
+  if (sweep > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(left, cy - bandH * 0.36);
+    ctx.quadraticCurveTo(cx, cy - bandH * 0.56, right, cy - bandH * 0.42);
+    ctx.quadraticCurveTo(right + bandH * 0.22, cy, right, cy + bandH * 0.42);
+    ctx.quadraticCurveTo(cx, cy + bandH * 0.56, left, cy + bandH * 0.36);
+    ctx.quadraticCurveTo(left - bandH * 0.14, cy, left, cy - bandH * 0.36);
+    ctx.closePath();
+    const band = ctx.createLinearGradient(0, cy - bandH * 0.55, 0, cy + bandH * 0.55);
+    band.addColorStop(0, 'rgba(22,40,37,0.9)');
+    band.addColorStop(0.5, 'rgba(12,24,23,0.94)');
+    band.addColorStop(1, 'rgba(22,40,37,0.9)');
+    ctx.fillStyle = band;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(212,184,120,0.55)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /** 标题与副题 */
+  const titleIn = easeOutCubic(segment(progress, 0.24, 0.52));
+  if (titleIn > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = clamp01(ctx.globalAlpha * titleIn);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 ${Math.max(22, Math.min(36, width * 0.042))}px ${FONT_STACK}`;
+    const offset = (1 - titleIn) * 18 * scale;
+    ctx.fillStyle = 'rgba(6,12,12,0.75)';
+    ctx.fillText(options.title, cx + 2, cy - 8 * scale + offset + 2);
+    ctx.fillStyle = '#e7cf96';
+    ctx.fillText(options.title, cx, cy - 8 * scale + offset);
+    ctx.font = `600 ${Math.max(12, Math.min(16, width * 0.02))}px ${FONT_STACK}`;
+    ctx.fillStyle = 'rgba(185,200,191,0.88)';
+    ctx.fillText(options.subtitle, cx, cy + 24 * scale + offset);
+    ctx.restore();
+  }
+
+  /** 朱砂印章 */
+  const stamp = easeOutCubic(segment(progress, 0.46, 0.64));
+  if (stamp > 0.01) {
+    const size = 46 * scale;
+    const sx = Math.min(width - size / 2 - 10, cx + Math.max(110, options.title.length * 9 * scale));
+    const sy = cy - 34 * scale;
+    ctx.save();
+    ctx.globalAlpha = clamp01(ctx.globalAlpha * stamp);
+    ctx.translate(sx, sy);
+    ctx.rotate(-0.12);
+    ctx.scale(0.7 + 0.3 * stamp, 0.7 + 0.3 * stamp);
+    ctx.fillStyle = 'rgba(155,75,62,0.92)';
+    ctx.beginPath();
+    ctx.roundRect(-size / 2, -size / 2, size, size, 6 * scale);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(240,219,171,0.75)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.fillStyle = '#f3ecdc';
+    ctx.font = `700 ${Math.round(24 * scale)}px ${FONT_STACK}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('章', 0, 2);
+    ctx.restore();
+  }
+
+  /** 细金流光扫过章条 */
+  const shimmer = segment(progress, 0.5, 0.86);
+  if (shimmer > 0 && shimmer < 1) {
+    const x = left + (right - left) * shimmer;
+    const beam = ctx.createLinearGradient(x - 60 * scale, 0, x + 60 * scale, 0);
+    beam.addColorStop(0, 'rgba(237,224,180,0)');
+    beam.addColorStop(0.5, 'rgba(237,224,180,0.32)');
+    beam.addColorStop(1, 'rgba(237,224,180,0)');
+    ctx.fillStyle = beam;
+    ctx.fillRect(x - 60 * scale, cy - bandH * 0.44, 120 * scale, bandH * 0.88);
+  }
+
+  /** 墨点飞溅 */
+  const flecks = lite ? 4 : 9;
+  const fleckFade = 1 - segment(progress, 0.5, 0.9);
+  for (let i = 0; i < flecks; i++) {
+    const fx = left + (right - left) * ((i + 0.5) / flecks);
+    const fy = cy + (rand(i, 37) - 0.5) * bandH * 1.25;
+    ctx.fillStyle = `rgba(212,184,120,${0.4 * fleckFade})`;
+    ctx.beginPath();
+    ctx.arc(fx, fy, 1.6 + rand(i, 41) * 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+  void elapsed;
+}
+
+/* ------------------------------------------------------------------ */
 /* 对外控制器                                                           */
 /* ------------------------------------------------------------------ */
 
@@ -956,6 +1936,7 @@ export class SceneAnimator {
   private readonly ctx: CanvasRenderingContext2D | null;
   private readonly queue: AnimationQueue;
   private enabled: boolean;
+  private intensity: AnimIntensity;
   private reduced: boolean;
   private readonly search: string;
   private readonly reducedQuery: MediaQueryList | null;
@@ -977,6 +1958,7 @@ export class SceneAnimator {
       storage = null;
     }
     this.enabled = readAnimPref(storage);
+    this.intensity = readIntensityPref(storage);
     this.search = typeof location === 'undefined' ? '' : location.search;
     this.reducedQuery =
       typeof window.matchMedia === 'function'
@@ -1031,6 +2013,21 @@ export class SceneAnimator {
     if (!enabled) this.skip();
   }
 
+  getIntensity(): AnimIntensity {
+    return this.intensity;
+  }
+
+  setIntensity(intensity: AnimIntensity): void {
+    this.intensity = intensity;
+    let storage: Storage | null = null;
+    try {
+      storage = window.localStorage;
+    } catch {
+      storage = null;
+    }
+    writeIntensityPref(storage, intensity);
+  }
+
   playTravel(options: TravelAnimOptions): Promise<boolean> {
     return this.enqueue('travel', TRAVEL_ANIM_MS, (ctx, w, h, progress, elapsed) => {
       drawTravel(ctx, w, h, progress, elapsed, options);
@@ -1055,6 +2052,30 @@ export class SceneAnimator {
     });
   }
 
+  playConflict(options: ConflictAnimOptions): Promise<boolean> {
+    return this.enqueue('conflict', CONFLICT_ANIM_MS, (ctx, w, h, progress, elapsed, lite) => {
+      drawConflict(ctx, w, h, progress, elapsed, options, lite);
+    });
+  }
+
+  playBreakthrough(options: BreakthroughAnimOptions): Promise<boolean> {
+    return this.enqueue('breakthrough', BREAKTHROUGH_ANIM_MS, (ctx, w, h, progress, elapsed, lite) => {
+      drawBreakthrough(ctx, w, h, progress, elapsed, options, lite);
+    });
+  }
+
+  playAcquire(options: AcquireAnimOptions): Promise<boolean> {
+    return this.enqueue('acquire', ACQUIRE_ANIM_MS, (ctx, w, h, progress, elapsed, lite) => {
+      drawAcquire(ctx, w, h, progress, elapsed, options, lite);
+    });
+  }
+
+  playChapter(options: ChapterAnimOptions): Promise<boolean> {
+    return this.enqueue('chapter', CHAPTER_ANIM_MS, (ctx, w, h, progress, elapsed, lite) => {
+      drawChapter(ctx, w, h, progress, elapsed, options, lite);
+    });
+  }
+
   /** 跳过当前动画 */
   skip(): boolean {
     return this.queue.skip();
@@ -1067,12 +2088,13 @@ export class SceneAnimator {
 
   private enqueue(kind: AnimKind, duration: number, draw: DrawFn): Promise<boolean> {
     return this.queue.play({
-      duration,
+      duration: scaleAnimDuration(duration, this.intensity),
       onStart: () => {
         this.kind = kind;
         this.frameDraw = draw;
         this.layer.hidden = false;
         this.layer.dataset.kind = kind;
+        this.layer.dataset.intensity = this.intensity;
         this.hint.hidden = false;
         this.resize();
       },
@@ -1082,6 +2104,7 @@ export class SceneAnimator {
         this.frameDraw = null;
         this.layer.hidden = true;
         delete this.layer.dataset.kind;
+        delete this.layer.dataset.intensity;
         const ctx = this.ctx;
         if (ctx) ctx.clearRect(0, 0, this.width, this.height);
       },
@@ -1094,7 +2117,7 @@ export class SceneAnimator {
     if (!ctx || !draw) return;
     ctx.clearRect(0, 0, this.width, this.height);
     ctx.save();
-    draw(ctx, this.width, this.height, progress, elapsed);
+    draw(ctx, this.width, this.height, progress, elapsed, this.intensity === 'lite');
     ctx.restore();
   }
 

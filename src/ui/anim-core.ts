@@ -5,12 +5,22 @@
  */
 
 export const ANIM_SETTING_KEY = 'sanqian-changsheng/animations';
+export const ANIM_INTENSITY_KEY = 'sanqian-changsheng/anim-intensity';
 /** 单段动画硬上限（毫秒），保证不会长时间挡住操作 */
 export const MAX_ANIM_MS = 2600;
 export const TRAVEL_ANIM_MS = 1450;
 export const ALCHEMY_ANIM_MS = 2200;
 export const FORGE_ANIM_MS = 520;
 export const GENERIC_ANIM_MS = 360;
+export const CONFLICT_ANIM_MS = 900;
+export const BREAKTHROUGH_ANIM_MS = 2000;
+export const ACQUIRE_ANIM_MS = 900;
+export const CHAPTER_ANIM_MS = 1500;
+
+/** 动效强度：完整 / 简约（简约缩短时长并减少粒子数量，低性能设备用） */
+export type AnimIntensity = 'full' | 'lite';
+/** 简约强度下的时长系数 */
+export const LITE_ANIM_FACTOR = 0.6;
 
 export function clamp01(value: number): number {
   if (!Number.isFinite(value)) return 0;
@@ -57,6 +67,36 @@ export function writeAnimPref(
   } catch {
     // 隐私模式下忽略持久化失败
   }
+}
+
+export function readIntensityPref(
+  storage: Pick<Storage, 'getItem'> | null | undefined,
+): AnimIntensity {
+  if (!storage) return 'full';
+  try {
+    return storage.getItem(ANIM_INTENSITY_KEY) === 'lite' ? 'lite' : 'full';
+  } catch {
+    return 'full';
+  }
+}
+
+export function writeIntensityPref(
+  storage: Pick<Storage, 'setItem'> | null | undefined,
+  intensity: AnimIntensity,
+): void {
+  if (!storage) return;
+  try {
+    storage.setItem(ANIM_INTENSITY_KEY, intensity === 'lite' ? 'lite' : 'full');
+  } catch {
+    // 隐私模式下忽略持久化失败
+  }
+}
+
+/** 按动效强度折算时长；简约强度缩短但不会低于 1ms（0 表示原本就是立即完成） */
+export function scaleAnimDuration(ms: number, intensity: AnimIntensity): number {
+  const clamped = clampDuration(ms);
+  if (clamped <= 0) return 0;
+  return intensity === 'lite' ? Math.max(1, Math.round(clamped * LITE_ANIM_FACTOR)) : clamped;
 }
 
 export interface AnimPolicyInput {
