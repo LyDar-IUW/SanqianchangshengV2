@@ -236,6 +236,68 @@
       ]
     },
     {
+      "id": "dlg_ls_qihun_01",
+      "npc": "npc_chen",
+      "title": "铁胚",
+      "weight": 8,
+      "once": true,
+      "cond": "g.daotu == \"qihun\"",
+      "text": "{npc}从案下翻出一块半旧的铁胚，推到你面前：\"走器魂这条路，手里总得有件东西养着。\"说完他低头拨起算盘，像是没打算听你推辞。",
+      "choices": [
+        {
+          "label": "收下铁胚",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "问铁胚来历",
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": { "min": 10, "max": 15 }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_ls_xianfa_01",
+      "npc": "npc_shen",
+      "title": "门数",
+      "weight": 8,
+      "once": true,
+      "cond": "g.daotu == \"xianfa\"",
+      "text": "{npc}听你说起仙法一路，脚步慢了下来。她问你要修几门功法，不等你答，又自己接下去：\"门数多不算本事，夜里打坐时心能不能静，才算。\"",
+      "choices": [
+        {
+          "label": "说想多学几门",
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": { "min": 10, "max": 20 }
+            }
+          ]
+        },
+        {
+          "label": "请她讲静心之法",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "dlg_ls_bei_01",
       "npc": "npc_bei",
       "title": "残碑",

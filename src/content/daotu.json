@@ -19,6 +19,32 @@
         "craftSuccess": 0.08,
         "toleranceRelief": 0.1
       }
+    },
+    {
+      "id": "qihun",
+      "name": "器魂",
+      "description": "以器养魂：锻造更稳、重铸更省，本命法器随蕴养渐生灵性。",
+      "modifiers": [
+        { "target": "yield", "value": 0.08 },
+        { "target": "breakthrough", "value": 0.03 }
+      ],
+      "traits": {
+        "forgeSuccess": 0.08,
+        "reforgeDiscount": 0.25,
+        "bondedArtifact": true
+      }
+    },
+    {
+      "id": "xianfa",
+      "name": "仙法",
+      "description": "广纳百法：功法与仙法可修之门不再设限；仙力增长略缓，需以法力填其渊。",
+      "modifiers": [
+        { "target": "cultivation", "value": 0.03 },
+        { "target": "recovery", "value": 0.1 }
+      ],
+      "traits": {
+        "techniqueCap": "unlimited"
+      }
     }
   ]
 }
