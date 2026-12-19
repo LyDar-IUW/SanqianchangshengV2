@@ -118,6 +118,25 @@ describe('任务引擎', () => {
     });
     expect(def.hook).toBe('hk_test');
   });
+
+  it('已完成任务不会重复发奖', () => {
+    const def: QuestDef = {
+      id: 'q_once_reward',
+      title: '一试',
+      summary: '一试',
+      tasks: [{ id: 't', type: 'flag', flag: 'done', count: 1, label: '完成' }],
+      rewards: [{ target: 'g.attrs.lingshi', op: 'add', value: 50 }],
+    };
+    const start: GameState = {
+      ...base(),
+      flags: { done: 1 },
+      quests: { q_once_reward: { status: 'done', progress: { t: 1 } } },
+    };
+
+    const result = syncQuests(start, [def], { kind: 'none' });
+    expect(result.completed).toEqual([]);
+    expect(result.state.attrs.lingshi).toBe(start.attrs.lingshi);
+  });
 });
 
 /** 三环任务链：talk → craft + collect → collect */

@@ -170,3 +170,18 @@ describe('改修道途', () => {
     expect(result.state.attrs.xianli).toBeGreaterThan(0);
   });
 });
+
+describe('丹毒与突破', () => {
+  it('丹毒会压低突破成功率，炼丹道途积毒更慢', () => {
+    const clean: GameState = { ...base('lianqi'), realm: 3, xiuwei: 1e9 };
+    const poisoned: GameState = { ...clean, dandu: 50 };
+
+    const cleanOdds = breakthroughOdds(clean, world);
+    const poisonedOdds = breakthroughOdds(poisoned, world);
+    expect(cleanOdds.eligible).toBe(true);
+    expect(poisonedOdds.chance).toBeLessThan(cleanOdds.chance);
+    expect(poisonedOdds.modifiers.some((modifier) => modifier.label === '丹毒')).toBe(true);
+
+    expect(danduGain(2, 'dandu')).toBeLessThan(danduGain(2, 'lianqi'));
+  });
+});

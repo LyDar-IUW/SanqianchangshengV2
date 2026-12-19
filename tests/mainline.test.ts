@@ -5,7 +5,9 @@ import { createInitialState, type GameState } from '../src/core/state';
 import { craft, harvest, plant } from '../src/core/art';
 import { pickDialogue, presentDialogue, resolveDialogue } from '../src/core/dialogue';
 import { neighbors, shortestPath } from '../src/core/map';
-import { visibleNodes } from '../src/core/region';
+import { activeMap, activeWorld, visibleNodes, enterSubmap } from '../src/core/region';
+import { attemptBreakthrough } from '../src/core/breakthrough';
+import { xiuweiNeed } from '../src/core/balance';
 import { Rng } from '../src/core/rng';
 import { buyItem, shopRows } from '../src/core/shop';
 import { advanceBackground, performAction, resolvePending, restorePending, travelTo } from '../src/core/sim';
@@ -97,107 +99,14 @@ describe('灵山样板验收', () => {
   });
 
   it.each([20261211, 20262188, 20263165])('实际旅行、对话、种植、炼丹和买炉可走完前三章，种子 %i', (seed) => {
-    let state = createInitialState({
-      seed, pathId: world.pathId, daotuId: 'dandu', startNode: world.startNode,
-      knownNodes: neighbors(world.map, world.startNode), initial: world.initial, now: 0,
-    });
-    const sync = (signal: QuestSignal = { kind: 'none' }) => {
-      state = syncQuests(state, world.quests, signal, world).state;
-    };
-    const settle = () => {
-      for (let guard = 0; guard < 100; guard++) {
-        const pending = restorePending(state, world);
-        if (!pending) return;
-        const choice = pending.view.choices[0];
-        if (!choice) throw new Error('事件没有可用选项');
-        state = resolvePending(state, world, pending, choice.index).state;
-        sync({ kind: 'event', eventId: pending.def.id });
-      }
-      throw new Error('事件未收敛');
-    };
-    const move = (destination: string) => {
-      const path = shortestPath(world.map, state.location, destination);
-      if (!path) throw new Error('路线不存在');
-      for (const node of path.slice(1)) {
-        expect(visibleNodes(world, state).has(node), node).toBe(true);
-        const moved = travelTo(state, world, node);
-        if (!moved.ok) throw new Error(`旅行失败 ${node} ${moved.reason}`);
-        state = moved.state;
-        sync({ kind: 'travel', node });
-        settle();
-        sync();
-      }
-    };
-    const talk = (npcId: string) => {
-      const npc = world.npcs.find((entry) => entry.id === npcId);
-      if (!npc) throw new Error('人物不存在');
-      expect(state.location).toBe(npc.node);
-      const rng = new Rng(state.rng);
-      const card = pickDialogue(state, world, npcId, rng);
-      if (!card) throw new Error('无可用对话');
-      const view = presentDialogue(state, card, npc.name, state.location);
-      const choice = view.choices[0];
-      if (!choice) throw new Error('无可用对话选项');
-      state = { ...resolveDialogue(state, card, choice.index, rng, world).state, rng: rng.snapshot() };
-      sync({ kind: 'talk', npc: npcId });
-      sync();
-    };
-    const rest = (days: number) => {
-      state = advanceBackground(state, world, days, false).state;
-      settle();
-      sync();
-    };
-    sync();
-    move('node_duty');
-    expect(state.quests[`${MAIN}01`]?.status).toBe('done');
-    move('node_gate');
-    talk('npc_chen');
-    move('node_duty');
-    for (let guard = 0; guard < 300 && state.quests[`${MAIN}03`]?.status !== 'done'; guard++) {
-      if (state.attrs.qili < 2) rest(60);
-      const result = performAction(state, world, 'visit');
-      if (!result.ok) throw new Error(`游历失败 ${result.reason}`);
-      state = result.state;
-      settle();
-      sync();
-    }
-    expect(state.quests[`${MAIN}03`]?.status).toBe('done');
-    move('node_danfang');
-    talk('npc_su');
-    for (let guard = 0; guard < 30 && state.quests[`${MAIN}06`]?.status !== 'done'; guard++) {
-      move('node_field');
-      if (state.attrs.qili < 2) rest(60);
-      const planted = plant(state, world, 'crop_qi_grass');
-      if (!planted.ok) throw new Error(`播种失败 ${planted.reason}`);
-      state = planted.state;
-      rest(30);
-      const harvested = harvest(state, world, 0);
-      if (!harvested.ok) throw new Error(`收获失败 ${harvested.reason}`);
-      state = harvested.state;
-      move('node_danfang');
-      expect(world.map.nodes[state.location]?.facilities).toContain('alchemy');
-      if (state.attrs.qili < 2) rest(60);
-      const result = craft(state, world, 'rc_qi_pill', 'wen');
-      if (!result.ok) throw new Error(`炼丹失败 ${result.reason}`);
-      state = result.state;
-      sync(result.item ? { kind: 'craft', item: result.item.defId } : { kind: 'none' });
-      sync();
-    }
-    expect(state.quests[`${MAIN}06`]?.status).toBe('done');
-    move('node_market');
-    talk('npc_liu');
-    const furnace = shopRows(state, world, state.location).find((row) => row.itemId === 'item_alchemy_furnace');
-    if (!furnace) throw new Error('丹炉无货架');
-    expect(state.attrs.lingshi).toBeGreaterThanOrEqual(furnace.price);
-    const bought = buyItem(state, world, state.location, furnace.index);
-    if (!bought.ok) throw new Error(`买炉失败 ${bought.reason}`);
-    state = bought.state;
-    sync();
-    expect(state.quests[`${MAIN}09`]?.status).toBe('done');
-    expect(state.inventory.some((item) => item.defId === 'item_alchemy_furnace')).toBe(true);
-    expect(state.attrs.xianli).toBeGreaterThan(0);
-    expect(state.attrs.lingshi).toBeGreaterThanOrEqual(0);
-    expect(state.day).toBeGreaterThan(0);
+    playThrough(seed, 3);
+  });
+
+  it.each([20261211, 20262188])('真实操作可走完第四章与第五章，种子 %i', (seed) => {
+    const state = playThrough(seed, 5);
+    expect(state.realm).toBeGreaterThanOrEqual(4);
+    expect(state.quests[`${MAIN}15`]?.status).toBe('done');
+    expect(state.submapId).toBe('lingshan_mijing');
   });
 
   it('每章末环都挂了存在的钩子', () => {
@@ -223,3 +132,170 @@ describe('灵山样板验收', () => {
     expect(world.map.nodes.node_blackmarket?.unlock).toBe('flag.ls_liu_trust >= 1');
   });
 });
+
+/**
+ * 从新开局一路真实操作：旅行、对话、种植、炼丹、买炉，可选继续走第四、五章
+ * （除妖事件、入秘境、取灵泉、练气圆满后突破筑基）。
+ */
+function playThrough(seed: number, endChapter: 3 | 5): GameState {
+  let state = createInitialState({
+    seed,
+    pathId: world.pathId,
+    daotuId: 'dandu',
+    startNode: world.startNode,
+    knownNodes: neighbors(world.map, world.startNode),
+    initial: world.initial,
+    now: 0,
+  });
+
+  const sync = (signal: QuestSignal = { kind: 'none' }) => {
+    state = syncQuests(state, world.quests, signal, world).state;
+  };
+  const settle = () => {
+    for (let guard = 0; guard < 100; guard++) {
+      const pending = restorePending(state, world);
+      if (!pending) return;
+      const choice = pending.view.choices[0];
+      if (!choice) throw new Error('事件没有可用选项');
+      state = resolvePending(state, world, pending, choice.index).state;
+      sync({ kind: 'event', eventId: pending.def.id });
+    }
+    throw new Error('事件未收敛');
+  };
+  const move = (destination: string) => {
+    const path = shortestPath(activeMap(world, state).graph, state.location, destination);
+    if (!path) throw new Error('路线不存在');
+    for (const node of path.slice(1)) {
+      expect(visibleNodes(world, state).has(node), node).toBe(true);
+      const moved = travelTo(state, activeWorld(world, state), node);
+      if (!moved.ok) throw new Error(`旅行失败 ${node} ${moved.reason}`);
+      state = moved.state;
+      sync({ kind: 'travel', node });
+      settle();
+      sync();
+    }
+  };
+  const talk = (npcId: string) => {
+    const npc = world.npcs.find((entry) => entry.id === npcId);
+    if (!npc) throw new Error('人物不存在');
+    expect(state.location).toBe(npc.node);
+    const rng = new Rng(state.rng);
+    const card = pickDialogue(state, world, npcId, rng);
+    if (!card) throw new Error('无可用对话');
+    const view = presentDialogue(state, card, npc.name, state.location);
+    const choice = view.choices[0];
+    if (!choice) throw new Error('无可用对话选项');
+    state = { ...resolveDialogue(state, card, choice.index, rng, world).state, rng: rng.snapshot() };
+    sync({ kind: 'talk', npc: npcId });
+    sync();
+  };
+  const rest = (days: number) => {
+    state = advanceBackground(state, world, days, false).state;
+    settle();
+    sync();
+  };
+  const act = (actionId: string) => {
+    const cost = world.actions[actionId]?.qili ?? 2;
+    for (let guard = 0; guard < 40 && state.attrs.qili < cost; guard++) rest(120);
+    if (state.attrs.qili < cost) throw new Error(`气力不足 ${actionId}`);
+    const result = performAction(state, activeWorld(world, state), actionId);
+    if (!result.ok) throw new Error(`行动失败 ${actionId}：${result.reason}`);
+    state = result.state;
+    settle();
+    sync();
+  };
+
+  sync();
+  move('node_duty');
+  expect(state.quests[`${MAIN}01`]?.status).toBe('done');
+  move('node_gate');
+  talk('npc_chen');
+  move('node_duty');
+  for (let guard = 0; guard < 300 && state.quests[`${MAIN}03`]?.status !== 'done'; guard++) {
+    act('visit');
+  }
+  expect(state.quests[`${MAIN}03`]?.status).toBe('done');
+
+  move('node_danfang');
+  talk('npc_su');
+  for (let guard = 0; guard < 30 && state.quests[`${MAIN}06`]?.status !== 'done'; guard++) {
+    move('node_field');
+    if (state.attrs.qili < 2) rest(60);
+    const planted = plant(state, world, 'crop_qi_grass');
+    if (!planted.ok) throw new Error(`播种失败 ${planted.reason}`);
+    state = planted.state;
+    rest(30);
+    const harvested = harvest(state, world, 0);
+    if (!harvested.ok) throw new Error(`收获失败 ${harvested.reason}`);
+    state = harvested.state;
+    move('node_danfang');
+    expect(world.map.nodes[state.location]?.facilities).toContain('alchemy');
+    if (state.attrs.qili < 2) rest(60);
+    const result = craft(state, world, 'rc_qi_pill', 'wen');
+    if (!result.ok) throw new Error(`炼丹失败 ${result.reason}`);
+    state = result.state;
+    sync(result.item ? { kind: 'craft', item: result.item.defId } : { kind: 'none' });
+    sync();
+  }
+  expect(state.quests[`${MAIN}06`]?.status).toBe('done');
+
+  move('node_market');
+  talk('npc_liu');
+  const furnace = shopRows(state, world, state.location).find((row) => row.itemId === 'item_alchemy_furnace');
+  if (!furnace) throw new Error('丹炉无货架');
+  expect(state.attrs.lingshi).toBeGreaterThanOrEqual(furnace.price);
+  const bought = buyItem(state, world, state.location, furnace.index);
+  if (!bought.ok) throw new Error(`买炉失败 ${bought.reason}`);
+  state = bought.state;
+  sync();
+  expect(state.quests[`${MAIN}09`]?.status).toBe('done');
+  expect(state.inventory.some((item) => item.defId === 'item_alchemy_furnace')).toBe(true);
+  expect(state.attrs.xianli).toBeGreaterThan(0);
+  expect(state.attrs.lingshi).toBeGreaterThanOrEqual(0);
+  expect(state.day).toBeGreaterThan(0);
+
+  if (endChapter === 3) return state;
+
+  /** 第四章：报名、见沈师姐、后山除妖 */
+  move('node_trial');
+  expect(state.quests[`${MAIN}10`]?.status).toBe('done');
+  move('node_sword');
+  talk('npc_shen');
+  expect(state.quests[`${MAIN}11`]?.status).toBe('done');
+
+  move('node_trial');
+  for (let guard = 0; guard < 400 && state.quests[`${MAIN}12`]?.status !== 'done'; guard++) {
+    act('explore');
+  }
+  expect(state.quests[`${MAIN}12`]?.status).toBe('done');
+
+  /** 第五章：入灵泉秘境、取水、筑基 */
+  move('node_cave');
+  const inside = enterSubmap(state, world, 'lingshan_mijing');
+  if (!inside) throw new Error('无法进入灵泉秘境');
+  state = inside;
+  /** 与 main.ts 一致：进入秘境视作抵达落地点 */
+  sync({ kind: 'travel', node: state.location });
+  settle();
+  sync();
+  expect(state.quests[`${MAIN}13`]?.status).toBe('done');
+
+  for (let guard = 0; guard < 400 && state.quests[`${MAIN}14`]?.status !== 'done'; guard++) {
+    act('gather');
+  }
+  expect(state.quests[`${MAIN}14`]?.status).toBe('done');
+
+  for (let guard = 0; guard < 600 && state.realm < 4; guard++) {
+    if (state.realm % 4 === 3 && state.xiuwei >= xiuweiNeed(state.realm)) {
+      state = attemptBreakthrough(state, world).state;
+      settle();
+      sync();
+      continue;
+    }
+    act('seclude');
+  }
+  expect(state.realm).toBeGreaterThanOrEqual(4);
+  expect(state.quests[`${MAIN}15`]?.status).toBe('done');
+
+  return state;
+}
