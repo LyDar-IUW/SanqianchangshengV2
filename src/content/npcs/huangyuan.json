@@ -5,7 +5,7 @@
       "name": "牙人老贾",
       "role": "集镇牙人",
       "realm": 4,
-      "lifespan": 180,
+      "lifespan": 140,
       "node": "node_hy_town",
       "relation": 5,
       "note": "买卖、悬赏、消息都经他的手，抽成一成，从不讲价。"
@@ -15,7 +15,7 @@
       "name": "药婆",
       "role": "药摊主人",
       "realm": 7,
-      "lifespan": 240,
+      "lifespan": 190,
       "node": "node_hy_town",
       "relation": 10,
       "note": "年轻时也是散修，后来断了腿，就在集镇支了个摊。"
@@ -25,7 +25,7 @@
       "name": "驿丞",
       "role": "戈壁驿站管事",
       "realm": 1,
-      "lifespan": 110,
+      "lifespan": 80,
       "node": "node_hy_post",
       "relation": 0,
       "note": "在这驿站守了三十年，认得每一条进荒原的路。"
@@ -35,7 +35,7 @@
       "name": "驼队首领",
       "role": "行商",
       "realm": 3,
-      "lifespan": 150,
+      "lifespan": 120,
       "node": "node_hy_camp",
       "relation": 10,
       "note": "走荒原的商队都归他调度，消息比驿站还快。"
@@ -55,10 +55,30 @@
       "name": "猎荒人",
       "role": "猎荒人",
       "realm": 9,
-      "lifespan": 300,
+      "lifespan": 260,
       "node": "node_hy_bones",
       "relation": 0,
       "note": "专在古战场捡东西，捡了二十年，见过不少怪事。"
+    },
+    {
+      "id": "npc_hy_smith",
+      "name": "顾铁匠",
+      "role": "炉坊匠人",
+      "realm": 1,
+      "lifespan": 80,
+      "node": "node_hy_canyuanfang",
+      "relation": 0,
+      "note": "在残垣坊守着一口旧炉，打出的刀比货架上的耐用。"
+    },
+    {
+      "id": "npc_hy_guide",
+      "name": "秦驼子",
+      "role": "沙路向导",
+      "realm": 2,
+      "lifespan": 95,
+      "node": "node_hy_pass",
+      "relation": 0,
+      "note": "走了四十年沙路，闭着眼也认得哪片沙会陷人。"
     }
   ]
 }

@@ -3,230 +3,310 @@
   "name": "荒原",
   "style": "huangyuan",
   "startNode": "node_hy_town",
+  "regions": [
+    {
+      "id": "jizhen",
+      "name": "集镇",
+      "summary": "荒原边缘的散修集镇，悬赏、药摊与旧炉坊都挤在一处。"
+    },
+    {
+      "id": "sandao",
+      "name": "沙道",
+      "summary": "戈壁上的旧驿道，驿站、矿脉与驼队营地串成一线。",
+      "unlock": "quest.q_main_hy_03"
+    },
+    {
+      "id": "lvzhou",
+      "name": "绿洲",
+      "summary": "荒原深处少有的水源，灵泉绿洲与集市就围着那口泉眼。",
+      "unlock": "quest.q_main_hy_06"
+    },
+    {
+      "id": "fengbao",
+      "name": "风暴",
+      "summary": "妖墟、古战场与风暴眼所在，风沙里埋着荒原最凶险的去处。",
+      "unlock": "quest.q_main_hy_09"
+    }
+  ],
+  "submaps": [
+    {
+      "id": "hy_wanggu",
+      "name": "万骨窟",
+      "startNode": "node_hy_grottomouth",
+      "nodes": [
+        {
+          "id": "node_hy_grottomouth",
+          "name": "窟口",
+          "tags": ["ruin", "danger"],
+          "links": ["node_hy_bonecorridor"],
+          "danger": 1,
+          "actions": ["explore"],
+          "eventPools": ["hy_ruin"],
+          "facilities": [],
+          "landform": "ruin"
+        },
+        {
+          "id": "node_hy_bonecorridor",
+          "name": "骨廊",
+          "tags": ["ruin"],
+          "links": ["node_hy_grottomouth", "node_hy_bonealtar", "node_hy_grottocore"],
+          "danger": 2,
+          "actions": ["explore"],
+          "eventPools": ["hy_ruin", "explore"],
+          "facilities": [],
+          "landform": "ruin"
+        },
+        {
+          "id": "node_hy_bonealtar",
+          "name": "祭坛",
+          "tags": ["ruin", "spirit"],
+          "links": ["node_hy_bonecorridor"],
+          "danger": 2,
+          "actions": ["explore"],
+          "eventPools": ["hy_ruin"],
+          "facilities": [],
+          "landform": "ruin"
+        },
+        {
+          "id": "node_hy_grottocore",
+          "name": "窟心",
+          "tags": ["ruin", "danger", "spirit"],
+          "links": ["node_hy_bonecorridor"],
+          "danger": 2,
+          "actions": ["explore", "seclude"],
+          "eventPools": ["explore"],
+          "facilities": [],
+          "landform": "cave"
+        }
+      ]
+    }
+  ],
   "nodes": [
     {
       "id": "node_hy_town",
       "name": "散修集镇",
-      "tags": [
-        "market",
-        "safe"
-      ],
-      "links": [
-        "node_hy_post",
-        "node_hy_camp",
-        "node_hy_oasis"
-      ],
+      "tags": ["market", "safe"],
+      "links": ["node_hy_post", "node_hy_camp", "node_hy_oasis", "node_hy_yaotan", "node_hy_xuanshangting", "node_hy_canyuanfang"],
       "danger": 0,
-      "actions": [
-        "seclude",
-        "seclude_year",
-        "seclude_decade",
-        "seclude_century",
-        "visit",
-        "trade"
-      ],
-      "eventPools": [
-        "hy_town"
-      ],
-      "facilities": [
-        "alchemy"
-      ],
+      "actions": ["seclude", "seclude_year", "seclude_decade", "seclude_century", "visit", "trade"],
+      "eventPools": ["hy_town"],
+      "facilities": ["alchemy"],
       "landform": "market",
+      "region": "jizhen",
       "shop": [
-        {
-          "itemId": "item_qi_grass",
-          "price": 12
-        },
-        {
-          "itemId": "item_heal_pill",
-          "price": 45
-        },
-        {
-          "itemId": "item_alchemy_furnace",
-          "price": 160
-        },
-        {
-          "itemId": "item_manual_iron_bone",
-          "price": 130
-        },
-        {
-          "itemId": "item_manual_star_step",
-          "price": 240
-        }
+        { "itemId": "item_qi_grass", "price": 12 },
+        { "itemId": "item_heal_pill", "price": 45 },
+        { "itemId": "item_iron_ore", "price": 11 },
+        { "itemId": "item_alchemy_furnace", "price": 160 },
+        { "itemId": "item_manual_iron_bone", "price": 130 },
+        { "itemId": "item_manual_star_step", "price": 240 }
       ]
+    },
+    {
+      "id": "node_hy_yaotan",
+      "name": "药摊",
+      "tags": ["market"],
+      "links": ["node_hy_town", "node_hy_xuanshangting"],
+      "danger": 0,
+      "actions": ["trade", "visit"],
+      "eventPools": ["hy_town"],
+      "facilities": [],
+      "landform": "market",
+      "region": "jizhen"
+    },
+    {
+      "id": "node_hy_xuanshangting",
+      "name": "悬赏亭",
+      "tags": ["market"],
+      "links": ["node_hy_town", "node_hy_yaotan", "node_hy_canyuanfang"],
+      "danger": 0,
+      "actions": ["visit", "trade"],
+      "eventPools": ["hy_town"],
+      "facilities": [],
+      "landform": "hall",
+      "region": "jizhen"
+    },
+    {
+      "id": "node_hy_canyuanfang",
+      "name": "残垣坊",
+      "tags": ["market"],
+      "links": ["node_hy_town", "node_hy_xuanshangting", "node_hy_post"],
+      "danger": 0,
+      "actions": ["trade", "visit"],
+      "eventPools": ["hy_town"],
+      "facilities": ["forging"],
+      "landform": "ruin",
+      "region": "jizhen"
     },
     {
       "id": "node_hy_post",
       "name": "戈壁驿站",
-      "tags": [
-        "road"
-      ],
-      "links": [
-        "node_hy_pass",
-        "node_hy_bones"
-      ],
+      "tags": ["road"],
+      "links": ["node_hy_town", "node_hy_canyuanfang", "node_hy_pass", "node_hy_bones", "node_hy_shajing"],
       "danger": 1,
-      "actions": [
-        "travel_rest",
-        "visit",
-        "trade"
-      ],
-      "eventPools": [
-        "hy_post"
-      ],
+      "actions": ["travel_rest", "visit", "trade"],
+      "eventPools": ["hy_post"],
       "facilities": [],
-      "landform": "road"
+      "landform": "road",
+      "region": "sandao"
+    },
+    {
+      "id": "node_hy_shajing",
+      "name": "沙井",
+      "tags": ["road"],
+      "links": ["node_hy_post", "node_hy_camp", "node_hy_mine"],
+      "danger": 0,
+      "actions": ["gather", "travel_rest"],
+      "eventPools": ["hy_post"],
+      "facilities": [],
+      "landform": "village",
+      "region": "sandao"
     },
     {
       "id": "node_hy_mine",
       "name": "废弃矿脉",
-      "tags": [
-        "cave",
-        "danger"
-      ],
-      "links": [
-        "node_hy_ruin"
-      ],
+      "tags": ["cave", "danger"],
+      "links": ["node_hy_ruin", "node_hy_shajing", "node_hy_baigutan"],
       "danger": 2,
-      "actions": [
-        "gather",
-        "explore"
-      ],
-      "eventPools": [
-        "hy_mine"
-      ],
+      "actions": ["gather", "explore"],
+      "eventPools": ["hy_mine"],
       "facilities": [],
-      "landform": "cave"
-    },
-    {
-      "id": "node_hy_ruin",
-      "name": "妖墟",
-      "tags": [
-        "ruin",
-        "danger"
-      ],
-      "links": [
-        "node_hy_eye"
-      ],
-      "danger": 3,
-      "actions": [
-        "explore"
-      ],
-      "eventPools": [
-        "hy_ruin"
-      ],
-      "facilities": [],
-      "landform": "ruin"
-    },
-    {
-      "id": "node_hy_oasis",
-      "name": "灵泉绿洲",
-      "tags": [
-        "farm",
-        "spirit"
-      ],
-      "links": [
-        "node_hy_bones",
-        "node_hy_eye"
-      ],
-      "danger": 0,
-      "actions": [
-        "farm",
-        "gather",
-        "visit"
-      ],
-      "eventPools": [
-        "hy_oasis"
-      ],
-      "facilities": [
-        "farming"
-      ],
-      "landform": "field"
-    },
-    {
-      "id": "node_hy_bones",
-      "name": "古战场",
-      "tags": [
-        "wild",
-        "danger"
-      ],
-      "links": [
-        "node_hy_ruin"
-      ],
-      "danger": 2,
-      "actions": [
-        "gather",
-        "explore"
-      ],
-      "eventPools": [
-        "hy_bones"
-      ],
-      "facilities": [],
-      "landform": "wild"
-    },
-    {
-      "id": "node_hy_eye",
-      "name": "风暴眼",
-      "tags": [
-        "peak",
-        "danger"
-      ],
-      "links": [],
-      "danger": 3,
-      "actions": [
-        "seclude",
-        "seclude_year",
-        "seclude_decade",
-        "seclude_century",
-        "explore"
-      ],
-      "eventPools": [
-        "hy_eye"
-      ],
-      "facilities": [],
-      "landform": "peak"
+      "landform": "cave",
+      "region": "sandao"
     },
     {
       "id": "node_hy_camp",
       "name": "驼队营地",
-      "tags": [
-        "village"
-      ],
-      "links": [
-        "node_hy_pass"
-      ],
+      "tags": ["village"],
+      "links": ["node_hy_town", "node_hy_pass", "node_hy_shajing", "node_hy_baigutan"],
       "danger": 0,
-      "actions": [
-        "trade",
-        "visit",
-        "travel_rest"
-      ],
-      "eventPools": [
-        "hy_camp"
-      ],
+      "actions": ["trade", "visit", "travel_rest"],
+      "eventPools": ["hy_camp"],
       "facilities": [],
-      "landform": "village"
+      "landform": "village",
+      "region": "sandao"
+    },
+    {
+      "id": "node_hy_baigutan",
+      "name": "白骨滩",
+      "tags": ["wild", "danger"],
+      "links": ["node_hy_camp", "node_hy_mine", "node_hy_bones"],
+      "danger": 1,
+      "actions": ["gather", "explore"],
+      "eventPools": ["hy_bones"],
+      "facilities": [],
+      "landform": "wild",
+      "region": "sandao"
+    },
+    {
+      "id": "node_hy_oasis",
+      "name": "灵泉绿洲",
+      "tags": ["farm", "spirit"],
+      "links": ["node_hy_town", "node_hy_bones", "node_hy_eye", "node_hy_lvzhou_market", "node_hy_yaotian", "node_hy_quanyan"],
+      "danger": 0,
+      "actions": ["farm", "gather", "visit"],
+      "eventPools": ["hy_oasis"],
+      "facilities": ["farming"],
+      "landform": "field",
+      "region": "lvzhou"
+    },
+    {
+      "id": "node_hy_lvzhou_market",
+      "name": "绿洲集市",
+      "tags": ["market"],
+      "links": ["node_hy_oasis", "node_hy_yaotian", "node_hy_quanyan"],
+      "danger": 0,
+      "actions": ["trade", "visit"],
+      "eventPools": ["hy_oasis"],
+      "facilities": ["talisman"],
+      "landform": "market",
+      "region": "lvzhou"
+    },
+    {
+      "id": "node_hy_yaotian",
+      "name": "泉边药田",
+      "tags": ["farm"],
+      "links": ["node_hy_oasis", "node_hy_lvzhou_market"],
+      "danger": 0,
+      "actions": ["farm", "gather"],
+      "eventPools": ["farm_daily"],
+      "facilities": ["farming"],
+      "landform": "field",
+      "region": "lvzhou"
+    },
+    {
+      "id": "node_hy_quanyan",
+      "name": "泉眼",
+      "tags": ["spirit", "farm"],
+      "links": ["node_hy_oasis", "node_hy_lvzhou_market"],
+      "danger": 0,
+      "actions": ["gather", "visit"],
+      "eventPools": ["hy_oasis"],
+      "facilities": [],
+      "landform": "cave",
+      "region": "lvzhou"
+    },
+    {
+      "id": "node_hy_ruin",
+      "name": "妖墟",
+      "tags": ["ruin", "danger"],
+      "links": ["node_hy_mine", "node_hy_eye", "node_hy_bones", "node_hy_fengtai"],
+      "danger": 3,
+      "actions": ["explore"],
+      "eventPools": ["hy_ruin", "explore"],
+      "facilities": [],
+      "landform": "ruin",
+      "region": "fengbao",
+      "submap": "hy_wanggu",
+      "submapCond": "quest.q_main_hy_12"
+    },
+    {
+      "id": "node_hy_bones",
+      "name": "古战场",
+      "tags": ["wild", "danger"],
+      "links": ["node_hy_post", "node_hy_oasis", "node_hy_ruin", "node_hy_baigutan", "node_hy_fengtai"],
+      "danger": 2,
+      "actions": ["gather", "explore"],
+      "eventPools": ["hy_bones"],
+      "facilities": [],
+      "landform": "wild",
+      "region": "fengbao"
+    },
+    {
+      "id": "node_hy_eye",
+      "name": "风暴眼",
+      "tags": ["peak", "danger"],
+      "links": ["node_hy_ruin", "node_hy_oasis", "node_hy_pass", "node_hy_fengtai"],
+      "danger": 3,
+      "actions": ["seclude", "seclude_year", "seclude_decade", "seclude_century", "explore"],
+      "eventPools": ["hy_eye"],
+      "facilities": ["formation"],
+      "landform": "peak",
+      "region": "fengbao"
     },
     {
       "id": "node_hy_pass",
       "name": "断崖隘口",
-      "tags": [
-        "road"
-      ],
-      "links": [
-        "node_hy_mine"
-      ],
+      "tags": ["road"],
+      "links": ["node_hy_post", "node_hy_camp", "node_hy_eye", "node_hy_fengtai"],
       "danger": 1,
-      "actions": [
-        "travel_rest",
-        "visit",
-        "gather"
-      ],
-      "eventPools": [
-        "hy_pass"
-      ],
+      "actions": ["travel_rest", "visit", "gather"],
+      "eventPools": ["hy_pass"],
       "facilities": [],
-      "landform": "gate"
+      "landform": "gate",
+      "region": "fengbao"
+    },
+    {
+      "id": "node_hy_fengtai",
+      "name": "风眼台",
+      "tags": ["peak"],
+      "links": ["node_hy_eye", "node_hy_pass", "node_hy_bones", "node_hy_ruin"],
+      "danger": 1,
+      "actions": ["seclude", "visit"],
+      "eventPools": ["hy_eye"],
+      "facilities": [],
+      "landform": "peak",
+      "region": "fengbao"
     }
   ]
 }

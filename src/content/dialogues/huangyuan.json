@@ -1,0 +1,379 @@
+{
+  "dialogues": [
+    {
+      "id": "dlg_hy_broker_01",
+      "npc": "npc_hy_broker",
+      "title": "抽成",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}把算盘珠子拨得噼啪响，头也不抬。「找人、寻货、揭榜，经我的手，抽一成。」他抬眼扫了你一下，「荒原上不兴赊账，也不兴废话。」",
+      "choices": [
+        {
+          "label": "应下规矩",
+          "effects": [
+            { "target": "flag.hy_broker_first", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "嫌抽成太重",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 2, "max": 5 } },
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_hy_broker_02",
+      "npc": "npc_hy_broker",
+      "title": "悬赏",
+      "weight": 9,
+      "cond": "flag.hy_ready_bounty == 1",
+      "text": "老贾朝悬赏亭努了努嘴。「揭榜容易，办完最难。荒原上的人只认结果，你办成一件，往后才有人肯把活计交到你手上。」",
+      "choices": [
+        {
+          "label": "记下这话",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问他哪桩最赚",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_hy_broker_03",
+      "npc": "npc_hy_broker",
+      "title": "沙道",
+      "weight": 8,
+      "cond": "flag.hy_met_caravan == 1",
+      "text": "「驼队那头的事，比悬赏亭干净。」老贾把一枚灵石在指间转了半圈，「只是沙道上的规矩，你最好先学会看人，再学会看路。」",
+      "choices": [
+        {
+          "label": "请教看人",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        },
+        {
+          "label": "道谢离开",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_hy_broker_04",
+      "npc": "npc_hy_broker",
+      "title": "旧画",
+      "weight": 6,
+      "cond": "g.realm >= 4",
+      "text": "你突破那日，老贾把悬赏亭木牌后那张无名画像摘下来，递到你面前。「这张画挂了十几年，没人来揭。如今你站得住了，替我看看，画上的人像不像你见过的人。」",
+      "choices": [
+        {
+          "label": "收下画像",
+          "effects": [
+            { "target": "flag.hy_portrait", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "细看眉眼",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 40 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_hy_widow_01",
+      "npc": "npc_hy_widow",
+      "title": "药摊",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}把碗里的药汁滤净，推到你面前。「坐吧。」她打量你的手，「这双手没怎么沾过血，倒是稀奇。荒原上，不沾血的人活不长。」",
+      "choices": [
+        {
+          "label": "接过药碗",
+          "effects": [
+            { "target": "flag.hy_widow_first", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "问她为何断了腿",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_hy_widow_02",
+      "npc": "npc_hy_widow",
+      "title": "炼一炉",
+      "weight": 9,
+      "cond": "flag.hy_met_widow == 1",
+      "text": "「在荒原上，不会炼丹的散修，早晚得拿命去换药钱。」药婆把一把晒干的草叶放在你手边，「集镇的炉子借人用，你去炼一炉，炼成了再来。」",
+      "choices": [
+        {
+          "label": "应下来",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        },
+        {
+          "label": "问火候要诀",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_hy_widow_03",
+      "npc": "npc_hy_widow",
+      "title": "战前",
+      "weight": 8,
+      "cond": "flag.hy_first_pill == 1",
+      "text": "药婆把两包药塞进你手里。「往风暴眼那边去的人，回来时十个有八个带伤。」她压低声音，「药别省，命只有一条。」",
+      "choices": [
+        {
+          "label": "收下药包",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 5, "max": 10 } }
+          ]
+        },
+        {
+          "label": "谢她照应",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_hy_caravan_01",
+      "npc": "npc_hy_caravan",
+      "title": "驼铃",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}正给头驼系铃铛，回头见你，咧嘴一笑。「荒原上的路，都是驼蹄踩出来的。」他拍了拍骆驼的脖子，「跟着驼队走，比跟着地图走稳当。」",
+      "choices": [
+        {
+          "label": "摸摸头驼",
+          "effects": [
+            { "target": "flag.hy_caravan_first", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "问哪条路最险",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_hy_caravan_02",
+      "npc": "npc_hy_caravan",
+      "title": "白骨滩",
+      "weight": 9,
+      "cond": "flag.hy_met_caravan == 1",
+      "text": "「白骨滩那片地方，白天看着是沙，夜里看着像骨头。」驼队首领往火堆里添了根柴，「商队绕道走，只有不怕死的散修才往里钻。」",
+      "choices": [
+        {
+          "label": "记下这片沙",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        },
+        {
+          "label": "问他绕不绕",
+          "effects": [{ "target": "flag.hy_caravan_route", "op": "set", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_hy_caravan_03",
+      "npc": "npc_hy_caravan",
+      "title": "护队",
+      "weight": 8,
+      "cond": "flag.hy_met_caravan == 1",
+      "text": "「下一趟货往风暴眼外头走，缺个看后路的人。」首领拿烟杆点了点你的肩，「酬劳不会少，就是路不好走。你若有空，来营地寻我。」",
+      "choices": [
+        {
+          "label": "应下这差事",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 8, "max": 15 } },
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 }
+          ]
+        },
+        {
+          "label": "说再看看",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_hy_hunter_01",
+      "npc": "npc_hy_hunter",
+      "title": "捡荒",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}蹲在沙里翻找，背篓里装着半篓锈铁。他头也不抬。「古战场的东西，捡得越多，越知道哪些不能碰。」他终于抬头，「你碰过吗？」",
+      "choices": [
+        {
+          "label": "摇头",
+          "effects": [
+            { "target": "flag.hy_hunter_first", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "问他哪些不能碰",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_hy_hunter_02",
+      "npc": "npc_hy_hunter",
+      "title": "贼路",
+      "weight": 9,
+      "cond": "flag.hy_pass_seen == 1",
+      "text": "「隘口那伙劫修，专挑落单的下手。」猎荒人朝北边呸了一口，「他们头目的刀上有三道血槽，遇上别硬拼，先看他的肩。」",
+      "choices": [
+        {
+          "label": "记下刀路",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }]
+        },
+        {
+          "label": "问他怎么知道",
+          "effects": [{ "target": "flag.hy_hunter_tip", "op": "set", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_hy_hunter_03",
+      "npc": "npc_hy_hunter",
+      "title": "同行",
+      "weight": 8,
+      "cond": "flag.hy_robber_slain == 1",
+      "text": "「隘口那事办得漂亮。」猎荒人从怀里摸出一块磨亮的骨片递给你，「古战场的老规矩，办了事的人，分一块骨头。拿着，辟邪。」",
+      "choices": [
+        {
+          "label": "收下骨片",
+          "effects": [
+            { "target": "flag.hy_hunter_bone", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "回赠一壶酒",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "sub", "value": 3 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_hy_hermit_01",
+      "npc": "npc_hy_hermit",
+      "title": "泉边",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}蹲在泉眼边拨弄草叶，听见脚步声也不回头。「绿洲里不许动手，这是规矩。」他摘下一片黄叶，「谁坏了规矩，风沙会替他记着。」",
+      "choices": [
+        {
+          "label": "应下规矩",
+          "effects": [
+            { "target": "flag.hy_hermit_first", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "问泉眼何时有的",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_hy_hermit_02",
+      "npc": "npc_hy_hermit",
+      "title": "守泉",
+      "weight": 9,
+      "cond": "flag.hy_market_seen == 1",
+      "text": "「这口泉养了绿洲，也招来了贪心的人。」隐修望着泉面，「我守了二十年，守的不是水，是看谁配喝这口水。」",
+      "choices": [
+        {
+          "label": "默然听着",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "问自己配不配",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_hy_hermit_03",
+      "npc": "npc_hy_hermit",
+      "title": "旧伤",
+      "weight": 8,
+      "cond": "flag.hy_furnace_bought == 1",
+      "text": "隐修把裤脚放下，遮住那道发青的旧伤。「年轻时也往妖墟里闯过，」他淡淡地说，「活着出来的，腿上都带着点东西。」",
+      "choices": [
+        {
+          "label": "问他妖墟深浅",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } }]
+        },
+        {
+          "label": "劝他保重",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_hy_postmaster_01",
+      "npc": "npc_hy_postmaster",
+      "title": "驿路",
+      "weight": 10,
+      "text": "{npc}给路过的驼队添了把草料，回头看你。「荒原上的路，走的人多了才叫路。」他指了指远处，「往北是沙道，往西是绿洲，往南是集镇。」",
+      "choices": [
+        {
+          "label": "谢他指路",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问哪条道最近",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 5, "max": 10 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_hy_smith_01",
+      "npc": "npc_hy_smith",
+      "title": "旧炉",
+      "weight": 10,
+      "text": "{npc}把铁锭从炉膛里夹出来，火星子溅到脚边也不躲。「残垣坊的炉子比集镇的年头还长。」他抹了把汗，「荒原上能留下来的东西，都是经得起烧的。」",
+      "choices": [
+        {
+          "label": "看他把铁打完",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "讨教火候",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_hy_guide_01",
+      "npc": "npc_hy_guide",
+      "title": "沙路",
+      "weight": 10,
+      "text": "{npc}蹲在隘口的乱石上，用木棍在沙里画着弯弯曲曲的线。「会陷人的沙，看着跟平地一样。」他抬起头，「走荒原，别信眼睛，信风。」",
+      "choices": [
+        {
+          "label": "记下他的话",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "请他指出险处",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    }
+  ]
+}

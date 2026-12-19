@@ -1,43 +1,371 @@
 {
   "quests": [
     {
-      "id": "q_hy_main",
-      "title": "荒原立足",
-      "summary": "想在荒原站住脚，先得让人认得你。去驿站接一桩悬赏，再上风暴眼活着回来。",
-      "tasks": [
-        { "id": "reach_post", "type": "reach", "node": "node_hy_post", "count": 1, "label": "前往戈壁驿站" },
-        { "id": "bounty", "type": "event", "event": "ev_hy_bounty", "count": 1, "label": "揭一张悬赏" },
-        { "id": "reach_eye", "type": "reach", "node": "node_hy_eye", "count": 1, "label": "登上风暴眼" }
+      "id": "q_main_hy_01",
+      "title": "集镇落脚",
+      "summary": "荒原不养闲人。散修集镇东头有座悬赏亭，先去看看，那里挂着荒原上最实在的活路。",
+      "chapter": 1,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "认路",
+          "tasks": [
+            { "id": "reach_xuanshangting", "type": "reach", "node": "node_hy_xuanshangting", "count": 1, "label": "到悬赏亭认路" }
+          ]
+        }
       ],
+      "next": "q_main_hy_02",
+      "rewards": [{ "target": "flag.hy_arrived", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_hy_02",
+      "title": "牙人老贾",
+      "summary": "集镇的买卖、悬赏与消息都经牙人老贾的手。想在荒原立足，先得让他认得你。",
+      "chapter": 1,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_broker", "type": "talk", "npc": "npc_hy_broker", "count": 1, "label": "到散修集镇见牙人老贾" }
+          ]
+        }
+      ],
+      "next": "q_main_hy_03",
       "rewards": [
-        { "target": "g.attrs.lingshi", "op": "add", "value": 60 },
-        { "target": "g.xiuwei", "op": "add", "value": 60 },
-        { "target": "item.item_heal_pill", "op": "add", "value": 1 }
+        { "target": "flag.hy_met_broker", "op": "set", "value": 1 },
+        { "target": "flag.hy_ready_bounty", "op": "set", "value": 1 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
       ]
     },
     {
-      "id": "q_hy_mine",
-      "title": "矿脉",
-      "summary": "废弃矿脉的巷道里近来有人看见幽光。去看一眼，说不定能捡到些什么。",
-      "tasks": [
-        { "id": "reach_mine", "type": "reach", "node": "node_hy_mine", "count": 1, "label": "前往废弃矿脉" },
-        { "id": "glow", "type": "event", "event": "ev_hy_mine_glow", "count": 1, "label": "查看矿道里的幽光" }
+      "id": "q_main_hy_03",
+      "title": "悬赏卸货",
+      "summary": "悬赏亭的木牌上钉满了活计。接过一桩，办妥了，才算在集镇留下名字。",
+      "chapter": 1,
+      "ring": 3,
+      "hook": "hk_hy_ch1",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "揭榜",
+          "tasks": [
+            { "id": "bounty", "type": "event", "event": "ev_hy_bounty_take", "count": 1, "label": "在悬赏亭揭榜卸货" }
+          ]
+        }
       ],
+      "next": "q_main_hy_04",
       "rewards": [
         { "target": "g.attrs.lingshi", "op": "add", "value": 30 },
-        { "target": "item.item_qi_grass", "op": "add", "value": 3 }
+        { "target": "flag.hy_bounty_done", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 30 }
       ]
     },
     {
-      "id": "q_hy_oasis",
-      "title": "绿洲",
-      "summary": "灵泉绿洲的老农说田垄里的灵草落了沙，托你过去帮一把。",
-      "tasks": [
-        { "id": "crop", "type": "event", "event": "ev_hy_oasis_crop", "count": 1, "label": "照看一次绿洲的灵草" }
+      "id": "q_main_hy_04",
+      "title": "矿脉谋生",
+      "summary": "沙道上的废弃矿脉早没人管了，可巷道深处的灵石碎屑还在。去矿脉看看，兴许有条活路。",
+      "chapter": 2,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "探矿",
+          "tasks": [
+            { "id": "reach_mine", "type": "reach", "node": "node_hy_mine", "count": 1, "label": "到废弃矿脉找活路" }
+          ]
+        }
+      ],
+      "next": "q_main_hy_05",
+      "rewards": [{ "target": "flag.hy_mine_seen", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_hy_05",
+      "title": "药婆",
+      "summary": "集镇的药婆年轻时也是散修，后来断了腿，在药摊上支了半辈子。去她摊前坐坐。",
+      "chapter": 2,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_widow", "type": "talk", "npc": "npc_hy_widow", "count": 1, "label": "到集镇药摊见药婆" }
+          ]
+        }
+      ],
+      "next": "q_main_hy_06",
+      "rewards": [
+        { "target": "flag.hy_met_widow", "op": "set", "value": 1 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_main_hy_06",
+      "title": "头炉丹",
+      "summary": "药婆说荒原上的散修，总得自己会炼一炉丹。集镇的丹炉肯外借，炼成了，才算有手艺傍身。",
+      "chapter": 2,
+      "ring": 3,
+      "hook": "hk_hy_ch2",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "炼丹",
+          "tasks": [
+            { "id": "craft_qi_pill", "type": "craft", "item": "item_qi_pill", "count": 1, "label": "在散修集镇炼一炉聚气丹交差" }
+          ]
+        }
+      ],
+      "next": "q_main_hy_07",
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 40 },
+        { "target": "flag.hy_first_pill", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 40 }
+      ]
+    },
+    {
+      "id": "q_main_hy_07",
+      "title": "绿洲集市",
+      "summary": "荒原深处有口灵泉，泉边慢慢聚起一处集市。去绿洲看看行情，也看看荒原的另一面。",
+      "chapter": 3,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "看行情",
+          "tasks": [
+            { "id": "reach_lvzhou_market", "type": "reach", "node": "node_hy_lvzhou_market", "count": 1, "label": "到绿洲集市看行情" }
+          ]
+        }
+      ],
+      "next": "q_main_hy_08",
+      "rewards": [{ "target": "flag.hy_market_seen", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_hy_08",
+      "title": "驼队首领",
+      "summary": "走荒原的商队都归驼队首领调度。去营地见他，听他说说沙道上的规矩。",
+      "chapter": 3,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_caravan", "type": "talk", "npc": "npc_hy_caravan", "count": 1, "label": "到驼队营地见驼队首领" }
+          ]
+        }
+      ],
+      "next": "q_main_hy_09",
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 90 },
+        { "target": "flag.hy_met_caravan", "op": "set", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_main_hy_09",
+      "title": "换一座炉",
+      "summary": "借炉终究看人脸色。集镇的货架上摆着一座青铜丹炉，价钱不低，攒够了就去换回来。",
+      "chapter": 3,
+      "ring": 3,
+      "hook": "hk_hy_ch3",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "换炉",
+          "tasks": [
+            { "id": "buy_furnace", "type": "collect", "item": "item_alchemy_furnace", "count": 1, "label": "到散修集镇买下青铜丹炉" }
+          ]
+        }
+      ],
+      "next": "q_main_hy_10",
+      "rewards": [{ "target": "flag.hy_furnace_bought", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_hy_10",
+      "title": "断崖隘口",
+      "summary": "风沙越大，去往风暴眼的路越险。断崖隘口是必经之地，先去把路看明白。",
+      "chapter": 4,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "看路",
+          "tasks": [
+            { "id": "reach_pass", "type": "reach", "node": "node_hy_pass", "count": 1, "label": "到断崖隘口看路" }
+          ]
+        }
+      ],
+      "next": "q_main_hy_11",
+      "rewards": [{ "target": "flag.hy_pass_seen", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_hy_11",
+      "title": "猎荒人",
+      "summary": "古战场里有个捡了二十年东西的猎荒人，哪位劫修常在哪条道上下手，他心里有数。",
+      "chapter": 4,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_hunter", "type": "talk", "npc": "npc_hy_hunter", "count": 1, "label": "到古战场见猎荒人" }
+          ]
+        }
+      ],
+      "next": "q_main_hy_12",
+      "rewards": [
+        { "target": "flag.hy_met_hunter", "op": "set", "value": 1 },
+        { "target": "flag.hy_ready_robber", "op": "set", "value": 1 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_main_hy_12",
+      "title": "截杀劫修",
+      "summary": "一伙劫修盘踞在断崖隘口，专挑往风暴眼去的散修下手。把这桩事办了，沙道才走得安生。",
+      "chapter": 4,
+      "ring": 3,
+      "hook": "hk_hy_ch4",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "截杀",
+          "tasks": [
+            { "id": "kill_robber", "type": "event", "event": "cf_hy_robber", "count": 1, "label": "到断崖隘口截杀劫修" }
+          ]
+        }
+      ],
+      "next": "q_main_hy_13",
+      "rewards": [
+        { "target": "flag.hy_robber_slain", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 80 }
+      ]
+    },
+    {
+      "id": "q_main_hy_13",
+      "title": "万骨窟",
+      "summary": "妖墟底下藏着一处万骨窟，风沙里有灯影明灭。走到窟口，才算摸到了荒原最深的地方。",
+      "chapter": 5,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "入窟",
+          "tasks": [
+            { "id": "reach_grottomouth", "type": "reach", "node": "node_hy_grottomouth", "count": 1, "label": "入万骨窟到窟口" }
+          ]
+        }
+      ],
+      "next": "q_main_hy_14",
+      "rewards": [
+        { "target": "flag.hy_grotto_entered", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 30 }
+      ]
+    },
+    {
+      "id": "q_main_hy_14",
+      "title": "骨灯",
+      "summary": "万骨窟祭坛中央悬着一盏骨灯，灯芯烧了不知多少年。把它取下来，带回荒原。",
+      "chapter": 5,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "取灯",
+          "tasks": [
+            { "id": "take_lamp", "type": "event", "event": "ev_hy_bonelamp", "count": 1, "label": "到万骨窟祭坛取骨灯" }
+          ]
+        }
+      ],
+      "next": "q_main_hy_15",
+      "rewards": [
+        { "target": "flag.hy_bonelamp_taken", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 50 }
+      ]
+    },
+    {
+      "id": "q_main_hy_15",
+      "title": "破境筑基",
+      "summary": "骨灯的光照进丹田，荒原的风沙忽然远了。撑过这一关，便入筑基。",
+      "chapter": 5,
+      "ring": 3,
+      "hook": "hk_hy_ch5",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "突破",
+          "tasks": [
+            { "id": "breakthrough", "type": "realm", "realm": 4, "count": 1, "label": "闭关突破至筑基" }
+          ]
+        }
       ],
       "rewards": [
-        { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
-        { "target": "item.item_qi_pill", "op": "add", "value": 1 }
+        { "target": "flag.hy_foundation", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 120 }
+      ]
+    },
+    {
+      "id": "q_hy_widow_case",
+      "title": "失药案",
+      "summary": "药婆药柜里丢了半截续命散，摊前人来人往，谁的手脚都干净得像没沾过沙。",
+      "cond": "flag.hy_met_widow == 1",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "查案",
+          "tasks": [
+            { "id": "widow_case", "type": "event", "event": "ev_hy_widow_case", "count": 1, "label": "到集镇药摊查失药案" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 10 },
+        { "target": "g.xiuwei", "op": "add", "value": 25 },
+        { "target": "flag.hy_widow_done", "op": "set", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_hy_caravan_lost",
+      "title": "走失商队",
+      "summary": "一队商骆驼在白骨滩外失了踪迹，驼队首领摊开沙图，眉头紧锁。",
+      "cond": "flag.hy_met_caravan == 1",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "寻线",
+          "tasks": [
+            { "id": "caravan_lost", "type": "event", "event": "ev_hy_caravan_lost", "count": 1, "label": "到驼队营地查走失商队" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 15 },
+        { "target": "g.xiuwei", "op": "add", "value": 20 },
+        { "target": "flag.hy_caravan_done", "op": "set", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_hy_hermit_wound",
+      "title": "旧伤",
+      "summary": "绿洲隐修腿上有一道二十年的旧伤，风起就疼。他从不求人，可你看着那道伤，总觉得有话说。",
+      "cond": "flag.hy_furnace_bought == 1",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "问伤",
+          "tasks": [
+            { "id": "hermit_wound", "type": "event", "event": "ev_hy_hermit_wound", "count": 1, "label": "到灵泉绿洲问隐修旧伤" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "target": "g.xiuwei", "op": "add", "value": 30 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 2 },
+        { "target": "flag.hy_hermit_done", "op": "set", "value": 1 }
       ]
     }
   ]

@@ -34,6 +34,31 @@
       ]
     },
     {
+      "id": "ev_hy_bounty_take",
+      "title": "揭榜卸货",
+      "pools": ["hy_town"],
+      "weight": 10,
+      "cooldown": 150,
+      "cond": "flag.hy_ready_bounty == 1",
+      "text": "悬赏亭的木牌前围着几个人。你挤进去，挑了一张写着卸货的榜，管事把条子往你手里一塞，说货在集镇西头，卸完再来画押。日头正毒，麻袋沉得压肩。",
+      "choices": [
+        {
+          "label": "一趟趟搬完",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 8, "max": 15 } }
+          ]
+        },
+        {
+          "label": "与脚夫搭手",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 5, "max": 10 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
       "id": "ev_hy_healer",
       "title": "药摊",
       "pools": ["hy_town"],
@@ -63,6 +88,53 @@
       ]
     },
     {
+      "id": "ev_hy_once_notice",
+      "title": "集镇旧榜",
+      "pools": ["hy_town"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.hy_arrived == 1",
+      "text": "悬赏亭的柱子后头还压着一张旧榜，纸边卷得发脆。上面的朱印已经褪成淡粉，悬赏的事也早没人记得，只剩末尾一行小字：此人若归，赏金照付。",
+      "choices": [
+        {
+          "label": "揭下来收好",
+          "effects": [
+            { "target": "flag.hy_old_notice", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "照地址找找",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_widow_case",
+      "title": "失药案",
+      "pools": ["hy_town"],
+      "weight": 8,
+      "cooldown": 240,
+      "cond": "flag.hy_met_widow == 1",
+      "text": "药婆把药柜的抽屉一个个拉开，最里头那格空了半截。她说是给伤者配的续命散，一夜之间少了两包。摊前人来人往，谁的手脚都干净得像没沾过沙。",
+      "choices": [
+        {
+          "label": "帮药婆查问",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "flag.hy_widow_clue", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }
+          ],
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
+          "label": "劝她挂个牌子",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
       "id": "ev_hy_post_wind",
       "title": "沙暴",
       "pools": ["hy_post", "travel"],
@@ -88,6 +160,31 @@
           "success": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } }],
           "failure": [
             { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.08, "max": 0.16 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_post_dust",
+      "title": "驿站扬尘",
+      "pools": ["hy_post"],
+      "weight": 9,
+      "cooldown": 150,
+      "cond": "flag.hy_arrived == 1",
+      "text": "{place}外的风卷着黄沙，把井台半掩了。驿丞拎着桶出来打水，见你在，喊你搭把手把井沿的沙清一清，说这口井要是埋了，驿站就得撤。",
+      "choices": [
+        {
+          "label": "帮着清沙",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 6, "max": 12 } }
+          ]
+        },
+        {
+          "label": "提一桶水",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
           ]
         }
       ]
@@ -123,6 +220,32 @@
       ]
     },
     {
+      "id": "ev_hy_ore_seam",
+      "title": "矿道支脉",
+      "pools": ["hy_mine"],
+      "weight": 9,
+      "cooldown": 150,
+      "cond": "flag.hy_arrived == 1",
+      "text": "{place}的塌方处露出一道新裂口，缝里嵌着黑亮的矿石，手一摸，指腹沾了铁锈味。这条支脉看着不深，只是裂缝上方的石块松动，像是随时会落下来。",
+      "choices": [
+        {
+          "label": "小心撬两块",
+          "check": { "attr": "qili", "dc": 45 },
+          "success": [{ "target": "item.item_iron_ore", "op": "add", "value": 2 }],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.05, "max": 0.1 } }
+          ]
+        },
+        {
+          "label": "做好标记就走",
+          "effects": [
+            { "target": "flag.hy_seam_marked", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
       "id": "ev_hy_ruin_totem",
       "title": "妖墟图腾",
       "pools": ["hy_ruin", "explore"],
@@ -148,6 +271,56 @@
         {
           "label": "退开",
           "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_bonelamp",
+      "title": "骨灯",
+      "pools": ["hy_ruin"],
+      "weight": 8,
+      "cooldown": 120,
+      "cond": "flag.hy_grotto_entered == 1",
+      "text": "祭坛中央悬着一盏骨灯，灯骨被磨得温润如玉，灯芯却还在烧。你伸手去取，灯焰晃了晃，映出坛下密密麻麻的小字，像是历代进窟者的名字。",
+      "choices": [
+        {
+          "label": "取下骨灯",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 45 } },
+            { "target": "flag.hy_lamp_read", "op": "set", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "只抄坛下名字",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_once_totem",
+      "title": "窟口图腾",
+      "pools": ["hy_ruin"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.hy_grotto_entered == 1",
+      "text": "万骨窟的窟口两侧各刻一尊半身图腾，一尊捧灯，一尊按刀。两尊图腾的眼睛都朝着窟内，像是在看一个走进去的人，会不会再走出来。",
+      "choices": [
+        {
+          "label": "朝图腾一揖",
+          "effects": [
+            { "target": "flag.hy_totem_bow", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "细看刻纹",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
         }
       ]
     },
@@ -210,6 +383,53 @@
       ]
     },
     {
+      "id": "ev_hy_hermit_wound",
+      "title": "旧伤",
+      "pools": ["hy_oasis"],
+      "weight": 8,
+      "cooldown": 240,
+      "cond": "flag.hy_furnace_bought == 1",
+      "text": "绿洲隐修坐在泉边，裤脚卷到膝上，旧伤从脚踝蜿蜒到小腿，颜色发青。他见你来了，也不遮掩，只说这伤跟了他二十年，一到风起的时候就疼。",
+      "choices": [
+        {
+          "label": "替他看伤",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "flag.hy_hermit_clue", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }
+          ],
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
+          "label": "问他伤从何来",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_once_spring",
+      "title": "泉眼旧约",
+      "pools": ["hy_oasis"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.hy_furnace_bought == 1",
+      "text": "泉眼边的青石上刻着两行字，被水汽养得发绿：取水一瓢，还沙一捧。隐修说这是不知哪辈人立的规矩，后来的人照做了，泉才一直没有枯。",
+      "choices": [
+        {
+          "label": "捧沙还回去",
+          "effects": [
+            { "target": "flag.hy_spring_pact", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "细看石上刻痕",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
       "id": "ev_hy_field_blight",
       "title": "枯苗",
       "pools": ["farm_daily"],
@@ -240,6 +460,32 @@
       ]
     },
     {
+      "id": "ev_hy_farm_sand",
+      "title": "田垄落沙",
+      "pools": ["farm_daily"],
+      "weight": 9,
+      "cooldown": 120,
+      "cond": "flag.hy_first_pill == 1",
+      "text": "{place}的田垄被夜里的风埋了一半，灵草只露出尖。老农蹲在地头发愁，说沙不除，苗就闷死了。你看了看风向，让他先在上头扎一排草把子。",
+      "choices": [
+        {
+          "label": "清沙护苗",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "item.item_qi_grass", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 5, "max": 10 } }
+          ]
+        },
+        {
+          "label": "帮着扎草把",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "flag.hy_farm_guard", "op": "set", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
       "id": "ev_hy_bones_armor",
       "title": "残甲",
       "pools": ["hy_bones", "explore"],
@@ -264,6 +510,52 @@
         {
           "label": "就地掩埋",
           "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 3 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_bones_whistle",
+      "title": "骨哨",
+      "pools": ["hy_bones"],
+      "weight": 9,
+      "cooldown": 150,
+      "cond": "flag.hy_pass_seen == 1",
+      "text": "{place}的风从肋骨似的石柱间穿过，发出尖细的哨声。你循声找去，看见沙里半埋着一枚骨哨，哨身磨得光滑，像是被人贴身带了很多年。你捡起来，放在唇边试了试。",
+      "choices": [
+        {
+          "label": "吹一声听听",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } },
+            { "target": "flag.hy_whistle", "op": "set", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "收进怀里",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_once_bones",
+      "title": "残旗",
+      "pools": ["hy_bones"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.hy_met_hunter == 1",
+      "text": "白骨的缝隙里插着一杆残旗，旗面早没了颜色，旗杆却还笔直。猎荒人说这旗下埋的是一位断后的校尉，风沙吹了这么多年，旗没有倒过。",
+      "choices": [
+        {
+          "label": "扶正残旗",
+          "effects": [
+            { "target": "flag.hy_bones_flag", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "在旗下默立",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
         }
       ]
     },
@@ -298,6 +590,51 @@
       ]
     },
     {
+      "id": "ev_hy_eye_cloud",
+      "title": "风眼云梯",
+      "pools": ["hy_eye"],
+      "weight": 9,
+      "cooldown": 150,
+      "cond": "flag.hy_furnace_bought == 1",
+      "text": "{place}上空的云层裂开一道缝，光从缝里斜斜打下来，照在崖壁上一串天然的石阶上。石阶窄得只容半只脚，风却在那道光里安静得出奇。你抬头看了很久。",
+      "choices": [
+        {
+          "label": "沿石阶走一段",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } }
+          ]
+        },
+        {
+          "label": "坐下看云",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_eye_storm",
+      "title": "风暴淬体",
+      "pools": ["hy_eye"],
+      "weight": 9,
+      "cooldown": 180,
+      "cond": "flag.hy_pass_seen == 1",
+      "text": "{place}外的风墙又厚了几分，沙粒打在石壁上噼啪作响。散修里有个旧法子，说在风暴眼边上站上一炷香，扛得住，骨头缝里都能多存一口灵气。",
+      "choices": [
+        {
+          "label": "迎着风站定",
+          "check": { "attr": "qili", "dc": 50 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 40 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.08, "max": 0.15 } }
+          ]
+        }
+      ]
+    },
+    {
       "id": "ev_hy_camp_rumor",
       "title": "驼队传闻",
       "pools": ["hy_camp"],
@@ -322,6 +659,54 @@
         {
           "label": "不置可否",
           "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_caravan_lost",
+      "title": "走失商队",
+      "pools": ["hy_camp"],
+      "weight": 8,
+      "cooldown": 240,
+      "cond": "flag.hy_met_caravan == 1",
+      "text": "驼队首领把一张沙图摊在篝火旁，图上有三只骆驼的记号停在白骨滩外。他说那队人带着货往北去，过了三日还没回来，连骆驼都没见着一头。",
+      "choices": [
+        {
+          "label": "对照沙图找线",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "flag.hy_caravan_clue", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }
+          ],
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
+          "label": "替他添把柴",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_once_lamp",
+      "title": "营地旧灯",
+      "pools": ["hy_camp"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.hy_met_caravan == 1",
+      "text": "驼队营地最外圈挂着一盏旧灯，灯罩裂了一道口子，却还亮着。首领说这是早年一个走散的老伙计留下的，灯不灭，人就还有回来的路。",
+      "choices": [
+        {
+          "label": "把灯罩补好",
+          "effects": [
+            { "target": "flag.hy_camp_lamp", "op": "set", "value": 1 },
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "陪他坐一会儿",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
         }
       ]
     },
@@ -357,6 +742,52 @@
       ]
     },
     {
+      "id": "ev_hy_pass_toll",
+      "title": "隘口收路",
+      "pools": ["hy_pass"],
+      "weight": 9,
+      "cooldown": 120,
+      "cond": "flag.hy_pass_seen == 1",
+      "text": "{place}的乱石堆后坐着几个散修，脚边横着木棍。见你过来，其中一人懒洋洋地伸出三根手指，说是买路钱，三枚灵石，童叟无欺。你没急着答话，先看了看他们的手。",
+      "choices": [
+        {
+          "label": "交三枚过路",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "sub", "value": 3 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "亮出气势",
+          "check": { "attr": "xianli", "dc": 45 },
+          "success": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }],
+          "failure": [{ "target": "g.attrs.lingshi", "op": "sub", "value": 6 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_once_pass",
+      "title": "隘口旧刀",
+      "pools": ["hy_pass"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.hy_ready_robber == 1",
+      "text": "隘口的石缝里插着半截断刀，刀柄缠的布条早被风沙磨烂。你把它拔出来，刀身上刻着一个姓氏，与集镇悬赏榜上某张旧纸的落款一模一样。",
+      "choices": [
+        {
+          "label": "收好断刀",
+          "effects": [
+            { "target": "flag.hy_pass_blade", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "放回石缝",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        }
+      ]
+    },
+    {
       "id": "ev_hy_caravan",
       "title": "商队",
       "pools": ["travel"],
@@ -386,36 +817,134 @@
       ]
     },
     {
-      "id": "cf_hy_robber",
-      "kind": "conflict",
-      "title": "劫修",
-      "pools": ["hy_post", "travel"],
-      "weight": 8,
-      "cooldown": 150,
-      "text": "驿站外的沙丘后转出三个人，身上都有灵气波动。领头的那个不说话，只是把手按在了刀柄上。",
+      "id": "ev_hy_gather_sand",
+      "title": "沙地苁蓉",
+      "pools": ["gather"],
+      "weight": 9,
+      "cooldown": 120,
+      "text": "{place}的沙土上鼓起几道细缝，拨开浮沙，底下露出一截肥厚的根茎，带着淡淡的药香。老辈人说这东西长在沙底，一年只冒一次头，挖的时候得顺着纹路来。",
       "choices": [
         {
-          "label": "先下手",
-          "check": { "attr": "xianli", "dc": 55 },
-          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }],
-          "success": [{ "target": "g.attrs.lingshi", "op": "add", "value": { "min": 25, "max": 45 } }],
-          "failure": [
-            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.15, "max": 0.3 } }
+          "label": "顺着纹路挖",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "item.item_qi_grass", "op": "add", "value": 1 }
           ]
         },
         {
+          "label": "只掐一截",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 5, "max": 10 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_gather_stone",
+      "title": "风蚀石晶",
+      "pools": ["gather"],
+      "weight": 9,
+      "cooldown": 150,
+      "text": "{place}的乱石堆里有些石头被风蚀成了蜂窝状，孔洞里嵌着细小的晶粒，被日光一照，亮得扎眼。你敲下一块，断口里隐约透出青白色的光。掂了掂，不沉。",
+      "choices": [
+        {
+          "label": "多敲几块",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "item.item_iron_ore", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "只留一块",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "cf_hy_robber",
+      "kind": "conflict",
+      "title": "劫修",
+      "pools": ["hy_post", "hy_pass", "travel"],
+      "weight": 8,
+      "cooldown": 150,
+      "cond": "flag.hy_ready_robber == 1",
+      "text": "驿站外的沙丘后转出三个人，身上都有灵气波动。领头的那个不说话，只是把手按在了刀柄上。",
+      "enemy": {
+        "name": "劫修头目",
+        "hp": 6,
+        "intents": [
+          {
+            "label": "刀光",
+            "text": "头目拔刀横斩，沙地上划出一道深痕。",
+            "threat": "mid",
+            "effects": [
+              {
+                "target": "g.attrs.xianli",
+                "op": "sub",
+                "scale": "max",
+                "value": { "min": 0.1, "max": 0.15 }
+              }
+            ]
+          },
+          {
+            "label": "蓄势",
+            "text": "三人散开半步，刀尖齐齐压低。",
+            "threat": "low",
+            "effects": []
+          },
+          {
+            "label": "合击",
+            "text": "三道刀光从不同方向同时压来。",
+            "threat": "high",
+            "effects": [
+              {
+                "target": "g.attrs.xianli",
+                "op": "sub",
+                "scale": "max",
+                "value": { "min": 0.15, "max": 0.25 }
+              }
+            ]
+          }
+        ]
+      },
+      "rounds": 5,
+      "victory": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 25, "max": 45 } }
+      ],
+      "timeout": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }],
+      "choices": [
+        {
+          "label": "先下手",
+          "risk": "mid",
+          "check": { "attr": "xianli", "dc": 55 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }],
+          "enemyDamage": { "success": 2, "failure": 1 },
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
           "label": "以法力震慑",
+          "risk": "mid",
           "check": { "attr": "fali", "dc": 50 },
           "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 10, "max": 20 } }],
-          "success": [
-            { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
-            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 20 } }
-          ],
-          "failure": [{ "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 20, "max": 35 } }]
+          "enemyDamage": { "success": 2, "failure": 1 },
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
+          "label": "符纸定身",
+          "risk": "low",
+          "cond": "art.talisman >= 2",
+          "once": true,
+          "skipEnemy": true,
+          "enemyDamage": { "success": 3 }
         },
         {
           "label": "丢下灵石",
-          "effects": [{ "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 25, "max": 40 } }]
+          "risk": "low",
+          "retreat": true,
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 15, "max": 25 } }
+          ]
         }
       ]
     },
@@ -430,6 +959,7 @@
       "choices": [
         {
           "label": "正面搏杀",
+          "risk": "mid",
           "check": { "attr": "xianli", "dc": 60 },
           "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 4 }],
           "success": [
@@ -442,6 +972,7 @@
         },
         {
           "label": "引它撞柱",
+          "risk": "mid",
           "check": { "attr": "xinjing", "dc": 55 },
           "success": [
             { "target": "g.xiuwei", "op": "add", "value": { "min": 30, "max": 50 } },
@@ -453,6 +984,7 @@
         },
         {
           "label": "退出矿道",
+          "risk": "low",
           "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }]
         }
       ]
@@ -468,6 +1000,7 @@
       "choices": [
         {
           "label": "以法力炼化",
+          "risk": "mid",
           "check": { "attr": "fali", "dc": 60 },
           "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 15, "max": 25 } }],
           "success": [
@@ -480,6 +1013,7 @@
         },
         {
           "label": "以仙力硬撼",
+          "risk": "high",
           "check": { "attr": "xianli", "dc": 65 },
           "success": [{ "target": "g.attrs.lingshi", "op": "add", "value": { "min": 30, "max": 50 } }],
           "failure": [
@@ -488,12 +1022,40 @@
         },
         {
           "label": "退出妖墟",
+          "risk": "low",
           "effects": [
             { "target": "g.attrs.qili", "op": "sub", "value": 4 },
             { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
           ]
         }
       ]
+    }
+  ],
+  "hooks": [
+    {
+      "id": "hk_hy_ch1",
+      "title": "无名画像",
+      "text": "悬赏亭的木牌背面钉着一张无名画像，眉眼被风沙磨平了一半。"
+    },
+    {
+      "id": "hk_hy_ch2",
+      "title": "炉中暗纹",
+      "text": "丹炉烧热之后，炉腹浮出一圈暗纹，不像荒原上的手艺。"
+    },
+    {
+      "id": "hk_hy_ch3",
+      "title": "水线",
+      "text": "绿洲的泉眼一夜之间低了一指，隐修盯着水线看了很久。"
+    },
+    {
+      "id": "hk_hy_ch4",
+      "title": "窟口灯影",
+      "text": "万骨窟深处的骨灯亮了，风沙里像有人提着灯在等。"
+    },
+    {
+      "id": "hk_hy_ch5",
+      "title": "沙下图",
+      "text": "骨灯的光落在窟心石壁上，照出一幅早已被沙掩去一半的旧图。"
     }
   ]
 }
