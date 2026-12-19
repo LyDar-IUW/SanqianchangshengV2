@@ -1245,53 +1245,257 @@
       ],
       "weight": 6,
       "cooldown": 240,
+      "cond": "quest.q_main_sect_11",
       "text": "后山的林子忽然静了。石后有东西伏着，呼吸一下一下，带着血腥气。教习说过，试炼里的妖兽，退一步就是认输。",
+      "enemy": {
+        "name": "青背山魈",
+        "hp": 6,
+        "intents": [
+          {
+            "label": "扑击",
+            "text": "它伏低身子扑来，爪子擦着石面刮过。",
+            "threat": "mid",
+            "effects": [
+              {
+                "target": "g.attrs.xianli",
+                "op": "sub",
+                "scale": "max",
+                "value": {
+                  "min": 0.1,
+                  "max": 0.15
+                }
+              }
+            ]
+          },
+          {
+            "label": "蓄势",
+            "text": "它伏在原地，肩背一点点鼓起，喉咙里滚出低响。",
+            "threat": "low",
+            "effects": []
+          },
+          {
+            "label": "重击",
+            "text": "它从石后猛地撞出，带着一股腥风。",
+            "threat": "high",
+            "effects": [
+              {
+                "target": "g.attrs.xianli",
+                "op": "sub",
+                "scale": "max",
+                "value": {
+                  "min": 0.15,
+                  "max": 0.25
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "rounds": 5,
+      "victory": [
+        {
+          "target": "flag.ls_beast_slain",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": {
+            "min": 60,
+            "max": 100
+          }
+        }
+      ],
+      "timeout": [
+        {
+          "target": "g.attrs.xinjing",
+          "op": "sub",
+          "value": 1
+        }
+      ],
       "choices": [
         {
-          "label": "提剑上前",
+          "label": "提剑直取",
+          "risk": "mid",
           "check": {
             "attr": "qili",
             "dc": 65
           },
-          "success": [
+          "enemyDamage": {
+            "success": 2,
+            "failure": 1
+          },
+          "failure": [
             {
-              "target": "g.xiuwei",
-              "op": "add",
-              "value": {
-                "min": 60,
-                "max": 100
-              }
-            },
-            {
-              "target": "flag.ls_beast_slain",
-              "op": "set",
+              "target": "g.attrs.xinjing",
+              "op": "sub",
               "value": 1
             }
-          ],
+          ]
+        },
+        {
+          "label": "撒丹粉迷目",
+          "cond": "g.daotu == \"dandu\" || art.alchemy >= 2",
+          "risk": "low",
+          "once": true,
+          "skipEnemy": true,
+          "enemyDamage": {
+            "success": 3
+          }
+        },
+        {
+          "label": "退到路口",
+          "risk": "low",
+          "retreat": true,
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cf_ls_altar_guard",
+      "kind": "conflict",
+      "title": "石台灵卫",
+      "pools": [
+        "ruin_discovery",
+        "explore"
+      ],
+      "weight": 6,
+      "cooldown": 240,
+      "cond": "flag.ls_mijing_entered == 1",
+      "text": "脚下平台浮着一圈暗纹，你刚踏近，纹路便亮了。一尊石甲灵卫从尘里直起，锈蚀的眼窝对准了你。它守的像是祭台，不像是路。",
+      "enemy": {
+        "name": "残阵灵卫",
+        "hp": 8,
+        "intents": [
+          {
+            "label": "锁敌",
+            "text": "阵光在你脚下收拢，逼得你挪不开步。",
+            "threat": "mid",
+            "effects": [
+              {
+                "target": "g.attrs.xianli",
+                "op": "sub",
+                "scale": "max",
+                "value": {
+                  "min": 0.08,
+                  "max": 0.12
+                }
+              }
+            ]
+          },
+          {
+            "label": "蓄阵",
+            "text": "石臂上的刻纹一层层亮起，尘灰簌簌往下落。",
+            "threat": "low",
+            "effects": []
+          },
+          {
+            "label": "压制",
+            "text": "它踏前半步，阵纹像墙一样压下来。",
+            "threat": "high",
+            "effects": [
+              {
+                "target": "g.attrs.xianli",
+                "op": "sub",
+                "scale": "max",
+                "value": {
+                  "min": 0.12,
+                  "max": 0.2
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "rounds": 5,
+      "victory": [
+        {
+          "target": "flag.ls_altar_cleared",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": {
+            "min": 12,
+            "max": 24
+          }
+        },
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": {
+            "min": 40,
+            "max": 70
+          }
+        }
+      ],
+      "timeout": [
+        {
+          "target": "g.attrs.xinjing",
+          "op": "sub",
+          "value": 1
+        }
+      ],
+      "choices": [
+        {
+          "label": "硬闯阵眼",
+          "risk": "high",
+          "check": {
+            "attr": "qili",
+            "dc": 62
+          },
+          "enemyDamage": {
+            "success": 3,
+            "failure": 1
+          },
           "failure": [
             {
               "target": "g.attrs.xianli",
               "op": "sub",
               "scale": "max",
               "value": {
-                "min": 0.25,
-                "max": 0.35
+                "min": 0.05,
+                "max": 0.1
               }
-            },
-            {
-              "target": "g.attrs.xinjing",
-              "op": "sub",
-              "value": 2
             }
           ]
         },
         {
-          "label": "退到路口",
+          "label": "以丹破阵",
+          "cond": "g.daotu == \"dandu\" || art.alchemy >= 2",
+          "risk": "low",
+          "once": true,
+          "skipEnemy": true,
+          "enemyDamage": {
+            "success": 4
+          }
+        },
+        {
+          "label": "记下阵纹后撤走",
+          "risk": "low",
+          "retreat": true,
           "effects": [
             {
-              "target": "g.attrs.xinjing",
-              "op": "sub",
+              "target": "flag.ls_altar_pattern",
+              "op": "set",
               "value": 1
+            },
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 15
+              }
             }
           ]
         }
