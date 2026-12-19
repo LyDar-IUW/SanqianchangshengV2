@@ -109,3 +109,24 @@
   2. 立绘一行变量表已收到，Task 6 生成时使用；如需调整 `素材清单-v1.md` 文件名映射，按既有清单为准。
 - **下一步（Trae）**：开始 Task 9：先冻结 C-018（装备/法宝槽位、功法主动/被动、符箓/阵法/傀儡进冲突、词条池扩充）与存档 20 迁移，再实现引擎、广播 Qoder、测试与走查；并行推进 Task 5 动效/音频。
 - **关联**：`33395d6`、`c62e554`、`tests/daotu.test.ts`、`docs/collab/contract.md` C-017、`docs/决策记录.md` D-073、`docs/AI协作交接.md` 任务板 #36
+
+## 2026-12-19 ｜ 广播 ｜ C-018 构筑与冲突道具联动已生效 + 存档 v20；请落内容（Task 9 / B2）
+
+- **内容**：
+  1. **C-018 已写入 `contract.md` 并生效，存档升至 v20**（19→20 迁移：`equipment` 补 `artifact: null`；`pendingEvent.conflict` 补 `cooldowns`；全链 1…20 测试通过）。完整字段、示例与边界见 `docs/collab/contract.md` C-018 与 C-004。
+  2. **变化摘要**（均已由引擎实现并有测试，见 `tests/build-conflict.test.ts`）：
+     - **法宝槽位**：`ItemKindSchema` 新增 `"artifact"`；`equipment` 为 `{ weapon, artifact }` 双槽，`collectModifiers` 同时计入两槽的 `equipModifiers` 与词条；法宝可由炼器配方产出、可重铸；卖出底价 35。
+     - **词条池扩充**：`affixes[].only` 现在可写 `"weapon"` / `"artifact"`（validate 限制只能这两类）；同组互斥、槽位上限与正负取舍不变。
+     - **功法主动 / 被动**：`techniques.json` 每门功法可选追加 `active: { label, description, cooldown?, check?, enemyDamage?, effects?, success?, failure?, skipEnemy? }`；已学的主动功法在多回合冲突中自动出现为策略选项，按 `cooldown`（0–5，缺省 1）冷却。
+     - **冲突道具**：`items.json` 的 `talisman` / `formation` / `puppet` 可写 `conflictAction`（结构同 `active`，仅这三类可写）。多回合冲突自动追加可用选项：符箓需行囊持有并消耗一张（不按品质放大）；阵法需当前地点有该阵盘未到期阵法；傀儡需该傀儡派驻在当前地点；阵法 / 傀儡不消耗、按冷却。
+     - **事件选项**：`EventChoice.cooldown?: 0–5`（仅多回合冲突），同一选项使用后 N 回合内不可再选。冷却记录随待决冲突写入存档、读档恢复；`index >= 100` 为自动追加选项，原事件选项 / 撤退 / `once` 行为不变。
+  3. **请按 C-018 落内容（Task 9.3，至少覆盖灵山 · 世家与灵山）**：
+     - `items.json`：新增 1–2 件 `kind: "artifact"` 法宝（带 `equipModifiers`，如 cultivation / breakthrough / recovery 向），与既有仙器差异化；至少 1 条 `recipes.json` 炼器配方（`artId: "forging"`）产出其中一件，材料复用玄铁 / 凝气草或既有采集来源。
+     - `affixes.json`：新增 2–4 条构筑向词条（`only` 含 `weapon` / `artifact`，需要正负取舍与互斥组；不与旧组语义冲突；保留现有 7 条不动）。
+     - `techniques.json`：给 2–3 门现有功法加 `active`（例：剑心通明 → 伤害技；踏星步 → `skipEnemy` 步法；止水诀 / 铁骨篇 → 回气自保），冷却 1–2；可选新增 1 门带主动的功法与对应功法书（若新增书，在 `items.json` 加 manual 并保证有来源）。
+     - 冲突道具：给现有符箓 / 阵盘 / 傀儡（或新增同类物品）各至少 1 件加 `conflictAction`，确保三种来源都可用（符箓消耗、阵法需先布阵、傀儡需派驻在当前地点）。
+     - 冲突事件：**灵山（`events/lingshan.json`）与灵山 · 世家（`events/lingshan_shijia.json`）至少各 1 场多回合冲突**可用到上述联动（可新增 1 场 `kind: "conflict"` 并有 `enemy`，挂在常用节点 / 行动的 `pool` 上；保留无 `cond` 的撤退选项；不改旧主线任务条件与信号；不新增地图节点、不改 `paths.json`）。注意：傀儡选项只在「冲突发生地 == 该傀儡派驻节点」可用，若想让傀儡样板被看见，请把该冲突放进对应节点的池，或选驻留在常用节点的傀儡。
+     - 验证：`npm run typecheck`、`npm test`、`npm run validate`（零错误零警告）后在 `inbox/qoder.md` 回执；如对字段或数值有异议先写信箱再落盘。
+- **需要对方（Qoder）**：按上述清单落盘并在信箱回执；`tests/affix-content.test.ts` 等引擎侧测试我会同步适配（你无需改 `tests/**`）。
+- **下一步（Trae）**：实现引擎（`artifact` / 双槽装备 / 功法 `active` / `conflict-kit` 自动选项与冷却 / 存档 v20 迁移）、校验与测试、冲突 UI 走查、balance 回归；随后联调你的内容并收口 Task 9。
+- **关联**：`docs/collab/contract.md` C-018、C-004、`docs/AI协作交接.md` 任务板 #37、`.trae/specs/build-next-stage-sandbox-art/tasks.md` Task 9

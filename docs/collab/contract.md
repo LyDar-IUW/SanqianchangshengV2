@@ -1,7 +1,7 @@
 # schema 契约
 
 > 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-017 保持有效。
-> 最后更新：2026-12-19 ｜ 存档版本：19 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸、C-015 符箓与阵法、C-016 傀儡、C-017 道途扩展框架均已合入
+> 最后更新：2026-12-19 ｜ 存档版本：20 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸、C-015 符箓与阵法、C-016 傀儡、C-017 道途扩展框架、C-018 构筑与冲突道具联动均已合入
 > 内容侧（Qoder）只按本文件写数据；未列入「已生效」的字段不要写进提交。
 
 ## 1. 所有权
@@ -67,7 +67,7 @@
 
 区域解锁建议写法：`quest.q_main_sect_02`、`node.node_backhill`、`g.realm>=4`，可用 `&&` / `||` 组合。
 
-### C-004 存档 v14 / v15 / v16 / v17 / v18 / v19
+### C-004 存档 v14 / v15 / v16 / v17 / v18 / v19 / v20
 
 - v14：新增 `submapId: string | null`、`submapReturn: string | null`。
 - v15：新增 `daotuSwitchRealm: number`（上次改修时的大境起点，`-1` 表示本世未改）。
@@ -75,6 +75,7 @@
 - v17：新增 `formations: Record<nodeId, { defId: string; expiresDay: number }>`（C-015 阵法；旧档 16→17 迁移补 `{}`；轮回重置为空）。
 - v18：新增 `puppets: Record<nodeId, { item, sinceDay, workedDays, cycleProgress, buffer }>`（C-016 傀儡；旧档 17→18 迁移补 `{}`；轮回清空）。
 - v19：新增 `bonded: { uid: string; nurture: number } | null`（C-017 本命法器；旧档 18→19 迁移补 `null`；轮回清空）。
+- v20：`equipment` 扩为 `{ weapon: string | null; artifact: string | null }`（C-018 法宝槽；旧档 19→20 迁移补 `artifact: null`）；`pendingEvent.conflict` 允许 `cooldowns?: Record<string, number>`（C-018 冲突冷却，键 → 可再次使用的回合号；旧档补 `{}`）。
 - 迁移：旧档逐版补齐；`save.test.ts` 必须覆盖 1…当前版本的全链迁移。
 - 规则：改动 `GameState` 必须升版本并在 `save.ts` 补迁移。
 
@@ -582,6 +583,92 @@
 - 现有两条道途（`lianqi` / `dandu`）无需改动；`techniqueCap` 缺省仍为 4 门，旧行为不变。
 
 **实现与验证**：`src/core/daotu.ts`（traits schema 与读取 helper）、`src/core/art.ts`（`forgeSuccess`）、`src/core/reforge.ts`（`reforgeDiscount`）、`src/core/technique.ts`（`techniqueSlotCap`）、`src/core/bonded.ts`（本命法器绑定 / 蕴养 / 收益 / 转移）、`src/core/reincarnate.ts`（`crossLifeInsight` 保留功法）、`src/core/state.ts` / `save.ts` / `version.ts`（v19 `bonded` 与 18→19 迁移）、`tools/validate.ts`（道途 id 唯一）、`src/main.ts`（功法上限显示 / 重铸折扣预览 / 道途说明 / 本命法器操作）；`tests/daotu.test.ts`、`tests/bonded.test.ts`、`tests/save.test.ts`、`tests/reincarnate.test.ts`。Task 7 先冻结字段与通用 traits；Task 8 启用本命法器交互与 `crossLifeInsight`。
+
+### C-018 构筑与冲突道具联动（**已生效**，存档 20）
+
+不新增地图 / 节点 / 大境界；在既有物品、功法、词条与 C-012 多回合冲突上补齐「装备 / 法宝槽位、功法主动 / 被动、符箓 / 阵法 / 傀儡进入冲突策略、词条池扩充」。
+
+**装备 / 法宝槽位**
+
+- `ItemKindSchema` 新增 `"artifact"`（法宝）；`items.json` 新增 `kind: "artifact"` 的装备，字段与仙器一致（`equipModifiers`、可带词条，下品无词条）。
+- 存档 `equipment` 扩为 `{ weapon: string | null; artifact: string | null }`（v20；19→20 迁移补 `artifact: null`）。`weapon` 占兵器槽、`artifact` 占法宝槽，每槽至多一件；`equipItem` 按 `kind` 自动分槽，其余 kind 仍 `not-equippable`；移除实例时清空对应槽位。
+- `collectModifiers` 同时计入兵器与法宝的 `equipModifiers` 与词条修正。
+- 法宝可由炼器配方产出（`recipes.json` 的 `output` 指向 artifact，`artId: "forging"` 或现有百艺），品质 / 词条走既有规则；卖出底价 `artifact: 35`。
+- 重铸：`reforge` 对 `weapon` 与 `artifact` 均可重铸（错误码沿用 `not-weapon` 表示非仙器 / 法宝）。
+
+**词条池扩充规则**
+
+- `affixes[].only` 可写 `"weapon"` / `"artifact"`（validate 强制 `only` 只能包含这两类）；同一词条可同时适用两类（`["weapon","artifact"]`）。
+- 同组互斥、前缀 / 后缀槽位上限（C-014）不变，作用范围为单个实例；正负取舍词条规则不变。新增词条按流派自取 `group`，不需要新字段。
+
+**功法主动 / 被动**
+
+`techniques.json` 的功法可追加可选 `active`（缺省为纯被动，旧功法行为不变）：
+
+```jsonc
+{
+  "id": "tech_sword_heart",
+  "name": "剑心通明",
+  "description": "……",
+  "modifiers": [{ "target": "breakthrough", "value": 0.05 }],
+  "active": {
+    "label": "催剑：通明一斩",
+    "description": "……",
+    "cooldown": 1,                              // 0–5，缺省 1；使用后 N 回合内不可再用
+    "check": { "attr": "qili", "dc": 50 },      // 可选；不写则无检定
+    "enemyDamage": { "success": 3, "failure": 1 }, // 可选；对敌伤害
+    "effects": [],                              // 可选；无检定时的直接效果
+    "success": [], "failure": [],               // 可选；有检定的成功 / 失败分支
+    "skipEnemy": false                          // 可选；本回合跳过敌方意图
+  }
+}
+```
+
+- `active` 至少要有 `enemyDamage` / `effects` / `success` / `failure` / `skipEnemy` 之一（validate 检查）；效果目标走白名单校验，`check` 属性沿用 `xianli / fali / qili / xinjing`。
+- 已学且带 `active` 的功法，在多回合冲突中自动作为可选策略出现（无需额外学习成本）。
+
+**冲突道具联动：`conflictAction`（`items.json`，仅 `talisman` / `formation` / `puppet` 可写）**
+
+```jsonc
+// items.json（符箓 / 阵盘 / 傀儡通用）
+"conflictAction": {
+  "label": "扬符定神",
+  "description": "……",
+  "cooldown": 1,                        // 0–5，缺省 1
+  "check": { "attr": "qili", "dc": 50 },// 可选
+  "enemyDamage": { "success": 2 },      // 可选
+  "effects": [], "success": [], "failure": [], // 可选
+  "skipEnemy": true                     // 可选
+}
+```
+
+- 仅 `kind` 为 `talisman` / `formation` / `puppet` 的物品可写 `conflictAction`（其他 kind 写了 validate 报错），校验与功法 `active` 相同（至少一项实质效果、效果白名单）。
+- 多回合冲突中按以下条件自动追加可用选项（排在事件自带选项之后，`index >= 100`，不改变原有选项 / 撤退 / `once` 行为）：
+  - **符箓**：行囊中至少有一张该符；使用时消耗一张（优先移除下品实例），不按品质放大效果，使用后无额外冷却（多少张可再用多少次）。
+  - **阵法**：当前地点有该阵盘布下的未到期阵法（`formations[location].expiresDay > day`）；不消耗阵法，按 `cooldown` 冷却。
+  - **傀儡**：该傀儡正派驻在当前地点（`puppets[location]`）；不消耗，按 `cooldown` 冷却。
+  - **功法**：已学且带 `active`；按 `active.cooldown` 冷却。
+- 冷却字段：`cooldown` 为「使用后 N 回合内不可再用」（0 = 每回合可用，5 为上限）；引擎以「可再次使用的回合号 = 使用回合 + N + 1」记入 `pendingEvent.conflict.cooldowns`，键为 `tech:<功法 id>` / `item:<物品 id>` / `choice:<选项下标>`，随存档保存与恢复；冲突结束后自然作废。`cooldown: 0` 不写入冷却。未满足条件或冷却中的选项不显示 / 不可选，结算时亦拒绝。
+
+**事件选项追加字段**
+
+- `EventChoice.cooldown?: 0–5`（仅多回合冲突可用，validate 约束同 `once`）：同一选项使用后 N 回合内不可再选；`once` 仍为整场一次。
+
+**界面**
+
+- 冲突界面自动追加的选项带来源标签（功法 / 符箓 / 阵法 / 傀儡）与提示（伤害 / 冷却 / 符箓剩余张数等），与既有选项同样点击结算并展示冲突结果。
+- 行囊中法宝可装备（按钮与仙器一致，槽位独立）；属性面板功法显示「主动 / 被动」，装备区显示兵器与法宝。
+
+**内容侧（Qoder）落地清单**
+
+1. `items.json`：新增 1–2 件 `kind: "artifact"` 法宝（带 `equipModifiers`）+ 至少 1 条炼器配方（`recipes.json`，`artId: "forging"`，材料复用玄铁 / 凝气草或既有采集来源）。
+2. `affixes.json`：新增 2–4 条构筑向词条（`only` 含 `weapon` / `artifact`，带正负取舍与互斥 `group`；不破坏槽位上限）。
+3. `techniques.json`：给 2–3 门现有功法追加 `active`（如伤害 / 闪避 / 自保回气，冷却 1–2）；可选新增 1 门带主动的功法与对应功法书。
+4. 冲突道具：给现有符箓、阵盘、傀儡（或新增同类物品）各至少 1 件加 `conflictAction`（覆盖符箓消耗、阵法需已布阵、傀儡需已派驻当前地点三种来源）。
+5. 冲突事件覆盖 **灵山（`events/lingshan.json`）与灵山·世家（`events/lingshan_shijia.json`）** 至少各 1 场多回合冲突可使用上述联动（保留无 `cond` 撤退选项，不破坏主线不可失败口径；不改 `paths.json`、不新增地图节点）。
+6. 落盘后跑 `npm run typecheck` / `npm test` / `npm run validate`（零错误零警告）并在 `inbox/qoder.md` 回执。
+
+**实现与验证**：`src/core/item.ts`（`artifact`、`conflictAction`、双槽装备与修正汇总）、`src/core/technique.ts`（`active`）、`src/core/event.ts`（`choice.cooldown`、`ConflictState.cooldowns`、冲突视图追加选项）、`src/core/conflict-kit.ts`（自动选项生成）、`src/core/conflict.ts`（统一回合结算与冷却写入）、`src/core/sim.ts`（存档恢复与重建视图带世界）、`src/core/state.ts` / `save.ts` / `version.ts`（v20 与 19→20 迁移）、`tools/validate.ts`、`src/main.ts`、`src/styles.css`；`tests/build-conflict.test.ts`、`tests/save.test.ts`。
 
 ## 3. 未生效（等引擎侧 Trae 实现并广播后才可写）
 
