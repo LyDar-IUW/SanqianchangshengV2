@@ -2,8 +2,18 @@ import { REALM_COUNT, cultivationPerDay, faliMax, xianliMax, xiuweiNeed } from '
 import { accumulateDays } from './clock';
 import { DANDU_DECAY_PER_DAY } from './dandu';
 import { registerNode } from './codex';
+import { resolveConflictChoice, type ConflictResolution } from './conflict';
 import type { EffectDelta } from './effects';
-import { presentEvent, resolveChoice, selectEvent, type CheckOutcome, type EventDef, type EventView } from './event';
+import {
+  initialConflict,
+  presentEvent,
+  resolveChoice,
+  selectEvent,
+  type CheckOutcome,
+  type ConflictState,
+  type EventDef,
+  type EventView,
+} from './event';
 import { collectModifiers } from './item';
 import { ageNpcs, meetNpcs } from './npc';
 import { Rng } from './rng';
@@ -39,6 +49,8 @@ export interface PendingEvent {
   npcId?: string;
   /** 章末钩子卡：无选项、不写入存档，点「继续」即关 */
   hook?: boolean;
+  /** 多回合冲突的运行时状态；非多回合冲突为 null / 缺省 */
+  conflict?: ConflictState | null;
 }
 
 export interface AdvanceResult {
@@ -133,7 +145,7 @@ function hongchenEvent(state: GameState, world: World, rng: Rng): HongchenEvent 
     if (def) {
       return {
         def,
-        view: presentEvent(state, def, placeName, npc.name),
+        view: presentEvent(state, def, placeName, npc.name, initialConflict(def)),
         npcName: npc.name,
         mournedId: npc.id,
       };
@@ -147,7 +159,12 @@ function hongchenEvent(state: GameState, world: World, rng: Rng): HongchenEvent 
   const def = selectEvent(state, world.events, ['hongchen'], rng);
   if (!def) return null;
 
-  return { def, view: presentEvent(state, def, placeName, npc.name), npcName: npc.name, mournedId: null };
+  return {
+    def,
+    view: presentEvent(state, def, placeName, npc.name, initialConflict(def)),
+    npcName: npc.name,
+    mournedId: null,
+  };
 }
 
 /**
@@ -193,6 +210,7 @@ export function advance(
         eventChance,
         minGap,
         npcName: hongchen.npcName,
+        conflict: initialConflict(hongchen.def),
       };
       return { state: withPending(meetNpcs(marked, world.npcs), pending), pending };
     }
@@ -203,15 +221,17 @@ export function advance(
     if (!def) continue;
 
     const placeName = world.map.nodes[current.location]?.name ?? current.location;
+    const conflict = initialConflict(def);
     const pending: PendingEvent = {
       def,
-      view: presentEvent(current, def, placeName),
+      view: presentEvent(current, def, placeName, null, conflict),
       remainingDays: days - i - 1,
       pools: [...pools],
       cultivation,
       eventChance,
       minGap,
       npcName: null,
+      conflict,
     };
     return { state: withPending(meetNpcs(current, world.npcs), pending), pending };
   }
@@ -299,6 +319,8 @@ export interface ResolveResult {
   pending: PendingEvent | null;
   deltas: EffectDelta[];
   check: CheckOutcome | null;
+  /** 多回合冲突本回合的结果摘要；普通事件为 null */
+  conflict: ConflictResolution | null;
 }
 
 /** 结算事件选项，并在必要时继续推进剩余天数（可能再次触发事件） */
@@ -309,10 +331,49 @@ export function resolvePending(
   choiceIndex: number,
 ): ResolveResult {
   const rng = new Rng(state.rng);
-  const resolved = resolveChoice(state, pending.def, choiceIndex, rng, world);
-
-  let current = resolved.state;
+  let current = state;
   let nextPending: PendingEvent | null = null;
+  let deltas: EffectDelta[] = [];
+  let check: CheckOutcome | null = null;
+  let conflictResolution: ConflictResolution | null = null;
+
+  const activeConflict = pending.def.enemy ? (pending.conflict ?? initialConflict(pending.def)) : null;
+
+  if (activeConflict) {
+    const resolved = resolveConflictChoice(state, pending.def, activeConflict, choiceIndex, rng, world);
+    current = resolved.state;
+    deltas = resolved.deltas;
+    check = resolved.check;
+    conflictResolution = resolved.conflict;
+
+    /** 冲突尚未结束：保留剩余天数，构造下一回合的待决事件 */
+    if (resolved.conflict.outcome === 'continue' && resolved.conflict.next) {
+      const placeName = world.map.nodes[state.location]?.name ?? state.location;
+      const continuing: PendingEvent = {
+        def: pending.def,
+        view: presentEvent(current, pending.def, placeName, pending.npcName, resolved.conflict.next),
+        remainingDays: pending.remainingDays,
+        pools: pending.pools,
+        cultivation: pending.cultivation,
+        eventChance: pending.eventChance,
+        minGap: pending.minGap,
+        npcName: pending.npcName,
+        conflict: resolved.conflict.next,
+      };
+      return {
+        state: withPending({ ...current, rng: rng.snapshot() }, continuing),
+        pending: continuing,
+        deltas,
+        check,
+        conflict: conflictResolution,
+      };
+    }
+  } else {
+    const resolved = resolveChoice(state, pending.def, choiceIndex, rng, world);
+    current = resolved.state;
+    deltas = resolved.deltas;
+    check = resolved.check;
+  }
 
   if (pending.remainingDays > 0) {
     const result = advance(current, world, pending.remainingDays, pending.pools, pending.cultivation, rng, {
@@ -326,8 +387,9 @@ export function resolvePending(
   return {
     state: withPending({ ...current, rng: rng.snapshot() }, nextPending),
     pending: nextPending,
-    deltas: resolved.deltas,
-    check: resolved.check,
+    deltas,
+    check,
+    conflict: conflictResolution,
   };
 }
 
@@ -381,6 +443,7 @@ export function withPending(state: GameState, pending: PendingEvent | null): Gam
           eventChance: pending.eventChance,
           minGap: pending.minGap,
           npcName: pending.npcName,
+          conflict: pending.conflict ?? null,
         }
       : null,
   };
@@ -394,15 +457,28 @@ export function restorePending(state: GameState, world: World): PendingEvent | n
   const def = world.events.find((event) => event.id === record.eventId);
   if (!def) return null;
 
+  const stored = record.conflict;
+  const conflict: ConflictState | null = def.enemy
+    ? stored
+      ? {
+          round: stored.round,
+          enemyHp: stored.enemyHp,
+          intentIndex: stored.intentIndex,
+          used: [...stored.used],
+        }
+      : initialConflict(def)
+    : null;
+
   const placeName = world.map.nodes[state.location]?.name ?? state.location;
   return {
     def,
-    view: presentEvent(state, def, placeName, record.npcName),
+    view: presentEvent(state, def, placeName, record.npcName, conflict),
     remainingDays: record.remainingDays,
     pools: record.pools,
     cultivation: record.cultivation,
     eventChance: record.eventChance,
     minGap: record.minGap,
     npcName: record.npcName,
+    conflict,
   };
 }

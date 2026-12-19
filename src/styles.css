@@ -690,6 +690,127 @@ body {
   line-height: 1.9;
 }
 
+/* 多回合冲突：敌方气血、当前意图与威胁预警 */
+.conflict-panel {
+  margin: 0 0 0.85rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: 8px;
+  background: rgba(8, 14, 28, 0.55);
+}
+
+.conflict-panel[hidden] {
+  display: none;
+}
+
+.conflict-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  margin-bottom: 0.4rem;
+}
+
+.conflict-enemy {
+  color: var(--white);
+  font-size: 0.9375rem;
+  letter-spacing: 0.1em;
+}
+
+.conflict-round {
+  margin-left: auto;
+  color: var(--silver);
+  font-size: 0.75rem;
+}
+
+.conflict-hp {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.conflict-hp-bar {
+  flex: 1;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: rgba(143, 166, 201, 0.25);
+  overflow: hidden;
+}
+
+.conflict-hp-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b9553f, var(--gold-light));
+}
+
+.conflict-hp-text {
+  color: var(--silver);
+  font-size: 0.75rem;
+}
+
+.conflict-intent {
+  padding-top: 0.4rem;
+  border-top: 1px solid rgba(201, 162, 39, 0.2);
+}
+
+.conflict-intent-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.conflict-intent-label {
+  color: var(--gold-light);
+  font-size: 0.8125rem;
+}
+
+.conflict-intent-text {
+  margin-top: 0.15rem;
+  color: var(--silver);
+  font-size: 0.75rem;
+  line-height: 1.65;
+}
+
+.conflict-next {
+  margin-top: 0.2rem;
+  color: var(--silver);
+  font-size: 0.75rem;
+}
+
+.threat-badge {
+  display: inline-flex;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid rgba(143, 166, 201, 0.5);
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+}
+
+.threat-badge.threat-low {
+  color: var(--jade);
+  border-color: rgba(159, 224, 204, 0.5);
+}
+
+.threat-badge.threat-mid {
+  color: var(--gold-light);
+  border-color: rgba(232, 199, 102, 0.55);
+}
+
+.threat-badge.threat-high,
+.threat-badge.lethal-possible,
+.threat-badge.lethal-certain {
+  color: #ffb3a1;
+  border-color: rgba(220, 120, 100, 0.7);
+  background: rgba(160, 50, 40, 0.2);
+}
+
+.choice-danger {
+  border-color: rgba(220, 120, 100, 0.6);
+}
+
 .event-text:empty {
   display: none;
 }

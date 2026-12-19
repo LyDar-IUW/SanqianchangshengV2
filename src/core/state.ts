@@ -52,6 +52,16 @@ export const PendingEventRecordSchema = z.object({
   eventChance: z.number().min(0).max(1),
   minGap: z.number().min(0),
   npcName: z.string().nullable(),
+  /** 多回合冲突的回合 / 敌方气血 / 意图下标 / 已用 once 选项（C-012，存档 v16） */
+  conflict: z
+    .object({
+      round: z.number().int().min(1),
+      enemyHp: z.number().int().min(0),
+      intentIndex: z.number().int().min(0),
+      used: z.array(z.number().int().min(0)),
+    })
+    .nullable()
+    .optional(),
 });
 
 export const QuestProgressSchema = z.object({

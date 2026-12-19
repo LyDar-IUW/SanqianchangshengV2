@@ -144,4 +144,21 @@ describe('存档', () => {
       expect(result.state.version).toBe(SCHEMA_VERSION);
     }
   });
+
+  it('版本 15 的待决事件迁移补齐 conflict 字段', () => {
+    const legacy = newState();
+    legacy.pendingEvent = {
+      eventId: 'ev_pending',
+      remainingDays: 1,
+      pools: ['test'],
+      cultivation: 0,
+      eventChance: 0,
+      minGap: 0,
+      npcName: null,
+    };
+    const result = decodeSave(envelopeOf(15, legacy));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.pendingEvent?.conflict).toBeNull();
+  });
 });

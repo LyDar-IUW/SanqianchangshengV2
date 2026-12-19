@@ -200,15 +200,50 @@ function validateWorld(pathId: string): WorldReport {
       check(error === null, `事件 ${event.id} 的条件无法解析：${error ?? ''}`);
     }
 
+    if (event.enemy) {
+      check(event.kind === 'conflict', `事件 ${event.id} 有 enemy 字段，kind 必须是 conflict`);
+      check(
+        event.choices.some((choice) => choice.retreat === true),
+        `冲突 ${event.id} 至少需要一个 retreat 撤退选项`,
+      );
+      check(
+        event.choices.some((choice) => choice.retreat === true && !choice.cond),
+        `冲突 ${event.id} 需要一个无 cond 的撤退选项作为退路`,
+      );
+      check(
+        event.choices.some(
+          (choice) =>
+            (choice.enemyDamage?.success ?? 0) > 0 || (choice.enemyDamage?.failure ?? 0) > 0,
+        ),
+        `冲突 ${event.id} 至少需要一个能伤敌（enemyDamage）的策略`,
+      );
+      event.enemy.intents.forEach((intent, index) => {
+        checkEffects(intent.effects, `冲突 ${event.id} 意图 ${index}（${intent.label}）`);
+      });
+      checkEffects(event.victory, `冲突 ${event.id} 的胜利结算`);
+      checkEffects(event.timeout, `冲突 ${event.id} 的超时结算`);
+    } else {
+      check(event.rounds === undefined, `事件 ${event.id} 写了 rounds 但没有 enemy`);
+      check(event.victory === undefined, `事件 ${event.id} 写了 victory 但没有 enemy`);
+      check(event.timeout === undefined, `事件 ${event.id} 写了 timeout 但没有 enemy`);
+    }
+
     event.choices.forEach((choice, index) => {
+      const where = `事件 ${event.id} 选项 ${index}`;
       if (choice.cond) {
         const error = validateExpression(choice.cond);
-        check(error === null, `事件 ${event.id} 选项 ${index} 的条件无法解析：${error ?? ''}`);
+        check(error === null, `${where} 的条件无法解析：${error ?? ''}`);
       }
-      checkEffects(choice.cost, `事件 ${event.id} 选项 ${index} 的代价`);
-      checkEffects(choice.effects, `事件 ${event.id} 选项 ${index} 的效果`);
-      checkEffects(choice.success, `事件 ${event.id} 选项 ${index} 的成功分支`);
-      checkEffects(choice.failure, `事件 ${event.id} 选项 ${index} 的失败分支`);
+      if (!event.enemy) {
+        check(!choice.retreat, `${where} 使用了 retreat，但事件没有 enemy`);
+        check(!choice.once, `${where} 使用了 once，但事件没有 enemy`);
+        check(!choice.skipEnemy, `${where} 使用了 skipEnemy，但事件没有 enemy`);
+        check(!choice.enemyDamage, `${where} 使用了 enemyDamage，但事件没有 enemy`);
+      }
+      checkEffects(choice.cost, `${where} 的代价`);
+      checkEffects(choice.effects, `${where} 的效果`);
+      checkEffects(choice.success, `${where} 的成功分支`);
+      checkEffects(choice.failure, `${where} 的失败分支`);
     });
   }
 
@@ -284,15 +319,21 @@ function validateWorld(pathId: string): WorldReport {
   addShopItems(Object.values(world.map.nodes));
   for (const submap of world.submaps) addShopItems(Object.values(submap.graph.nodes));
   for (const event of world.events) {
+    const pool: Effect[] = [
+      ...(event.victory ?? []),
+      ...(event.timeout ?? []),
+      ...(event.enemy?.intents.flatMap((intent) => intent.effects) ?? []),
+    ];
     for (const choice of event.choices) {
-      for (const effect of [
+      pool.push(
         ...(choice.cost ?? []),
         ...(choice.effects ?? []),
         ...(choice.success ?? []),
         ...(choice.failure ?? []),
-      ]) {
-        if (effect.target.startsWith('item.')) obtainable.add(effect.target.slice(5));
-      }
+      );
+    }
+    for (const effect of pool) {
+      if (effect.target.startsWith('item.')) obtainable.add(effect.target.slice(5));
     }
   }
 

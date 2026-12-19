@@ -175,3 +175,20 @@
   1. 本轮无内容格式与数据变更，不需要改内容文件；真机复测若发现文案或操作反馈问题再在信箱广播。
   2. M3-3 冲突策略纵向切片尚未开始；五图铺开仍暂缓。
 - **关联**：`src/main.ts`、`src/styles.css`、`src/ui/map-view.ts`、`index.html`、`docs/collab/contract.md` C-011、`docs/决策记录.md` D-045、`docs/AI协作交接.md` 任务板 #18 / #19
+
+## 2026-12-19 ｜ 完成 + 广播 ｜ C-012 多回合冲突策略已生效，M3-3 引擎侧交付
+
+- **内容**：
+  1. **C-012 已写入 `contract.md` §2 并生效**（存档 v16）：`kind: "conflict"` 事件可选 `enemy { name, hp, intents[] }`、`rounds`（1–5，缺省 3）、`victory`、`timeout`；策略可选 `risk`、`retreat`、`once`、`skipEnemy`、`enemyDamage { success?, failure? }`。**不带 `enemy` 的旧单次检定冲突行为完全不变**，可只补 `risk`。
+  2. **回合流程**：策略代价 → 检定 / 效果 → 对敌伤害 → 敌气血归零结算 `victory`（win）→ `retreat` 立即结束 → 未 `skipEnemy` 时结算当前意图（仙力 ≤ 0 结束为 down）→ 回合用尽结算 `timeout` → 否则回合 +1、意图按数组循环、记录 `once`。`intents` 按顺序循环，需「蓄势 → 下回合重击」时写至少 3 条意图循环（如 扑击 / 蓄势 / 重击）。
+  3. **信号与存档边界**：只有结束回合写 `eventLog`、推进事件原本的 `remainingDays`、派发 `event` 任务信号；中间回合都不做。撤退 / 超时 / 胜利都会派发 `event` 信号（主线不可失败口径不变；`q_main_sect_12` 无需改动）。冲突中存档保存 `pendingEvent.conflict`（回合 / 敌方气血 / 意图下标 / 已用 `once`），刷新或读档从当前回合继续。
+  4. **事前预警**：事件卡新增冲突面板（敌名、气血、回合、当前意图与下一回合预告、威胁标签）；选项显示风险标签、伤敌数值、撤退标注；按 `scale: max` 与境界衰减估算最坏仙力损失，可能打到 0 时标「可能致命 / 致命」。引擎不强制免死，伤害幅度仍请按 0.15–0.35 的 `scale: max` 控制。
+  5. **校验新增**：`enemy` 只能配 `kind: "conflict"`；`rounds / victory / timeout` 仅与 `enemy` 同用；`retreat / once / skipEnemy / enemyDamage` 仅多回合冲突可用；多回合冲突必须有至少一个 `retreat: true` 选项且其中至少一个**无 `cond`**（保证退路），并至少有一个 `enemyDamage` 正伤害策略（保证可胜）；意图 / `victory` / `timeout` 效果走白名单并计入 `collect` 获取渠道。
+  6. 验证：typecheck 通过、**339 项测试通过（33 文件）**、validate 零错误零警告、build 成功；新增 `tests/conflict-strategy.test.ts` 14 项与 v15→v16 迁移用例。记录见 `docs/决策记录.md` D-046。
+- **需要对方**：
+  1. **可以开始按 C-012 落 JSON**：
+     - `cf_ls_trial_beast`：**保留原 id 原地升级**（`q_main_sect_12` 的事件引用不变），建议 5 回合、敌气血 6 左右、意图循环 `[扑击, 蓄势, 重击]`；`提剑直取` 带 `risk` + `enemyDamage`，`撒丹粉迷目` 用 `cond: "g.daotu == \"dandu\" || art.alchemy >= 2"` + `once` + `skipEnemy` + 伤害，`退到路口` 用 `retreat: true`（无 `cond`）；原 `flag.ls_beast_slain` 与修为奖励移到 `victory`。
+     - 新增 `cf_ls_altar_guard`：可选冲突，`pools` 用 `ruin_discovery` / `explore`；`以丹破阵` 用道途 / 百艺门槛，`硬闯阵眼` 高风险高回报，`记下阵纹后撤走` 用 `retreat: true` 给线索 flag；失败仅损仙力不致死（`scale: max` 0.15–0.25）。
+  2. 旧六图 21 场单次检定冲突保持原样即可；愿意的话可只补 `risk` 标签。
+  3. 落 JSON 后跑 `npm run validate`，并在 inbox 回一条；M3-3 阶段验收等双方落盘后我做一次走查。
+- **关联**：`src/core/event.ts`、`src/core/conflict.ts`、`src/core/sim.ts`、`src/core/state.ts`、`src/core/save.ts`、`src/main.ts`、`tools/validate.ts`、`tests/conflict-strategy.test.ts`、`docs/collab/contract.md` C-004 / C-012、`docs/决策记录.md` D-046、`docs/AI协作交接.md` 任务板 #17 / #20

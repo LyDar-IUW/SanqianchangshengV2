@@ -137,6 +137,18 @@ const CHECK_ATTR_LABEL: Record<string, string> = {
   xinjing: '心境',
 };
 
+const THREAT_LABEL: Record<'low' | 'mid' | 'high', string> = {
+  low: '低威胁',
+  mid: '中威胁',
+  high: '高威胁',
+};
+
+const LETHAL_LABEL: Record<'none' | 'possible' | 'certain', string> = {
+  none: '',
+  possible: '可能致命',
+  certain: '致命',
+};
+
 const TRACKED_TARGETS = [
   'g.xiuwei',
   'g.day',
@@ -351,6 +363,7 @@ app.innerHTML = `
   <div class="event" id="event" hidden>
     <div class="event-card" role="dialog" aria-modal="true">
       <h2 class="event-title" id="event-title"></h2>
+      <div class="conflict-panel" id="conflict-panel" hidden></div>
       <p class="event-text" id="event-text"></p>
       <div class="event-choices" id="event-choices"></div>
       <div class="event-result" id="event-result" hidden>
@@ -419,6 +432,7 @@ const statsEl = requireElement<HTMLElement>('#stats');
 const menuEl = requireElement<HTMLElement>('#node-menu');
 const eventEl = requireElement<HTMLElement>('#event');
 const eventTitleEl = requireElement<HTMLElement>('#event-title');
+const conflictPanelEl = requireElement<HTMLElement>('#conflict-panel');
 const eventTextEl = requireElement<HTMLElement>('#event-text');
 const eventChoicesEl = requireElement<HTMLElement>('#event-choices');
 const eventResultEl = requireElement<HTMLElement>('#event-result');
@@ -1664,9 +1678,58 @@ function percent(value: number): string {
   return `${value >= 0 ? '+' : ''}${(value * 100).toFixed(0)}%`;
 }
 
+function renderConflictPanel(): void {
+  const conflict = pending?.view.conflict;
+  if (!conflict) {
+    conflictPanelEl.hidden = true;
+    conflictPanelEl.replaceChildren();
+    return;
+  }
+
+  conflictPanelEl.hidden = false;
+  const head = el('div', 'conflict-head');
+  head.append(
+    el('span', 'conflict-enemy', conflict.enemyName),
+    el('span', 'conflict-round', `第 ${conflict.round} / ${conflict.rounds} 回合`),
+  );
+
+  const barWrap = el('div', 'conflict-hp');
+  const bar = el('span', 'conflict-hp-bar');
+  const fill = el('span', 'conflict-hp-fill');
+  fill.style.width = `${Math.min(100, (conflict.hp / Math.max(1, conflict.maxHp)) * 100).toFixed(1)}%`;
+  bar.append(fill);
+  barWrap.append(bar, el('span', 'conflict-hp-text', `${conflict.hp} / ${conflict.maxHp}`));
+  head.append(barWrap);
+
+  const intent = el('div', `conflict-intent threat-${conflict.intent.threat}`);
+  const intentHead = el('div', 'conflict-intent-head');
+  intentHead.append(
+    el('span', 'conflict-intent-label', `敌方意图：${conflict.intent.label}`),
+    el('span', `threat-badge threat-${conflict.intent.threat}`, THREAT_LABEL[conflict.intent.threat]),
+  );
+  if (conflict.intent.lethal !== 'none') {
+    intentHead.append(
+      el('span', `threat-badge lethal-${conflict.intent.lethal}`, LETHAL_LABEL[conflict.intent.lethal]),
+    );
+  }
+  intent.append(intentHead, el('div', 'conflict-intent-text', conflict.intent.text));
+  if (conflict.nextIntent) {
+    intent.append(
+      el(
+        'div',
+        'conflict-next',
+        `下一回合：${conflict.nextIntent.label}（${THREAT_LABEL[conflict.nextIntent.threat]}）`,
+      ),
+    );
+  }
+
+  conflictPanelEl.replaceChildren(head, intent);
+}
+
 function renderEvent(): void {
   if (resultView) {
     eventEl.hidden = false;
+    conflictPanelEl.hidden = true;
     eventTitleEl.textContent = resultView.title;
     eventTextEl.textContent = resultView.notices.join('　');
     eventChoicesEl.hidden = true;
@@ -1700,21 +1763,33 @@ function renderEvent(): void {
     eventResultEl.hidden = true;
     eventTitleEl.textContent =
       pending.view.kind === 'conflict' ? `冲突 · ${pending.view.title}` : pending.view.title;
+    renderConflictPanel();
     eventTextEl.textContent = pending.view.text;
     eventChoicesEl.replaceChildren();
 
     for (const choice of pending.view.choices) {
-      const button = el('button', 'choice');
+      const dangerous = choice.risk === 'high' || choice.lethal !== 'none';
+      const button = el('button', dangerous ? 'choice choice-danger' : 'choice');
       button.append(el('span', 'choice-label', choice.label));
+
+      const details: string[] = [];
       if (choice.check) {
-        button.append(
-          el(
-            'small',
-            'choice-check',
-            `${CHECK_ATTR_LABEL[choice.check.attr] ?? ''}检定 · 难度 ${choice.check.dc} · 成功率 ${(choice.check.chance * 100).toFixed(0)}%`,
-          ),
+        details.push(
+          `${CHECK_ATTR_LABEL[choice.check.attr] ?? ''}检定 · 难度 ${choice.check.dc} · 成功率 ${(choice.check.chance * 100).toFixed(0)}%`,
         );
       }
+      if (choice.risk) details.push(`风险：${THREAT_LABEL[choice.risk]}`);
+      if (choice.enemyDamage && (choice.enemyDamage.success > 0 || choice.enemyDamage.failure > 0)) {
+        details.push(
+          choice.enemyDamage.failure > 0
+            ? `伤敌 ${choice.enemyDamage.success}/${choice.enemyDamage.failure}`
+            : `伤敌 ${choice.enemyDamage.success}`,
+        );
+      }
+      if (choice.retreat) details.push('撤退 · 结束冲突');
+      if (choice.lethal !== 'none') details.push(LETHAL_LABEL[choice.lethal]);
+      if (details.length > 0) button.append(el('small', 'choice-check', details.join(' · ')));
+
       button.addEventListener('click', () => choose(choice.index));
       eventChoicesEl.append(button);
     }
@@ -1731,6 +1806,7 @@ function renderEvent(): void {
   if (breakthroughDialog) {
     const odds = breakthroughOdds(state, world);
     eventEl.hidden = false;
+    conflictPanelEl.hidden = true;
     eventChoicesEl.hidden = false;
     eventResultEl.hidden = true;
     eventTitleEl.textContent = `冲击${realmName(state.realm + 1)}`;
@@ -1751,6 +1827,7 @@ function renderEvent(): void {
   }
 
   eventEl.hidden = true;
+  conflictPanelEl.hidden = true;
 }
 
 function attemptNow(): void {
@@ -1889,17 +1966,37 @@ function choose(choiceIndex: number): void {
   const before = state;
   const label = pending.view.choices.find((choice) => choice.index === choiceIndex)?.label ?? '';
   const result = resolvePending(state, activeWorld(world, state), pending, choiceIndex);
-  /** 对话卡推 talk 类任务，普通事件推 event 类任务 */
+  const conflict = result.conflict;
+  /**
+   * 对话卡推 talk 类任务；普通事件与已结束的冲突推 event 类任务；
+   * 多回合冲突的中间回合不推任务，避免主线在胜负未分时提前完成。
+   */
   const signal =
     pending.dialogue && pending.npcId
       ? ({ kind: 'talk', npc: pending.npcId } as const)
-      : ({ kind: 'event', eventId: pending.def.id } as const);
+      : conflict && conflict.outcome === 'continue'
+        ? ({ kind: 'none' } as const)
+        : ({ kind: 'event', eventId: pending.def.id } as const);
   const synced = syncQuests(result.state, world.quests, signal, world);
 
+  const conflictNotices: string[] = [];
+  if (conflict) {
+    if (conflict.damage > 0) conflictNotices.push(`伤敌 ${conflict.damage}`);
+    conflictNotices.push(`${conflict.enemyName} 气血 ${conflict.enemyHp}/${conflict.enemyMaxHp}`);
+    if (conflict.intentLabel) conflictNotices.push(`${conflict.enemyName}：${conflict.intentLabel}`);
+    if (conflict.outcome === 'win') conflictNotices.push('胜负已分');
+    else if (conflict.outcome === 'retreat') conflictNotices.push('脱离冲突');
+    else if (conflict.outcome === 'timeout') conflictNotices.push('回合已尽');
+    else if (conflict.outcome === 'down') conflictNotices.push('仙力耗尽');
+  }
+
   resultView = {
-    title: `${pending.view.title} · ${label}`,
+    title: conflict
+      ? `${pending.view.title} · ${label}（第 ${conflict.round}/${conflict.rounds} 回合）`
+      : `${pending.view.title} · ${label}`,
     deltas: [...result.deltas, ...synced.rewards],
     notices: [
+      ...conflictNotices,
       ...synced.completed.map((def) => `任务完成：${def.title}`),
       ...deathNotices(before, synced.state),
     ],

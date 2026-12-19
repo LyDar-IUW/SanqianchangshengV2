@@ -1,10 +1,12 @@
 import { z } from 'zod';
+import { earlyRealmDamageScale } from './balance';
 import { registerEvent } from './codex';
 import {
   EffectSchema,
   applyEffects,
   type EffectContext,
   type EffectDelta,
+  type Effect,
 } from './effects';
 import { evaluate, type ExprContext } from './expr';
 import { grantItems } from './item';
@@ -19,6 +21,33 @@ export const CheckSchema = z.object({
 
 export type Check = z.infer<typeof CheckSchema>;
 
+/** 风险 / 威胁等级：用于冲突事前预警与界面标签 */
+export const ThreatSchema = z.enum(['low', 'mid', 'high']);
+export type Threat = z.infer<typeof ThreatSchema>;
+
+/** 敌方意图：按数组顺序循环；threat 是事前预警等级，effects 在玩家出手后结算 */
+export const EnemyIntentSchema = z.object({
+  label: z.string().min(1),
+  text: z.string().min(1),
+  threat: ThreatSchema.default('mid'),
+  effects: z.array(EffectSchema).default([]),
+});
+
+export const EnemySchema = z.object({
+  name: z.string().min(1),
+  hp: z.number().int().min(1).max(99),
+  intents: z.array(EnemyIntentSchema).min(1),
+});
+
+export type EnemyIntent = z.infer<typeof EnemyIntentSchema>;
+export type Enemy = z.infer<typeof EnemySchema>;
+
+/** 多回合冲突中对敌方造成的伤害：有检定时按成败取，无检定时取 success */
+export const EnemyDamageSchema = z.object({
+  success: z.number().int().min(0).optional(),
+  failure: z.number().int().min(0).optional(),
+});
+
 export const EventChoiceSchema = z.object({
   label: z.string().min(1),
   cond: z.string().optional(),
@@ -30,6 +59,16 @@ export const EventChoiceSchema = z.object({
   effects: z.array(EffectSchema).optional(),
   success: z.array(EffectSchema).optional(),
   failure: z.array(EffectSchema).optional(),
+  /** 风险提示（低 / 中 / 高），任何事件都可用，供 UI 事前预警 */
+  risk: ThreatSchema.optional(),
+  /** 多回合冲突：选择后立即结束冲突（结算本选项后敌人不再行动） */
+  retreat: z.boolean().optional(),
+  /** 多回合冲突：整场冲突只能使用一次 */
+  once: z.boolean().optional(),
+  /** 多回合冲突：本回合跳过敌方意图结算 */
+  skipEnemy: z.boolean().optional(),
+  /** 多回合冲突：本回合对敌方造成的伤害 */
+  enemyDamage: EnemyDamageSchema.optional(),
 });
 
 export const EventDefSchema = z.object({
@@ -43,10 +82,92 @@ export const EventDefSchema = z.object({
   once: z.boolean().optional(),
   text: z.string().min(1),
   choices: z.array(EventChoiceSchema).min(1),
+  /** 多回合冲突的敌方；缺省时保持原有单次检定冲突 */
+  enemy: EnemySchema.optional(),
+  /** 多回合冲突的最大回合数（1–5）；缺省 3 */
+  rounds: z.number().int().min(1).max(5).optional(),
+  /** 敌方气血归零时结算的胜利效果 */
+  victory: z.array(EffectSchema).optional(),
+  /** 回合用尽且未分胜负时结算的效果 */
+  timeout: z.array(EffectSchema).optional(),
 });
 
 export type EventChoice = z.infer<typeof EventChoiceSchema>;
 export type EventDef = z.infer<typeof EventDefSchema>;
+
+export const DEFAULT_CONFLICT_ROUNDS = 3;
+
+/** 多回合冲突的运行时状态（随待决事件写入存档） */
+export interface ConflictState {
+  /** 当前回合，从 1 起 */
+  round: number;
+  /** 敌方剩余气血 */
+  enemyHp: number;
+  /** 当前将执行的意图下标 */
+  intentIndex: number;
+  /** 已使用过的 once 选项下标 */
+  used: number[];
+}
+
+/** 多回合冲突的初始状态；非敌方冲突返回 null */
+export function initialConflict(def: EventDef): ConflictState | null {
+  if (!def.enemy) return null;
+  return { round: 1, enemyHp: def.enemy.hp, intentIndex: 0, used: [] };
+}
+
+export type LethalLevel = 'none' | 'possible' | 'certain';
+
+/** 估算一组效果对仙力造成的损失区间（已计入境界衰减与 scale: max） */
+export function xianliLossRange(
+  state: GameState,
+  effects: readonly Effect[] | undefined,
+): { min: number; max: number } {
+  let min = 0;
+  let max = 0;
+  for (const effect of effects ?? []) {
+    if (effect.target !== 'g.attrs.xianli' || effect.op !== 'sub') continue;
+    const low = typeof effect.value === 'number' ? effect.value : effect.value.min;
+    const high = typeof effect.value === 'number' ? effect.value : effect.value.max;
+    const scale = effect.scale === 'max' ? state.attrs.xianliMax : 1;
+    const realm = earlyRealmDamageScale(state.realm);
+    max += high * scale * realm;
+    if ((effect.chance ?? 1) >= 1) min += low * scale * realm;
+  }
+  return { min, max };
+}
+
+export function rangeLethal(
+  state: GameState,
+  range: { min: number; max: number },
+): LethalLevel {
+  if (range.max <= 0) return 'none';
+  const xianli = state.attrs.xianli;
+  if (range.max < xianli) return 'none';
+  return range.min >= xianli ? 'certain' : 'possible';
+}
+
+/** 事前预警：这批效果是否可能 / 必然把仙力打到 0（即致死） */
+export function lethalLevel(
+  state: GameState,
+  effects: readonly Effect[] | undefined,
+): LethalLevel {
+  return rangeLethal(state, xianliLossRange(state, effects));
+}
+
+/** 策略选项的最坏分支：代价 + 检定成功 / 失败分支中较危险的一支 */
+function choiceLethal(state: GameState, choice: EventChoice): LethalLevel {
+  const cost = xianliLossRange(state, choice.cost);
+  const branches = choice.check
+    ? [xianliLossRange(state, choice.success), xianliLossRange(state, choice.failure)]
+    : [xianliLossRange(state, choice.effects)];
+  let min = Number.POSITIVE_INFINITY;
+  let max = 0;
+  for (const branch of branches) {
+    min = Math.min(min, cost.min + branch.min);
+    max = Math.max(max, cost.max + branch.max);
+  }
+  return rangeLethal(state, { min: Number.isFinite(min) ? min : cost.min, max });
+}
 
 const ATTR_KEYS = ['xianli', 'fali', 'qili', 'lingshi', 'xinjing', 'xinmo'] as const;
 type AttrKey = (typeof ATTR_KEYS)[number];
@@ -122,16 +243,71 @@ export function checkChance(state: GameState, check: Check): number {
   return Math.max(0, Math.min(1, (101 - need) / 100));
 }
 
+export interface ConflictIntentView {
+  label: string;
+  text: string;
+  threat: Threat;
+  lethal: LethalLevel;
+}
+
+/** 多回合冲突界面需要的敌方与回合信息 */
+export interface ConflictView {
+  enemyName: string;
+  hp: number;
+  maxHp: number;
+  round: number;
+  rounds: number;
+  intent: ConflictIntentView;
+  nextIntent: { label: string; threat: Threat } | null;
+}
+
+export interface EventChoiceView {
+  index: number;
+  label: string;
+  check: { attr: Check['attr']; dc: number; modifier: number; chance: number } | null;
+  risk: Threat | null;
+  retreat: boolean;
+  lethal: LethalLevel;
+  enemyDamage: { success: number; failure: number } | null;
+}
+
 export interface EventView {
   id: string;
   kind: 'event' | 'conflict';
   title: string;
   text: string;
-  choices: {
-    index: number;
-    label: string;
-    check: { attr: Check['attr']; dc: number; modifier: number; chance: number } | null;
-  }[];
+  choices: EventChoiceView[];
+  conflict?: ConflictView | null;
+}
+
+function conflictViewOf(
+  state: GameState,
+  def: EventDef,
+  conflict: ConflictState | null | undefined,
+): ConflictView | null {
+  const enemy = def.enemy;
+  if (!enemy || !conflict) return null;
+  const rounds = def.rounds ?? DEFAULT_CONFLICT_ROUNDS;
+  const intent = enemy.intents[conflict.intentIndex % enemy.intents.length];
+  if (!intent) return null;
+  const next =
+    enemy.intents.length > 1
+      ? enemy.intents[(conflict.intentIndex + 1) % enemy.intents.length]
+      : undefined;
+  return {
+    enemyName: enemy.name,
+    hp: conflict.enemyHp,
+    maxHp: enemy.hp,
+    round: conflict.round,
+    rounds,
+    intent: {
+      label: intent.label,
+      text: intent.text,
+      threat: intent.threat,
+      lethal: lethalLevel(state, intent.effects),
+    },
+    nextIntent: next ? { label: next.label, threat: next.threat } : null,
+  };
 }
 
 export function presentEvent(
@@ -139,19 +315,20 @@ export function presentEvent(
   def: EventDef,
   placeName: string,
   npcName: string | null = null,
+  conflict: ConflictState | null = null,
 ): EventView {
   const context = stateContext(state);
+  const conflictActive = Boolean(def.enemy && conflict);
 
-  return {
-    id: def.id,
-    kind: def.kind,
-    title: def.title,
-    text: def.text.replaceAll('{place}', placeName).replaceAll('{npc}', npcName ?? '故人'),
-    choices: def.choices
-      .map((choice, index) => ({
+  const choices: EventChoiceView[] = def.choices
+    .map((choice, index) => {
+      const enabled =
+        (!choice.cond || evaluate(choice.cond, context)) &&
+        !(conflictActive && choice.once && conflict?.used.includes(index));
+      return {
         index,
         label: choice.label,
-        enabled: !choice.cond || evaluate(choice.cond, context),
+        enabled,
         check: choice.check
           ? {
               attr: choice.check.attr,
@@ -160,9 +337,28 @@ export function presentEvent(
               chance: checkChance(state, choice.check),
             }
           : null,
-      }))
-      .filter((choice) => choice.enabled)
-      .map(({ index, label, check }) => ({ index, label, check })),
+        risk: choice.risk ?? null,
+        retreat: conflictActive && choice.retreat === true,
+        lethal: choiceLethal(state, choice),
+        enemyDamage:
+          conflictActive && choice.enemyDamage
+            ? {
+                success: choice.enemyDamage.success ?? 0,
+                failure: choice.enemyDamage.failure ?? 0,
+              }
+            : null,
+      };
+    })
+    .filter((choice) => choice.enabled)
+    .map(({ enabled: _enabled, ...rest }) => rest);
+
+  return {
+    id: def.id,
+    kind: def.kind,
+    title: def.title,
+    text: def.text.replaceAll('{place}', placeName).replaceAll('{npc}', npcName ?? '故人'),
+    choices,
+    conflict: conflictViewOf(state, def, conflict),
   };
 }
 

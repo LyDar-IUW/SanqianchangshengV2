@@ -135,6 +135,17 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     const record = payload as Record<string, unknown>;
     return { ...record, daotuSwitchRealm: record.daotuSwitchRealm ?? -1 };
   },
+  15: (payload) => {
+    const record = payload as Record<string, unknown>;
+    const pending = record.pendingEvent;
+    return {
+      ...record,
+      pendingEvent:
+        pending && typeof pending === 'object'
+          ? { ...(pending as object), conflict: (pending as { conflict?: unknown }).conflict ?? null }
+          : null,
+    };
+  },
 };
 
 /** FNV-1a 32 位校验和，用于拦截存档被截断或手工改动 */

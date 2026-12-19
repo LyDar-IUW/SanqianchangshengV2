@@ -1,7 +1,7 @@
 # schema 契约
 
-> 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-011 保持有效。
-> 最后更新：2026-12-19 ｜ 存档版本：15 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛均已合入
+> 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-012 保持有效。
+> 最后更新：2026-12-19 ｜ 存档版本：16 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略均已合入
 > 内容侧（Qoder）只按本文件写数据；未列入「已生效」的字段不要写进提交。
 
 ## 1. 所有权
@@ -67,10 +67,11 @@
 
 区域解锁建议写法：`quest.q_main_sect_02`、`node.node_backhill`、`g.realm>=4`，可用 `&&` / `||` 组合。
 
-### C-004 存档 v14 / v15
+### C-004 存档 v14 / v15 / v16
 
 - v14：新增 `submapId: string | null`、`submapReturn: string | null`。
 - v15：新增 `daotuSwitchRealm: number`（上次改修时的大境起点，`-1` 表示本世未改）。
+- v16：`pendingEvent` 新增 `conflict: { round, enemyHp, intentIndex, used: number[] } | null`（多回合冲突进行中的回合状态；非冲突与旧档为 `null`）。
 - 迁移：旧档逐版补齐；`save.test.ts` 必须覆盖 1…当前版本的全链迁移。
 - 规则：改动 `GameState` 必须升版本并在 `save.ts` 补迁移。
 
@@ -216,6 +217,97 @@
 - **灵植**（`plant` / `harvest`）：当前地点的 `facilities` 含 `crop.artId`（即 `farming`），**或**持有提供 `farming` 的工具，才可播种 / 收获；否则返回 `missing-facility`。
 - 与界面门槛一致，引擎层兜底（防止绕过界面在无设施地点无成本炼丹 / 种植）。
 - 内容侧如要让某地在无工具时也能炼丹 / 种植，在该地点 `facilities` 里加 `alchemy` / `farming`；**当前六图均至少有一处 `alchemy` 设施**（人间 `node_rj_county`、星墟 `node_xx_market` 已补），若后续新增无 `alchemy` 设施的地图，玩家需购买丹炉才能炼丹。
+
+### C-012 多回合冲突策略（**已生效**，存档 16）
+
+仅用于 `kind: "conflict"` 的事件。**不带 `enemy` 的旧冲突（单次检定）完全保持原行为**，旧冲突可只补 `risk` 风险标签。
+
+**事件级追加字段（可选，成组使用）**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `enemy` | `{ name, hp, intents[] }` | 多回合冲突的敌方；写了它即进入多回合模式 |
+| `rounds` | 整数 1–5，缺省 3 | 最大回合数；只能与 `enemy` 同用 |
+| `victory` | Effect[] | 敌方气血归零时额外结算的胜利效果（旗标 / 奖励写这里） |
+| `timeout` | Effect[] | 回合用尽且未分胜负时额外结算的效果；只能与 `enemy` 同用 |
+
+`enemy`：
+
+- `name`：敌名（仅展示）；`hp`：1–99 初始气血，打空即胜利。
+- `intents`：至少 1 条，按数组顺序**循环**；每回合一条：
+  - `label`：意图名；`text`：展示给玩家的意图描述；
+  - `threat`：`low` / `mid` / `high`（缺省 `mid`）；
+  - `effects`：Effect[]（缺省 `[]`），意图结算时对玩家施加的效果；可为空（如蓄势）。
+  - 需要「蓄势 → 下回合重击」时用至少 3 条意图循环，如 `[扑击, 蓄势, 重击]`；界面会显示当前意图与下一回合预告。
+
+**策略（`EventChoice`）追加字段（均可选）**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `risk` | `low` / `mid` / `high` | 风险标签，任何事件可用，供事前预警与界面提示 |
+| `retreat` | boolean | 主动撤退：结算完本选项后立即结束冲突（敌人不行动、不结算 `timeout`）；仅多回合冲突可用 |
+| `once` | boolean | 整场冲突只能使用一次，用过即从选项里消失；仅多回合冲突可用 |
+| `skipEnemy` | boolean | 本回合跳过敌方意图结算；回合仍推进、当前意图不轮换；仅多回合冲突可用 |
+| `enemyDamage` | `{ success?: int, failure?: int }` | 本回合对敌伤害；有 `check` 时按成败取，无 `check` 时取 `success`（均为非负整数）；仅多回合冲突可用 |
+
+**回合流程**（实现：`src/core/conflict.ts`）
+
+1. 玩家选策略：依次结算 `cost` → 检定 / 效果（`check` 走 `success` / `failure`，否则走 `effects`）→ 按 `enemyDamage` 扣敌方气血。
+2. 敌方气血 ≤ 0 → 结算 `victory`，冲突结束（`win`）。
+3. 否则若 `retreat` → 冲突结束（`retreat`）。
+4. 否则若未 `skipEnemy` → 结算当前意图 `effects`；若玩家仙力 ≤ 0，冲突结束（`down`，死亡流程接管）。
+5. 若已到 `rounds` → 结算 `timeout`，冲突结束（`timeout`）。
+6. 否则进入下一回合：回合 +1；未 `skipEnemy` 时意图下标 +1（循环）；`once` 选项记入已用。
+
+**退出与信号**
+
+- 只有**结束的那一回合**写入 `eventLog[eventId] = day`、推进事件原本的 `remainingDays`，并派发 `event` 任务信号（含 `win / retreat / timeout / down`）。中间回合不写 `eventLog`、不推进剩余天数、不派发 `event` 任务信号（避免主线提前完成）。
+- 主线不可失败口径不变：撤退同样会完成 `event` 类任务；需要「仅胜利才给奖励 / 旗标」时把效果写进 `victory`。
+- 冲突进行中存档会保存 `pendingEvent.conflict`（回合、敌方气血、意图下标、已用 `once` 下标），刷新或读档后从当前回合继续。
+
+**事前预警**
+
+- `EventView` 增加 `conflict`（`enemyName / hp / maxHp / round / rounds / intent { label, text, threat, lethal } / nextIntent`）；选项增加 `risk`、`retreat`、`lethal`、`enemyDamage`。
+- 界面展示敌方名、气血、回合数、当前意图与下一回合预告、威胁标签；选项展示风险标签、伤敌数值与撤退标注。
+- `lethal` 为 `none / possible / certain`：按 `scale: max` 与境界衰减估算某选项代价 + 失败分支、或当前意图的最坏仙力损失；可能把仙力打到 0 时显示「可能致命 / 致命」。引擎**不强制免死**；内容侧伤害仍控制在 `scale: max` 0.15–0.35。
+- `resolvePending` 返回值增加 `conflict` 摘要（`outcome / round / rounds / enemyName / enemyHp / enemyMaxHp / damage / intentLabel / intentThreat`）。
+
+**校验（`validate` 已接入）**
+
+- `enemy` 只能写在 `kind: "conflict"`；`rounds / victory / timeout` 必须与 `enemy` 同用；`retreat / once / skipEnemy / enemyDamage` 不能写在无 `enemy` 的事件上。
+- 多回合冲突必须至少有一个 `retreat: true` 选项，且其中至少一个**无 `cond`**（保证退路）；必须至少有一个选项的 `enemyDamage.success` 或 `.failure` > 0（保证可胜）。
+- 意图效果、`victory`、`timeout` 走现有效果目标白名单，并计入 `collect` 任务的获取渠道。
+
+**示例（灵山样板）**
+
+```jsonc
+{
+  "id": "cf_ls_trial_beast",
+  "kind": "conflict",
+  "title": "后山妖兽",
+  "pools": ["wild_encounter", "neimen_daily"],
+  "weight": 6,
+  "cooldown": 240,
+  "text": "……",
+  "enemy": {
+    "name": "青背山魈",
+    "hp": 6,
+    "intents": [
+      { "label": "扑击", "text": "它伏低身子扑来。", "threat": "mid", "effects": [{ "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.12, "max": 0.2 } }] },
+      { "label": "蓄势", "text": "它伏在原地，肩背鼓起。", "threat": "low", "effects": [] },
+      { "label": "重击", "text": "它从石后猛地撞出。", "threat": "high", "effects": [{ "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.2, "max": 0.3 } }] }
+    ]
+  },
+  "rounds": 5,
+  "victory": [{ "target": "flag.ls_beast_slain", "op": "set", "value": 1 }],
+  "timeout": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }],
+  "choices": [
+    { "label": "提剑直取", "check": { "attr": "qili", "dc": 55 }, "risk": "mid", "enemyDamage": { "success": 2, "failure": 0 }, "failure": [{ "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.25, "max": 0.35 } }] },
+    { "label": "撒丹粉迷目", "cond": "g.daotu == \"dandu\" || art.alchemy >= 2", "risk": "low", "once": true, "skipEnemy": true, "enemyDamage": { "success": 3 } },
+    { "label": "退到路口", "retreat": true, "risk": "low", "effects": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }] }
+  ]
+}
+```
 
 ## 3. 未生效（等引擎侧 Trae 实现并广播后才可写）
 
