@@ -27,7 +27,7 @@ import { npcView, relationTier, type NpcView } from './core/npc';
 import { questView, syncQuests, type QuestSignal } from './core/quest';
 import { isDead, reincarnate } from './core/reincarnate';
 import { Rng } from './core/rng';
-import { SAVE_KEY, readSave, writeSave } from './core/save';
+import { SAVE_KEY, decodeSave, encodeSave, readSave, writeSave } from './core/save';
 import { buyItem, sellItem, sellPrice, shopRows, type ShopFailure } from './core/shop';
 import { TECHNIQUE_SLOTS, learnTechnique, type LearnFailure } from './core/technique';
 import {
@@ -199,37 +199,62 @@ const FIGURE_SVG = `
 `;
 
 const store = browserStore();
-const savedGame = readSave(store);
+const SLOT_KEYS = ['sanqian-changsheng/slot-1', 'sanqian-changsheng/slot-2', 'sanqian-changsheng/slot-3'] as const;
+const PENDING_SLOT_KEY = 'sanqian-changsheng/pending-slot';
+let savedGame = readSave(store);
+
+/** 跨仙途读档：先把目标槽位记下，再带 ?path= 重新载入对应世界 */
+const pendingSlotKey = store.getItem(PENDING_SLOT_KEY);
+if (pendingSlotKey) store.removeItem(PENDING_SLOT_KEY);
+
+function readSlotState(key: string): GameState | null {
+  const text = store.getItem(key);
+  if (!text) return null;
+  const result = decodeSave(text);
+  return result.ok ? result.state : null;
+}
+
+const pendingSlot = pendingSlotKey ? readSlotState(pendingSlotKey) : null;
 
 /**
- * 载入哪条仙途：优先 URL 的 ?path=，其次存档里记录的仙途，最后回到默认。
+ * 载入哪条仙途：优先 URL 的 ?path=，其次待读取的存档槽位，再次存档里记录的仙途，最后回到默认。
  * 地点 id 按仙途独立，跨仙途无法复用存档，因此仙途必须在这里一次定下。
  */
 function resolvePathId(): string {
   const requested = new URLSearchParams(location.search).get('path');
   if (requested && PATHS.some((path) => path.id === requested)) return requested;
+  if (pendingSlot) return pendingSlot.pathId;
   if (savedGame.ok) return savedGame.state.pathId;
   return DEFAULT_PATH_ID;
 }
 
 const world = loadWorld(resolvePathId());
-/** 世界画布是节点区域的两倍，四周留给地形与留白，方便把地图整体缩小查看 */
+/** 世界画布是节点区域的两倍，四周留给地形与留白；横屏横向展开，竖屏纵向展开 */
+const LANDSCAPE_WORLD = { width: 3200, height: 2000 };
+const PORTRAIT_WORLD = { width: 2000, height: 3200 };
+const mobileLayout = window.matchMedia('(max-width: 720px), (orientation: portrait)');
+function isPortraitViewport(): boolean {
+  return window.innerHeight >= window.innerWidth;
+}
+let portraitLayout = isPortraitViewport();
 const layouts = new Map<string, ReturnType<typeof layoutMap>>();
 function layoutFor(id: string, graph: MapGraph): ReturnType<typeof layoutMap> {
-  let cached = layouts.get(id);
+  const key = `${id}:${portraitLayout ? 'p' : 'l'}`;
+  let cached = layouts.get(key);
   if (!cached) {
-    cached = layoutMap(graph, 3200, 2000);
-    layouts.set(id, cached);
+    const size = portraitLayout ? PORTRAIT_WORLD : LANDSCAPE_WORLD;
+    cached = layoutMap(graph, size.width, size.height);
+    layouts.set(key, cached);
   }
   return cached;
 }
 const style = styleFor(world.realmId);
 
-function newGame(): GameState {
+function newGame(daotuId = resolveDaotuId()): GameState {
   return createInitialState({
     seed: TERRAIN_SEED,
     pathId: world.pathId,
-    daotuId: resolveDaotuId(),
+    daotuId,
     startNode: world.startNode,
     knownNodes: neighbors(world.map, world.startNode),
     initial: world.initial,
@@ -245,9 +270,15 @@ function resolveDaotuId(): string {
 }
 
 function loadGame(): GameState {
+  if (pendingSlot && pendingSlot.pathId === world.pathId && locationExists(pendingSlot.location)) {
+    writeSave(store, pendingSlot, Date.now());
+    savedGame = readSave(store);
+    return pendingSlot;
+  }
+
   const loaded = readSave(store);
   if (!loaded.ok || loaded.state.pathId !== world.pathId) return newGame();
-  if (!world.map.nodes[loaded.state.location]) return newGame();
+  if (!locationExists(loaded.state.location)) return newGame();
   if (loaded.state.pendingEvent) return loaded.state;
 
   const seconds = (Date.now() - loaded.state.savedAt) / 1000;
@@ -255,7 +286,8 @@ function loadGame(): GameState {
 }
 
 let state = syncQuests(loadGame(), world.quests, { kind: 'none' }, world).state;
-let selected: string | null = state.location;
+/** 窄屏 / 竖屏不自动弹出节点面板，先看全图；点击地点后再从底部展开 */
+let selected: string | null = mobileLayout.matches ? null : state.location;
 let pending: PendingEvent | null = restorePending(state, activeWorld(world, state));
 let resultView: {
   title: string;
@@ -267,8 +299,8 @@ let breakthroughDialog = false;
 let statsPinned = false;
 /** 当前选择的炼丹火候；只是界面选择，不入存档 */
 let heat: Heat = 'zhong';
-/** 窄屏默认收起两侧面板，避免遮挡地图 */
-const narrowScreen = window.innerWidth < 720;
+/** 窄屏或竖屏默认收起面板，避免遮挡地图 */
+const narrowScreen = mobileLayout.matches;
 let questsCollapsed = narrowScreen;
 let peopleCollapsed = narrowScreen;
 let codexCollapsed = true;
@@ -341,6 +373,12 @@ app.innerHTML = `
       <p class="event-text" id="path-intro"></p>
       <div class="path-daotu" id="path-daotu"></div>
       <div class="path-grid" id="path-grid"></div>
+      <div class="path-footer"><button class="mini" id="path-cancel" type="button">返回</button></div>
+    </div>
+  </div>
+  <div class="event menu-overlay" id="main-menu" hidden>
+    <div class="event-card menu-card" role="dialog" aria-modal="true" aria-labelledby="main-menu-title">
+      <div id="main-menu-content"></div>
     </div>
   </div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -390,6 +428,9 @@ const pathPickerEl = requireElement<HTMLElement>('#path-picker');
 const pathIntroEl = requireElement<HTMLElement>('#path-intro');
 const pathDaotuEl = requireElement<HTMLElement>('#path-daotu');
 const pathGridEl = requireElement<HTMLElement>('#path-grid');
+const pathCancelButton = requireElement<HTMLButtonElement>('#path-cancel');
+const mainMenuEl = requireElement<HTMLElement>('#main-menu');
+const mainMenuContentEl = requireElement<HTMLElement>('#main-menu-content');
 
 function scene(): MapScene {
   const active = activeMap(world, state);
@@ -504,14 +545,14 @@ function pushNotices(notices: readonly string[]): void {
   for (const notice of notices) pushBubble(notice, 'notice');
 }
 
-function chip(label: string, value: string): HTMLElement {
-  const box = el('div', 'chip');
+function chip(label: string, value: string, className = ''): HTMLElement {
+  const box = el('div', className ? `chip ${className}` : 'chip');
   box.append(el('span', 'chip-label', label), el('span', 'chip-value', value));
   return box;
 }
 
-function progressChip(label: string, value: number, max: number): HTMLElement {
-  const box = el('div', 'chip chip-progress');
+function progressChip(label: string, value: number, max: number, className = ''): HTMLElement {
+  const box = el('div', className ? `chip chip-progress ${className}` : 'chip chip-progress');
   const bar = el('span', 'bar');
   const fill = el('span', 'bar-fill');
   fill.style.width = `${Math.min(100, (value / Math.max(1, max)) * 100).toFixed(1)}%`;
@@ -524,14 +565,15 @@ function renderTopBar(): void {
   const attrs = state.attrs;
   topBarEl.replaceChildren(
     pathChip(),
-    chip('境界', realmName(state.realm)),
+    chip('境界', realmName(state.realm), 'chip-realm'),
     progressChip('修为', state.xiuwei, xiuweiNeed(state.realm)),
-    chip('仙力', `${fmt(attrs.xianli)}/${fmt(attrs.xianliMax)}`),
-    chip('气力', `${fmt(attrs.qili)}/${fmt(attrs.qiliMax)}`),
-    chip('灵石', fmt(attrs.lingshi)),
-    chip('岁月', `第 ${state.day} 日`),
+    chip('仙力', `${fmt(attrs.xianli)}/${fmt(attrs.xianliMax)}`, 'chip-xianli'),
+    chip('气力', `${fmt(attrs.qili)}/${fmt(attrs.qiliMax)}`, 'chip-qili'),
+    chip('灵石', fmt(attrs.lingshi), 'chip-lingshi'),
+    chip('岁月', `第 ${state.day} 日`, 'chip-day'),
     speedChip(),
     soundChip(),
+    menuChip(),
   );
 
   if (breakthroughOdds(state, world).eligible) {
@@ -547,34 +589,46 @@ function renderTopBar(): void {
 }
 
 function pathChip(): HTMLElement {
-  const button = el('button', 'chip chip-button');
+  const button = el('button', 'chip chip-button chip-path');
   button.type = 'button';
   button.title = '另择仙途（会重新开局）';
   button.append(el('span', 'chip-label', '仙途'), el('span', 'chip-value', world.pathName));
-  button.addEventListener('click', openPathPicker);
+  button.addEventListener('click', () => openPathPicker());
   return button;
 }
 
 function soundChip(): HTMLElement {
-  const button = el('button', 'chip chip-button');
+  const button = el('button', 'chip chip-button chip-sound');
   button.type = 'button';
   button.title = '切换音效';
   button.append(el('span', 'chip-label', '音效'), el('span', 'chip-value', audio.isMuted() ? '关' : '开'));
-  button.addEventListener('click', () => {
-    audio.unlock();
-    audio.setMuted(!audio.isMuted());
-    renderTopBar();
-  });
+  button.addEventListener('click', toggleSound);
   return button;
+}
+
+function toggleSound(): void {
+  audio.unlock();
+  audio.setMuted(!audio.isMuted());
+  renderTopBar();
+  if (menuView === 'settings') renderMenu();
 }
 
 function speedChip(): HTMLElement {
   const max = maxSpeedFor(state.realm);
-  const button = el('button', 'chip chip-button');
+  const button = el('button', 'chip chip-button chip-speed');
   button.type = 'button';
   button.title = max > 1 ? '切换倍速' : '突破至筑基后解锁更高倍速';
   button.append(el('span', 'chip-label', '倍速'), el('span', 'chip-value', `${state.speed}×`));
   button.addEventListener('click', cycleSpeed);
+  return button;
+}
+
+function menuChip(): HTMLElement {
+  const button = el('button', 'chip chip-button chip-menu');
+  button.type = 'button';
+  button.title = '主菜单';
+  button.textContent = '菜单';
+  button.addEventListener('click', () => openMenu('pause'));
   return button;
 }
 
@@ -590,6 +644,7 @@ function cycleSpeed(): void {
 }
 
 function renderStats(): void {
+  const prevScroll = statsEl.scrollTop;
   const attrs = state.attrs;
   statsEl.replaceChildren(
     row('境界', realmName(state.realm)),
@@ -643,6 +698,7 @@ function renderStats(): void {
   statsEl.append(sectionTitle('行囊'));
   if (state.inventory.length === 0) {
     statsEl.append(el('div', 'row', '空'));
+    statsEl.scrollTop = prevScroll;
     return;
   }
 
@@ -681,11 +737,13 @@ function renderStats(): void {
 
     statsEl.append(line);
   }
+  statsEl.scrollTop = prevScroll;
 }
 
 function renderQuests(): void {
   const active = world.quests.filter((def) => state.quests[def.id]?.status === 'active');
   questsEl.hidden = active.length === 0;
+  const prevScroll = questListEl.scrollTop;
   questListEl.replaceChildren();
   if (active.length === 0) return;
 
@@ -715,6 +773,7 @@ function renderQuests(): void {
     }
     questListEl.append(item);
   }
+  questListEl.scrollTop = prevScroll;
 }
 
 function renderPeople(): void {
@@ -723,6 +782,7 @@ function renderPeople(): void {
     .filter((view): view is NpcView => view !== null);
 
   peopleEl.hidden = views.length === 0;
+  const prevScroll = peopleListEl.scrollTop;
   peopleListEl.replaceChildren();
   if (views.length === 0) return;
 
@@ -753,6 +813,7 @@ function renderPeople(): void {
     }
     peopleListEl.append(item);
   }
+  peopleListEl.scrollTop = prevScroll;
 }
 
 /**
@@ -806,6 +867,7 @@ function renderCodex(): void {
   codexCountEl.textContent = `${found}/${total}`;
   codexListEl.hidden = codexCollapsed;
   codexToggle.setAttribute('aria-expanded', String(!codexCollapsed));
+  const prevScroll = codexListEl.scrollTop;
   codexListEl.replaceChildren();
   if (codexCollapsed) return;
 
@@ -826,6 +888,7 @@ function renderCodex(): void {
       line(`第 ${life.life} 世`, `${realmName(life.realm)} · ${life.days} 日 · ${life.cause}`, true);
     }
   }
+  codexListEl.scrollTop = prevScroll;
 }
 
 function renderEnding(): void {
@@ -872,14 +935,14 @@ function renderEnding(): void {
 /** 换场景重开一局会话；进出秘境时把落地点当作一次「抵达」，否则 reach 任务会卡住 */
 function resetSession(next: GameState, signal: QuestSignal = { kind: 'none' }): void {
   state = syncQuests(next, world.quests, signal, world).state;
-  selected = state.location;
+  selected = mobileLayout.matches ? null : state.location;
   pending = null;
   resultView = null;
   breakthroughDialog = false;
   hookQueue.length = 0;
   persist();
   view.setScene(scene());
-  view.frame(revealed());
+  frameMap();
   renderHud();
 }
 
@@ -938,7 +1001,17 @@ function renderPathPicker(): void {
         const samePath = current;
         const sameDaotu = pickedDaotu === state.daotuId;
         if (samePath && sameDaotu) {
+          /** 从标题选择「新的修行」：同仙途同道途也要从头开始 */
+          if (pathPickerReturn === 'title') {
+            if (savedGame.ok && !window.confirm('当前存档将被新的选择取代，从头开始。继续？')) return;
+            closePathPicker();
+            resetSession(newGame(pickedDaotu));
+            return;
+          }
+          /** 无存档时选回的正是当前默认开局，补一次落盘再进入 */
+          if (!savedGame.ok) persist();
           closePathPicker();
+          if (pathPickerReturn) openMenu(pathPickerReturn);
           return;
         }
         if (savedGame.ok) {
@@ -954,7 +1027,11 @@ function renderPathPicker(): void {
   );
 }
 
-function openPathPicker(): void {
+/** 从标题菜单还是暂停菜单进入择仙途；取消时回到对应菜单 */
+let pathPickerReturn: 'title' | 'pause' | null = null;
+
+function openPathPicker(returnTo: 'title' | 'pause' | null = null): void {
+  pathPickerReturn = returnTo;
   renderPathPicker();
   pathPickerOpen = true;
   pathPickerEl.hidden = false;
@@ -965,15 +1042,346 @@ function closePathPicker(): void {
   pathPickerEl.hidden = true;
 }
 
+type MenuView = 'closed' | 'title' | 'pause' | 'saves' | 'settings';
+let menuView: MenuView = 'closed';
+/** 存档 / 设置页的返回目标 */
+let menuReturn: 'title' | 'pause' = 'title';
+let menuNotice: string | null = null;
+/** 菜单内的二次确认（不依赖 WebView 的原生弹窗） */
+let menuConfirm: { message: string; run: () => void } | null = null;
+
+function openMenu(view: Exclude<MenuView, 'closed'>): void {
+  if (view === 'title' || view === 'pause') menuReturn = view;
+  menuView = view;
+  menuNotice = null;
+  menuConfirm = null;
+  renderMenu();
+  mainMenuEl.hidden = false;
+}
+
+function closeMenu(): void {
+  menuView = 'closed';
+  mainMenuEl.hidden = true;
+  lastTickAt = performance.now();
+}
+
+function menuButton(label: string, onClick: () => void, hint?: string): HTMLElement {
+  const button = el('button', 'choice menu-button');
+  button.type = 'button';
+  button.append(el('span', 'choice-label', label));
+  if (hint) button.append(el('small', 'choice-check', hint));
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function menuHeader(title: string, onBack?: () => void): HTMLElement {
+  const head = el('div', 'menu-head');
+  head.append(el('h2', 'menu-heading', title));
+  if (onBack) {
+    const back = el('button', 'mini menu-back', '返回');
+    back.type = 'button';
+    back.addEventListener('click', onBack);
+    head.append(back);
+  }
+  return head;
+}
+
+function summaryLines(current: GameState): string[] {
+  const path = PATHS.find((item) => item.id === current.pathId);
+  const daotu = world.daotu.find((item) => item.id === current.daotuId);
+  return [
+    `${path?.name ?? current.pathId} · ${daotu?.name ?? current.daotuId}`,
+    `${realmName(current.realm)} · 第 ${current.day} 日`,
+  ];
+}
+
+function formatTime(ms: number): string {
+  const date = new Date(ms);
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function summaryBox(lines: readonly string[], meta: string): HTMLElement {
+  const box = el('div', 'menu-summary');
+  for (const line of lines) box.append(el('div', 'menu-summary-line', line));
+  box.append(el('div', 'menu-summary-meta', meta));
+  return box;
+}
+
+function renderMenu(): void {
+  if (menuView === 'closed') return;
+  if (menuView === 'title') renderTitleMenu();
+  else if (menuView === 'pause') renderPauseMenu();
+  else if (menuView === 'saves') renderSaveMenu();
+  else renderSettingsMenu();
+
+  if (menuConfirm) {
+    const box = el('div', 'menu-confirm');
+    box.append(el('div', 'menu-confirm-text', menuConfirm.message));
+    const row = el('div', 'menu-confirm-actions');
+    const yes = el('button', 'mini danger', '确认');
+    yes.type = 'button';
+    yes.addEventListener('click', () => {
+      const run = menuConfirm?.run;
+      menuConfirm = null;
+      run?.();
+    });
+    const no = el('button', 'mini', '取消');
+    no.type = 'button';
+    no.addEventListener('click', () => {
+      menuConfirm = null;
+      renderMenu();
+    });
+    row.append(yes, no);
+    box.append(row);
+    mainMenuContentEl.append(box);
+  }
+}
+
+function renderTitleMenu(): void {
+  mainMenuContentEl.replaceChildren(
+    el('h2', 'event-title menu-title-main', '三千长生'),
+    el('p', 'menu-subtitle', '问道长生，一息一念'),
+  );
+
+  const actions = el('div', 'menu-actions');
+  if (savedGame.ok) {
+    mainMenuContentEl.append(
+      summaryBox(summaryLines(state), `自动存档 · ${formatTime(state.savedAt)}`),
+    );
+    actions.append(menuButton('继续修行', () => closeMenu()));
+    actions.append(
+      menuButton(
+        '新的修行',
+        () => {
+          closeMenu();
+          openPathPicker('title');
+        },
+        '另择仙途与道途，会替换当前存档',
+      ),
+    );
+  } else {
+    actions.append(
+      menuButton(
+        '开始修行',
+        () => {
+          closeMenu();
+          openPathPicker('title');
+        },
+        '先择仙途，再定道途',
+      ),
+    );
+  }
+  actions.append(menuButton('存档管理', () => openMenu('saves')));
+  actions.append(menuButton('设置', () => openMenu('settings')));
+  mainMenuContentEl.append(actions);
+}
+
+function renderPauseMenu(): void {
+  const actions = el('div', 'menu-actions');
+  actions.append(menuButton('继续修行', () => closeMenu()));
+  actions.append(menuButton('存档管理', () => openMenu('saves')));
+  actions.append(menuButton('设置', () => openMenu('settings')));
+  actions.append(
+    menuButton(
+      '另择仙途',
+      () => {
+        closeMenu();
+        openPathPicker('pause');
+      },
+      '会重新开局',
+    ),
+  );
+  actions.append(
+    menuButton(
+      '回到标题',
+      () => {
+        persist();
+        openMenu('title');
+      },
+      '当前进度已自动保存',
+    ),
+  );
+
+  mainMenuContentEl.replaceChildren(
+    menuHeader('暂歇'),
+    summaryBox(summaryLines(state), `当前进度 · 第 ${state.life} 世`),
+    actions,
+  );
+}
+
+function renderSaveMenu(): void {
+  const canWrite = menuReturn === 'pause' || savedGame.ok;
+  const body = el('div', 'menu-body');
+  body.append(menuHeader('存档', () => openMenu(menuReturn)));
+  if (menuNotice) body.append(el('div', 'menu-notice', menuNotice));
+
+  const autoSave = readSave(store);
+  const autoSlot = el('div', 'save-slot');
+  autoSlot.append(el('div', 'save-title', '自动存档'));
+  if (autoSave.ok) {
+    for (const line of summaryLines(autoSave.state)) autoSlot.append(el('div', 'save-meta', line));
+    autoSlot.append(el('div', 'save-meta', `保存于 ${formatTime(autoSave.state.savedAt)}`));
+  } else {
+    autoSlot.append(el('div', 'save-meta', '尚无自动存档'));
+  }
+  if (canWrite) {
+    const row = el('div', 'save-actions');
+    const saveNow = el('button', 'mini', '立即存档');
+    saveNow.type = 'button';
+    saveNow.addEventListener('click', () => {
+      persist();
+      menuNotice = '已保存当前进度';
+      renderMenu();
+    });
+    row.append(saveNow);
+    autoSlot.append(row);
+  }
+  body.append(autoSlot);
+
+  const names = ['一', '二', '三'];
+  SLOT_KEYS.forEach((key, index) => {
+    const name = names[index] ?? String(index + 1);
+    const raw = store.getItem(key);
+    const decoded = raw ? decodeSave(raw) : null;
+    const slot = el('div', 'save-slot');
+    slot.append(el('div', 'save-title', `存档${name}`));
+
+    if (!raw || !decoded) {
+      slot.append(el('div', 'save-meta', '空'));
+    } else if (decoded.ok) {
+      for (const line of summaryLines(decoded.state)) slot.append(el('div', 'save-meta', line));
+      slot.append(el('div', 'save-meta', `保存于 ${formatTime(decoded.state.savedAt)}`));
+    } else {
+      slot.append(el('div', 'save-meta', '存档损坏，无法读取'));
+    }
+
+    const row = el('div', 'save-actions');
+    const writeNow = (): void => {
+      store.setItem(key, encodeSave(state, Date.now()));
+      menuNotice = `已存入存档${name}`;
+      renderMenu();
+    };
+    const write = el('button', 'mini', raw ? '覆盖' : '存入');
+    write.type = 'button';
+    write.disabled = !canWrite;
+    write.addEventListener('click', () => {
+      if (raw) {
+        menuConfirm = { message: `覆盖「存档${name}」？`, run: writeNow };
+        renderMenu();
+        return;
+      }
+      writeNow();
+    });
+    row.append(write);
+
+    if (decoded?.ok) {
+      const load = el('button', 'mini', '读取');
+      load.type = 'button';
+      load.addEventListener('click', () => {
+        menuConfirm = {
+          message: `读取「存档${name}」会覆盖当前进度，继续？`,
+          run: () => loadSlot(key, `存档${name}`),
+        };
+        renderMenu();
+      });
+      row.append(load);
+    }
+
+    if (raw) {
+      const remove = el('button', 'mini', '删除');
+      remove.type = 'button';
+      remove.addEventListener('click', () => {
+        menuConfirm = {
+          message: `删除「存档${name}」？`,
+          run: () => {
+            store.removeItem(key);
+            menuNotice = `已删除存档${name}`;
+            renderMenu();
+          },
+        };
+        renderMenu();
+      });
+      row.append(remove);
+    }
+
+    slot.append(row);
+    body.append(slot);
+  });
+
+  mainMenuContentEl.replaceChildren(body);
+}
+
+function locationExists(locationId: string): boolean {
+  if (world.map.nodes[locationId]) return true;
+  return world.submaps.some((submap) => submap.nodes.some((node) => node.id === locationId));
+}
+
+function loadSlot(key: string, name: string): void {
+  const raw = store.getItem(key);
+  if (!raw) return;
+  const result = decodeSave(raw);
+  if (!result.ok) {
+    menuNotice = '这个存档无法读取';
+    renderMenu();
+    return;
+  }
+  const loaded = result.state;
+
+  if (loaded.pathId !== world.pathId) {
+    store.setItem(PENDING_SLOT_KEY, key);
+    location.search = `?path=${encodeURIComponent(loaded.pathId)}`;
+    return;
+  }
+  if (!locationExists(loaded.location)) {
+    menuNotice = '存档中的地点已不存在';
+    renderMenu();
+    return;
+  }
+
+  const synced = syncQuests(loaded, world.quests, { kind: 'none' }, world);
+  closeMenu();
+  resetSession(synced.state);
+  savedGame = readSave(store);
+  pushBubble(`已读取${name}`, 'notice');
+}
+
+function renderSettingsMenu(): void {
+  const body = el('div', 'menu-body');
+  body.append(menuHeader('设置', () => openMenu(menuReturn)));
+
+  const soundRow = el('div', 'setting-row');
+  soundRow.append(el('span', 'setting-label', '音效'));
+  const sound = el('button', 'mini', audio.isMuted() ? '已关闭 · 点击开启' : '已开启 · 点击关闭');
+  sound.type = 'button';
+  sound.addEventListener('click', toggleSound);
+  soundRow.append(sound);
+  body.append(soundRow);
+
+  body.append(
+    el(
+      'p',
+      'menu-tip',
+      '单指拖动平移地图，双指缩放，点选地点查看行动与详情。进度会自动保存；可在「存档管理」里另存三个手动槽位。',
+    ),
+  );
+  mainMenuContentEl.replaceChildren(body);
+}
+
 function renderNodeMenu(): void {
   const node = selected ? activeMap(world, state).graph.nodes[selected] : undefined;
   if (!node) {
     menuEl.hidden = true;
+    delete menuEl.dataset.nodeId;
     return;
   }
 
+  /** 同一地点刷新时保留滚动位置，避免每次行动或时间推进都把面板弹回顶部 */
+  const prevNode = menuEl.dataset.nodeId ?? null;
+  const prevScroll = menuEl.scrollTop;
   menuEl.hidden = false;
   menuEl.replaceChildren();
+  menuEl.dataset.nodeId = node.id;
 
   const art = document.createElement('img');
   art.className = 'node-art';
@@ -982,7 +1390,17 @@ function renderNodeMenu(): void {
   art.addEventListener('error', () => art.remove());
   menuEl.append(art);
 
-  menuEl.append(el('h2', 'menu-title', node.name));
+  const header = el('div', 'menu-head');
+  header.append(el('h2', 'menu-title', node.name));
+  const close = el('button', 'mini menu-close', '收起');
+  close.type = 'button';
+  close.addEventListener('click', () => {
+    selected = null;
+    view.setScene(scene());
+    renderNodeMenu();
+  });
+  header.append(close);
+  menuEl.append(header);
 
   /** 秘境：进入 / 离开。离开回到进入前的地点 */
   if (state.submapId) {
@@ -1175,6 +1593,7 @@ function renderNodeMenu(): void {
     menuEl.append(go);
   }
 
+  menuEl.scrollTop = prevNode === node.id ? prevScroll : 0;
   positionMenu();
 }
 
@@ -1213,6 +1632,13 @@ function canCraft(recipe: RecipeDef): boolean {
 
 function positionMenu(): void {
   if (menuEl.hidden || !selected) return;
+
+  /** 窄屏 / 竖屏下节点面板贴底显示，由样式表固定，不再跟随节点浮动 */
+  if (mobileLayout.matches) {
+    menuEl.style.left = '';
+    menuEl.style.top = '';
+    return;
+  }
 
   const point = view.screenPosition(selected);
   if (!point) return;
@@ -1386,7 +1812,7 @@ function queueHooks(before: GameState, after: GameState): void {
 /** 没有其他弹窗时，把队列里的钩子逐条弹出来 */
 function flushHooks(): void {
   while (hookQueue.length > 0) {
-    if (pending || resultView || breakthroughDialog || pathPickerOpen || isDead(state)) return;
+    if (menuView !== 'closed' || pending || resultView || breakthroughDialog || pathPickerOpen || isDead(state)) return;
 
     const hookId = hookQueue.shift();
     const hook = world.hooks.find((candidate) => candidate.id === hookId);
@@ -1646,13 +2072,16 @@ function goToSelected(): void {
     ...deathNotices(before, synced.state),
   ]);
 
-  selected = synced.state.location;
+  /** 窄屏抵达新地点后收起面板，回到地图；桌面端仍自动选中新地点 */
+  selected = mobileLayout.matches ? null : synced.state.location;
   commit(synced.state, result.pending);
-  view.frame(revealed());
+  /** 抵达新地点不再强制重置相机：保留玩家当前的缩放与视角 */
 }
 
 function persist(): void {
-  writeSave(store, state, Date.now());
+  const now = Date.now();
+  writeSave(store, state, now);
+  savedGame = { ok: true, state: { ...state, savedAt: now } };
 }
 
 function setStatsVisible(visible: boolean): void {
@@ -1681,6 +2110,10 @@ codexToggle.addEventListener('click', () => {
   codexCollapsed = !codexCollapsed;
   renderCodex();
 });
+pathCancelButton.addEventListener('click', () => {
+  closePathPicker();
+  if (pathPickerReturn) openMenu(pathPickerReturn);
+});
 
 const view = new MapView(
   canvas,
@@ -1693,6 +2126,39 @@ const view = new MapView(
   },
   positionMenu,
 );
+
+/** 竖屏 / 窄屏时框选地图要避开顶栏与底部留白 */
+function mapInsets(): { top: number; bottom: number } {
+  if (!mobileLayout.matches) return { top: 0, bottom: 0 };
+  const top = topBarEl.getBoundingClientRect().bottom + 40;
+  const bottom = 76;
+  return { top: Math.min(top, window.innerHeight * 0.35), bottom };
+}
+
+function frameMap(): void {
+  const insets = mapInsets();
+  view.setInsets(insets.top, insets.bottom);
+  view.frame(revealed());
+}
+
+let resizeScheduled = false;
+window.addEventListener('resize', () => {
+  if (resizeScheduled) return;
+  resizeScheduled = true;
+  requestAnimationFrame(() => {
+    resizeScheduled = false;
+    const nextPortrait = isPortraitViewport();
+    if (nextPortrait !== portraitLayout) {
+      /** 横竖屏切换：换用对应方向的世界布局并重新框选 */
+      portraitLayout = nextPortrait;
+      view.setInsets(0, 0);
+      view.setScene(scene());
+      frameMap();
+    }
+    /** 普通窗口变化只重新定位节点面板，不重置相机 */
+    positionMenu();
+  });
+});
 
 window.addEventListener('pointerdown', () => audio.unlock());
 
@@ -1707,18 +2173,17 @@ function animate(now: number): void {
 }
 requestAnimationFrame(animate);
 
-view.frame(revealed());
 renderHud();
-/** 没有存档（首次进入或刚清档）时先让玩家定下仙途；URL 已指定仙途则视为已选过 */
+frameMap();
 /**
- * 没有存档且 URL 未指定仙途时先让玩家定下仙途与道途。
- * 此时**不能**落盘：否则当选好道途再跳转时，读档会拿旧存档覆盖 URL 里的选择。
+ * 普通启动先停在标题主菜单；停在标题且没有存档时不能落盘，否则择好道途再跳转会被旧存档覆盖。
  */
-if (!savedGame.ok && !new URLSearchParams(location.search).has('path')) {
-  openPathPicker();
-} else {
-  /** 开局即落盘：仙途与道途记在存档里，刷新或去掉 URL 参数后仍回到同一条选择 */
+if (new URLSearchParams(location.search).has('path')) {
+  /** URL 显式指定仙途：直接进入并立刻落盘（便于分享、调试与自动化验证） */
   persist();
+} else {
+  /** 普通启动先进标题主菜单：有存档可继续，无存档则开始修行；停在标题时不落盘 */
+  openMenu('title');
 }
 
 let lastTickAt = performance.now();
@@ -1766,7 +2231,7 @@ function tick(): void {
   lastTickAt = now;
 
   if (document.visibilityState !== 'visible') return;
-  if (pending || resultView || breakthroughDialog || pathPickerOpen) return;
+  if (menuView !== 'closed' || pending || resultView || breakthroughDialog || pathPickerOpen) return;
 
   applyBackground(backgroundDays(elapsed, state.speed), true);
 }
@@ -1778,19 +2243,19 @@ document.addEventListener('visibilitychange', () => {
     const now = performance.now();
     const elapsed = (now - lastTickAt) / 1000;
     lastTickAt = now;
-    if (!pending && !resultView && !breakthroughDialog && !pathPickerOpen) {
+    if (menuView === 'closed' && !pending && !resultView && !breakthroughDialog && !pathPickerOpen) {
       applyBackground(backgroundDays(elapsed, state.speed), true);
     }
     hiddenAt = Date.now();
-    /** 选仙途 / 道途期间不要落盘，否则会抢先写死默认选择 */
-    if (!pathPickerOpen) persist();
+    /** 选仙途 / 道途与停在标题时不要落盘，否则会抢先写死默认选择 */
+    if (!pathPickerOpen && menuView !== 'title') persist();
     return;
   }
 
   const since = hiddenAt;
   hiddenAt = null;
   lastTickAt = performance.now();
-  if (since === null || pending || resultView || breakthroughDialog || pathPickerOpen) return;
+  if (since === null || menuView !== 'closed' || pending || resultView || breakthroughDialog || pathPickerOpen) return;
   applyBackground(offlineDays((Date.now() - since) / 1000), false);
 });
 

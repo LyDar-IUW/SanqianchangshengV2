@@ -46,6 +46,7 @@ body {
   left: 0;
   right: 0;
   z-index: 5;
+  padding-top: env(safe-area-inset-top, 0px);
   pointer-events: none;
 }
 
@@ -303,6 +304,187 @@ body {
   color: var(--white);
 }
 
+.menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.55rem;
+}
+
+.menu-head .menu-title {
+  margin: 0;
+}
+
+.menu-close {
+  display: none;
+}
+
+.menu-heading {
+  margin: 0;
+  color: var(--gold-light);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+}
+
+.menu-title-main {
+  margin-bottom: 0.15rem;
+  font-size: 1.7rem;
+  letter-spacing: 0.45em;
+  text-indent: 0.45em;
+}
+
+.menu-subtitle {
+  margin: 0 0 0.9rem;
+  text-align: center;
+  color: var(--silver);
+  font-size: 0.8125rem;
+  letter-spacing: 0.2em;
+}
+
+.menu-overlay {
+  z-index: 40;
+}
+
+.menu-card {
+  width: min(28rem, 100%);
+}
+
+.menu-summary {
+  margin-bottom: 0.8rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(201, 162, 39, 0.25);
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.75;
+}
+
+.menu-summary-line {
+  color: var(--white);
+}
+
+.menu-summary-meta {
+  color: var(--silver);
+  font-size: 0.75rem;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.menu-button {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 0.8rem;
+  text-align: center;
+  letter-spacing: 0.15em;
+}
+
+.menu-button .choice-check {
+  letter-spacing: 0;
+}
+
+.menu-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-notice {
+  margin-bottom: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid rgba(159, 224, 204, 0.45);
+  border-radius: 6px;
+  color: var(--jade);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.save-slot {
+  padding: 0.55rem 0;
+  border-top: 1px solid rgba(201, 162, 39, 0.2);
+}
+
+.save-title {
+  margin-bottom: 0.15rem;
+  color: var(--gold-light);
+  font-size: 0.875rem;
+  letter-spacing: 0.2em;
+}
+
+.save-meta {
+  color: var(--silver);
+  font-size: 0.75rem;
+  line-height: 1.7;
+}
+
+.save-slot > .save-meta:first-of-type {
+  color: var(--white);
+  font-size: 0.8125rem;
+}
+
+.save-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid rgba(201, 162, 39, 0.2);
+  font-size: 0.875rem;
+}
+
+.setting-label {
+  color: var(--gold-light);
+  letter-spacing: 0.2em;
+}
+
+.menu-tip {
+  margin: 0.5rem 0 0;
+  color: var(--silver);
+  font-size: 0.75rem;
+  line-height: 1.8;
+}
+
+.menu-confirm {
+  margin-top: 0.65rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 8px;
+  background: rgba(201, 162, 39, 0.08);
+}
+
+.menu-confirm-text {
+  margin-bottom: 0.4rem;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+.menu-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.mini.danger {
+  border-color: rgba(220, 130, 110, 0.6);
+  color: #ffd7cc;
+}
+
+.path-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.8rem;
+}
+
 .talisman[hidden] {
   display: none;
 }
@@ -490,6 +672,8 @@ body {
 
 .event-card {
   width: min(34rem, 100%);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
   padding: 1.4rem 1.5rem;
 }
 
@@ -640,5 +824,203 @@ body {
 @media (max-width: 640px) {
   .quests {
     width: 11rem;
+  }
+}
+
+/* 手机竖屏 / 窄屏：紧凑顶栏、横排面板、底部节点面板，并避让状态栏与手势条 */
+@media (max-width: 720px), (orientation: portrait) {
+  .hud-top {
+    padding-top: 1.4rem;
+    padding-top: max(env(safe-area-inset-top, 0px), 1.4rem);
+  }
+
+  .top-bar {
+    gap: 0.28rem;
+    padding: 0.25rem 0.45rem 0.35rem;
+  }
+
+  .chip {
+    gap: 0.22rem;
+    padding: 0.16rem 0.42rem;
+    font-size: 0.72rem;
+  }
+
+  .bar {
+    width: 2.8rem;
+  }
+
+  .chip-path,
+  .chip-sound {
+    display: none;
+  }
+
+  .chip-menu {
+    margin-left: auto;
+  }
+
+  .side-panels {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 0.3rem;
+    padding: 0 0.45rem;
+  }
+
+  .side-panels .quests {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    padding: 0.28rem 0.45rem 0.35rem;
+  }
+
+  .quests-title {
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+  }
+
+  .quests-count {
+    font-size: 0.72rem;
+  }
+
+  .quest-list {
+    max-height: 38dvh;
+    overflow-y: auto;
+  }
+
+  .quest {
+    padding: 0.28rem 0 0.18rem;
+  }
+
+  .quest-title {
+    font-size: 0.8125rem;
+  }
+
+  .quest-objective {
+    font-size: 0.72rem;
+  }
+
+  .quest-task {
+    font-size: 0.78rem;
+  }
+
+  .figure {
+    left: 0.55rem;
+    bottom: calc(0.55rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .figure-button,
+  .figure-svg {
+    width: 60px;
+    height: 60px;
+  }
+
+  .bubble-stack {
+    left: 68px;
+    bottom: 2px;
+  }
+
+  .bubble {
+    font-size: 0.75rem;
+  }
+
+  .stats {
+    bottom: 68px;
+    width: min(17rem, calc(100vw - 1.1rem));
+    max-height: 55dvh;
+    padding: 0.7rem 0.8rem;
+  }
+
+  .node-menu {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    max-height: 58dvh;
+    padding: 0.8rem 0.9rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+    border-radius: 14px 14px 0 0;
+    z-index: 7;
+  }
+
+  .node-art {
+    max-height: 6.5rem;
+    aspect-ratio: auto;
+    margin-bottom: 0.45rem;
+  }
+
+  .menu-close {
+    display: inline-flex;
+  }
+
+  .menu-title {
+    font-size: 0.95rem;
+  }
+
+  .row {
+    gap: 0.6rem;
+    font-size: 0.8125rem;
+  }
+
+  .section-title {
+    margin: 0.55rem 0 0.25rem;
+  }
+
+  .action,
+  .choice {
+    padding: 0.48rem 0.7rem;
+  }
+
+  .action-name {
+    font-size: 0.875rem;
+  }
+
+  .action-meta {
+    font-size: 0.72rem;
+  }
+
+  .go {
+    margin-top: 0.45rem;
+    padding: 0.45rem 1.2rem;
+  }
+
+  .mini {
+    padding: 0.28rem 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .item {
+    font-size: 0.82rem;
+  }
+
+  .event {
+    padding: 0.6rem;
+  }
+
+  .event-card {
+    padding: 1rem 0.95rem;
+  }
+
+  .event-title {
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+  }
+
+  .event-text {
+    margin-bottom: 0.8rem;
+    line-height: 1.75;
+  }
+
+  .menu-title-main {
+    font-size: 1.45rem;
+  }
+
+  .menu-button {
+    padding: 0.6rem 0.8rem;
+  }
+
+  .path-picker .event-card {
+    width: calc(100vw - 1.2rem);
+    max-height: calc(100dvh - 1.2rem);
   }
 }

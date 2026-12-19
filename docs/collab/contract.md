@@ -215,7 +215,7 @@
 - **炼丹**（`craft`）：当前地点的 `facilities` 含 `recipe.artId`（即 `alchemy`），**或**行囊中有提供 `alchemy` 的工具（如青铜丹炉），才可开炉；否则返回 `missing-facility`。
 - **灵植**（`plant` / `harvest`）：当前地点的 `facilities` 含 `crop.artId`（即 `farming`），**或**持有提供 `farming` 的工具，才可播种 / 收获；否则返回 `missing-facility`。
 - 与界面门槛一致，引擎层兜底（防止绕过界面在无设施地点无成本炼丹 / 种植）。
-- 内容侧如要让某地在无工具时也能炼丹 / 种植，在该地点 `facilities` 里加 `alchemy` / `farming`；**没有 `alchemy` 设施的地图**（当前：人间、星墟）玩家必须购买丹炉才能炼丹。
+- 内容侧如要让某地在无工具时也能炼丹 / 种植，在该地点 `facilities` 里加 `alchemy` / `farming`；**当前六图均至少有一处 `alchemy` 设施**（人间 `node_rj_county`、星墟 `node_xx_market` 已补），若后续新增无 `alchemy` 设施的地图，玩家需购买丹炉才能炼丹。
 
 ## 3. 未生效（等引擎侧 Trae 实现并广播后才可写）
 

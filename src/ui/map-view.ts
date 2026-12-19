@@ -35,6 +35,8 @@ export class MapView {
   private viewWidth = 1;
   private viewHeight = 1;
   private pendingFrame: readonly string[] | null = null;
+  /** 顶栏与底部浮层占掉的屏幕区域：框选地点时避开它们 */
+  private insets = { top: 0, bottom: 0 };
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -62,6 +64,11 @@ export class MapView {
     this.render();
   }
 
+  /** 设置框选时要避让的上下留白（像素）；只影响下一次 frame，不打断当前视角 */
+  setInsets(top: number, bottom: number): void {
+    this.insets = { top: Math.max(0, top), bottom: Math.max(0, bottom) };
+  }
+
   /** 把给定地点全部框进视野；若视口尚未就绪，会在第一次真实尺寸到来时应用 */
   frame(nodeIds: readonly string[]): void {
     this.pendingFrame = nodeIds;
@@ -81,6 +88,7 @@ export class MapView {
     this.viewHeight = fit.cssHeight;
 
     if (this.viewWidth > 1 && this.pendingFrame) this.applyFrame();
+    else if (this.viewWidth > 1) this.clampCamera();
     this.render();
   }
 
@@ -124,11 +132,14 @@ export class MapView {
 
     const boxWidth = maxX - minX + FRAME_PADDING * 2;
     const boxHeight = maxY - minY + FRAME_PADDING * 2;
-    const zoom = Math.min(this.viewWidth / boxWidth, this.viewHeight / boxHeight);
+    const availableHeight = Math.max(1, this.viewHeight - this.insets.top - this.insets.bottom);
+    const zoom = Math.min(this.viewWidth / boxWidth, availableHeight / boxHeight);
 
-    this.camera.zoom = Math.min(zoom, MAX_FRAME_ZOOM);
+    const bounds = this.zoomBounds();
+    this.camera.zoom = clamp(Math.min(zoom, MAX_FRAME_ZOOM), bounds.min, bounds.max);
     this.camera.x = (minX + maxX) / 2;
-    this.camera.y = (minY + maxY) / 2;
+    const offsetY = (this.insets.top - this.insets.bottom) / 2;
+    this.camera.y = (minY + maxY) / 2 - offsetY / this.camera.zoom;
     this.clampCamera();
     this.render();
   }
