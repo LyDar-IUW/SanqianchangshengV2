@@ -87,6 +87,8 @@ npm run typecheck && npm test && npm run validate
 | 27 | 傀儡内容侧（灵山样板） | Qoder | 已完成（`ea3552b`，联合验收通过） | `item_field_puppet` 守田傀（`node_field`、`requiresFormation`、7 日 / 1 草、`maxDays 70`、灵石 1）与 `item_herb_puppet` 采药傀（`node_herb`/`node_backhill`、10 日 / 2 草、`maxDays 60`、灵石 2）；两条炼器配方分别以聚灵阵盘 / 凝神符为核心（0.50 / 0.55）；不上架；D-055；`tests/puppets-content.test.ts` 6 项；[联合走查](./reviews/M3-5傀儡联合走查-2026-12-19.md) 通过；406 项测试通过 |
 | 28 | Task 14 二轮真机问题修复（重选仙途 / 刘海屏 / 音效 / 指引与 NPC） | Trae | 已完成 | 择仙途改应用内确认条（去除 `window.confirm`）；`theme-color` 深蓝 + 浮层安全区避让；音频上下文创建 / 播放前 `resume()` 并补齐操作音效；新增 `core/guidance.ts` 任务指引（面板指引行 + 点击定位 + 地图金环）、节点面板「人物」区与故人录位置 / 寻访、对话兜底寒暄；界面任务完成即时同步下一环；D-056；`tests/guidance.test.ts` 6 项 + `dialogue` 兜底 1 项；[修复记录](./reviews/Task14复测问题修复-2026-12-19.md)；413 项测试通过 |
 | 29 | Task 14 三轮修复 + 桌面五章截图 | Trae | 已完成 | D-057：安全区回落（去掉硬留白，仅按 `env()`）+ `manifest.webmanifest` / `icon.svg` 深蓝主题；任务点名事件优先触发（`sim.ts` `questEventTarget`，后山停留 1 日 / 采集一次即遇试炼妖兽）；指引扫描秘境与行动名（「在此地执行『采集』触发」）；桌面五章 8 张 `1280×800` 截图；`tests/quest-event.test.ts` 4 项 + guidance 断言；[五章截图](./reviews/Task14桌面五章流程截图-2026-12-19.md)；417 项测试通过 |
+| 30 | 五图铺开逐图联合走查与主链测试（引擎侧） | Trae | 待进行（按图逐张） | 按 [五图铺开联合走查清单](./reviews/五图铺开联合走查清单-2026-12-19.md) 顺序 灵山·世家 → 人间 → 荒原 → 沧溟 → 星墟；每图 Qoder 回执后补主链真实操作测试、区域 / 子图门槛、冲突 / 对话 / 指引 / 界面走查、`validate` / `balance` 对比并出验收记录；蓝图已确认无引擎阻塞 |
+| 31 | 新阶段 PLAN（动效美术、人物物品素材、内容量、自由增量玩法） | 负责人主持 + Trae / Qoder | 待五图铺开后开启 | 负责人要求：完成当前阶段（五图铺开 + Task 14 收尾）后开启 PLAN；当前阶段不追加新系统，先按步骤收尾 |
 
 完成一项就把状态改为"已完成 + 提交号"，并在下一行补上新的待办。
 
