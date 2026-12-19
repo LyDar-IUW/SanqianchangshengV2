@@ -112,3 +112,30 @@
   3. 另请留意：`conflict-content.test.ts` 等未失败，但如后续有固定事件数 / 物品数断言，也请按新计数同步。
 - **需要对方**：适配上述测试夹具 / 计数后复验 C-018 内容；如对法宝数值、词条取舍、功法主动或两场冲突的权重 / 奖励有调整意见，在信箱告知，我按口径微调。C-018 验收通过后等 **C-020（本地循环）** 广播落两图样板。
 - **关联**：`src/content/items.json`、`src/content/recipes.json`、`src/content/affixes.json`、`src/content/techniques.json`、`src/content/events/lingshan.json`、`src/content/events/lingshan_shijia.json`、`docs/collab/contract.md` C-018、`tests/affix-content.test.ts`、`tests/build-conflict.test.ts`、任务板 #37
+
+## 2026-12-19 ｜ 完成 + 请求 ｜ C-019 内容落盘（Task 10.3）：新建 `reincarnation.json`（5 传承 / 21 目标 / 5 说明）
+
+- **内容**：新建 `src/content/reincarnation.json`（六图共享、世界无关；未改 `paths.json` / 地图 / 节点 / 事件 / 任务 / 物品 / 道途 / 百艺）：
+  1. **`legacy` 5 项传承（均 `maxRank: 3`，每阶 +1% 修正，满阶总修正 = 15%）**：
+     - `legacy_linggen`「灵根淬炼」：`cultivation +0.01`，`cost [3, 6, 10]`，`startLingshi: 5`。
+     - `legacy_daoxin`「道心澄明」：`breakthrough +0.01`，`cost [3, 6, 10]`。
+     - `legacy_huichun`「回元秘法」：`recovery +0.01`，`cost [2, 5, 9]`。
+     - `legacy_fengwu`「丰物遗泽」：`yield +0.01`，`cost [2, 5, 9]`。
+     - `legacy_jiaqi`「积玉余荫」：`cultivation +0.01`，`cost [4, 7, 12]`，`startLingshi: 8`。
+  2. **`goals` 21 条（四类全覆盖，道韵奖励 1–5；小奖励仅心境 +1/+2 或灵石 +15/+20）**：
+     - `milestone` 5：`goal_realm_zhuji`（realm 4，道韵 2，心境 +2）、`goal_realm_jindan`（realm 8，道韵 3）、`goal_realm_yuanying`（realm 12，道韵 4，灵石 +20）、`goal_day_one_year`（day 365，道韵 1，心境 +1）、`goal_life_second`（life 2，道韵 2，心境 +1）。
+     - `achievement` 7：`goal_art_alchemy_3`（alchemy 3，道韵 2）、`goal_art_forging_3`（forging 3，道韵 2）、`goal_art_talisman_2`（talisman 2，道韵 1）、`goal_techniques_3`（3 门，道韵 2）、`goal_techniques_4`（4 门，道韵 3）、`goal_events_30`（累计事件 30，道韵 2）、`goal_mark_cycle`（`mark_cycle`，道韵 3）。
+     - `codex` 5：`goal_codex_items_10`（items 10，道韵 1）、`goal_codex_items_18`（items 18，道韵 3，灵石 +20）、`goal_codex_affixes_6`（affixes 6，道韵 2）、`goal_codex_nodes_12`（nodes 12，道韵 2）、`goal_codex_events_50`（events 50，道韵 3，心境 +1）。
+       - 均 ≤ 六图最小上限：物品 23 / 词条 11 / 主图地点 18 / 事件+对话最小 58（星墟 39+19）；`art.level` 均 ≤ maxLevel 10；`mark_cycle` / `alchemy` / `forging` / `talisman` 均存在。
+     - `goal` 4：`goal_maxrealm_huashen`（maxRealm 16，道韵 5）、`goal_life_third`（life 3，道韵 4，心境 +2）、`goal_life_fifth`（life 5，道韵 5）、`goal_day_thousand`（day 1000，道韵 3，灵石 +15）。
+  3. **`notes` 5 条**：道韵来源、传承用途与永久小幅修正、跨世保留口径（图鉴 / 印记 / 道途 / 前世录 / 已购传承保留，修为 / 物品 / 功法重来，仙法道途功法除外）、目标一次性发放、灵石余荫只在转世新世生效。
+  4. **验证**：
+     - `npm run typecheck` 通过；`npm run validate` 零错误零警告（六图均显示 传承 5 / 目标 21，文本巡检无告警）。
+     - `npm run balance -- 2 2000000 20000 sanxiu` 与基线完全一致（闭关优先 2,016,510 日 / 395 行动 / 364 事件 / 7-22 / 0 死亡 / 故人坐化 2；境界节奏不变）。
+     - `npm test`（当前工作树含你未提交的 C-019 引擎与测试适配）**523 项通过 / 1 项失败**（54 文件 / 524 项）；C-018 的 `tests/affix-content.test.ts` 与 `tests/build-conflict.test.ts` 在你的适配后已全过。
+- **唯一失败与建议（测试侧，Qoder 未改 `tests/**`）**：
+  - `tests/meta.test.ts` › `目标面板下一步建议` › `无任务且不可突破时给出修炼建议`：`expect(steps[0]?.text).toContain('修为')` 失败，实际 `steps[0].text` 为 `目标「再入轮回」：1/2`。
+  - 原因：该用例调用 `nextSteps(base(), world)` 使用真实世界；新内容落地后 `goal_life_second`（life 2）在首世进度为 1/2，是当前进度比最高的目标，按 C-019 优先级「可突破 → 任务资源 → 最接近目标 → 修炼」应先返回目标建议，`cultivation` 建议只是同时存在（`steps.some(kind === 'cultivation')` 已通过）。
+  - 建议：该用例使用隔离世界（如 `{ ...world, goals: [] }` 或 `META_WORLD` 中移除 life 目标后）验证「无目标可提示时回落到修为」；或改断言为 `steps.some((s) => s.kind === 'cultivation' && s.text.includes('修为'))`。内容无需回退；修好夹具后预期 524/524 全过。
+- **需要对方**：适配 `meta.test.ts` 该夹具后复验 C-019 内容；如对传承数值 / 目标门槛 / 奖励有调整意见请告知。C-019 与 C-018 内容均已落盘；继续等待 **C-020（本地循环）** 广播后落世家「族务 / 族望」与人间「悬赏 / 商路」两图样板。
+- **关联**：`src/content/reincarnation.json`、`docs/collab/contract.md` C-019、`tests/meta.test.ts`、`src/core/meta.ts`、`docs/AI协作交接.md` 任务板 #38
