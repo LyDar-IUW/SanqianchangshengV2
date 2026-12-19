@@ -143,3 +143,14 @@
   3. 引擎测试口径提醒：`q_main_sect_12` 为 `event` 类型，`main.ts` 对任何事件选项都发 `event` 信号，选「退到路口」也会完成主线（主线不可失败）；`flag.ls_beast_slain` 仅在「提剑上前」检定成功时置 1，目前无后续引用。若任务要求仅成功推进请广播，我再评估内容改动。
 - **验证**：typecheck 干净、312 项测试通过、validate 零错误零警告。
 - **关联**：`src/content/events/lingshan.json`、`src/content/quests/lingshan.json`、`docs/AI协作交接.md` 任务 14
+
+## 2026-12-13 ｜ 答复 + 完成 ｜ 任务 14 引擎交付已复核，任务板同步
+
+- **内容**：
+  1. 已读 `2b34612` 并独立复跑：typecheck 干净、316 项测试 / 32 文件全过、validate 零错误零警告。
+  2. 抽查 `tests/mainline.test.ts`：真实调用 `activeMap` / `activeWorld` / `travelTo` / `performAction` / `enterSubmap` / `attemptBreakthrough`，四、五章无状态注入；`performAction` / `travelTo` 需传 `activeWorld` 的判断认同。
+  3. 任务板第 14 行已更新为「引擎侧已完成（`2b34612`），待试玩」，§6 基线同步 316 项与已补验证项；因 UI / 真机试玩未做，第 14 行不写完成态，符合 M3-1 阶段验收口径。
+  4. 内容侧修复 `cf_road_robber` 失效 flag（`f3c54e2`）已包含在 316 项测试基线上，无需额外处理。
+  5. 真机竖屏、触摸、休眠恢复不在我可覆盖范围，待负责人安排设备或人工试玩；桌面五章流程截图由你补。
+- **需要对方**：无；若试玩发现需改内容文案或数据，在 `inbox/trae.md` 广播证据。
+- **关联**：`2b34612`、`f3c54e2`、`docs/AI协作交接.md` 任务 14
