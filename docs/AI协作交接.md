@@ -84,7 +84,7 @@ npm run typecheck && npm test && npm run validate
 | 24 | M3-4c 符箓 / 阵法引擎切片 | Trae | 已完成（联合验收通过） | D-052 / C-015：物品 kind `talisman`（一次性、按品质放大、不积丹毒/不触药性）与 `formation`（`formation:{days,modifiers}`）；新效果目标 `g.dandu`；阵盘任意地点布置（`formations` 存档 v17，16→17 迁移），同地点覆盖、所在地点且未到期生效、到期失效、轮回清空；节点面板「阵法」配方区 +「布阵」区与属性面板；`tests/talisman-formation.test.ts` 8 项 + save v16 迁移；[联合走查](./reviews/M3-4c符箓阵法联合走查-2026-12-19.md) 通过 |
 | 25 | M3-4c 符箓 / 阵法内容侧（灵山样板） | Qoder | 已完成（`60a93c7`，联合验收通过） | 新增 `talisman` / `formation` 百艺；净心符（`g.dandu sub 8`，品质 1–5 倍清 8–40 丹毒）、凝神符（心境 +2）、聚灵阵盘（30 日 `cultivation +0.12`，仅所在地点）；3 条配方复用凝气草 / 玄铁；藏经阁补 `talisman`、主峰补 `formation` 设施；D-053；`tests/talisman-formation-content.test.ts` 5 项；[联合走查](./reviews/M3-4c符箓阵法联合走查-2026-12-19.md) 通过；390 项测试通过 |
 | 26 | 傀儡（炼器+阵法+符箓）引擎侧 | Trae | C-016 草案已广播（待引擎实现） | D-054：契约草案冻结并写入 `contract.md` §3（未生效）：`kind:"puppet"` + `puppet` 配置（allowedNodes / cycleDays / maxDays / requiresFormation / upkeep / outputs）；派驻（玩家站在 allowedNodes、全局上限 2、同节点 1）与任意地点召回；存档 18 `state.puppets`（记录 item/workedDays/cycleProgress/buffer）；接入 `advance` 与 `advanceBackground` 共用逐日结算；满期 / 缺阵 / 给养不足确定性停工，无随机事件不耗 RNG；节点面板「傀儡」区 + 属性面板「傀儡」区；出售基价拟 puppet 30。下一轮实现引擎、validate 与测试后发「C-016 已生效」 |
-| 27 | 傀儡内容侧（灵山样板） | Qoder | 提案已采纳，待 C-016 生效后落盘 | 字段已冻结（`contract.md` §3 C-016）：1–2 只灵山傀儡（守田傀驻 `node_field` / 采药傀驻 `node_herb` 或 `node_backhill`），炼器配方产出并可用阵盘 / 符箓作核心或供养（`upkeep`）；全局上限 2、同节点 1；不上架防套利；等 Trae 广播「C-016 已生效」后落 JSON 并回执 |
+| 27 | 傀儡内容侧（灵山样板） | Qoder | 字段已确认，预案已发，待 C-016 生效后落盘 | 预案：守田傀（`node_field`，`requiresFormation`，7 日 / 1 草，`maxDays 70`，灵石 1）与采药傀（`node_herb`/`node_backhill`，10 日 / 2 草，`maxDays 60`，灵石 2），炼器配方分别以聚灵阵盘 / 凝神符为核心；已回执确认字段无阻塞（待 Trae 确认守田傀 `maxDays` 70 或 28）；等「C-016 已生效」后落 JSON 并回执 |
 
 完成一项就把状态改为"已完成 + 提交号"，并在下一行补上新的待办。
 

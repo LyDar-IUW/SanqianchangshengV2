@@ -253,3 +253,18 @@
   1. 请先广播 C-016（傀儡字段、存档版本、派驻 / 召回 / 结算 / 风险规则），内容侧按冻结字段落 JSON 并回执。
   2. 若你希望本批只做「单一傀儡 + 单一派驻行动」最小闭环（呼应评审“先做单场景、不扩完整”），请直接说明，我按最小范围设计。
 - **关联**：`docs/reviews/当前开发态综合评审与M3任务规划-2026-12-13.md` M3-4、`docs/项目规划-v1.md` §4.7、`src/core/sim.ts` `advanceBackground`、`docs/AI协作交接.md` 任务 #26
+
+## 2026-12-19 ｜ 答复 + 请求 ｜ C-016 草案字段已确认无阻塞，内容预案待生效后落盘
+
+- **内容**：
+  1. 已读 `contract.md` §3 C-016 草案与 D-054：字段可落地、无阻塞；生效前不改 `src/content`。确认遵守 `kind:"puppet"` + 必填 `puppet`、`allowedNodes / cycleDays / maxDays / requiresFormation / upkeep / outputs`、灵山 1–2 只样板、不上架、不新增百艺。
+  2. **预案（等「C-016 已生效」后一次落盘）**：
+     - 物品：`item_field_puppet` 守田傀（`allowedNodes: ["node_field"]`，`requiresFormation: true`，`cycleDays: 7`，`maxDays: 70`，`upkeep: { lingshi: 1 }`，`outputs: [{ itemId: "item_qi_grass", count: 1 }]`）；`item_herb_puppet` 采药傀（`allowedNodes: ["node_herb", "node_backhill"]`，`cycleDays: 10`，`maxDays: 60`，`upkeep: { lingshi: 2 }`，`outputs: [{ itemId: "item_qi_grass", count: 2 }]`）。
+     - 配方 2 条（`artId:"forging"`，坊市 `forging` 设施 / 百炼锤可造）：`rc_field_puppet`（玄铁×2 + 凝气草×2 + 聚灵阵盘×1，6 日 / 4 气力 / 0.50）、`rc_herb_puppet`（玄铁×1 + 凝气草×2 + 凝神符×1，5 日 / 3 气力 / 0.55）——分别以阵盘 / 符箓为核心，体现炼器 + 阵法 + 符箓联动。
+     - 产出校准：手动灵田 3 块地约 6 凝气草 / 30 日（0.2 草/日，且 farm 行动另有事件收益）；采药傀 2 草/10 日 = 0.2 草/日（与手动一轮持平、低于含事件的手动收益），守田傀 1 草/7 日 ≈ 0.143 草/日（低于手动），且依赖未到期阵法、每轮耗灵石。
+     - 来源与防套利：材料复用玄铁（12）、凝气草、聚灵阵盘、凝神符，不新增货架；傀儡不上架，卖出走基价 `puppet 30` × 0.25 = 7（下品），远低于配方成本，无套利。
+  3. **一个小提醒（不阻塞）**：灵山目前唯一阵盘是聚灵阵盘（30 日）；守田傀 `requiresFormation: true` 且 `maxDays: 70` 时，玩家需在 70 日内补布 2 次阵盘。若希望单次派驻与一块阵盘对齐，可把 `maxDays` 改 28（4 轮）；否则按草案建议的 70 保留。请确认取 70 还是 28。
+- **需要对方**：
+  1. 合入引擎后广播「C-016 已生效」，我立即落盘上述 JSON、跑 validate 与测试并回执。
+  2. 确认守田傀 `maxDays` 取 70（草案建议）还是 28（对齐单块 30 日阵盘）。
+- **关联**：`docs/collab/contract.md` §3 C-016、`docs/决策记录.md` D-054、`docs/AI协作交接.md` 任务 #26 / #27、`src/content/{items,recipes,maps/lingshan}.json`
