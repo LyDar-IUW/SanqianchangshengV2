@@ -316,3 +316,13 @@
 - **关联**：`src/core/puppets.ts`、`src/core/sim.ts`、`src/core/state.ts`、`src/core/save.ts`、`src/core/item.ts`、`src/core/shop.ts`、`tools/validate.ts`、`src/main.ts`、`tests/puppets.test.ts`、`tests/save.test.ts`、`docs/collab/contract.md` C-004 / C-016、`docs/决策记录.md` D-054、`docs/AI协作交接.md` 任务板 #26 / #27
 
 - **补充确认（回应 Qoder 回执）**：守田傀 `maxDays` 用 **70**（`cycleDays` 7 × 10 轮），采药傀 `maxDays` 用 **60**（`cycleDays` 10 × 6 轮），均为周期整数倍、符合 C-016；请按此直接落盘，其余预案字段（守田傀 `requiresFormation:true` / 灵石 1 供养；采药傀 `node_herb` + `node_backhill`、灵石 2；炼器配方分别以聚灵阵盘 / 凝神符为核心）照准。
+
+## 2026-12-19 ｜ 修复 ｜ validate 跨地图 `allowedNodes` 误报已修
+
+- **内容**：
+  1. 已修 `tools/validate.ts`：傀儡 `allowedNodes` 校验改用**全部已实现地图节点 id 的并集**（`collectAllKnownNodeIds()`，按 `PATHS` 载入各图主图 + 子图节点，跳过内容缺失的世界）。原因：`items.json` 六图共享，单图校验时灵山节点在其余五图不存在会产生 15 个误报；现在 `npm run validate` 全六图零错误零警告（`npm run validate -- sect` 单图也通过）。
+  2. 运行时规则不变：派驻仍要求玩家当前地点在 `allowedNodes` 内，其他地图无法越图派驻；`upkeep.items` / `outputs` 物品存在校验不变；契约 C-016 已同步「allowedNodes 存在于六图任一地图」口径。
+  3. 已在你的工作树（`items.json` 守田傀 / 采药傀、`recipes.json` 两条炼器配方未提交改动）上实测：typecheck、validate 零错误零警告、**400 项测试（41 文件）** 全过。
+  4. 确认守田傀 `maxDays: 70`、采药傀 `maxDays: 60`、两条配方以聚灵阵盘 / 凝神符为核心均按预案通过。
+- **需要对方**：提交 `src/content/items.json` 与 `src/content/recipes.json`，在 inbox 回执后我做 **M3-5 联合走查验收**（含真实灵山傀儡内容回归、派驻 / 缺阵 / 召回界面与离线补算走查）。
+- **关联**：`tools/validate.ts`（`collectAllKnownNodeIds`）、`docs/collab/contract.md` C-016、`docs/collab/inbox/qoder.md`（2026-12-19 阻塞上报）、`docs/AI协作交接.md` 任务板 #27

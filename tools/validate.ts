@@ -43,6 +43,27 @@ interface WorldReport {
   referencedPools: string[];
 }
 
+let allKnownNodeIds: Set<string> | null = null;
+/** 六图共享 items.json：傀儡 allowedNodes 可引用任意一张地图的节点，校验取全部已实现地图的节点并集 */
+function collectAllKnownNodeIds(): Set<string> {
+  if (allKnownNodeIds) return allKnownNodeIds;
+  const ids = new Set<string>();
+  for (const path of PATHS) {
+    try {
+      if (!hasWorldContent(path.id)) continue;
+      const world = loadWorld(path.id);
+      for (const nodeId of Object.keys(world.map.nodes)) ids.add(nodeId);
+      for (const submap of world.submaps) {
+        for (const nodeId of Object.keys(submap.graph.nodes)) ids.add(nodeId);
+      }
+    } catch {
+      /** 其他仙途内容暂缺或载入失败时跳过，由对应仙途自己的校验报错 */
+    }
+  }
+  allKnownNodeIds = ids;
+  return ids;
+}
+
 function validateWorld(pathId: string): WorldReport {
   const problems: string[] = [];
   const warnings: string[] = [];
@@ -279,10 +300,7 @@ function validateWorld(pathId: string): WorldReport {
   }
 
   // 功法：功法书必须指向存在的功法
-  const mapNodeIds = new Set<string>(Object.keys(world.map.nodes));
-  for (const submap of world.submaps) {
-    for (const nodeId of Object.keys(submap.graph.nodes)) mapNodeIds.add(nodeId);
-  }
+  const allNodeIds = collectAllKnownNodeIds();
   for (const item of Object.values(world.items)) {
     if (item.technique) {
       check(
@@ -315,8 +333,8 @@ function validateWorld(pathId: string): WorldReport {
         const seenNodes = new Set<string>();
         for (const nodeId of config.allowedNodes) {
           check(
-            mapNodeIds.has(nodeId),
-            `傀儡 ${item.id} 的 allowedNodes 引用了不存在的地点 ${nodeId}`,
+            allNodeIds.has(nodeId),
+            `傀儡 ${item.id} 的 allowedNodes 引用了不存在的任意地图地点 ${nodeId}`,
           );
           check(!seenNodes.has(nodeId), `傀儡 ${item.id} 的 allowedNodes 重复：${nodeId}`);
           seenNodes.add(nodeId);

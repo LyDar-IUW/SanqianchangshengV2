@@ -463,7 +463,7 @@
   "useEffects": [],
   "equipModifiers": [],
   "puppet": {
-    "allowedNodes": ["node_field"],          // 可派驻节点 id，至少 1 项；validate 检查节点存在于所属地图
+    "allowedNodes": ["node_field"],          // 可派驻节点 id，至少 1 项；validate 检查节点存在于六图任一地图（items.json 共享）
     "cycleDays": 7,                          // 每轮工作天数，整数 1–60
     "maxDays": 60,                           // 单次派驻最多工作天数，整数 1–365，且 >= cycleDays
     "requiresFormation": true,               // 可选，缺省 false；为 true 时派驻节点必须有未到期阵法才工作
@@ -500,7 +500,7 @@
 - 属性面板「傀儡」区（有派驻时）：列出全部派驻记录（节点名、状态、已工作 / 上限、周期进度、缓冲产出、「召回」按钮），任意地点可召回。
 - 地图首版不加傀儡徽标。
 
-**校验**：`kind:"puppet"` 必须带合法 `puppet`、非傀儡不得带；`allowedNodes` 非空且节点存在；`cycleDays 1–60`、`maxDays 1–365` 且 `maxDays >= cycleDays`；`outputs` 非空且物品存在；`upkeep.items` 物品存在；`upkeep.lingshi >= 0`。出售基价拟补 `puppet: 30`；样板傀儡不上架。
+**校验**：`kind:"puppet"` 必须带合法 `puppet`、非傀儡不得带；`allowedNodes` 非空、不重复且节点存在于**六图任一已实现地图**（items.json 六图共享，校验取全部地图节点并集；运行时仍只允许当前地点在 `allowedNodes` 内的派驻，其他图玩家不会越图派驻）；`cycleDays 1–60`、`maxDays 1–365` 且 `maxDays >= cycleDays`；`outputs` 非空且物品存在；`upkeep.items` 物品存在；`upkeep.lingshi >= 0`。出售基价补 `puppet: 30`；样板傀儡不上架。
 
 **内容侧（Qoder）样板落地清单**
 
