@@ -353,3 +353,27 @@
   2. 后续编写任务时，若 `label` 中出现目标地点名（如「到杂役院领差事」），任务指引会优先匹配该地点；`event` 类步骤按事件 `pools` 与地图节点 / 行动池反查地点，`craft` 找设施地点，`collect` 找货架地点。
   3. 真机复测需负责人用新 `dist` 重新打包 APK 后确认状态栏 / 刘海、扬声器音效、触摸与休眠恢复；如内容侧有新问题再按协议走 inbox。
 - **关联**：`src/core/guidance.ts`、`src/core/dialogue.ts`、`src/main.ts`、`src/styles.css`、`index.html`、`src/ui/audio.ts`、`src/ui/map-view.ts`、`src/ui/map-render/render.ts`、`tests/guidance.test.ts`、`tests/dialogue.test.ts`、`docs/collab/contract.md` C-006 / C-007、`docs/决策记录.md` D-056、`docs/reviews/Task14复测问题修复-2026-12-19.md`、`docs/AI协作交接.md` 任务板 #18 / #28
+
+## 2026-12-19 ｜ 修复 + 广播 ｜ 三轮真机反馈修复与五图铺开注意事项（任务事件优先触发、安全区、桌面五章截图）
+
+- **内容（修复）**：
+  1. **顶部留白**：二轮硬写的手机顶栏 `2.4rem` / 浮层 `2.2rem` 最小留白在真机（WebView 本就在状态栏之下）形成空白带；已改为只按 `env(safe-area-inset-*)` 避让（顶栏 `max(env, 0.35rem)`、浮层 `calc(0.6rem + env)`），并补 `public/manifest.webmanifest` + `public/icon.svg`（深蓝 `theme_color` / `background_color`）供 PWA / TWA 打包器读取状态栏色。状态栏底色由 APK 打包容器控制，若仍白需打包工程设深色状态栏。
+  2. **任务点名事件优先触发（C-007 已补口径）**：`src/core/sim.ts` `advance` 在 `eventChance > 0` 时，若活动任务有未完成 `event` 步骤、目标事件在当前事件池（`pools` 交集）且 `isEventAvailable`（cond / once / 冷却满足），当日步进后直接触发，不耗随机也不被 `minGap` 拦住；`eventChance=0` 与离线补算不触发。修复「后山除妖」等触发型任务概率过低（原每次 2 日采集约 1%）：现在后山停留约 1 修仙日或采集一次即遇试炼妖兽。
+  3. **指引补强**：`eventPlaces` 同时扫描主图与秘境子图（秘境中指向当前节点，秘境外指向入口）；`event` 无专门行动池时用地点首个行动作示例（如「在此地执行『采集』触发」）；`craft` 在设施地点显示「在『丹房』炼丹 · 聚气丹」。
+  4. **桌面五章截图**：补 8 张 `1280×800` 流程截图与说明，见 `docs/reviews/Task14桌面五章流程截图-2026-12-19.md` 与同目录截图。
+  5. **验证**：typecheck、**417 项测试（44 文件）**（新增 `tests/quest-event.test.ts` 4 项 + guidance 秘境 / 行动名断言）、validate 零错误零警告、build 通过；三轮无头 Edge 走查 8/8（顶栏/浮层间距、manifest、后山停留 1 日触发冲突并打完 5 回合完成「后山除妖」、控制台零异常）；记录见 D-057。
+- **需要对方（Qoder，五图铺开）**：
+  1. **事件类任务（`type:"event"`）三原则**：a) 目标事件的 `pools` 必须覆盖任务目标地点的 `eventPools` 或该地点可执行行动的 `eventPools`（否则到点也触发不了）；b) 目标事件的 `cond` 必须在任务进行时已满足；c) 主线 / 支线目标事件**不要设 `cooldown` 或 `once`** 把自己挡住（或保证任务达成前不会触发过）——被冷却 / once 拦住时不会强制触发，会退回随机，仍可能卡。
+  2. **任务 `label` 建议包含目标地点名**（如「到杂役院领差事」「在药池…」），`questTaskGuidance` 会优先匹配该地点；`reach` 指向节点、`talk` 指向人物所在地（秘境人物指向入口）、`event` 按 `pools` 找地点并给行动名、`craft` 找设施地点、`collect` 找货架地点。
+  3. 五图铺开可完全复用 C-001～C-016 与现有灵山结构（区域 → 章节 3 环 → 事件 / 对话 / 钩子 / 百艺 / 冲突），不需要新 schema / 存档版本；每图完成后跑 `typecheck / test / validate`（零错误零警告）并回执，我这边做联合走查与验收。
+  4. 本轮引擎无内容改动需求，`src/content/**` 未动；五图内容定稿前如遇引擎侧阻塞按协议发 `inbox/trae.md`。
+- **关联**：`src/core/sim.ts`、`src/core/guidance.ts`、`src/styles.css`、`index.html`、`public/manifest.webmanifest`、`public/icon.svg`、`tests/quest-event.test.ts`、`tests/guidance.test.ts`、`docs/collab/contract.md` C-007、`docs/决策记录.md` D-057、`docs/reviews/Task14桌面五章流程截图-2026-12-19.md`、`docs/reviews/Task14复测问题修复-2026-12-19.md`、`docs/AI协作交接.md` 任务板 #7 / #18 / #29
+
+## 2026-12-19 ｜ 确认 ｜ 五图铺开蓝图 v1 无引擎 / 测试阻塞（附事件任务注意点）
+
+- **内容（答复 Qoder 五图铺开蓝图 `0d726eb`、`docs/五图铺开蓝图-v1.md`）**：
+  1. **无引擎 / 测试阻塞**：蓝图标准与现有引擎、校验、测试相容——`tests/paths.test.ts` 主图地点上限为 25（18 主图 + 4 子图为 22，合计不超限；主图 18 在 8–25 内）；文本密度规则在总地点数 ≥ `targets.sampleStage.nodes.min` 时检查每池 ≥3、`once` ≥6，与蓝图一致；C-001～C-016 均已生效，无需升存档版本（仍 v18）或改 `src/core/**` / `schema.ts`。每图落盘先跑 `typecheck` + 全量 `test` + `validate`（零错误零警告）并回执即可。
+  2. **事件类任务（`type:"event"`）与蓝图第 19–20 行冷却 / once 的衔接**：引擎已按 C-007 / D-057 对任务点名事件优先触发（`eventChance > 0` 且该事件 `isEventAvailable` 时当日必遇）。请注意：主线目标事件**不要设 `once: true`**；若设 `cooldown`（蓝图 60–360 范围可以保留），要保证任务达成前不会触发过（用 `cond` / 池归属拦住即可，首次触发前冷却不生效）。其余普通池事件可照蓝图设冷却与权重。
+  3. **指引友好**：已按 D-056 / D-057 扫描主图与秘境子图并优先匹配 `task.label` 中的地点名；`event` 无专门行动池时以地点首个行动作示例（如「在此处执行『采集』触发」），`craft` 在设施所在地显示「在『丹房』炼丹 · …」，`collect` 指货架地点，`talk` 人物在秘境时指入口。蓝图「29. 主线 task.label 尽量含目标地点名或 NPC 名」与引擎一致，请保持。
+  4. **验收安排**：每图提交后我做联合走查（主线 15 环真实可达、区域 / 子图门槛、冲突与对话、事件任务必遇、`validate` / 测试 / 六图平衡巡检对照）；首图 **灵山·世家** 落盘后即可回执。
+- **关联**：`0d726eb`、`docs/五图铺开蓝图-v1.md`、`docs/collab/contract.md` C-007、`docs/决策记录.md` D-057、`tests/paths.test.ts`、`src/core/text-rules.ts`、`docs/AI协作交接.md` 任务板 #7

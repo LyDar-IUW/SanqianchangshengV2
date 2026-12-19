@@ -58,27 +58,58 @@ function pickNode(
   return scored[0]?.id ?? null;
 }
 
-/** 找出某个事件在当前位置所属地图上可能触发的地点与行动 */
-function eventPlaces(
-  world: World,
-  task: QuestTask,
-  state: GameState,
-): { nodeId: string; actionName: string | null } | null {
+interface EventPlace {
+  /** 可直接定位的地点；目标在秘境而玩家不在其中时，指向秘境入口 */
+  nodeId: string;
+  actionName: string | null;
+  /** 非空表示目标在某个秘境里，需要先进入 */
+  enterName: string | null;
+}
+
+/** 找出某个事件可能触发的地点与行动（界域主图与秘境子图一并扫描） */
+function eventPlaces(world: World, task: QuestTask, state: GameState): EventPlace | null {
   const event = world.events.find((candidate) => candidate.id === task.event);
   if (!event) return null;
   const pools = new Set(event.pools);
 
-  const options: { nodeId: string; actionName: string | null; actionId: string | null }[] = [];
-  for (const node of Object.values(world.map.nodes)) {
-    if (node.eventPools.some((pool) => pools.has(pool))) {
-      options.push({ nodeId: node.id, actionName: null, actionId: null });
+  const options: {
+    nodeId: string;
+    actionName: string | null;
+    submapId: string | null;
+    submapName: string | null;
+  }[] = [];
+
+  const scanNode = (
+    node: (typeof world.map.nodes)[string],
+    submap: { id: string; name: string } | null,
+  ): void => {
+    const actions = node.actions
+      .map((actionId) => world.actions[actionId])
+      .filter((action): action is NonNullable<typeof action> => action !== undefined);
+    const matched = actions.filter((action) => action.eventPools.some((pool) => pools.has(pool)));
+    const poolMatch = node.eventPools.some((pool) => pools.has(pool));
+
+    if (poolMatch) {
+      options.push({
+        nodeId: node.id,
+        actionName: matched[0]?.name ?? actions[0]?.name ?? null,
+        submapId: submap?.id ?? null,
+        submapName: submap?.name ?? null,
+      });
     }
-    for (const actionId of node.actions) {
-      const action = world.actions[actionId];
-      if (action?.eventPools.some((pool) => pools.has(pool))) {
-        options.push({ nodeId: node.id, actionName: action.name, actionId });
-      }
+    for (const action of matched) {
+      options.push({
+        nodeId: node.id,
+        actionName: action.name,
+        submapId: submap?.id ?? null,
+        submapName: submap?.name ?? null,
+      });
     }
+  };
+
+  for (const node of Object.values(world.map.nodes)) scanNode(node, null);
+  for (const submap of world.submaps) {
+    for (const node of Object.values(submap.graph.nodes)) scanNode(node, submap);
   }
   if (options.length === 0) return null;
 
@@ -88,15 +119,21 @@ function eventPlaces(
     task,
     state,
   );
-  const chosen = options.find((option) => option.nodeId === nodeId);
+  const chosenOptions = options.filter((option) => option.nodeId === nodeId);
+  const chosen = chosenOptions.find((option) => option.actionName !== null) ?? chosenOptions[0];
   if (!chosen) return null;
 
-  /** 有能直接触发事件的行动时优先给出行动名 */
-  const withAction = options.filter(
-    (option) => option.nodeId === chosen.nodeId && option.actionName !== null,
-  );
-  const picked = chosen.actionName ? chosen : withAction[0] ?? chosen;
-  return { nodeId: picked.nodeId, actionName: picked.actionName };
+  /** 目标在秘境里而玩家不在其中：指引先指向秘境入口 */
+  if (chosen.submapId !== null && chosen.submapId !== state.submapId) {
+    const entry = Object.values(world.map.nodes).find((node) => node.submap === chosen.submapId);
+    return {
+      nodeId: entry?.id ?? chosen.nodeId,
+      actionName: chosen.actionName,
+      enterName: chosen.submapName,
+    };
+  }
+
+  return { nodeId: chosen.nodeId, actionName: chosen.actionName, enterName: null };
 }
 
 /**
@@ -152,21 +189,31 @@ export function questTaskGuidance(
     case 'event': {
       const place = eventPlaces(world, task, state);
       if (!place) return null;
+      if (place.enterName) {
+        const action = place.actionName ? `执行「${place.actionName}」` : '行动';
+        return {
+          nodeId: place.nodeId,
+          npcId: null,
+          text: `进入「${place.enterName}」后${action}触发`,
+        };
+      }
       const name = nodeName(world, place.nodeId) ?? place.nodeId;
       const here = state.location === place.nodeId;
       if (here) {
         return {
           nodeId: place.nodeId,
           npcId: null,
-          text: place.actionName ? `在此地执行「${place.actionName}」` : '在此地行动或停留触发',
+          text: place.actionName
+            ? `在此地执行「${place.actionName}」触发`
+            : '在此地停留触发',
         };
       }
       return {
         nodeId: place.nodeId,
         npcId: null,
         text: place.actionName
-          ? `前往「${name}」执行「${place.actionName}」`
-          : `前往「${name}」行动或停留触发`,
+          ? `前往「${name}」执行「${place.actionName}」触发`
+          : `前往「${name}」停留触发`,
       };
     }
 
@@ -182,7 +229,12 @@ export function questTaskGuidance(
       const nodeId = pickNode(world, hosts, task, state);
       const name = nodeId ? nodeName(world, nodeId) : null;
       const art = world.arts.find((candidate) => candidate.id === recipe.artId);
-      const prefix = name ? `前往「${name}」` : '';
+      const prefix =
+        nodeId && name
+          ? nodeId === state.location
+            ? `在「${name}」`
+            : `前往「${name}」`
+          : '';
       const artPart = art ? `${art.name} · ` : '';
       return { nodeId, npcId: null, text: `${prefix}${artPart}${recipe.name}` };
     }

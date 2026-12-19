@@ -1001,9 +1001,9 @@ button.quest-guide:hover {
 
 /* 手机竖屏 / 窄屏：紧凑顶栏、横排面板、底部节点面板，并避让状态栏与手势条 */
 @media (max-width: 720px), (orientation: portrait) {
+  /* 只按真实安全区避让：WebView 已在状态栏之下时不再额外顶出空白带 */
   .hud-top {
-    padding-top: 2.4rem;
-    padding-top: max(env(safe-area-inset-top, 0px), 2.4rem);
+    padding-top: max(env(safe-area-inset-top, 0px), 0.35rem);
   }
 
   .top-bar {
@@ -1165,15 +1165,15 @@ button.quest-guide:hover {
     font-size: 0.82rem;
   }
 
-  /* 刘海屏 / 挖孔屏：全屏浮层同样避让状态栏与手势条 */
+  /* 刘海屏 / 挖孔屏：全屏浮层按真实安全区避让状态栏与手势条 */
   .event {
-    padding: max(2.2rem, calc(0.6rem + env(safe-area-inset-top, 0px))) max(0.6rem, env(safe-area-inset-right, 0px))
-      max(0.6rem, calc(0.6rem + env(safe-area-inset-bottom, 0px))) max(0.6rem, env(safe-area-inset-left, 0px));
+    padding: calc(0.6rem + env(safe-area-inset-top, 0px)) calc(0.6rem + env(safe-area-inset-right, 0px))
+      calc(0.6rem + env(safe-area-inset-bottom, 0px)) calc(0.6rem + env(safe-area-inset-left, 0px));
   }
 
   .event-card {
     padding: 1rem 0.95rem;
-    max-height: calc(100dvh - 3.2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 1.2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   }
 
   .event-title {
@@ -1196,6 +1196,6 @@ button.quest-guide:hover {
 
   .path-picker .event-card {
     width: calc(100vw - 1.2rem);
-    max-height: calc(100dvh - 3.2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 1.2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   }
 }

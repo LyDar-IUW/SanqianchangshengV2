@@ -6,6 +6,7 @@ import { resolveConflictChoice, type ConflictResolution } from './conflict';
 import type { EffectDelta } from './effects';
 import {
   initialConflict,
+  isEventAvailable,
   presentEvent,
   resolveChoice,
   selectEvent,
@@ -17,6 +18,7 @@ import {
 import { collectModifiers } from './item';
 import { ageNpcs, meetNpcs } from './npc';
 import { settlePuppetsDay } from './puppets';
+import { questTasks } from './quest';
 import { Rng } from './rng';
 import type { GameState } from './state';
 import { travel, type TravelFailure } from './travel';
@@ -169,6 +171,27 @@ function hongchenEvent(state: GameState, world: World, rng: Rng): HongchenEvent 
 }
 
 /**
+ * 任务明确要求触发某个事件时（event 类步骤），只要该事件在当前事件池里且可用，
+ * 就优先触发它，避免主线 / 支线被随机权重与冷却拖成长时间刷取。
+ */
+function questEventTarget(state: GameState, world: World, pools: readonly string[]): EventDef | null {
+  for (const quest of world.quests) {
+    const record = state.quests[quest.id];
+    if (record?.status !== 'active') continue;
+    for (const task of questTasks(quest)) {
+      if (task.type !== 'event' || !task.event) continue;
+      if ((record.progress[task.id] ?? 0) >= task.count) continue;
+      const def = world.events.find((event) => event.id === task.event);
+      if (!def) continue;
+      if (!def.pools.some((pool) => pools.includes(pool))) continue;
+      if (!isEventAvailable(state, def)) continue;
+      return def;
+    }
+  }
+  return null;
+}
+
+/**
  * 推进修仙日：恢复气力与法力、累积修为并判定突破、判定故人寿元，逐日检定事件。
  * 触发需决策的事件时立即暂停，返回剩余天数，由调用方在结算后继续推进。
  */
@@ -195,27 +218,49 @@ export function advance(
 
     current = settlePuppetsDay(ageNpcs(stepDay(current, cultivation, recovery), world.npcs), world);
 
-    if (current.day - gapFrom < minGap) continue;
-
-    const hongchen = hongchenEvent(current, world, rng);
-    if (hongchen) {
-      const marked: GameState = hongchen.mournedId
-        ? { ...current, flags: { ...current.flags, [`mourned_${hongchen.mournedId}`]: 1 } }
-        : current;
-      const pending: PendingEvent = {
-        def: hongchen.def,
-        view: hongchen.view,
-        remainingDays: days - i - 1,
-        pools: [...pools],
-        cultivation,
-        eventChance,
-        minGap,
-        npcName: hongchen.npcName,
-        conflict: initialConflict(hongchen.def),
-      };
-      return { state: withPending(meetNpcs(marked, world.npcs), pending), pending };
+    if (current.day - gapFrom >= minGap) {
+      const hongchen = hongchenEvent(current, world, rng);
+      if (hongchen) {
+        const marked: GameState = hongchen.mournedId
+          ? { ...current, flags: { ...current.flags, [`mourned_${hongchen.mournedId}`]: 1 } }
+          : current;
+        const pending: PendingEvent = {
+          def: hongchen.def,
+          view: hongchen.view,
+          remainingDays: days - i - 1,
+          pools: [...pools],
+          cultivation,
+          eventChance,
+          minGap,
+          npcName: hongchen.npcName,
+          conflict: initialConflict(hongchen.def),
+        };
+        return { state: withPending(meetNpcs(marked, world.npcs), pending), pending };
+      }
     }
 
+    /** 任务点名要触发的事件：优先发生，不耗随机、也不被最小间隔拦住 */
+    if (eventChance > 0) {
+      const target = questEventTarget(current, world, pools);
+      if (target) {
+        const placeName = world.map.nodes[current.location]?.name ?? current.location;
+        const conflict = initialConflict(target);
+        const pending: PendingEvent = {
+          def: target,
+          view: presentEvent(current, target, placeName, null, conflict),
+          remainingDays: days - i - 1,
+          pools: [...pools],
+          cultivation,
+          eventChance,
+          minGap,
+          npcName: null,
+          conflict,
+        };
+        return { state: withPending(meetNpcs(current, world.npcs), pending), pending };
+      }
+    }
+
+    if (current.day - gapFrom < minGap) continue;
     if (!rng.chance('event', eventChance)) continue;
 
     const def = selectEvent(current, world.events, pools, rng);

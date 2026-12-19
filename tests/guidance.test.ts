@@ -56,6 +56,27 @@ describe('任务步骤指引（灵山真实任务）', () => {
     expect(away?.nodeId).toBe('node_duty');
     expect(away?.text).toContain('杂役院');
 
+    /** 后山除妖：地点池命中但无专门行动池时，给出该地点可执行的行动名 */
+    const trial = questTaskGuidance(taskOf('q_main_sect_12', 'slay_beast'), world, base('node_backhill'));
+    expect(trial?.nodeId).toBe('node_backhill');
+    expect(trial?.text).toBe('在此地执行「采集」触发');
+
+    const trialAway = questTaskGuidance(taskOf('q_main_sect_12', 'slay_beast'), world, base('node_gate'));
+    expect(trialAway?.text).toBe('前往「后山」执行「采集」触发');
+
+    /** 取灵泉：身处秘境时指向当前秘境节点，秘境之外则指向入口 */
+    const inside = questTaskGuidance(
+      taskOf('q_main_sect_14', 'take_water'),
+      world,
+      { ...base('node_mijing_spring'), submapId: 'lingshan_mijing', submapReturn: 'node_cave' },
+    );
+    expect(inside?.nodeId).toBe('node_mijing_spring');
+    expect(inside?.text).toBe('在此地执行「采集」触发');
+
+    const outside = questTaskGuidance(taskOf('q_main_sect_14', 'take_water'), world, base('node_gate'));
+    expect(outside?.nodeId).toBe('node_cave');
+    expect(outside?.text).toContain('进入「灵泉秘境」');
+
     /** 泉底人在秘境深处，指引应指向灵泉洞入口而非秘境内部节点 */
     const hiddenNpc = world.npcs.find((npc) => npc.id === 'npc_quan');
     expect(hiddenNpc).toBeDefined();
