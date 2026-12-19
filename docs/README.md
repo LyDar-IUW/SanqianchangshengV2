@@ -28,7 +28,7 @@
 ## 3. 当前阶段与近期参考
 
 - **上一阶段已完成**：五图铺开 5/5（灵山·世家、人间、荒原、沧溟、星墟）；各图联合走查记录见 [`archive/2026-12-19/reviews/`](./archive/2026-12-19/reviews/)。
-- **新阶段进行中**：`国风表现层 × 沙盒玩法纵深（双线并行）`（D-068）；测试 **485 项 / 51 文件**；存档 **v19**；契约 C-001 ~ C-017；已完成 Task 0–4、7、8 引擎（Qoder 已落 `qihun` / `xianfa` 内容并验收，待补 `xianfa.crossLifeInsight` 一行）；规格/任务表 `.trae/specs/build-next-stage-sandbox-art/`；仓库内任务板见 [`AI协作交接.md`](./AI协作交接.md) 任务板 #31 ~ #41。
+- **新阶段进行中**：`国风表现层 × 沙盒玩法纵深（双线并行）`（D-068）；测试 **486 项 / 51 文件**；存档 **v19**；契约 C-001 ~ C-017；已完成 Task 0–4、7、8（含 Qoder `qihun` / `xianfa` 内容与 `xianfa.crossLifeInsight` 补齐验收）；规格/任务表 `.trae/specs/build-next-stage-sandbox-art/`；仓库内任务板见 [`AI协作交接.md`](./AI协作交接.md) 任务板 #31 ~ #41。
 - **待用户**：Task 14 真机 APK 复测（新 `dist` 重打包；顶部/状态栏、音效、触摸、休眠恢复）。
 
 ## 4. 文档维护约定

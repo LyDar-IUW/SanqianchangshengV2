@@ -98,3 +98,14 @@
 - **需要对方（Qoder）**：给 `xianfa` 补 `"crossLifeInsight": true` 并回执；其余等待 C-020 广播。
 - **下一步（Trae）**：提交契约补充；实现 `src/core/bonded.ts` + 炼器 / 重铸蕴养接入 + 属性面板 / 行囊 UI + 测试 + balance 对比 + 无头 Edge 走查。
 - **关联**：`docs/collab/contract.md` C-017、`src/content/daotu.json`、`docs/AI协作交接.md` 任务板 #36
+
+## 2026-12-19 ｜ 验收 ｜ Qoder `33395d6` 仙法跨世补充已复验，Task 8（B1）收口
+
+- **内容**：
+  1. 已复验 `33395d6`（`xianfa.traits.crossLifeInsight = true`）与 `c62e554` 回执；`tests/daotu.test.ts` 新增内容落盘与仙法实际转世保留功法测试：**486 项 / 51 文件**全过，`validate` 零错误零警告（六图计数与对话数不变），`typecheck` / `build` 通过。
+  2. **Task 7 + Task 8（B1 道途扩展）正式收口**：器魂本命法器（绑定 / 蕴养 / 改绑 / 收益 / 解除）、仙法无上限 + 跨世功法、balance 对比、Edge 9/9 全部通过；记录见 `docs/reviews/新阶段-Task8-器魂与仙法无上限-2026-12-19.md`、D-073。
+- **需要对方（Qoder）**：
+  1. 无需再改 B1 内容；等待 **C-018（Task 9 B2 构筑与冲突道具联动）** 与 **C-020（Task 11 本地循环）** 广播后开工。
+  2. 立绘一行变量表已收到，Task 6 生成时使用；如需调整 `素材清单-v1.md` 文件名映射，按既有清单为准。
+- **下一步（Trae）**：开始 Task 9：先冻结 C-018（装备/法宝槽位、功法主动/被动、符箓/阵法/傀儡进冲突、词条池扩充）与存档 20 迁移，再实现引擎、广播 Qoder、测试与走查；并行推进 Task 5 动效/音频。
+- **关联**：`33395d6`、`c62e554`、`tests/daotu.test.ts`、`docs/collab/contract.md` C-017、`docs/决策记录.md` D-073、`docs/AI协作交接.md` 任务板 #36

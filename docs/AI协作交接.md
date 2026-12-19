@@ -69,7 +69,7 @@ npm run typecheck; npm test; npm run validate; npm run build
 | 33 | Wave 0 Task 1：美术参考 + 国风风格圣经 + AI 提示词库 + 素材清单 | Trae（Qoder 协助人物设定） | 已完成 | `美术/国风美术风格与提示词库-v1.md`（8 条参考 + 色板 + 5 类提示词模板 + 负面词 + 筛选流程）、`美术/素材清单-v1.md`（目录/命名/规格/回退）、`美术规范.md` 更新 |
 | 34 | Wave 0 Task 2：阶段 0 收尾（基线 / 小调评估 / 真机清单） | Trae + Qoder + 负责人 | 已完成 | `reviews/阶段0收尾与基线-2026-12-19.md`、`reviews/Task14真机复测清单-2026-12-19.md`；星墟节奏保留、旅行日触发规则保持；荒原赠草 Qoder `e0c2f9a` 已落、Trae 复验主链 8/8 + balance 一致 |
 | 35 | Wave A：表现层（UI 风格化 / 动画 / 音频 / 首批 AI 素材） | Trae（+ 负责人筛选 + Qoder 设定） | 进行中（Task 3–4 已完成；Task 5–6 待办） | Task 3：国风色板/角花/卷轴轴杆/竹简竖纹/传音符/石青印章按钮/书法字体栈 + 故人录默认折叠（D-070，Edge 7/7）；Task 4：动画队列/策略 + 旅途云海路线动画 + 炼丹丹炉动画 + 工艺最小反馈 + 设置「动效」开关（D-071，468 项测试，Edge 19/19，[记录](./reviews/新阶段-Task4-动画基础设施与旅途炼丹-2026-12-19.md)）；下一步 Task 5 关键动效扩展 + 音频层次 / Task 6 首批 AI 素材 |
-| 36 | Wave B1：道途框架 C-017 + 存档 v19 + 器魂 / 仙法无上限 | Trae 引擎 + Qoder 内容 | Task 8 引擎完成（485 项测试 / 51 文件）；待 Qoder 补 `xianfa.crossLifeInsight` 一行 | Task 7：C-017 已广播、道途数据驱动 + 三 trait、存档 v19 `bonded`、Edge 7/7（D-072，[记录](./reviews/新阶段-Task7-道途扩展框架与存档v19-2026-12-19.md)）；Task 8：本命法器通道（`bonded-rules.ts` / `bonded.ts`，绑定 / 蕴养 / 改绑 / 收益 / 解除）+ `crossLifeInsight` 跨世功法 + balance 可选道途对比（qihun -0.45% / xianfa +0.59%）、Edge 9/9（D-073，[记录](./reviews/新阶段-Task8-器魂与仙法无上限-2026-12-19.md)）；Qoder 已落 `qihun` / `xianfa` 与灵山两条条件对话，已广播请其补 `xianfa.traits.crossLifeInsight = true` |
+| 36 | Wave B1：道途框架 C-017 + 存档 v19 + 器魂 / 仙法无上限 | Trae 引擎 + Qoder 内容 | 已完成（Task 7 / Task 8 收口；486 项测试 / 51 文件） | Task 7：C-017 已广播、道途数据驱动 + 三 trait、存档 v19 `bonded`、Edge 7/7（D-072，[记录](./reviews/新阶段-Task7-道途扩展框架与存档v19-2026-12-19.md)）；Task 8：本命法器通道（`bonded-rules.ts` / `bonded.ts`，绑定 / 蕴养 / 改绑 / 收益 / 解除）+ `crossLifeInsight` 跨世功法 + balance 可选道途对比（qihun -0.45% / xianfa +0.59%）、Edge 9/9（D-073，[记录](./reviews/新阶段-Task8-器魂与仙法无上限-2026-12-19.md)）；Qoder `021d4d6` 落 `qihun` / `xianfa` 与灵山两条对话，`33395d6` 补 `xianfa.traits.crossLifeInsight = true` 并复验 |
 | 37 | Wave B2：构筑与冲突联动（C-018，存档 v20） | Trae + Qoder | 待办（Task 9） | 法宝/装备槽位、功法主动被动、符/阵/傀进冲突、词条扩充 |
 | 38 | Wave B3：轮回 meta + 成就/里程碑/目标阶梯（C-019，存档 v21） | Trae + Qoder | 待办（Task 10） | 跨世积累、目标面板 |
 | 39 | Wave B4：本地沙盒循环框架 C-020 + 两图样板 | Trae + Qoder | 待办（Task 11） | 先做框架与 2 图样板，不新增地图；其余图后补 |
@@ -79,7 +79,7 @@ npm run typecheck; npm test; npm run validate; npm run build
 ## 6. 当前基线（收尾时更新）
 
 - 里程碑：**五图铺开 5/5 完成**（2026-12-19）；六图均按灵山样板（4 区域 + 1 秘境、22 地点、15 主线 + 3 支线 + 5 钩子、6 once、8 NPC / 19 对话、1 场多回合冲突）。
-- 测试：**485 项通过（51 文件）**；`typecheck` / `validate`（零错误零警告）/ `build` 全过。
+- 测试：**486 项通过（51 文件）**；`typecheck` / `validate`（零错误零警告）/ `build` 全过。
 - 存档版本：**19**（迁移链 1…19 全测）；契约 C-001 ~ C-017 生效。
 - 最新业务提交：以 `git log` 为准（五图收尾 `1a0e854`，文档整理随后提交）。
 - 已完成：M0–M3 全部计划项、Task 14 三轮修复与桌面五章截图、五图铺开内容与逐图验收。

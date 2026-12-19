@@ -345,6 +345,25 @@ describe('道途扩展框架（C-017）', () => {
     expect(unlimited.reason).toBeNull();
     expect(unlimited.state.techniques).toHaveLength(5);
   });
+
+  it('内容侧 qihun / xianfa 已按 C-017 落盘，仙法转世保留功法', () => {
+    const qihunDef = world.daotu.find((candidate) => candidate.id === 'qihun');
+    const xianfaDef = world.daotu.find((candidate) => candidate.id === 'xianfa');
+    expect(qihunDef?.traits).toMatchObject({
+      forgeSuccess: 0.08,
+      reforgeDiscount: 0.25,
+      bondedArtifact: true,
+    });
+    expect(xianfaDef?.traits?.techniqueCap).toBe('unlimited');
+    expect(xianfaDef?.traits?.crossLifeInsight).toBe(true);
+
+    const state: GameState = { ...base('xianfa'), techniques: ['tech_qi_flow'] };
+    const next = reincarnate(state, world, '坐化', 500);
+    expect(next.ok).toBe(true);
+    if (!next.ok) return;
+    expect(next.state.daotuId).toBe('xianfa');
+    expect(next.state.techniques).toEqual(['tech_qi_flow']);
+  });
 });
 
 describe('丹毒与突破', () => {
