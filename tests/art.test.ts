@@ -24,6 +24,14 @@ function withGrass(count: number): GameState {
   return state;
 }
 
+/** 灵田边：node_field 带 farming 设施 */
+function atField(): GameState {
+  return {
+    ...base(),
+    location: 'node_field',
+  };
+}
+
 describe('炼丹', () => {
   it('材料不足时拒绝', () => {
     expect(craft(withGrass(1), world, 'rc_qi_pill')).toEqual({ ok: false, reason: 'missing-material' });
@@ -62,6 +70,20 @@ describe('炼丹', () => {
     expect(craft(state, world, 'rc_qi_pill')).toEqual({ ok: false, reason: 'not-enough-qili' });
   });
 
+  it('不在丹房且没有丹炉时不能炼丹', () => {
+    const state: GameState = { ...withGrass(2), location: 'node_market' };
+    expect(craft(state, world, 'rc_qi_pill')).toEqual({ ok: false, reason: 'missing-facility' });
+  });
+
+  it('持有丹炉可在任意地点开炉', () => {
+    const state: GameState = {
+      ...createInstance({ ...withGrass(2), location: 'node_market' }, 'item_alchemy_furnace', 'lower', []).state,
+      location: 'node_market',
+    };
+    const result = craft(state, world, 'rc_qi_pill');
+    expect(result.ok).toBe(true);
+  });
+
   it('百艺经验累积后升级', () => {
     let state = base();
     for (let i = 0; i < 30; i++) state = gainArtExp(state, 'alchemy', 10, 10);
@@ -70,34 +92,42 @@ describe('炼丹', () => {
 });
 
 describe('灵植', () => {
+  it('不在灵田边不能播种', () => {
+    expect(plant(base(), world, 'crop_qi_grass')).toEqual({ ok: false, reason: 'missing-facility' });
+  });
+
+  it('不在灵田边不能收获', () => {
+    expect(harvest(base(), world, 0)).toEqual({ ok: false, reason: 'missing-facility' });
+  });
+
   it('播种占用空地并记录成熟日', () => {
-    const result = plant(base(), world, 'crop_qi_grass');
+    const result = plant(atField(), world, 'crop_qi_grass');
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.state.plots[0]).toEqual({ cropId: 'crop_qi_grass', readyDay: 30 });
   });
 
   it('播种消耗气力', () => {
-    const start = base();
+    const start = atField();
     const result = plant(start, world, 'crop_qi_grass');
     if (!result.ok) throw new Error('应可播种');
     expect(result.state.attrs.qili).toBe(start.attrs.qili - 2);
   });
 
   it('气力不足时不可播种', () => {
-    const start = base();
+    const start = atField();
     const state = { ...start, attrs: { ...start.attrs, qili: 1 } };
     expect(plant(state, world, 'crop_qi_grass')).toEqual({ ok: false, reason: 'not-enough-qili' });
   });
 
   it('未成熟时不可收获', () => {
-    const planted = plant(base(), world, 'crop_qi_grass');
+    const planted = plant(atField(), world, 'crop_qi_grass');
     if (!planted.ok) throw new Error('应可播种');
     expect(harvest(planted.state, world, 0)).toEqual({ ok: false, reason: 'not-mature' });
   });
 
   it('成熟后收获灵草并清空地块', () => {
-    const planted = plant(base(), world, 'crop_qi_grass');
+    const planted = plant(atField(), world, 'crop_qi_grass');
     if (!planted.ok) throw new Error('应可播种');
 
     const result = harvest({ ...planted.state, day: 30 }, world, 0);
@@ -111,11 +141,11 @@ describe('灵植', () => {
   });
 
   it('空地不可收获', () => {
-    expect(harvest(base(), world, 0)).toEqual({ ok: false, reason: 'empty-plot' });
+    expect(harvest(atField(), world, 0)).toEqual({ ok: false, reason: 'empty-plot' });
   });
 
   it('地块种满后拒绝播种', () => {
-    let state = base();
+    let state = atField();
     for (let i = 0; i < 3; i++) {
       const result = plant(state, world, 'crop_qi_grass');
       if (!result.ok) throw new Error('应可播种');

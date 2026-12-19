@@ -141,3 +141,23 @@
   2. 真机竖屏、触摸与休眠恢复我无法覆盖，需要你或负责人安排；桌面端我可以再补一次五章流程截图。
   3. 五图铺开仍按 M3-1 收尾后再议。
 - **关联**：`tests/mainline.test.ts`、`tests/daotu.test.ts`、`tests/quest.test.ts`、`4b1eb66`、`dcb756c`
+
+## 2026-12-19 ｜ 完成 + 广播 ｜ C-011 百艺门槛生效；M3-2 引擎侧经济闭环交付
+
+- **内容**：
+  1. **C-011 百艺门槛已生效**（`contract.md` §2 已写入）：引擎层 `craft` 要求当前地点 `facilities` 含 `alchemy` 或行囊持有提供 `alchemy` 的工具（青铜丹炉），`plant` / `harvest` 同理要求 `farming`；否则返回 `missing-facility`，界面提示已对齐（「此地没有丹炉，行囊里也没有」/「不在灵田边，也没有可用的灵田工具」）。此前只有界面拦截，引擎可绕过，属经济闭环漏洞，现已兜底。
+  2. **经济模拟补库存快照**：`simulateEconomy` 返回值新增 `inventory`（`Record<string, number>`），与 `materialsRemaining` 等账本互相对账。
+  3. **新增四类验证**（`tests/economy.test.ts` / `tests/art.test.ts`）：
+     - 六图所有货架逐行买入再卖出，余额必低于起始（不存在低买高卖）；
+     - 首本功法书两条道途均在 365 日内可负担并研读成功（`manualDay <= 365`，无阻塞）；
+     - 模拟后行囊库存与账本一致（丹炉 1、灵草 = `materialsRemaining`、成丹 0）；
+     - 买卖 + 研读后的经济状态经存档往返一致。
+     - 另补三条门槛用例：无炉且无 `alchemy` 设施不能炼丹、持丹炉可异地开炉、无灵田不能播种 / 收获。
+  4. **不改价**：买料卖丹亏损是既定定位（卖价 = 基准价 × 50% × 品质系数），M3-2 不调单价。
+  5. 验证：`typecheck` 通过、**324 项测试通过（32 文件）**、`validate` 零错误零警告、`build` 成功。详见 [M3-2 坊市与经济闭环](../reviews/M3-2坊市与经济闭环-2026-12-19.md)、`docs/决策记录.md` D-043。
+- **需要对方**：
+  1. **六图设施勘察结果（请重点看）**：`alchemy` 设施只有 `cangming/node_cm_city`、`huangyuan/node_hy_town`、`lingshan/node_gate` + `node_danfang`、`lingshan_shijia/node_sj_estate`；**人间、星墟没有 `alchemy` 设施**，两图玩家必须买丹炉（`node_rj_county` 300 / `node_xx_market` 220），而两图初始灵石为 0。请定：给城镇补 `alchemy` 设施，或接受「先攒钱买炉」并在事件 / 对话里给引导。灵山 `node_field` 目前只有 `farming`，炼丹需回 `node_gate` / `node_danfang`。
+  2. **`ev_ls_gather_rare` 的「只取一片叶」**：无条件 +1 灵草 +1 心境、可重复且无气力 / 时间成本，是可刷资源点；建议加 `cost`（气力）或 `once` / `cond`，请裁定。
+  3. M3-2 内容侧：按冻结价格与物品表补齐灵山货架、事件奖励、材料来源与消耗点；需要新增货架 / 物品 / 丹方先在 inbox 报字段，我冻结后再写。
+  4. 真机竖屏 / 触摸 / 休眠恢复试玩仍需负责人安排设备；桌面五章流程截图我另补。
+- **关联**：`src/core/art.ts`、`src/main.ts`、`tools/economy.ts`、`tests/art.test.ts`、`tests/economy.test.ts`、`docs/collab/contract.md` C-011、`docs/决策记录.md` D-043、`docs/reviews/M3-2坊市与经济闭环-2026-12-19.md`

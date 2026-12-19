@@ -5,6 +5,7 @@ import {
   QUALITY_IDS,
   collectModifiers,
   createInstance,
+  ownedFacilities,
   rollAffixes,
   rollQuality,
   type ItemInstance,
@@ -122,16 +123,30 @@ function consumeInputs(state: GameState, inputs: readonly { itemId: string; coun
   return next;
 }
 
-export type CraftFailure = 'unknown-recipe' | 'missing-material' | 'not-enough-qili';
+export type CraftFailure =
+  | 'unknown-recipe'
+  | 'missing-facility'
+  | 'missing-material'
+  | 'not-enough-qili';
 
 export type CraftResult =
   | { ok: true; state: GameState; success: boolean; item: ItemInstance | null }
   | { ok: false; reason: CraftFailure };
 
+/** 当前可用的百艺能力：地点的设施，加上身上工具提供的（与界面门槛一致，引擎层兜底） */
+function availableFacilities(state: GameState, world: World): Set<string> {
+  const facilities = new Set<string>(world.map.nodes[state.location]?.facilities ?? []);
+  for (const granted of ownedFacilities(state, world)) facilities.add(granted);
+  return facilities;
+}
+
 /** 炼丹：消耗材料与气力、推进修仙日，按百艺等级与火候决定成功率与成丹品质 */
 export function craft(state: GameState, world: World, recipeId: string, heat: Heat = 'zhong'): CraftResult {
   const recipe = world.recipes.find((candidate) => candidate.id === recipeId);
   if (!recipe) return { ok: false, reason: 'unknown-recipe' };
+  if (!availableFacilities(state, world).has(recipe.artId)) {
+    return { ok: false, reason: 'missing-facility' };
+  }
 
   const counts = new Map<string, number>();
   for (const item of state.inventory) counts.set(item.defId, (counts.get(item.defId) ?? 0) + 1);
@@ -173,6 +188,7 @@ export function craft(state: GameState, world: World, recipeId: string, heat: He
 
 export type FarmFailure =
   | 'unknown-crop'
+  | 'missing-facility'
   | 'no-empty-plot'
   | 'empty-plot'
   | 'not-mature'
@@ -186,6 +202,9 @@ export type FarmResult =
 export function plant(state: GameState, world: World, cropId: string): FarmResult {
   const crop = world.crops.find((candidate) => candidate.id === cropId);
   if (!crop) return { ok: false, reason: 'unknown-crop' };
+  if (!availableFacilities(state, world).has(crop.artId)) {
+    return { ok: false, reason: 'missing-facility' };
+  }
   if (state.attrs.qili < PLANT_QILI) return { ok: false, reason: 'not-enough-qili' };
 
   const index = state.plots.findIndex((plot) => plot.cropId === null);
@@ -202,6 +221,9 @@ export function plant(state: GameState, world: World, cropId: string): FarmResul
 }
 
 export function harvest(state: GameState, world: World, plotIndex: number): FarmResult {
+  if (!availableFacilities(state, world).has('farming')) {
+    return { ok: false, reason: 'missing-facility' };
+  }
   const plot = state.plots[plotIndex];
   if (!plot || plot.cropId === null) return { ok: false, reason: 'empty-plot' };
   if (state.day < plot.readyDay) return { ok: false, reason: 'not-mature' };

@@ -95,12 +95,14 @@ const TARGET_LABEL: Record<string, string> = {
 
 const CRAFT_REASON: Record<CraftFailure, string> = {
   'unknown-recipe': '没有这个丹方',
+  'missing-facility': '此地没有丹炉，行囊里也没有',
   'missing-material': '材料不足',
   'not-enough-qili': '气力不足',
 };
 
 const FARM_REASON: Record<FarmFailure, string> = {
   'unknown-crop': '没有这种灵种',
+  'missing-facility': '不在灵田边，也没有可用的灵田工具',
   'no-empty-plot': '灵田已满',
   'empty-plot': '这块地是空的',
   'not-mature': '尚未成熟',

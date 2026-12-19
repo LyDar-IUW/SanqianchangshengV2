@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { loadWorld } from '../src/content';
+import { PATHS, loadWorld } from '../src/content';
 import { GameStateSchema } from '../src/core/state';
 import { createInitialState } from '../src/core/state';
+import { decodeSave, encodeSave } from '../src/core/save';
 import { buyItem, sellItem, shopRows } from '../src/core/shop';
+import { learnTechnique } from '../src/core/technique';
 import { simulateEconomy, type EconomyOptions } from '../tools/economy';
 
 const world = loadWorld('sect');
@@ -119,5 +121,77 @@ describe('受控炼丹经济切片', () => {
       expect(sellItem(sold.state, world, 'node_market', item.uid)).toEqual({ ok: false, reason: 'not-found' });
       expect(GameStateSchema.safeParse(sold.state).success).toBe(true);
     }
+  });
+
+  it('六图所有货架买入后再卖出都不增资', () => {
+    for (const path of PATHS) {
+      const mapWorld = loadWorld(path.id);
+      for (const [nodeId, node] of Object.entries(mapWorld.map.nodes)) {
+        for (let index = 0; index < (node.shop?.length ?? 0); index++) {
+          const start = createInitialState({
+            seed: 1, pathId: mapWorld.pathId, daotuId: 'lianqi', startNode: nodeId,
+            initial: { lingshi: 2000 }, now: 0,
+          });
+          const bought = buyItem(start, mapWorld, nodeId, index);
+          expect(bought.ok, `${path.id}/${nodeId}#${index}`).toBe(true);
+          if (!bought.ok) continue;
+          const item = bought.state.inventory[0];
+          if (!item) throw new Error('实例缺失');
+          const sold = sellItem(bought.state, mapWorld, nodeId, item.uid);
+          expect(sold.ok, `${path.id}/${nodeId}#${index}`).toBe(true);
+          if (!sold.ok) continue;
+          expect(sold.state.attrs.lingshi, `${path.id}/${nodeId}#${index}`).toBeLessThan(start.attrs.lingshi);
+        }
+      }
+    }
+  });
+
+  it('首本功法书在 365 日内可负担并研读，两道途均成立', () => {
+    for (const daotu of ['lianqi', 'dandu']) {
+      const report = simulateEconomy(world, { ...options, daotu });
+      expect(report.manualDay, daotu).not.toBeNull();
+      expect(report.manualDay ?? Infinity, daotu).toBeLessThanOrEqual(365);
+      expect(report.blocked).toBeNull();
+    }
+  });
+
+  it('模拟后的行囊库存与账本一致', () => {
+    const report = simulateEconomy(world, options);
+    expect(report.inventory.item_alchemy_furnace).toBe(1);
+    expect(report.inventory.item_qi_grass ?? 0).toBe(report.materialsRemaining);
+    expect(report.inventory.item_qi_pill ?? 0).toBe(0);
+  });
+
+  it('买卖与研读后的经济状态经存档往返保持一致', () => {
+    const start = createInitialState({
+      seed: 7, pathId: world.pathId, daotuId: 'dandu', startNode: 'node_market',
+      initial: { lingshi: 400 }, now: 0,
+    });
+    const state = { ...start, attrs: { ...start.attrs, qili: start.attrs.qiliMax } };
+    const rows = shopRows(state, world, 'node_market');
+    const furnace = rows.find((row) => row.itemId === 'item_alchemy_furnace');
+    const manual = rows.find((row) => row.itemId === 'item_manual_qi_flow');
+    if (!furnace || !manual) throw new Error('货架缺少丹炉或功法书');
+
+    const boughtFurnace = buyItem(state, world, 'node_market', furnace.index);
+    expect(boughtFurnace.ok).toBe(true);
+    if (!boughtFurnace.ok) return;
+    const boughtManual = buyItem(boughtFurnace.state, world, 'node_market', manual.index);
+    expect(boughtManual.ok).toBe(true);
+    if (!boughtManual.ok) return;
+
+    const book = boughtManual.state.inventory.find((item) => item.defId === 'item_manual_qi_flow');
+    if (!book) throw new Error('功法书缺失');
+    const learned = learnTechnique(boughtManual.state, world, book.uid);
+    expect(learned.ok).toBe(true);
+    if (!learned.ok) return;
+
+    const decoded = decodeSave(encodeSave(learned.state, 5000));
+    expect(decoded.ok).toBe(true);
+    if (!decoded.ok) return;
+    expect(decoded.state.attrs.lingshi).toBe(learned.state.attrs.lingshi);
+    expect(decoded.state.inventory).toEqual(learned.state.inventory);
+    expect(decoded.state.techniques).toEqual(['tech_qi_flow']);
+    expect(GameStateSchema.safeParse(decoded.state).success).toBe(true);
   });
 });

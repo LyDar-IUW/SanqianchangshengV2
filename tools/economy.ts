@@ -177,6 +177,8 @@ export function simulateEconomy(sourceWorld: World, options: EconomyOptions) {
       state = learned.state;
     }
   }
+  const inventory: Record<string, number> = {};
+  for (const item of state.inventory) inventory[item.defId] = (inventory[item.defId] ?? 0) + 1;
   return {
     ...options, checkpoint: '第三章第二环奖励后起步，后续任务正常同步，无旅行、随机事件、对话及故人变化',
     checkpointIncome, openingLingshi, spent, earned, finalLingshi: state.attrs.lingshi,
@@ -187,5 +189,6 @@ export function simulateEconomy(sourceWorld: World, options: EconomyOptions) {
     meanChance: attempts ? chanceTotal / attempts : 0,
     sold, used, medicineBenefit, danduAdded, peakDandu, finalDandu: state.dandu,
     toolDay, manualDay, days: state.day, learned: state.techniques, blocked,
+    inventory,
   };
 }
