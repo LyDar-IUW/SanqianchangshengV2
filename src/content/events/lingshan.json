@@ -709,7 +709,7 @@
         },
         {
           "label": "报出宗门名号",
-          "cond": "g.location == \"node_gate\" || flag.sect_member == 1",
+          "cond": "g.location == \"node_gate\" || flag.ls_menial_badge == 1",
           "check": {
             "attr": "xinjing",
             "dc": 30
