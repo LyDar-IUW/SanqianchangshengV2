@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { earlyRealmDamageScale } from './balance';
 import { registerEvent } from './codex';
+import { buildConflictKitOptions, type ConflictKitOption } from './conflict-kit';
 import {
   EffectSchema,
   applyEffects,
@@ -69,6 +70,8 @@ export const EventChoiceSchema = z.object({
   skipEnemy: z.boolean().optional(),
   /** 多回合冲突：本回合对敌方造成的伤害 */
   enemyDamage: EnemyDamageSchema.optional(),
+  /** 多回合冲突：使用后 N 回合内不可再选（0–5；缺省无冷却）（C-018） */
+  cooldown: z.number().int().min(0).max(5).optional(),
 });
 
 export const EventDefSchema = z.object({
@@ -107,12 +110,14 @@ export interface ConflictState {
   intentIndex: number;
   /** 已使用过的 once 选项下标 */
   used: number[];
+  /** 冷却记录（C-018）：键 → 可再次使用的回合号；缺省视作空 */
+  cooldowns?: Record<string, number>;
 }
 
 /** 多回合冲突的初始状态；非敌方冲突返回 null */
 export function initialConflict(def: EventDef): ConflictState | null {
   if (!def.enemy) return null;
-  return { round: 1, enemyHp: def.enemy.hp, intentIndex: 0, used: [] };
+  return { round: 1, enemyHp: def.enemy.hp, intentIndex: 0, used: [], cooldowns: {} };
 }
 
 export type LethalLevel = 'none' | 'possible' | 'certain';
@@ -154,8 +159,16 @@ export function lethalLevel(
   return rangeLethal(state, xianliLossRange(state, effects));
 }
 
+interface LethalBranch {
+  cost?: readonly Effect[] | undefined;
+  check?: unknown;
+  effects?: readonly Effect[] | undefined;
+  success?: readonly Effect[] | undefined;
+  failure?: readonly Effect[] | undefined;
+}
+
 /** 策略选项的最坏分支：代价 + 检定成功 / 失败分支中较危险的一支 */
-function choiceLethal(state: GameState, choice: EventChoice): LethalLevel {
+function choiceLethal(state: GameState, choice: LethalBranch): LethalLevel {
   const cost = xianliLossRange(state, choice.cost);
   const branches = choice.check
     ? [xianliLossRange(state, choice.success), xianliLossRange(state, choice.failure)]
@@ -269,6 +282,20 @@ export interface EventChoiceView {
   retreat: boolean;
   lethal: LethalLevel;
   enemyDamage: { success: number; failure: number } | null;
+  /** 构筑联动（C-018）：来源标签「功法 / 符箓 / 阵法 / 傀儡」；事件自带选项缺省 */
+  source?: string;
+  /** 构筑联动：说明、剩余张数、冷却等提示文本 */
+  hint?: string;
+  /** 构筑联动：使用后的冷却回合数（0 表示无冷却） */
+  cooldown?: number;
+}
+
+function kitHint(option: ConflictKitOption): string {
+  const parts: string[] = [];
+  if (option.description) parts.push(option.description);
+  if (option.count !== undefined) parts.push(`余 ${option.count} 张`);
+  if (option.cooldown > 0) parts.push(`冷却 ${option.cooldown} 回合`);
+  return parts.join(' · ');
 }
 
 export interface EventView {
@@ -316,15 +343,22 @@ export function presentEvent(
   placeName: string,
   npcName: string | null = null,
   conflict: ConflictState | null = null,
+  world?: World,
 ): EventView {
   const context = stateContext(state);
   const conflictActive = Boolean(def.enemy && conflict);
+  const round = conflict?.round ?? 1;
 
   const choices: EventChoiceView[] = def.choices
     .map((choice, index) => {
+      const cooling =
+        conflictActive &&
+        choice.cooldown !== undefined &&
+        (conflict?.cooldowns?.[`choice:${index}`] ?? 0) > round;
       const enabled =
         (!choice.cond || evaluate(choice.cond, context)) &&
-        !(conflictActive && choice.once && conflict?.used.includes(index));
+        !(conflictActive && choice.once && conflict?.used.includes(index)) &&
+        !cooling;
       return {
         index,
         label: choice.label,
@@ -351,6 +385,36 @@ export function presentEvent(
     })
     .filter((choice) => choice.enabled)
     .map(({ enabled: _enabled, ...rest }) => rest);
+
+  /** 多回合冲突自动追加构筑联动选项（C-018）：已学主动功法、冲突符箓 / 阵法 / 傀儡 */
+  if (conflictActive && conflict && world) {
+    for (const option of buildConflictKitOptions(state, world, conflict)) {
+      choices.push({
+        index: option.index,
+        label: option.label,
+        check: option.check
+          ? {
+              attr: option.check.attr,
+              dc: option.check.dc,
+              modifier: checkModifier(state, option.check.attr),
+              chance: checkChance(state, option.check),
+            }
+          : null,
+        risk: option.check ? 'mid' : null,
+        retreat: false,
+        lethal: choiceLethal(state, option),
+        enemyDamage: option.enemyDamage
+          ? {
+              success: option.enemyDamage.success ?? 0,
+              failure: option.enemyDamage.failure ?? 0,
+            }
+          : null,
+        source: option.sourceLabel,
+        hint: kitHint(option),
+        cooldown: option.cooldown,
+      });
+    }
+  }
 
   return {
     id: def.id,

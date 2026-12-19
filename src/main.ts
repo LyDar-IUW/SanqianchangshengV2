@@ -248,7 +248,7 @@ const MODIFIER_LABEL: Record<string, string> = {
 
 const REFORGE_REASON: Record<ReforgeFailure, string> = {
   'not-found': '找不到这件仙器',
-  'not-weapon': '只有仙器可以重铸词条',
+  'not-weapon': '只有仙器或法宝可以重铸词条',
   'no-affix-slots': '此器品质不足，没有词条可重铸',
   'missing-facility': '此地没有锻造炉，行囊里也没有',
   'not-enough-lingshi': '灵石不足',
@@ -890,6 +890,16 @@ function renderStats(): void {
     statsEl.append(row(art.name, `Lv.${artLevel(state, art.id)}`));
   }
 
+  statsEl.append(sectionTitle('装备'));
+  for (const [slotLabel, uid] of [
+    ['兵器', state.equipment.weapon],
+    ['法宝', state.equipment.artifact],
+  ] as const) {
+    const item = uid ? state.inventory.find((entry) => entry.uid === uid) : undefined;
+    const def = item ? world.items[item.defId] : undefined;
+    statsEl.append(row(slotLabel, item && def ? `${QUALITY_LABEL[item.quality]}·${def.name}` : '无'));
+  }
+
   statsEl.append(sectionTitle('功法'));
   const techniqueCap = techniqueSlotCap(state, world);
   statsEl.append(
@@ -900,7 +910,17 @@ function renderStats(): void {
   );
   for (const techniqueId of state.techniques) {
     const technique = world.techniques.find((candidate) => candidate.id === techniqueId);
-    if (technique) statsEl.append(row(technique.name, ''));
+    if (!technique) continue;
+    statsEl.append(row(technique.name, technique.active ? '主动' : '被动'));
+    if (technique.active) {
+      statsEl.append(
+        el(
+          'div',
+          'quest-task',
+          `${technique.active.label}：${technique.active.description}（冷却 ${technique.active.cooldown ?? 1} 回合）`,
+        ),
+      );
+    }
   }
 
   if (state.marks.length > 0) {
@@ -1002,14 +1022,15 @@ function renderStats(): void {
       line.append(button);
     }
 
-    if (def.kind === 'weapon') {
-      const equipped = state.equipment.weapon === item.uid;
+    if (def.kind === 'weapon' || def.kind === 'artifact') {
+      const slotUid = def.kind === 'weapon' ? state.equipment.weapon : state.equipment.artifact;
+      const equipped = slotUid === item.uid;
       const button = el('button', 'mini', equipped ? '已装备' : '装备');
       button.disabled = equipped;
       button.addEventListener('click', () => runEquip(item.uid));
       line.append(button);
 
-      if (supportsBond(state, world)) {
+      if (def.kind === 'weapon' && supportsBond(state, world)) {
         const isBonded = state.bonded?.uid === item.uid;
         const bondedElsewhere = Boolean(state.bonded && state.bonded.uid !== item.uid);
         const bondButton = el(
@@ -2359,7 +2380,15 @@ function renderEvent(): void {
 
     for (const choice of pending.view.choices) {
       const dangerous = choice.risk === 'high' || choice.lethal !== 'none';
-      const button = el('button', dangerous ? 'choice choice-danger' : 'choice');
+      const button = el(
+        'button',
+        choice.source
+          ? `choice choice-kit${dangerous ? ' choice-danger' : ''}`
+          : dangerous
+            ? 'choice choice-danger'
+            : 'choice',
+      );
+      if (choice.source) button.append(el('small', 'choice-source', `【${choice.source}】`));
       button.append(el('span', 'choice-label', choice.label));
 
       const details: string[] = [];
@@ -2378,6 +2407,7 @@ function renderEvent(): void {
       }
       if (choice.retreat) details.push('撤退 · 结束冲突');
       if (choice.lethal !== 'none') details.push(LETHAL_LABEL[choice.lethal]);
+      if (choice.hint) details.push(choice.hint);
       if (details.length > 0) button.append(el('small', 'choice-check', details.join(' · ')));
 
       button.addEventListener('click', () => choose(choice.index));

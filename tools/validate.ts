@@ -3,6 +3,7 @@ import { DEFAULT_DAOTU_ID } from '../src/core/daotu';
 import { STYLES } from '../src/ui/map-render/styles';
 import { validateExpression } from '../src/core/expr';
 import type { Effect } from '../src/core/effects';
+import type { ConflictAction } from '../src/core/item';
 import { shortestPath } from '../src/core/map';
 import { questObjectives } from '../src/core/quest';
 import {
@@ -103,6 +104,22 @@ function validateWorld(pathId: string): WorldReport {
         check(Boolean(world.items[id]), `${where} 引用了不存在的物品 ${id}`);
       }
     }
+  }
+
+  /** C-018：功法主动与冲突道具动作必须至少有一项实质效果，效果走白名单校验 */
+  function checkConflictAction(action: ConflictAction | undefined, where: string): void {
+    if (!action) return;
+    const hasEffect =
+      (action.enemyDamage?.success ?? 0) > 0 ||
+      (action.enemyDamage?.failure ?? 0) > 0 ||
+      (action.effects?.length ?? 0) > 0 ||
+      (action.success?.length ?? 0) > 0 ||
+      (action.failure?.length ?? 0) > 0 ||
+      action.skipEnemy === true;
+    check(hasEffect, `${where} 至少需要 enemyDamage / effects / success / failure / skipEnemy 之一`);
+    checkEffects(action.effects, `${where} 的效果`);
+    checkEffects(action.success, `${where} 的成功分支`);
+    checkEffects(action.failure, `${where} 的失败分支`);
   }
 
   const eventPools = new Set<string>();
@@ -260,6 +277,7 @@ function validateWorld(pathId: string): WorldReport {
         check(!choice.once, `${where} 使用了 once，但事件没有 enemy`);
         check(!choice.skipEnemy, `${where} 使用了 skipEnemy，但事件没有 enemy`);
         check(!choice.enemyDamage, `${where} 使用了 enemyDamage，但事件没有 enemy`);
+        check(choice.cooldown === undefined, `${where} 使用了 cooldown，但事件没有 enemy`);
       }
       checkEffects(choice.cost, `${where} 的代价`);
       checkEffects(choice.effects, `${where} 的效果`);
@@ -299,8 +317,18 @@ function validateWorld(pathId: string): WorldReport {
     });
   }
 
-  // 功法：功法书必须指向存在的功法
+  // 功法：功法书必须指向存在的功法；主动招式（C-018）校验
   const allNodeIds = collectAllKnownNodeIds();
+  for (const technique of world.techniques) {
+    checkConflictAction(technique.active, `功法 ${technique.id} 的 active`);
+  }
+  // 词条池扩充（C-018）：词条只作用于仙器与法宝
+  for (const affix of world.affixes) {
+    check(
+      affix.only.length > 0 && affix.only.every((kind) => kind === 'weapon' || kind === 'artifact'),
+      `词条 ${affix.id} 的 only 只能包含 weapon / artifact`,
+    );
+  }
   for (const item of Object.values(world.items)) {
     if (item.technique) {
       check(
@@ -354,6 +382,13 @@ function validateWorld(pathId: string): WorldReport {
       }
     } else {
       check(!item.puppet, `物品 ${item.id} 不是傀儡（${item.kind}），不能写 puppet`);
+    }
+    if (item.conflictAction) {
+      check(
+        item.kind === 'talisman' || item.kind === 'formation' || item.kind === 'puppet',
+        `物品 ${item.id} 的 kind（${item.kind}）不能写 conflictAction（仅符箓 / 阵盘 / 傀儡）`,
+      );
+      checkConflictAction(item.conflictAction, `物品 ${item.id} 的 conflictAction`);
     }
   }
 

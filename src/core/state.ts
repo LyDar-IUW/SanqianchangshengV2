@@ -52,13 +52,15 @@ export const PendingEventRecordSchema = z.object({
   eventChance: z.number().min(0).max(1),
   minGap: z.number().min(0),
   npcName: z.string().nullable(),
-  /** 多回合冲突的回合 / 敌方气血 / 意图下标 / 已用 once 选项（C-012，存档 v16） */
+  /** 多回合冲突的回合 / 敌方气血 / 意图下标 / 已用 once 选项（C-012，存档 v16）；冷却记录（C-018，存档 v20） */
   conflict: z
     .object({
       round: z.number().int().min(1),
       enemyHp: z.number().int().min(0),
       intentIndex: z.number().int().min(0),
       used: z.array(z.number().int().min(0)),
+      /** 冷却键 → 可再次使用的回合号（C-018；旧档迁移补 {}） */
+      cooldowns: z.record(z.string(), z.number().int().min(1)).optional(),
     })
     .nullable()
     .optional(),
@@ -159,7 +161,8 @@ export const GameStateSchema = z.object({
   quests: z.record(z.string(), QuestProgressSchema),
   npcs: z.record(z.string(), NpcRecordSchema),
   inventory: z.array(ItemInstanceSchema),
-  equipment: z.object({ weapon: z.string().nullable() }),
+  /** 装备槽（C-018，存档 v20）：仙器占兵器槽、法宝占法宝槽 */
+  equipment: z.object({ weapon: z.string().nullable(), artifact: z.string().nullable() }),
   arts: z.record(z.string(), ArtProgressSchema),
   /** 已参悟的功法；上限见 technique.ts 的 TECHNIQUE_SLOTS */
   techniques: z.array(z.string()),
@@ -250,7 +253,7 @@ export function createInitialState(params: NewGameParams): GameState {
     quests: {},
     npcs: {},
     inventory: [],
-    equipment: { weapon: null },
+    equipment: { weapon: null, artifact: null },
     arts: {},
     techniques: [],
     dandu: 0,

@@ -20,6 +20,7 @@ const SELL_BASE: Record<ItemKind, number> = {
   talisman: 10,
   formation: 20,
   puppet: 30,
+  artifact: 35,
 };
 
 /** 卖出价 = 基准价 × 50% × 品质系数（下品 0.5，仙品 1.5） */

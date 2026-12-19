@@ -77,7 +77,10 @@ export function reforge(
   const item = findItem(state, uid);
   if (!item) return { ok: false, reason: 'not-found' };
   const def = world.items[item.defId];
-  if (!def || def.kind !== 'weapon') return { ok: false, reason: 'not-weapon' };
+  /** 仙器与法宝均可重铸（C-018）；错误码沿用 not-weapon 表示非此类装备 */
+  if (!def || (def.kind !== 'weapon' && def.kind !== 'artifact')) {
+    return { ok: false, reason: 'not-weapon' };
+  }
 
   const capacity = AFFIX_SLOTS[item.quality];
   const totalSlots = capacity.prefix + capacity.suffix;

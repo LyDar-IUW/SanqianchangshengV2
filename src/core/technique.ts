@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { daotuTraits } from './daotu';
-import { findItem, removeItem, ModifierSchema } from './item';
+import { ConflictActionSchema, findItem, removeItem, ModifierSchema } from './item';
 import { Rng } from './rng';
 import { advance } from './sim';
 import type { GameState } from './state';
@@ -26,6 +26,8 @@ export const TechniqueDefSchema = z.object({
   description: z.string().min(1),
   /** 与法宝、印记共用同一套修正器通道 */
   modifiers: z.array(ModifierSchema).min(1),
+  /** 主动招式（C-018）：在多回合冲突中作为自动追加的策略选项；缺省为纯被动 */
+  active: ConflictActionSchema.optional(),
 });
 
 export type TechniqueDef = z.infer<typeof TechniqueDefSchema>;

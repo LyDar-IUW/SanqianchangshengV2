@@ -1,19 +1,22 @@
 import { registerEvent } from './codex';
+import { findConflictKitOption } from './conflict-kit';
 import {
   applyEffects,
+  type Effect,
   type EffectContext,
   type EffectDelta,
 } from './effects';
 import {
   checkModifier,
   stateContext,
+  type Check,
   type CheckOutcome,
   type ConflictState,
   type EventDef,
   type Threat,
 } from './event';
 import { evaluate } from './expr';
-import { grantItems } from './item';
+import { grantItems, removeItem } from './item';
 import type { Rng } from './rng';
 import type { GameState } from './state';
 import type { World } from './world';
@@ -43,9 +46,30 @@ export interface ConflictRoundResult {
   conflict: ConflictResolution;
 }
 
+/** 单回合内可执行的动作：事件选项与构筑联动选项共用同一套结算 */
+interface ConflictActionInput {
+  label: string;
+  /** 冷却键：choice:<index> / tech:<id> / item:<defId> */
+  key: string;
+  /** 使用后的冷却回合数（0 = 无冷却） */
+  cooldown: number;
+  /** once 选项下标；仅事件自带选项可能有 */
+  onceIndex?: number | undefined;
+  retreat?: boolean | undefined;
+  skipEnemy?: boolean | undefined;
+  check?: Check | undefined;
+  cost?: readonly Effect[] | undefined;
+  effects?: readonly Effect[] | undefined;
+  success?: readonly Effect[] | undefined;
+  failure?: readonly Effect[] | undefined;
+  enemyDamage?: { success?: number | undefined; failure?: number | undefined } | undefined;
+  /** 结算前对状态做的额外变换（如消耗一张符箓） */
+  consume?: ((state: GameState) => GameState) | undefined;
+}
+
 function applyList(
   current: GameState,
-  effects: EventDef['choices'][number]['cost'],
+  effects: readonly Effect[] | undefined,
   rng: Rng,
   context: EffectContext,
   deltas: EffectDelta[],
@@ -56,31 +80,16 @@ function applyList(
   return outcome.state;
 }
 
-/**
- * 多回合冲突：执行一个策略，结算检定 / 效果 / 对敌伤害，
- * 再按敌方当前意图结算敌方行动（除非撤退或 skipEnemy），最后推进回合并返回摘要。
- * 胜利、撤退、回合耗尽、仙力耗尽都会结束冲突并写入 eventLog；
- * 未结束时 next 非空，由 sim 层构造下一回合的待决事件。
- */
-export function resolveConflictChoice(
+function resolveTurn(
   state: GameState,
   def: EventDef,
   conflict: ConflictState,
-  choiceIndex: number,
+  input: ConflictActionInput,
   rng: Rng,
   world?: World,
 ): ConflictRoundResult {
   const enemy = def.enemy;
   if (!enemy) throw new Error(`事件 ${def.id} 不是多回合冲突`);
-
-  const choice = def.choices[choiceIndex];
-  if (!choice) throw new Error(`事件 ${def.id} 不存在选项 ${choiceIndex}`);
-  if (choice.cond && !evaluate(choice.cond, stateContext(state))) {
-    throw new Error(`事件 ${def.id} 的选项 ${choiceIndex} 当前不可选`);
-  }
-  if (choice.once && conflict.used.includes(choiceIndex)) {
-    throw new Error(`事件 ${def.id} 的选项 ${choiceIndex} 本场冲突已用过`);
-  }
 
   const rounds = def.rounds ?? 3;
   const context: EffectContext = world
@@ -90,32 +99,33 @@ export function resolveConflictChoice(
   let next = state;
   const deltas: EffectDelta[] = [];
 
-  next = applyList(next, choice.cost, rng, context, deltas);
+  next = applyList(next, input.cost, rng, context, deltas);
+  if (input.consume) next = input.consume(next);
 
   let check: CheckOutcome | null = null;
-  if (choice.check) {
+  if (input.check) {
     const roll = rng.int('conflict', 1, 100);
-    const modifier = checkModifier(next, choice.check.attr);
-    const success = roll + modifier >= choice.check.dc;
-    check = { attr: choice.check.attr, roll, modifier, dc: choice.check.dc, success };
-    next = applyList(next, success ? choice.success : choice.failure, rng, context, deltas);
+    const modifier = checkModifier(next, input.check.attr);
+    const success = roll + modifier >= input.check.dc;
+    check = { attr: input.check.attr, roll, modifier, dc: input.check.dc, success };
+    next = applyList(next, success ? input.success : input.failure, rng, context, deltas);
   } else {
-    next = applyList(next, choice.effects, rng, context, deltas);
+    next = applyList(next, input.effects, rng, context, deltas);
   }
 
   let enemyHp = conflict.enemyHp;
   let damage = 0;
-  if (choice.enemyDamage) {
+  if (input.enemyDamage) {
     const raw = check
       ? check.success
-        ? (choice.enemyDamage.success ?? 0)
-        : (choice.enemyDamage.failure ?? 0)
-      : (choice.enemyDamage.success ?? 0);
+        ? (input.enemyDamage.success ?? 0)
+        : (input.enemyDamage.failure ?? 0)
+      : (input.enemyDamage.success ?? 0);
     damage = Math.max(0, Math.min(enemyHp, Math.floor(raw)));
     enemyHp -= damage;
   }
 
-  const used = choice.once ? [...conflict.used, choiceIndex] : [...conflict.used];
+  const used = input.onceIndex !== undefined ? [...conflict.used, input.onceIndex] : [...conflict.used];
   const intentIndex = conflict.intentIndex % enemy.intents.length;
   const intent = enemy.intents[intentIndex];
   if (!intent) throw new Error(`冲突 ${def.id} 缺少敌方意图`);
@@ -151,12 +161,12 @@ export function resolveConflictChoice(
   }
 
   /** 主动撤退：结算本选项后离场，敌人本回合不行动 */
-  if (choice.retreat) {
+  if (input.retreat) {
     return finish('retreat', null);
   }
 
   let acted: { label: string; threat: Threat } | null = null;
-  if (!choice.skipEnemy) {
+  if (!input.skipEnemy) {
     next = applyList(next, intent.effects, rng, context, deltas);
     acted = { label: intent.label, threat: intent.threat };
   }
@@ -172,11 +182,20 @@ export function resolveConflictChoice(
     return finish('timeout', acted);
   }
 
+  /** 冷却记录（C-018）：可再次使用的回合号 = 当前回合 + 冷却 + 1；过期键顺手清理 */
+  const nextRound = conflict.round + 1;
+  const cooldowns: Record<string, number> = {};
+  for (const [key, readyRound] of Object.entries(conflict.cooldowns ?? {})) {
+    if (readyRound > nextRound) cooldowns[key] = readyRound;
+  }
+  if (input.cooldown > 0) cooldowns[input.key] = conflict.round + input.cooldown + 1;
+
   const nextConflict: ConflictState = {
-    round: conflict.round + 1,
+    round: nextRound,
     enemyHp,
-    intentIndex: choice.skipEnemy ? intentIndex : (intentIndex + 1) % enemy.intents.length,
+    intentIndex: input.skipEnemy ? intentIndex : (intentIndex + 1) % enemy.intents.length,
     used,
+    cooldowns,
   };
 
   return {
@@ -196,4 +215,91 @@ export function resolveConflictChoice(
       next: nextConflict,
     },
   };
+}
+
+/**
+ * 多回合冲突：执行一个事件自带策略，结算检定 / 效果 / 对敌伤害，
+ * 再按敌方当前意图结算敌方行动（除非撤退或 skipEnemy），最后推进回合并返回摘要。
+ */
+export function resolveConflictChoice(
+  state: GameState,
+  def: EventDef,
+  conflict: ConflictState,
+  choiceIndex: number,
+  rng: Rng,
+  world?: World,
+): ConflictRoundResult {
+  const choice = def.choices[choiceIndex];
+  if (!choice) throw new Error(`事件 ${def.id} 不存在选项 ${choiceIndex}`);
+  if (choice.cond && !evaluate(choice.cond, stateContext(state))) {
+    throw new Error(`事件 ${def.id} 的选项 ${choiceIndex} 当前不可选`);
+  }
+  if (choice.once && conflict.used.includes(choiceIndex)) {
+    throw new Error(`事件 ${def.id} 的选项 ${choiceIndex} 本场冲突已用过`);
+  }
+  const key = `choice:${choiceIndex}`;
+  const cooldown = choice.cooldown ?? 0;
+  if (cooldown > 0 && (conflict.cooldowns?.[key] ?? 0) > conflict.round) {
+    throw new Error(`事件 ${def.id} 的选项 ${choiceIndex} 尚在冷却`);
+  }
+
+  return resolveTurn(
+    state,
+    def,
+    conflict,
+    {
+      label: choice.label,
+      key,
+      cooldown,
+      onceIndex: choice.once ? choiceIndex : undefined,
+      retreat: choice.retreat,
+      skipEnemy: choice.skipEnemy,
+      check: choice.check,
+      cost: choice.cost,
+      effects: choice.effects,
+      success: choice.success,
+      failure: choice.failure,
+      enemyDamage: choice.enemyDamage,
+    },
+    rng,
+    world,
+  );
+}
+
+/**
+ * 多回合冲突：执行一个由构筑自动提供的联动选项（已学主动功法 / 冲突符箓 / 阵法 / 傀儡）。
+ * 符箓消耗一张（优先下品实例）；阵法与傀儡不消耗，按冷却恢复。
+ */
+export function resolveConflictKitChoice(
+  state: GameState,
+  def: EventDef,
+  conflict: ConflictState,
+  actionIndex: number,
+  rng: Rng,
+  world: World,
+): ConflictRoundResult {
+  if (!def.enemy) throw new Error(`事件 ${def.id} 不是多回合冲突`);
+  const option = findConflictKitOption(state, world, conflict, actionIndex);
+  if (!option) throw new Error(`冲突 ${def.id} 的联动选项 ${actionIndex} 当前不可用`);
+
+  const talismanUid = option.source === 'talisman' ? option.uid : undefined;
+  return resolveTurn(
+    state,
+    def,
+    conflict,
+    {
+      label: option.label,
+      key: option.key,
+      cooldown: option.source === 'talisman' ? 0 : option.cooldown,
+      skipEnemy: option.skipEnemy,
+      check: option.check,
+      effects: option.effects,
+      success: option.success,
+      failure: option.failure,
+      enemyDamage: option.enemyDamage,
+      consume: talismanUid ? (current) => removeItem(current, talismanUid) : undefined,
+    },
+    rng,
+    world,
+  );
 }

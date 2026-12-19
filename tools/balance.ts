@@ -79,12 +79,13 @@ function xianliCost(def: EventDef, index: number): number {
   return total;
 }
 
-/** 在可选选项里挑仙力代价最低的一个；同代价时保留靠前的 */
+/** 在可选选项里挑仙力代价最低的一个；同代价时保留靠前的（跳过 C-018 自动追加的联动选项，保持旧基线口径） */
 function pickSafestChoice(def: EventDef, view: EventView): number {
-  let best = view.choices[0]?.index ?? 0;
+  const authored = view.choices.filter((item) => !item.source);
+  let best = authored[0]?.index ?? view.choices[0]?.index ?? 0;
   let bestCost = Number.POSITIVE_INFINITY;
 
-  for (const item of view.choices) {
+  for (const item of authored) {
     const cost = xianliCost(def, item.index);
     if (cost < bestCost) {
       bestCost = cost;

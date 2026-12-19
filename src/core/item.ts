@@ -45,6 +45,7 @@ export const ItemKindSchema = z.enum([
   'talisman',
   'formation',
   'puppet',
+  'artifact',
 ]);
 export type ItemKind = z.infer<typeof ItemKindSchema>;
 
@@ -101,6 +102,35 @@ export const PuppetDefSchema = z.object({
 });
 export type PuppetDef = z.infer<typeof PuppetDefSchema>;
 
+/** 冲突中的检定（与事件检定同一套属性，避免 core/item 与 core/event 循环依赖） */
+export const ConflictCheckSchema = z.object({
+  attr: z.enum(['xianli', 'fali', 'qili', 'xinjing']),
+  dc: z.number().int().min(1).max(100),
+});
+
+/** 对敌伤害：有检定时按成败取，无检定时取 success */
+export const ConflictDamageSchema = z.object({
+  success: z.number().int().min(0).optional(),
+  failure: z.number().int().min(0).optional(),
+});
+
+/**
+ * 冲突策略动作（C-018）：功法主动与符箓 / 阵法 / 傀儡的 conflictAction 共用同一形状。
+ * 缺省 cooldown 1；至少要有 enemyDamage / effects / success / failure / skipEnemy 之一（validate 检查）。
+ */
+export const ConflictActionSchema = z.object({
+  label: z.string().min(1),
+  description: z.string().min(1),
+  cooldown: z.number().int().min(0).max(5).optional(),
+  check: ConflictCheckSchema.optional(),
+  enemyDamage: ConflictDamageSchema.optional(),
+  effects: z.array(EffectSchema).optional(),
+  success: z.array(EffectSchema).optional(),
+  failure: z.array(EffectSchema).optional(),
+  skipEnemy: z.boolean().optional(),
+});
+export type ConflictAction = z.infer<typeof ConflictActionSchema>;
+
 export const ItemDefSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -108,7 +138,7 @@ export const ItemDefSchema = z.object({
   description: z.string().min(1),
   /** 使用后的效果（丹药、符箓） */
   useEffects: z.array(EffectSchema),
-  /** 装备后的修正（仙器） */
+  /** 装备后的修正（仙器、法宝） */
   equipModifiers: z.array(ModifierSchema),
   /** 工具提供的百艺能力（丹炉等）；缺省表示只是普通物品 */
   grants: ToolGrantSchema.optional(),
@@ -118,6 +148,8 @@ export const ItemDefSchema = z.object({
   formation: FormationDefSchema.optional(),
   /** 傀儡派驻配置；仅 kind = "puppet" 可写 */
   puppet: PuppetDefSchema.optional(),
+  /** 冲突策略动作（C-018）；仅 talisman / formation / puppet 可写 */
+  conflictAction: ConflictActionSchema.optional(),
 });
 
 export type ItemDef = z.infer<typeof ItemDefSchema>;
@@ -201,7 +233,12 @@ export function addItem(state: GameState, item: ItemInstance): GameState {
 }
 
 export function removeItem(state: GameState, uid: string): GameState {
-  const equipment = state.equipment.weapon === uid ? { weapon: null } : state.equipment;
+  const weapon = state.equipment.weapon === uid ? null : state.equipment.weapon;
+  const artifact = state.equipment.artifact === uid ? null : state.equipment.artifact;
+  const equipment =
+    weapon === state.equipment.weapon && artifact === state.equipment.artifact
+      ? state.equipment
+      : { weapon, artifact };
   /** 本命法器被卖出 / 移除后绑定自动解除（C-017） */
   const bonded = state.bonded && state.bonded.uid === uid ? null : state.bonded;
   return {
@@ -260,18 +297,23 @@ export function collectModifiers(state: GameState, world: World): Modifiers {
     if (formationDef?.formation) add(formationDef.formation.modifiers);
   }
 
-  const uid = state.equipment.weapon;
-  const equipped = uid ? findItem(state, uid) : undefined;
-  if (!equipped) return total;
+  /** 兵器与法宝两个槽位都计入装备修正与词条修正（C-018） */
+  const addEquipped = (uid: string | null): void => {
+    const equipped = uid ? findItem(state, uid) : undefined;
+    if (!equipped) return;
 
-  const def = world.items[equipped.defId];
-  if (def) add(def.equipModifiers);
+    const def = world.items[equipped.defId];
+    if (def) add(def.equipModifiers);
 
-  for (const picked of equipped.affixes) {
-    const affix = world.affixes.find((candidate) => candidate.id === picked.id);
-    const tier = affix?.tiers.find((candidate) => candidate.tier === picked.tier);
-    if (tier) add(tier.modifiers);
-  }
+    for (const picked of equipped.affixes) {
+      const affix = world.affixes.find((candidate) => candidate.id === picked.id);
+      const tier = affix?.tiers.find((candidate) => candidate.tier === picked.tier);
+      if (tier) add(tier.modifiers);
+    }
+  };
+
+  addEquipped(state.equipment.weapon);
+  addEquipped(state.equipment.artifact);
 
   return total;
 }
@@ -380,9 +422,11 @@ export function equipItem(state: GameState, items: Record<string, ItemDef>, uid:
   if (!item) return { ok: false, reason: 'not-found' };
 
   const def = items[item.defId];
-  if (!def || def.kind !== 'weapon') return { ok: false, reason: 'not-equippable' };
+  /** 仙器占兵器槽，法宝占法宝槽（C-018）；其余 kind 不可装备 */
+  const slot = def?.kind === 'weapon' ? 'weapon' : def?.kind === 'artifact' ? 'artifact' : null;
+  if (!slot) return { ok: false, reason: 'not-equippable' };
 
-  return { ok: true, state: { ...state, equipment: { weapon: uid } }, deltas: [] };
+  return { ok: true, state: { ...state, equipment: { ...state.equipment, [slot]: uid } }, deltas: [] };
 }
 
 /**

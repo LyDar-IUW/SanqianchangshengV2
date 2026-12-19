@@ -197,4 +197,62 @@ describe('存档', () => {
     if (!result.ok) return;
     expect(result.state.bonded).toEqual({ uid: 'i1', nurture: 12 });
   });
+
+  it('版本 19 迁移补齐法宝槽与冲突冷却字段', () => {
+    const legacy = newState() as unknown as Record<string, unknown>;
+    legacy.equipment = { weapon: 'i2' };
+    legacy.pendingEvent = {
+      eventId: 'ev_pending',
+      remainingDays: 1,
+      pools: ['test'],
+      cultivation: 0,
+      eventChance: 0,
+      minGap: 0,
+      npcName: null,
+      conflict: { round: 2, enemyHp: 3, intentIndex: 1, used: [0] },
+    };
+    const result = decodeSave(envelopeOf(19, legacy));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.equipment).toEqual({ weapon: 'i2', artifact: null });
+    expect(result.state.pendingEvent?.conflict).toMatchObject({
+      round: 2,
+      enemyHp: 3,
+      intentIndex: 1,
+      used: [0],
+      cooldowns: {},
+    });
+  });
+
+  it('存档往返保留法宝槽与冲突冷却记录（v20）', () => {
+    const state = newState();
+    const enriched = {
+      ...state,
+      equipment: { weapon: 'i1', artifact: 'i2' },
+      pendingEvent: {
+        eventId: 'ev_pending',
+        remainingDays: 0,
+        pools: [],
+        cultivation: 0,
+        eventChance: 0,
+        minGap: 0,
+        npcName: null,
+        conflict: {
+          round: 3,
+          enemyHp: 4,
+          intentIndex: 1,
+          used: [0],
+          cooldowns: { 'tech:tech_sword_heart': 4, 'item:item_calm_talisman': 5 },
+        },
+      },
+    };
+    const result = decodeSave(encodeSave(enriched, 5000));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.equipment).toEqual({ weapon: 'i1', artifact: 'i2' });
+    expect(result.state.pendingEvent?.conflict?.cooldowns).toEqual({
+      'tech:tech_sword_heart': 4,
+      'item:item_calm_talisman': 5,
+    });
+  });
 });

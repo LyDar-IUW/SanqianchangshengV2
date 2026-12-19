@@ -967,6 +967,18 @@ button.quest-guide:hover {
   display: block;
 }
 
+.choice-kit {
+  border-left: 2px solid var(--gold, #b8964f);
+}
+
+.choice-source {
+  display: block;
+  margin-bottom: 0.1rem;
+  color: var(--gold-light, #d4b878);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+}
+
 .choice-check {
   display: block;
   margin-top: 0.15rem;

@@ -2,7 +2,8 @@ import { REALM_COUNT, cultivationPerDay, faliMax, xianliMax, xiuweiNeed } from '
 import { accumulateDays } from './clock';
 import { DANDU_DECAY_PER_DAY } from './dandu';
 import { registerNode } from './codex';
-import { resolveConflictChoice, type ConflictResolution } from './conflict';
+import { resolveConflictChoice, resolveConflictKitChoice, type ConflictResolution } from './conflict';
+import { CONFLICT_KIT_BASE } from './conflict-kit';
 import type { EffectDelta } from './effects';
 import {
   initialConflict,
@@ -148,7 +149,7 @@ function hongchenEvent(state: GameState, world: World, rng: Rng): HongchenEvent 
     if (def) {
       return {
         def,
-        view: presentEvent(state, def, placeName, npc.name, initialConflict(def)),
+        view: presentEvent(state, def, placeName, npc.name, initialConflict(def), world),
         npcName: npc.name,
         mournedId: npc.id,
       };
@@ -164,7 +165,7 @@ function hongchenEvent(state: GameState, world: World, rng: Rng): HongchenEvent 
 
   return {
     def,
-    view: presentEvent(state, def, placeName, npc.name, initialConflict(def)),
+    view: presentEvent(state, def, placeName, npc.name, initialConflict(def), world),
     npcName: npc.name,
     mournedId: null,
   };
@@ -247,7 +248,7 @@ export function advance(
         const conflict = initialConflict(target);
         const pending: PendingEvent = {
           def: target,
-          view: presentEvent(current, target, placeName, null, conflict),
+          view: presentEvent(current, target, placeName, null, conflict, world),
           remainingDays: days - i - 1,
           pools: [...pools],
           cultivation,
@@ -270,7 +271,7 @@ export function advance(
     const conflict = initialConflict(def);
     const pending: PendingEvent = {
       def,
-      view: presentEvent(current, def, placeName, null, conflict),
+      view: presentEvent(current, def, placeName, null, conflict, world),
       remainingDays: days - i - 1,
       pools: [...pools],
       cultivation,
@@ -386,7 +387,11 @@ export function resolvePending(
   const activeConflict = pending.def.enemy ? (pending.conflict ?? initialConflict(pending.def)) : null;
 
   if (activeConflict) {
-    const resolved = resolveConflictChoice(state, pending.def, activeConflict, choiceIndex, rng, world);
+    /** 下标 >= CONFLICT_KIT_BASE 的是构筑联动选项（C-018），其余为事件自带选项 */
+    const resolved =
+      choiceIndex >= CONFLICT_KIT_BASE
+        ? resolveConflictKitChoice(state, pending.def, activeConflict, choiceIndex, rng, world)
+        : resolveConflictChoice(state, pending.def, activeConflict, choiceIndex, rng, world);
     current = resolved.state;
     deltas = resolved.deltas;
     check = resolved.check;
@@ -397,7 +402,7 @@ export function resolvePending(
       const placeName = world.map.nodes[state.location]?.name ?? state.location;
       const continuing: PendingEvent = {
         def: pending.def,
-        view: presentEvent(current, pending.def, placeName, pending.npcName, resolved.conflict.next),
+        view: presentEvent(current, pending.def, placeName, pending.npcName, resolved.conflict.next, world),
         remainingDays: pending.remainingDays,
         pools: pending.pools,
         cultivation: pending.cultivation,
@@ -511,6 +516,7 @@ export function restorePending(state: GameState, world: World): PendingEvent | n
           enemyHp: stored.enemyHp,
           intentIndex: stored.intentIndex,
           used: [...stored.used],
+          cooldowns: stored.cooldowns ? { ...stored.cooldowns } : {},
         }
       : initialConflict(def)
     : null;
@@ -518,7 +524,7 @@ export function restorePending(state: GameState, world: World): PendingEvent | n
   const placeName = world.map.nodes[state.location]?.name ?? state.location;
   return {
     def,
-    view: presentEvent(state, def, placeName, record.npcName, conflict),
+    view: presentEvent(state, def, placeName, record.npcName, conflict, world),
     remainingDays: record.remainingDays,
     pools: record.pools,
     cultivation: record.cultivation,
