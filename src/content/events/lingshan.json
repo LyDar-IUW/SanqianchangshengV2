@@ -1915,6 +1915,11 @@
           "label": "只取一片叶",
           "effects": [
             {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 1
+            },
+            {
               "target": "item.item_qi_grass",
               "op": "add",
               "value": 1

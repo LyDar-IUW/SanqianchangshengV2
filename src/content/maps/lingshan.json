@@ -90,6 +90,10 @@
           "price": 35
         },
         {
+          "itemId": "item_heal_pill",
+          "price": 40
+        },
+        {
           "itemId": "item_alchemy_furnace",
           "price": 120
         },

@@ -151,7 +151,9 @@
       "eventPools": [
         "xx_market"
       ],
-      "facilities": [],
+      "facilities": [
+        "alchemy"
+      ],
       "landform": "market",
       "shop": [
         {

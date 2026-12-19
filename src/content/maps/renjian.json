@@ -52,7 +52,9 @@
       "eventPools": [
         "rj_county"
       ],
-      "facilities": [],
+      "facilities": [
+        "alchemy"
+      ],
       "landform": "gate",
       "shop": [
         {
