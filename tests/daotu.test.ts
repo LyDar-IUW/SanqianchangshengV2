@@ -216,7 +216,9 @@ describe('道途扩展框架（C-017）', () => {
   });
 
   function worldWith(...extra: DaotuDef[]): World {
-    return { ...world, daotu: [...world.daotu, ...extra] };
+    /** 内容侧落盘真实道途后，同 id 以测试夹具为准覆盖，避免 find 命中的是真实定义 */
+    const ids = new Set(extra.map((def) => def.id));
+    return { ...world, daotu: [...world.daotu.filter((def) => !ids.has(def.id)), ...extra] };
   }
 
   it('traits schema 接受扩展字段并拦截越界值', () => {
