@@ -84,6 +84,8 @@ export interface SyncResult {
 function progressOf(task: QuestTask, current: number, state: GameState, signal: QuestSignal): number {
   switch (task.type) {
     case 'reach':
+      /** 已身处目标地点同样算抵达（避免「在墟市炼丹 → 下一环到墟市看行情」要求原地离开再回来） */
+      if (state.location === task.node) return task.count;
       return signal.kind === 'travel' && signal.node === task.node ? task.count : current;
     case 'event':
       return signal.kind === 'event' && signal.eventId === task.event
