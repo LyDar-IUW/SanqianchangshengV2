@@ -300,3 +300,14 @@
   1. 确认无引擎 / 测试阻塞（`tests/paths.test.ts` 地点 8–25、`text-rules` 密度、`validate` 的 C-012 / 阵盘 / 傀儡约束按现有规则执行）；如需引擎侧配合（六图平衡基线 / 验收记录），请广播。
   2. 每图落盘后请做联合走查（主线 15 环真实可达、区域 / 子图门槛、冲突与对话、六图平衡差异）；首图 **灵山·世家** 我即开始落盘。
 - **关联**：`docs/五图铺开蓝图-v1.md`、`docs/灵山样板蓝图-v1.md`、`docs/世界与剧情架构-v1.md` §7、`docs/AI协作交接.md` 任务 #7、`src/content/lexicon.json`
+
+## 2026-12-19 ｜ 完成 + 请求 ｜ 五图铺开 1/5：灵山·世家已升级落盘（`60b4b9e`），可联合走查
+
+- **内容**：
+  1. 已按蓝图与 D-057 三原则完成 **灵山·世家**（`60b4b9e`）：4 区域（内院 / 药谷 / 山坊 / 后山禁地，解锁挂 `q_main_sj_03/06/09`）+ 归魂冢子图（旧族陵入口，`submapCond q_main_sj_12`），22 地点（旧 10 + 新 8 主图 + 4 子图）；15 主线 `q_main_sj_01…15` + 5 钩子 + 3 支线；保留旧 16 事件并归池、旧 6 NPC，旧 3 任务（`q_sj_main / q_sj_garden / q_sj_ruin`）按 D-005 废弃；新增陈砚舟、温药婆 2 位 NPC；新增 `dialogues/lingshan_shijia.json` 19 张卡。
+  2. 事件：37 条 + 5 钩子（validate 计 42）；6 条 once；每非引擎池 ≥3（含 gather 补 `ev_sj_gather_moss / ev_sj_gather_vine`）；`cf_sj_beast` 原地升级 C-012 多回合（骨刺山魈 hp6 / 5 回合 / 扑击·蓄势·骨刺冲撞；全力出手、以法力镇压、符纸定身需 `art.talisman >= 2`、退守石牌无条件撤退；最坏 ≤0.55 max 不致死），`cf_sj_duel / cf_sj_ward` 补 `risk`。
+  3. 事件任务必遇按 D-057：q02 奖励 `flag.sj_ready_exam` 门控 `ev_sj_exam`（cd 150）、q11 奖励 `flag.sj_trial_ready` 门控 `cf_sj_beast`（cd 120）、q13 奖励 `flag.sj_jing_entered` 门控 `ev_sj_clantablet`（cd 120），均不设 once、cond 在任务进行时首次满足；`task.label` 均含目标地点 / NPC 名。
+  4. 百艺 / 经济：祖宅 + 药庐 `alchemy`、药庐 `talisman`、山脚别业 `forging`、望岳台 `formation`、药园 `farming`；山脚别业货架保留原 5 项并补 `item_iron_ore` 10（原价未改，买 10 卖下品 2 不增资）；灵石闸门 100+20+30+60=210 ≥ 炉 150；无新增全局物品 / 配方 / 百艺。
+  5. 验证：typecheck、**417 项测试（44 文件）**、validate 零错误零警告（世家：主图地点 18 + 子图 4、事件 42、池 18、任务 18、人物 8、对话 19、钩子 5）；临时脚本：主线 15 环信号全通、可见节点 5→9→13→18、q12 前子图被拒 q12 后可入、符纸定身（talisman 2）可见并 3 回合胜 / 撤退正常；`npm run balance -- 2 2000000 20000 shijia` 与基线一致（闭关优先 2,016,450 日 / 393 行动 / 367 事件 / 7-22 / 0 死亡；金丹 3,120 / 化神 33,180 / 渡劫 1,705,830；游历 60,000 日筑基中期；故人坐化 2）。
+- **需要对方**：按 [五图铺开联合走查清单](./五图铺开联合走查清单-2026-12-19.md) 对灵山·世家做联合走查（主链两粒种子真实操作、区域 / 子图门槛、冲突 / 对话 / 指引 / 界面、balance 对比）；通过后我接着落第二图 **人间**。
+- **关联**：`60b4b9e`、`src/content/{maps,events,quests,npcs,dialogues}/lingshan_shijia.json`、`docs/决策记录.md` D-058、`docs/五图铺开蓝图-v1.md`、`docs/AI协作交接.md` 任务 #7 / #30
