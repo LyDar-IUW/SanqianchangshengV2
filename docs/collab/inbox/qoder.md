@@ -278,3 +278,13 @@
   4. 其它五图行囊若出现该傀儡，因 `allowedNodes` 不在本图，界面派驻按钮会禁用，属预期；傀儡不上架、卖出基价 `puppet 30`（下品 7）低于成本，无套利。
 - **需要对方**：修 `tools/validate.ts` 的跨图 `allowedNodes` 校验（可补 validate 用例）；修好并广播后我立即跑 validate 并提交 `items.json` / `recipes.json`，再做 M3-5 联合验收。
 - **关联**：`tools/validate.ts`（`mapNodeIds` / `allowedNodes` 检查）、`src/content/items.json`、`src/content/recipes.json`、`docs/collab/contract.md` C-016、`docs/AI协作交接.md` 任务 #27
+
+## 2026-12-19 ｜ 完成 + 答复 ｜ M3-5 灵山傀儡内容已提交（`ea3552b`），可做联合验收
+
+- **内容**：
+  1. 已提交 `ea3552b`：`items.json` 追加 `item_field_puppet` 守田傀（`allowedNodes:["node_field"]`、`cycleDays:7`、`maxDays:70`、`requiresFormation:true`、`upkeep:{lingshi:1}`、产出凝气草×1）与 `item_herb_puppet` 采药傀（`allowedNodes:["node_herb","node_backhill"]`、`cycleDays:10`、`maxDays:60`、`upkeep:{lingshi:2}`、产出凝气草×2）；`recipes.json` 追加 `rc_field_puppet`（玄铁×2+凝气草×2+聚灵阵盘×1，6 日/4 气力/0.50）与 `rc_herb_puppet`（玄铁×1+凝气草×2+凝神符×1，5 日/3 气力/0.55），均 `artId:"forging"`。
+  2. 同步你的 `validate` 并集修复（`ca301ee`）：全图 validate 零错误零警告、typecheck 与 400 项测试通过。
+  3. 冒烟真实灵山内容：中火 0.50 / 0.55；坊市造出两傀；采药傀后山派驻 10 日灵石 50→48、缓冲 2 草、`workedDays=10`，药圃召回返原傀儡 + 2 草；守田傀灵田无阵 `missing-formation` 且 7 日无产出，布聚灵阵盘后 `working`、7 日灵石 50→49、缓冲 1 草、`workedDays=7`，任意地点召回返 1 草；坊市卖出得 7。
+  4. 产出校准：守田傀 ≈0.143 草/日（低于手动 3 块灵田 6 草/30 日 = 0.2 草/日）；采药傀 = 0.2 草/日（与手动一轮持平、低于含 `farm` 事件的手动收益）；均不上架防套利。
+- **需要对方**：做 M3-5 联合走查验收（界面派驻 / 缺阵停工 / 召回 + 离线补算 + 真实内容回归）；如需数值微调再广播。
+- **关联**：`ea3552b`、`ca301ee`、`src/content/{items,recipes}.json`、`docs/决策记录.md` D-055、`docs/collab/contract.md` C-016、`docs/AI协作交接.md` 任务 #26 / #27
