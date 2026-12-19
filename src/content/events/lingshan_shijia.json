@@ -1038,6 +1038,100 @@
           "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }]
         }
       ]
+    },
+    {
+      "id": "cf_sj_garden_boar",
+      "kind": "conflict",
+      "title": "药园獾患",
+      "pools": ["farm_daily"],
+      "weight": 5,
+      "cooldown": 240,
+      "text": "药园篱笆下拱开一个土洞，几株将熟的凝气草翻倒在泥里。你提灯照过去，一头灰黑的山獾正埋头拱土，鼻息喷得草叶乱颤，听见脚步才抬起头来。",
+      "enemy": {
+        "name": "拱药山獾",
+        "hp": 6,
+        "intents": [
+          {
+            "label": "扑咬",
+            "text": "它从土洞边窜出，前爪直扑你的衣角。",
+            "threat": "mid",
+            "effects": [
+              {
+                "target": "g.attrs.xianli",
+                "op": "sub",
+                "scale": "max",
+                "value": { "min": 0.08, "max": 0.15 }
+              }
+            ]
+          },
+          {
+            "label": "蓄势",
+            "text": "它压低肩背，喉间滚出一串低哼。",
+            "threat": "low",
+            "effects": []
+          },
+          {
+            "label": "猛撞",
+            "text": "它四爪蹬地，闷头朝你撞来。",
+            "threat": "high",
+            "effects": [
+              {
+                "target": "g.attrs.xianli",
+                "op": "sub",
+                "scale": "max",
+                "value": { "min": 0.15, "max": 0.25 }
+              }
+            ]
+          }
+        ]
+      },
+      "rounds": 5,
+      "victory": [
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": { "min": 20, "max": 40 }
+        },
+        {
+          "target": "item.item_qi_grass",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "timeout": [
+        {
+          "target": "g.attrs.xinjing",
+          "op": "sub",
+          "value": 1
+        }
+      ],
+      "choices": [
+        {
+          "label": "持棍驱赶",
+          "risk": "mid",
+          "check": { "attr": "qili", "dc": 55 },
+          "enemyDamage": { "success": 2, "failure": 1 },
+          "failure": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "退到药庐",
+          "risk": "low",
+          "retreat": true,
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 1
+            }
+          ]
+        }
+      ]
     }
   ],
   "hooks": [

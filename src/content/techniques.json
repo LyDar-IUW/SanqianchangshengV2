@@ -10,13 +10,33 @@
       "id": "tech_sword_heart",
       "name": "剑心通明",
       "description": "心中有剑，临劫不乱。冲击大境时多一分把握。",
-      "modifiers": [{ "target": "breakthrough", "value": 0.05 }]
+      "modifiers": [{ "target": "breakthrough", "value": 0.05 }],
+      "active": {
+        "label": "通明一斩",
+        "description": "剑心澄明，看准妖物破绽递出一剑。出剑后需缓一息。",
+        "cooldown": 1,
+        "check": { "attr": "xinjing", "dc": 50 },
+        "enemyDamage": { "success": 2, "failure": 1 }
+      }
     },
     {
       "id": "tech_still_water",
       "name": "止水诀",
       "description": "心如止水，伤损自复。仙力与法力回得比旁人快些。",
-      "modifiers": [{ "target": "recovery", "value": 0.25 }]
+      "modifiers": [{ "target": "recovery", "value": 0.25 }],
+      "active": {
+        "label": "止水回元",
+        "description": "心如止水，调匀呼吸，仙力缓缓回复。",
+        "cooldown": 2,
+        "effects": [
+          {
+            "target": "g.attrs.xianli",
+            "op": "add",
+            "scale": "max",
+            "value": { "min": 0.08, "max": 0.12 }
+          }
+        ]
+      }
     },
     {
       "id": "tech_green_wood",
@@ -31,7 +51,13 @@
       "modifiers": [
         { "target": "cultivation", "value": 0.06 },
         { "target": "breakthrough", "value": 0.03 }
-      ]
+      ],
+      "active": {
+        "label": "踏星错步",
+        "description": "踩星位错开半步，令妖物这一击落空。",
+        "cooldown": 2,
+        "skipEnemy": true
+      }
     },
     {
       "id": "tech_iron_bone",

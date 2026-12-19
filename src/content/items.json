@@ -176,6 +176,40 @@
       ]
     },
     {
+      "id": "item_lingxi_pearl",
+      "name": "灵犀珠",
+      "kind": "artifact",
+      "description": "玄铁为壳、内蕴一泓灵泉的圆珠。悬于身侧，吐纳更匀，伤损也复得快些。",
+      "useEffects": [],
+      "equipModifiers": [
+        {
+          "target": "recovery",
+          "value": 0.1
+        },
+        {
+          "target": "cultivation",
+          "value": 0.03
+        }
+      ]
+    },
+    {
+      "id": "item_zhenyue_bell",
+      "name": "镇岳钟",
+      "kind": "artifact",
+      "description": "拳头大的青铜小钟，钟身刻着层叠山纹。悬在腰间，临劫时心稳如山，伤损亦缓。",
+      "useEffects": [],
+      "equipModifiers": [
+        {
+          "target": "breakthrough",
+          "value": 0.04
+        },
+        {
+          "target": "recovery",
+          "value": 0.06
+        }
+      ]
+    },
+    {
       "id": "item_clearmind_talisman",
       "name": "净心符",
       "kind": "talisman",
@@ -187,7 +221,15 @@
           "value": 8
         }
       ],
-      "equipModifiers": []
+      "equipModifiers": [],
+      "conflictAction": {
+        "label": "扬符清心",
+        "description": "净心符燃起一缕青烟，妖物躁意一滞，不敢近前。",
+        "enemyDamage": {
+          "success": 1
+        },
+        "skipEnemy": true
+      }
     },
     {
       "id": "item_calm_talisman",
@@ -201,7 +243,19 @@
           "value": 2
         }
       ],
-      "equipModifiers": []
+      "equipModifiers": [],
+      "conflictAction": {
+        "label": "凝神镇心",
+        "description": "凝神符贴在掌心，心念一静，抬手便能寻到妖物破绽。",
+        "check": {
+          "attr": "xinjing",
+          "dc": 50
+        },
+        "enemyDamage": {
+          "success": 2,
+          "failure": 1
+        }
+      }
     },
     {
       "id": "item_gather_array",
@@ -218,6 +272,15 @@
             "value": 0.12
           }
         ]
+      },
+      "conflictAction": {
+        "label": "引阵聚灵",
+        "description": "阵纹亮起，灵气汇向掌心，妖物在阵中迟了一步。",
+        "cooldown": 2,
+        "enemyDamage": {
+          "success": 1
+        },
+        "skipEnemy": true
       }
     },
     {
@@ -243,6 +306,14 @@
             "count": 1
           }
         ]
+      },
+      "conflictAction": {
+        "label": "田傀横锄",
+        "description": "守田傀从田垄间直起，铁锄横挡在你身前。",
+        "cooldown": 2,
+        "enemyDamage": {
+          "success": 2
+        }
       }
     },
     {

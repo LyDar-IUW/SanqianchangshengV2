@@ -108,6 +108,106 @@
           ]
         }
       ]
+    },
+    {
+      "id": "af_temper",
+      "name": "凝元",
+      "slot": "prefix",
+      "only": ["weapon", "artifact"],
+      "group": "tempering",
+      "tiers": [
+        {
+          "tier": 1,
+          "weight": 30,
+          "modifiers": [
+            { "target": "cultivation", "value": 0.09 },
+            { "target": "recovery", "value": -0.03 }
+          ]
+        },
+        {
+          "tier": 2,
+          "weight": 18,
+          "modifiers": [
+            { "target": "cultivation", "value": 0.15 },
+            { "target": "recovery", "value": -0.05 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "af_ward",
+      "name": "护主",
+      "slot": "suffix",
+      "only": ["weapon", "artifact"],
+      "group": "warding",
+      "tiers": [
+        {
+          "tier": 1,
+          "weight": 30,
+          "modifiers": [
+            { "target": "recovery", "value": 0.12 },
+            { "target": "breakthrough", "value": -0.03 }
+          ]
+        },
+        {
+          "tier": 2,
+          "weight": 18,
+          "modifiers": [
+            { "target": "recovery", "value": 0.2 },
+            { "target": "breakthrough", "value": -0.05 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "af_echo",
+      "name": "器鸣",
+      "slot": "prefix",
+      "only": ["artifact"],
+      "group": "echo",
+      "tiers": [
+        {
+          "tier": 1,
+          "weight": 28,
+          "modifiers": [
+            { "target": "breakthrough", "value": 0.07 },
+            { "target": "cultivation", "value": -0.03 }
+          ]
+        },
+        {
+          "tier": 2,
+          "weight": 16,
+          "modifiers": [
+            { "target": "breakthrough", "value": 0.12 },
+            { "target": "cultivation", "value": -0.05 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "af_radiant",
+      "name": "蕴灵",
+      "slot": "suffix",
+      "only": ["artifact"],
+      "group": "radiant",
+      "tiers": [
+        {
+          "tier": 1,
+          "weight": 28,
+          "modifiers": [
+            { "target": "yield", "value": 0.08 },
+            { "target": "breakthrough", "value": -0.03 }
+          ]
+        },
+        {
+          "tier": 2,
+          "weight": 16,
+          "modifiers": [
+            { "target": "yield", "value": 0.13 },
+            { "target": "breakthrough", "value": -0.05 }
+          ]
+        }
+      ]
     }
   ]
 }

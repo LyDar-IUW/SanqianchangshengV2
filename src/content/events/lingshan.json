@@ -2752,6 +2752,100 @@
           ]
         }
       ]
+    },
+    {
+      "id": "cf_ls_field_pest",
+      "kind": "conflict",
+      "title": "田垄窃灵",
+      "pools": ["farm_daily"],
+      "weight": 5,
+      "cooldown": 240,
+      "text": "灵田边的灵草一夜之间少了半垄，泥里留着几道爪印。你循着痕迹拨开草叶，一只毛色灰褐的灵鼠正蹲在田垄间，腮帮鼓鼓，冲你龇出两颗门牙。",
+      "enemy": {
+        "name": "噬穗灵鼠",
+        "hp": 6,
+        "intents": [
+          {
+            "label": "扑咬",
+            "text": "它贴着田垄窜来，爪子带起几点泥星。",
+            "threat": "mid",
+            "effects": [
+              {
+                "target": "g.attrs.xianli",
+                "op": "sub",
+                "scale": "max",
+                "value": { "min": 0.08, "max": 0.15 }
+              }
+            ]
+          },
+          {
+            "label": "蓄势",
+            "text": "它伏在草根间，腮帮一鼓一鼓，眼睛盯着你手里的东西。",
+            "threat": "low",
+            "effects": []
+          },
+          {
+            "label": "撞垄",
+            "text": "它忽然从草叶里弹起，直撞你的膝盖。",
+            "threat": "high",
+            "effects": [
+              {
+                "target": "g.attrs.xianli",
+                "op": "sub",
+                "scale": "max",
+                "value": { "min": 0.15, "max": 0.25 }
+              }
+            ]
+          }
+        ]
+      },
+      "rounds": 5,
+      "victory": [
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": { "min": 20, "max": 40 }
+        },
+        {
+          "target": "item.item_qi_grass",
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "timeout": [
+        {
+          "target": "g.attrs.xinjing",
+          "op": "sub",
+          "value": 1
+        }
+      ],
+      "choices": [
+        {
+          "label": "举锄驱赶",
+          "risk": "mid",
+          "check": { "attr": "qili", "dc": 55 },
+          "enemyDamage": { "success": 2, "failure": 1 },
+          "failure": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "退到田埂外",
+          "risk": "low",
+          "retreat": true,
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "sub",
+              "value": 1
+            }
+          ]
+        }
+      ]
     }
   ],
   "hooks": [
