@@ -10,6 +10,7 @@ import type { DaotuDef } from './daotu';
 import type { DialogueDef } from './dialogue';
 import type { HookDef } from './hook';
 import type { GoalDef, LegacyUpgradeDef } from './meta';
+import type { LocalLoopFile } from './local-loop';
 
 export interface World {
   pathId: string;
@@ -46,6 +47,8 @@ export interface World {
   goals: GoalDef[];
   /** 轮回说明条目（C-019，展示于目标面板） */
   cycleNotes: string[];
+  /** 本地沙盒循环（C-020）：地方阵营 / 委托 / 事件循环；无 loops/<mapId>.json 时为空表 */
+  loops: LocalLoopFile;
   recipes: RecipeDef[];
   crops: CropDef[];
   /** 每日触发一次事件检定的概率（主动行动） */

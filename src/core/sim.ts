@@ -17,6 +17,7 @@ import {
   type EventView,
 } from './event';
 import { collectModifiers } from './item';
+import { matchIncident, startIncident } from './local-loop';
 import { ageNpcs, meetNpcs } from './npc';
 import { settlePuppetsDay } from './puppets';
 import { questTasks } from './quest';
@@ -348,15 +349,45 @@ export function performAction(state: GameState, world: World, actionId: string):
 
   const chance = world.eventChancePerDay * Math.min(1, REFERENCE_ACTION_DAYS / Math.max(1, action.days));
   const minGap = Math.max(world.eventMinGapDays, action.days / MAX_EVENTS_PER_ACTION);
-  const result = advance(
-    start,
-    world,
-    action.days,
-    [...node.eventPools, ...action.eventPools],
-    action.cultivation * (1 + modifiers.cultivation),
-    rng,
-    { eventChance: chance, minGap },
-  );
+  const pools = [...node.eventPools, ...action.eventPools];
+  const cultivation = action.cultivation * (1 + modifiers.cultivation);
+
+  /** 地方事件循环（C-020）：满足条件的事件优先于随机事件；本次行动不触发随机事件 */
+  const incident = matchIncident(start, world, actionId);
+  const incidentEvent = incident ? world.events.find((event) => event.id === incident.eventId) : undefined;
+  if (incident && incidentEvent) {
+    const quiet = advance(start, world, action.days, pools, cultivation, rng, {
+      eventChance: 0,
+      minGap: Number.POSITIVE_INFINITY,
+    });
+    /** 行动期间恰逢红尘劫：红尘劫优先，地方事件留待下次匹配行动 */
+    if (quiet.pending) {
+      return { ok: true, state: { ...quiet.state, rng: rng.snapshot() }, pending: quiet.pending };
+    }
+    const applied = startIncident(quiet.state, world, incident, rng);
+    const placeName = world.map.nodes[applied.state.location]?.name ?? applied.state.location;
+    const npcName = incident.npc
+      ? world.npcs.find((npc) => npc.id === incident.npc)?.name ?? null
+      : null;
+    const conflict = initialConflict(incidentEvent);
+    const pending: PendingEvent = {
+      def: incidentEvent,
+      view: presentEvent(applied.state, incidentEvent, placeName, npcName, conflict, world),
+      remainingDays: 0,
+      pools: [],
+      cultivation: 0,
+      eventChance: 0,
+      minGap: 0,
+      npcName,
+      conflict,
+    };
+    return { ok: true, state: { ...withPending(applied.state, pending), rng: rng.snapshot() }, pending };
+  }
+
+  const result = advance(start, world, action.days, pools, cultivation, rng, {
+    eventChance: chance,
+    minGap,
+  });
 
   return { ok: true, state: { ...result.state, rng: rng.snapshot() }, pending: result.pending };
 }

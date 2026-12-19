@@ -224,6 +224,49 @@ describe('存档', () => {
     });
   });
 
+  it('版本 21 迁移补齐本地沙盒循环字段（v22）', () => {
+    const legacy = newState() as unknown as Record<string, unknown>;
+    delete legacy.localRenown;
+    delete legacy.commissions;
+    delete legacy.localIncidents;
+    const result = decodeSave(envelopeOf(21, legacy));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.localRenown).toEqual({});
+    expect(result.state.commissions).toEqual({});
+    expect(result.state.localIncidents).toEqual({});
+  });
+
+  it('存档往返保留地方声望、委托记录与地方事件触发日（v22）', () => {
+    const state = newState();
+    const enriched = {
+      ...state,
+      localRenown: { sj_clan: 18 },
+      commissions: {
+        cm_sj_test: {
+          status: 'cooldown' as const,
+          progress: {},
+          acceptedDay: 12,
+          readyDay: 20,
+          completedCount: 2,
+        },
+        cm_sj_active: {
+          status: 'active' as const,
+          progress: { t_talk: 1 },
+          acceptedDay: 15,
+          completedCount: 0,
+        },
+      },
+      localIncidents: { li_sj_test: 33 },
+    };
+    const result = decodeSave(encodeSave(enriched, 6000));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.localRenown).toEqual({ sj_clan: 18 });
+    expect(result.state.commissions).toEqual(enriched.commissions);
+    expect(result.state.localIncidents).toEqual({ li_sj_test: 33 });
+  });
+
   it('版本 20 迁移补齐轮回 meta 字段', () => {
     const legacy = newState() as unknown as Record<string, unknown>;
     delete legacy.legacy;

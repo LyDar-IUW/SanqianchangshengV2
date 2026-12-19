@@ -81,7 +81,8 @@ export interface SyncResult {
   rewards: EffectDelta[];
 }
 
-function progressOf(task: QuestTask, current: number, state: GameState, signal: QuestSignal): number {
+/** 单步进度推进（任务与地方委托 C-020 共用） */
+export function taskProgress(task: QuestTask, current: number, state: GameState, signal: QuestSignal): number {
   switch (task.type) {
     case 'reach':
       /** 已身处目标地点同样算抵达（避免「在墟市炼丹 → 下一环到墟市看行情」要求原地离开再回来） */
@@ -148,7 +149,7 @@ export function syncQuests(
 
     const progress: Record<string, number> = { ...record.progress };
     for (const task of questTasks(def)) {
-      progress[task.id] = progressOf(task, progress[task.id] ?? 0, state, signal);
+      progress[task.id] = taskProgress(task, progress[task.id] ?? 0, state, signal);
     }
 
     const tasks = questTasks(def);

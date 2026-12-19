@@ -205,6 +205,8 @@ export function stateContext(state: GameState): ExprContext {
       /** 主线与区域解锁用：任务是否已完成、地点是否已抵达 */
       if (path.startsWith('quest.')) return state.quests[path.slice(6)]?.status === 'done' ? 1 : null;
       if (path.startsWith('node.')) return state.nodes[path.slice(5)] !== undefined ? 1 : null;
+      /** 地方声望（C-020）：renown.<factionId>，缺省 0 */
+      if (path.startsWith('renown.')) return state.localRenown?.[path.slice(7)] ?? 0;
 
       return null;
     },

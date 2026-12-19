@@ -1,7 +1,7 @@
 # schema 契约
 
-> 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-019 保持有效。
-> 最后更新：2026-12-19 ｜ 存档版本：21 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸、C-015 符箓与阵法、C-016 傀儡、C-017 道途扩展框架、C-018 构筑与冲突道具联动、C-019 轮回 meta 与目标阶梯均已合入
+> 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-020 保持有效。
+> 最后更新：2026-12-20 ｜ 存档版本：22 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸、C-015 符箓与阵法、C-016 傀儡、C-017 道途扩展框架、C-018 构筑与冲突道具联动、C-019 轮回 meta 与目标阶梯、C-020 本地沙盒循环均已合入
 > 内容侧（Qoder）只按本文件写数据；未列入「已生效」的字段不要写进提交。
 
 ## 1. 所有权
@@ -77,6 +77,7 @@
 - v19：新增 `bonded: { uid: string; nurture: number } | null`（C-017 本命法器；旧档 18→19 迁移补 `null`；轮回清空）。
 - v20：`equipment` 扩为 `{ weapon: string | null; artifact: string | null }`（C-018 法宝槽；旧档 19→20 迁移补 `artifact: null`）；`pendingEvent.conflict` 允许 `cooldowns?: Record<string, number>`（C-018 冲突冷却，键 → 可再次使用的回合号；旧档补 `{}`）。
 - v21：新增 `legacy: number`（轮回道韵，跨世保留）、`legacyRanks: Record<string, number>`（已购传承阶数，跨世保留）、`achievements: Record<string, number>`（已解锁目标 id → 解锁日，跨世保留）；旧档 20→21 迁移补 `0 / {} / {}`。
+- v22：新增 `localRenown: Record<string, number>`（地方声望：阵营 id → 数值）、`commissions: Record<string, { status, progress, acceptedDay, readyDay?, completedCount }>`（地方委托记录）、`localIncidents: Record<string, number>`（地方事件循环 id → 最近触发日）；旧档 21→22 迁移补 `{} / {} / {}`；轮回转世后随新世清零。
 - 迁移：旧档逐版补齐；`save.test.ts` 必须覆盖 1…当前版本的全链迁移。
 - 规则：改动 `GameState` 必须升版本并在 `save.ts` 补迁移。
 
@@ -759,6 +760,111 @@
 3. 落盘后跑 `npm run typecheck` / `npm test` / `npm run validate`（零错误零警告）并在 `inbox/qoder.md` 回执；引擎侧测试的脆性计数由我适配（你无需改 `tests/**`）。
 
 **实现与验证**：`src/core/meta.ts`（schema、道韵、传承购买、目标进度 / 结算、下一步建议）、`src/core/state.ts` / `save.ts` / `version.ts`（v21 与 20→21 迁移）、`src/core/item.ts`（传承修正并入 `collectModifiers`）、`src/core/reincarnate.ts`（道韵与初始灵石加成）、`src/core/world.ts` / `src/content/index.ts`（可选 `reincarnation.json`）、`src/core/text-rules.ts`、`tools/validate.ts`、`src/main.ts` / `src/styles.css`；`tests/meta.test.ts`、`tests/save.test.ts`、`tests/reincarnate.test.ts`。
+
+### C-020 本地沙盒循环（地方声望 / 委托 / 地方事件）（**已生效**，存档 22）
+
+不新增地图、节点与大境界。每个地图可有一份可选的本图循环数据，提供可重复游玩的「地方声望 + 地方委托 + 地方事件循环」；当前内容先落 `lingshan_shijia` 与 `renjian` 两图样板。
+
+**内容文件：`src/content/loops/<地图 id>.json`（按图可选；缺省视作空表）**
+
+```jsonc
+{
+  "factions": [
+    {
+      "id": "sj_clan",
+      "name": "陈氏族望",
+      "description": "……",
+      "tiers": [                                  // 至少 1 阶；首阶 value 必须为 0，value 严格递增
+        { "name": "初入族门", "value": 0 },
+        { "name": "族中熟面", "value": 10 },
+        { "name": "族中倚重", "value": 25 },
+        { "name": "族中砥柱", "value": 45 }
+      ]
+    }
+  ],
+  "commissions": [
+    {
+      "id": "cm_sj_vault_count",
+      "faction": "sj_clan",                       // 必须属于本图 factions
+      "title": "族务·库房点收",
+      "description": "……",
+      "node": "node_sj_vault",                    // 可选：接取地点（必须在当前地点才能接取）；本图现有点
+      "npc": "npc_sj_steward",                    // 可选：发布人（须已结识且健在；须为现有人物）
+      "cond": "g.realm >= 0",                     // 可选：条件表达式（支持 renown.<阵营> 前缀）
+      "minRenown": 0,                             // 可选：所属阵营声望门槛（缺省 0）
+      "tasks": [                                  // 至少 1 步；复用 QuestTask（reach/event/flag/realm/craft/talk/collect）
+        { "id": "t_talk", "type": "talk", "npc": "npc_sj_steward", "count": 1, "label": "向账房老周领差事" }
+      ],
+      "rewards": [{ "target": "g.attrs.lingshi", "op": "add", "value": 12 }], // 交付奖励（Effect 白名单）
+      "renown": 3,                                // 可选：完成时所属阵营声望增加（缺省 0）
+      "cooldownDays": 5,                          // 可选：完成后多少日可再接（缺省 0，立即可刷新）
+      "once": false                               // 可选：一次性委托（完成即永久完成）
+    }
+  ],
+  "incidents": [
+    {
+      "id": "li_sj_clan_ritual",
+      "faction": "sj_clan",
+      "title": "族祭操办",
+      "description": "……",
+      "eventId": "ev_sj_clan_ritual",             // 必须存在于本图事件表（事件可另设专用池，如 ["sj_clan"]）
+      "node": "node_sj_estate",                   // 可选：触发地点
+      "action": "visit",                          // 可选：触发的行动（必须存在；与 node 同写时该地点须有此行动）
+      "npc": "npc_sj_elder",                      // 可选：归属人物（展示 / 校验存在）
+      "minRenown": 25,                            // 可选：声望门槛
+      "cond": "g.realm >= 1",                     // 可选：条件表达式
+      "renown": 4,                                // 可选：触发时立即增加声望（缺省 0）
+      "rewards": [],                              // 可选：触发时立即发放的效果（缺省 []）
+      "cooldownDays": 90,                         // 可选：触发后多少日可再触发（缺省 0）
+      "once": false                               // 可选：只触发一次
+    }
+  ]
+}
+```
+
+**引擎语义（实现：`src/core/local-loop.ts`、`sim.ts`）**
+
+- **地方声望**：存在 `state.localRenown[factionId]`（缺省 0）。`factionTier(faction, renown)` 取满足 `value ≤ renown` 的最高阶；低于首阶不可能（首阶 0）。
+- **表达式与效果新增 `renown.<factionId>`**：条件表达式读取声望（缺省 0）；效果可写 `{ "target": "renown.<id>", "op": "add|sub|set|mul", "value": n }`（下限 0），供事件 / 对话 / 任务 / 委托 / 地方事件使用；`validate` 会检查阵营存在于本图 `factions`（共享的 `events/common.json` 不要引用具体地图的声望）。
+- **委托接取**（`commissionView` / `acceptCommission`）：
+  1. 当前无记录，或记录为 `cooldown` 且 `day ≥ readyDay`（可重复委托）；`done`（一次性已完成）不再可接。
+  2. `cond` 为真、`localRenown[faction] ≥ minRenown ?? 0`；
+  3. 写了 `npc` 时须已结识且未坐化；写了 `node` 时必须身处该地点。
+  4. 接取后记录 `{ status:'active', progress:{}, acceptedDay, completedCount }`，立即按当前状态同步一次（已在目标地点或已持有物品等会马上推进）。
+- **委托进度与交付**（`syncCommissions`，与任务共用 `taskProgress` 与信号 `travel/event/craft/talk/none`）：只推进 `active` 委托；步骤全部完成后**自动交付**——`rewards` 走 `applyEffects`（`item.*` 走 `grantItems` 并登记图鉴）、`renown` 加进所属阵营；随后 `once` → `status:'done'` 且 `completedCount + 1`；可重复委托 → `status:'cooldown'`、`readyDay = day + (cooldownDays ?? 0)`、`progress:{}`、`completedCount + 1`。
+- **地方事件循环**（`matchIncident` / `startIncident`）：玩家**主动执行地点行动**（`performAction`）时，按 `incidents` 顺序取第一个满足 `localRenown[faction] ≥ minRenown`、`cond` 为真、地点/行动匹配、`once` 未触发、冷却已过（`day - localIncidents[id] ≥ cooldownDays`）、引用事件存在且 `isEventAvailable`（含事件自身 cond/cooldown/once）的事件；本次行动的天数 / 修为 / 恢复照常结算（期间**不**触发随机事件），随后立即结算 `renown` 与 `rewards`、写入 `localIncidents[id] = 当前日`，并强制弹出该事件卡（`remainingDays = 0`，按普通事件 / 冲突结算，写入 `eventLog` 与图鉴）。若行动期间恰逢红尘劫（每 10 年），红尘劫优先，地方事件留待下次匹配行动。后台常驻行动不触发地方事件；旅行不触发地方事件。
+- **轮回**：`localRenown / commissions / localIncidents` 随新世清零（不跨世保留）。
+
+**界面（`src/main.ts`、`src/styles.css`）**
+
+- 侧栏新增「地方」面板（仅当前地图有 `factions/commissions/incidents` 时显示，默认折叠）：计数为「可接 + 进行中」委托数；展开显示：
+  - **地方声望**：每个阵营 `名称 · 当前值（当前阶）`，悬停看说明；
+  - **地方委托**：名称、说明、发布地点 / 人物、声望奖励；`可接` 显示「接取」按钮；被地点 / 未结识 / 声望 / 条件挡住时禁用并显示原因与可定位地点；`进行中` 显示各步进度与可定位指引；`冷却中` 显示余下日数；`一次性已完成` 显示完成标记；
+  - **地方事件**：标题与状态（已解锁并提示在何地执行何行动 / 未解锁与声望门槛 / 冷却中余下日数 / 已完成），悬停看说明。
+- 接取或完成委托时气泡提示：`接下委托：标题`、`委托完成：标题`；声望变化以 `阵营名 +N` 气泡显示。
+- 调试入口：`__sanqian.local()` 返回 `{ factions, commissions, incidents }` 的当前视图（含 status / block / progress）。
+
+**校验（`validate` 已接入）**
+
+- 阵营：id 唯一、非空、`tiers[0].value === 0`、`tiers[].value` 严格递增。
+- 委托：id 唯一、`faction` 存在、`node` / `npc` 存在、`cond` 可解析、`tasks` 每步 id 唯一且引用合法（同任务步骤规则：地点 / 事件 / 物品 / 丹方 / 获取渠道 / 人物）、`rewards` 走效果白名单、`cooldownDays ≥ 0`。
+- 地方事件：id 唯一、`faction` 存在、`eventId` 在本图事件表存在、`node` / `npc` / `action` 存在、`node + action` 时该地点 `actions` 须包含该行动、`cond` 可解析、`rewards` 走白名单。
+- 文本巡检把阵营名 / 说明 / 阶名、委托标题 / 说明 / 步骤 label、地方事件标题 / 说明纳入 `worldTexts`；引用事件本身按其原有文本巡检。
+
+**内容侧（Qoder）落地清单（Task 11.2，仅两图，不新增地图节点）**
+
+1. 新建 `src/content/loops/lingshan_shijia.json`（灵山·世家「族务 / 族望」）：
+   - `factions` 1 个：id 建议 `sj_clan`（如「陈氏族望」），`tiers` 4 阶，`value` 建议 `0 / 10 / 25 / 45`，阶名贴合世家语境。
+   - `commissions` 4–6 条：围绕族务（库房点收、药谷轮值、族学抄录、山坊采买等），用现有地点（`node_sj_estate` / `node_sj_vault` / `node_sj_school` / `node_sj_garden` / `node_sj_guest` / `node_sj_yaolu` 等）与现有 NPC（`npc_sj_elder` / `npc_sj_steward` / `npc_sj_teacher` / `npc_sj_sister` / `npc_sj_stewardkin` / `npc_sj_herbalist` 等）；步骤复用 `reach / talk / collect / craft / event / flag / realm`，`collect` 须为可获取物品，`event` 须为本图已有或你新增的事件；`rewards` 用小额灵石 / 现有丹药 / 凝气草 / 心境 +1 等（建议单次 10–30 灵石量级）；`renown` 3–6；`cooldownDays` 3–10；至少 4 条可重复，可含 1 条 `once`。
+   - `incidents` 2–4 条：在 `events/lingshan_shijia.json` 新增对应事件（id 建议 `ev_sj_clan_*`，`pools` 用本图专用池如 `["sj_clan"]`，不要挂到节点 / 行动池；如做冲突需合规：`kind:"conflict"` + `enemy` + 至少一个无 `cond` 的 `retreat` 选项 + 至少一个 `enemyDamage` 选项）；`minRenown` 对应阶段（如 10 / 25 / 45）；`node + action` 选现有地点可执行行动（如 `node_sj_estate` + `visit`、`node_sj_garden` + `farm`、`node_sj_vault` + `trade`）；`cooldownDays` 60–120，至少 1 条可循环、1 条 `once`；`renown` 3–6。
+2. 新建 `src/content/loops/renjian.json`（人间「悬赏 / 商路」）：
+   - `factions` 1–2 个：建议 `rj_bounty`（悬赏声望）与 / 或 `rj_guild`（商路信誉），各 4 阶、`value` 0 / 10 / 25 / 45（可分属不同委托线）。
+   - `commissions` 5–7 条：悬赏线围绕县城 / 集市 / 渡口 / 驿站 / 药圃的跑腿、采买、除害、护送等；商路线围绕货栈 / 渡口 / 县城 / 集市 / 药圃的货物收集与炼制；使用现有人间地点与 NPC（`npc_rj_magistrate` / `npc_rj_boatman` / `npc_rj_apothecary` / `npc_rj_smith` / `npc_rj_scholar` / `npc_rj_monk` / `npc_rj_boy` 等）；奖励建议 10–35 灵石 + 现有丹药 / 材料 / 心境 +1；`renown` 3–6；`cooldownDays` 3–10。
+   - `incidents` 2–4 条：在 `events/renjian.json` 新增对应事件（id 建议 `ev_rj_local_*`，专用池如 `["rj_local"]`）；`minRenown` 10 / 25 / 45；`node + action` 例如 `node_rj_county` + `visit` 或 `trade`、`node_rj_market` + `trade`、`node_rj_ferry` + `visit`、`node_rj_yaopu` + `farm`；`cooldownDays` 60–120，至少 1 条可循环、1 条 `once`。
+3. 可选：在 shijia / renjian 自己的事件或对话里用 `renown.<阵营>` 做条件 / 效果（例如族望 ≥ 25 开新对话分支、悬赏声望 +2），但不要在 `events/common.json` 里引用具体地图的阵营；不新增地图节点、大境界、道途；尽量复用现有物品，如需新增事件请遵守文本巡检（无感叹号 / 省略号连用 / 拉丁字母）。
+4. 落盘后跑 `npm run typecheck` / `npm test` / `npm run validate`（零错误零警告）并在 `inbox/qoder.md` 回执；引擎侧测试如对数量有假设由我适配，你无需改 `tests/**`。
+
+**实现与验证**：新增 `src/core/local-loop.ts`；修改 `src/core/state.ts` / `save.ts` / `version.ts`（v22 与 21→22 迁移）、`src/core/expr.ts` / `event.ts`（`renown.` 前缀）、`src/core/effects.ts`（`renown.` 效果）、`src/core/quest.ts`（导出共享步骤进度）、`src/core/sim.ts`（`performAction` 地方事件优先）、`src/core/world.ts` / `src/content/index.ts`（加载 `loops/<mapId>.json`）、`src/core/text-rules.ts`、`tools/validate.ts`、`src/main.ts` / `src/styles.css`；`tests/local-loop.test.ts`、`tests/save.test.ts`。
 
 ## 3. 未生效（等引擎侧 Trae 实现并广播后才可写）
 

@@ -96,6 +96,31 @@ function applyOne(state: GameState, effect: Effect, raw: number): EffectDelta | 
     return { target: effect.target, before, after };
   }
 
+  /** 地方声望（C-020）：renown.<factionId>，下限 0 */
+  if (effect.target.startsWith('renown.')) {
+    const id = effect.target.slice(7);
+    const current = state.localRenown ?? {};
+    const before = current[id] ?? 0;
+    let next: number;
+    switch (effect.op) {
+      case 'add':
+        next = before + raw;
+        break;
+      case 'sub':
+        next = before - raw;
+        break;
+      case 'mul':
+        next = before * raw;
+        break;
+      case 'set':
+        next = raw;
+        break;
+    }
+    const after = Math.max(0, next);
+    state.localRenown = { ...current, [id]: after };
+    return { target: effect.target, before, after };
+  }
+
   const bound = ATTR_BOUNDS[effect.target];
   if (!bound) return null;
 

@@ -105,6 +105,22 @@ export function worldTexts(world: World): TextEntry[] {
   }
   (world.cycleNotes ?? []).forEach((note, index) => add(`轮回说明 ${index}`, note));
 
+  /** 本地沙盒循环（C-020）：阵营、委托与地方事件的展示文本 */
+  for (const faction of world.loops?.factions ?? []) {
+    add(`地方阵营 ${faction.id}`, faction.name);
+    add(`地方阵营 ${faction.id}`, faction.description);
+    faction.tiers.forEach((tier, index) => add(`地方阵营 ${faction.id} 阶位 ${index}`, tier.name));
+  }
+  for (const commission of world.loops?.commissions ?? []) {
+    add(`地方委托 ${commission.id}`, commission.title);
+    add(`地方委托 ${commission.id}`, commission.description);
+    for (const task of commission.tasks) add(`地方委托 ${commission.id} 步骤 ${task.id}`, task.label);
+  }
+  for (const incident of world.loops?.incidents ?? []) {
+    add(`地方事件 ${incident.id}`, incident.title);
+    add(`地方事件 ${incident.id}`, incident.description);
+  }
+
   for (const dialogue of world.dialogues) {
     add(`对话 ${dialogue.id}`, dialogue.title);
     add(`对话 ${dialogue.id}`, dialogue.text);

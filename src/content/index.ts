@@ -7,6 +7,7 @@ import { buildMap } from '../core/map';
 import type { NpcDef } from '../core/npc';
 import type { QuestDef } from '../core/quest';
 import type { World } from '../core/world';
+import { LocalLoopFileSchema } from '../core/local-loop';
 import { ReincarnationFileSchema } from '../core/meta';
 import actionsFile from './actions.json';
 import affixesFile from './affixes.json';
@@ -69,6 +70,8 @@ const npcFiles = import.meta.glob('./npcs/*.json', { eager: true, import: 'defau
 const dialogueFiles = import.meta.glob('./dialogues/*.json', { eager: true, import: 'default' });
 /** 轮回 meta（C-019）可选：没有该文件时传承与目标为空表 */
 const reincarnationFiles = import.meta.glob('./reincarnation.json', { eager: true, import: 'default' });
+/** 本地沙盒循环（C-020）按图可选：没有 loops/<mapId>.json 时三张表为空 */
+const loopFiles = import.meta.glob('./loops/*.json', { eager: true, import: 'default' });
 
 function pick(files: Record<string, unknown>, key: string, label: string): unknown {
   const file = files[key];
@@ -136,6 +139,10 @@ export function loadWorld(pathId: string = DEFAULT_PATH_ID): World {
   const reincarnation = reincarnationFile
     ? ReincarnationFileSchema.parse(reincarnationFile)
     : { legacy: [], goals: [], notes: [] };
+  const loopFile = loopFiles[`./loops/${map.id}.json`];
+  const loops = loopFile
+    ? LocalLoopFileSchema.parse(loopFile)
+    : { factions: [], commissions: [], incidents: [] };
 
   return {
     pathId: path.id,
@@ -164,6 +171,7 @@ export function loadWorld(pathId: string = DEFAULT_PATH_ID): World {
     legacyUpgrades: reincarnation.legacy,
     goals: reincarnation.goals,
     cycleNotes: reincarnation.notes,
+    loops,
     quests: quests.quests,
     npcs: npcs.npcs,
     arts: ArtsFileSchema.parse(artsFile).arts,

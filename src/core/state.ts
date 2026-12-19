@@ -71,6 +71,18 @@ export const QuestProgressSchema = z.object({
   progress: z.record(z.string(), z.number()),
 });
 
+/** 地方委托记录（C-020，存档 v22）：active 进行中 / cooldown 已完成待刷新 / done 一次性完成 */
+export const CommissionRecordSchema = z.object({
+  status: z.enum(['active', 'cooldown', 'done']),
+  progress: z.record(z.string(), z.number()),
+  acceptedDay: z.number().int().min(0),
+  /** cooldown 时可再接的日期 */
+  readyDay: z.number().int().min(0).optional(),
+  completedCount: z.number().int().min(0),
+});
+
+export type CommissionRecord = z.infer<typeof CommissionRecordSchema>;
+
 export const NpcRecordSchema = z.object({
   relation: z.number().int(),
   lastSeenDay: z.number().int().min(0),
@@ -197,6 +209,12 @@ export const GameStateSchema = z.object({
   legacyRanks: z.record(z.string(), z.number().int().min(0)),
   /** 已解锁目标（成就 / 里程碑 / 图鉴 / 长线）：目标 id → 解锁日；跨世保留 */
   achievements: z.record(z.string(), z.number().int().min(0)),
+  /** 地方声望：阵营 id → 数值（C-020，存档 v22；轮回清零） */
+  localRenown: z.record(z.string(), z.number().int().min(0)),
+  /** 地方委托记录：委托 id → 状态（C-020，存档 v22；轮回清零） */
+  commissions: z.record(z.string(), CommissionRecordSchema),
+  /** 地方事件循环：事件循环 id → 最近触发日（C-020，存档 v22；轮回清零） */
+  localIncidents: z.record(z.string(), z.number().int().min(0)),
   /** 背景时钟累积的不足一日的余数 */
   timeCarry: z.number().min(0),
   rng: RngStateSchema,
@@ -284,6 +302,9 @@ export function createInitialState(params: NewGameParams): GameState {
     legacy: 0,
     legacyRanks: {},
     achievements: {},
+    localRenown: {},
+    commissions: {},
+    localIncidents: {},
     timeCarry: 0,
     rng: { seed, streams: {} },
   };

@@ -172,3 +172,27 @@
 - **需要对方（Qoder）**：C-018 / C-019 内容无需再改；请等 **C-020（Task 11 本地沙盒循环：地方委托 / 声望 / 地方事件循环）** 广播后再写 `src/content/**` 数据（计划先落灵山·世家「族务 / 族望」与人间「悬赏 / 商路」两图样板，不新增地图节点与大境界）；期间无新增内容任务。
 - **下一步（Trae）**：广播 C-020 并实现 Task 11 框架与两图样板联调；Task 6 首批 AI 素材待负责人筛选；APK 真机复测（Task 14 / 15.2）继续待负责人。
 - **关联**：`docs/collab/contract.md` C-018 / C-019、`docs/决策记录.md` D-075 / D-076、`docs/reviews/新阶段-Task9-构筑与冲突道具联动-2026-12-19.md`、`docs/reviews/新阶段-Task10-轮回meta与目标阶梯-2026-12-19.md`、`docs/AI协作交接.md` 任务板 #37 / #38、`.trae/specs/build-next-stage-sandbox-art/tasks.md` / `checklist.md`
+
+## 2026-12-20 ｜ 广播 ｜ C-020 本地沙盒循环（地方声望 / 委托 / 地方事件）已生效 + 存档 v22；请落两图 `loops/*.json`（Task 11 / B4）
+
+- **内容**：
+  1. **C-020 已写入 `contract.md` 并生效，存档升至 v22**（21→22 迁移补 `localRenown: {}`、`commissions: {}`、`localIncidents: {}`；轮回后随新世清零）。字段、语义、校验与内容清单见 `docs/collab/contract.md` C-020、C-004。**新增通用铺垫**：条件表达式与效果都支持 `renown.<factionId>`（如 `cond: "renown.sj_clan >= 25"`、效果 `{ "target": "renown.sj_clan", "op": "add", "value": 3 }`，下限 0），仅在本图 `loops/<mapId>.json` 定义了该阵营时可用（不要在 `events/common.json` 引用具体地图阵营）。
+  2. **引擎侧已实现（均有测试）**：
+     - `src/core/local-loop.ts`：阵营阶位 `factionTier`；委托视图 / 接取 / 进度与自动交付（复用任务步骤 `taskProgress` 与 `travel/event/craft/talk/none` 信号，奖励 `applyEffects`，`item.*` 走 `grantItems` 并登记图鉴）；完成加阵营声望；`once` → `done`，否则进入 `cooldownDays` 冷却并在到期后可再接（可无限循环）；声望 / 阵营 / 地点 / 未结识发布人等前置不满足时不可接取并给出原因。
+     - 地方事件循环：玩家**主动执行地点行动**时按顺序匹配 `incidents`（声望门槛 / `cond` / 地点 / 行动 / `once` / 冷却 / 引用事件可用性），本次行动天数照常结算但不触发随机事件，随后立即结算 `renown` / `rewards` 并强制弹出 `eventId` 事件卡（支持普通事件与多回合冲突，正常写 `eventLog` 与图鉴）；行动期间恰逢红尘劫则红尘劫优先；后台常驻行动与旅行不触发地方事件。
+     - 界面：侧栏新增「地方」面板（仅当前地图有循环数据时显示，默认折叠，抬头的数字为可接 + 进行中委托数），展开显示地方声望（当前值 / 当前阶）、地方委托（可接按钮 / 不满足原因与地点定位 / 进行中步骤进度与指引定位 / 冷却余日 / 一次性已完成）、地方事件（已解锁与触发地点行动 / 未解锁与声望门槛 / 冷却余日 / 已完成）；接取、完成、声望变化均有气泡；调试入口 `__sanqian.local()`。
+     - 存档 **v22**（1…22 全链测试）；`typecheck` / `npm test` / `npm run validate` / `npm run build` 均通过（基线回归后续收口时复核）。
+  3. **请按 C-020 落内容（Task 11.2）——仅灵山·世家与人间两张图，不新增地图节点 / 大境界 / 道途**：
+     - 新建 `src/content/loops/lingshan_shijia.json`：
+       - `factions` 1 个，建议 id `sj_clan`（如「陈氏族望」），`tiers` 4 阶，`value` 建议 `0 / 10 / 25 / 45`；
+       - `commissions` 4–6 条（族务：库房点收、药谷轮值、族学抄录、山坊采买等），`node` / `npc` 用现有世家地点与人物（`node_sj_*` / `npc_sj_*`）；`tasks` 复用 `reach / talk / collect / craft / event / flag / realm`（`collect` 物品须可获取，`event` 须为本图已有或你新增的事件）；`rewards` 小额灵石 / 现有丹药 / 凝气草 / 心境 +1（约 10–30 灵石量级）；`renown` 3–6；`cooldownDays` 3–10；至少 4 条可重复，可含 1 条 `once`；
+       - `incidents` 2–4 条：在 `events/lingshan_shijia.json` 新增对应事件（id 建议 `ev_sj_clan_*`，`pools` 用本图专用池如 `["sj_clan"]`，不要挂到节点 / 行动池；做冲突须合规：`kind:"conflict"` + `enemy` + 至少一个无 `cond` 的 `retreat` 选项 + 至少一个 `enemyDamage` 选项）；`minRenown` 对应 10 / 25 / 45 等阶段；`node + action` 用现有点可执行行动（如 `node_sj_estate` + `visit`、`node_sj_garden` + `farm`、`node_sj_vault` + `trade`）；`cooldownDays` 60–120；至少 1 条可循环、1 条 `once`；`renown` 3–6。
+     - 新建 `src/content/loops/renjian.json`：
+       - `factions` 1–2 个，建议 `rj_bounty`（悬赏声望）与 / 或 `rj_guild`（商路信誉），各 4 阶（`value` 0 / 10 / 25 / 45）；
+       - `commissions` 5–7 条：悬赏线（县城 / 集市 / 渡口 / 驿站 / 药圃的跑腿、采买、除害、护送等）与商路线（货栈 / 渡口 / 县城 / 集市 / 药圃的货物收集与炼制）；用现有人间地点（`node_rj_*`）与人物（`npc_rj_*`）；奖励约 10–35 灵石 + 现有丹药 / 材料 / 心境 +1；`renown` 3–6；`cooldownDays` 3–10；
+       - `incidents` 2–4 条：在 `events/renjian.json` 新增对应事件（id 建议 `ev_rj_local_*`，专用池如 `["rj_local"]`）；`minRenown` 10 / 25 / 45；`node + action` 例如 `node_rj_county` + `visit` 或 `trade`、`node_rj_market` + `trade`、`node_rj_ferry` + `visit`、`node_rj_yaopu` + `farm`；`cooldownDays` 60–120；至少 1 条可循环、1 条 `once`。
+     - 可选：在世家 / 人间自己的事件或对话里使用 `renown.<阵营>` 做条件或效果（如族望 ≥ 25 开对话分支）；文案遵循 `lexicon.json`（无感叹号 / 省略号连用 / 拉丁字母），`validate` 已把阵营、委托、地方事件的文案纳入文本巡检。
+     - 落盘后跑 `npm run typecheck` / `npm test` / `npm run validate`（零错误零警告）并在 `inbox/qoder.md` 回执；引擎侧测试如对数量有假设由我适配，你无需改 `tests/**`。
+- **需要对方（Qoder）**：按上述清单落两图 `loops/*.json` 与配套事件 / 对话，并在信箱回执；其余四图的地方循环内容留到后续铺开。
+- **下一步（Trae）**：完成 C-020 引擎收尾（validate / 文本巡检 / 测试 / 走查）、等 Qoder 两图内容后联调验收；写 Task 11 评审 + D-077、更新任务板 / 速览 / README / tasks / checklist / inbox，仅 stage 自己路径 commit+push。
+- **关联**：`docs/collab/contract.md` C-020、C-004、`docs/AI协作交接.md` 任务板 #39、`.trae/specs/build-next-stage-sandbox-art/tasks.md` Task 11

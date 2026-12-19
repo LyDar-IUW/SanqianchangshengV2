@@ -30,7 +30,8 @@ function isValidTarget(target: string): boolean {
     SCALAR_TARGETS.includes(target) ||
     /^flag\.[A-Za-z_][A-Za-z0-9_]*$/.test(target) ||
     /^mark\.[A-Za-z_][A-Za-z0-9_]*$/.test(target) ||
-    /^item\.[A-Za-z_][A-Za-z0-9_]*$/.test(target)
+    /^item\.[A-Za-z_][A-Za-z0-9_]*$/.test(target) ||
+    /^renown\.[A-Za-z_][A-Za-z0-9_]*$/.test(target)
   );
 }
 
@@ -102,6 +103,14 @@ function validateWorld(pathId: string): WorldReport {
       if (effect.target.startsWith('item.')) {
         const id = effect.target.slice(5);
         check(Boolean(world.items[id]), `${where} 引用了不存在的物品 ${id}`);
+      }
+
+      if (effect.target.startsWith('renown.')) {
+        const id = effect.target.slice(7);
+        check(
+          world.loops.factions.some((faction) => faction.id === id),
+          `${where} 引用了不存在的地方阵营 ${id}`,
+        );
       }
     }
   }
@@ -588,6 +597,134 @@ function validateWorld(pathId: string): WorldReport {
     }
   }
 
+  // 本地沙盒循环（C-020）：阵营 / 委托 / 地方事件
+  const loopFactions = new Set<string>();
+  for (const faction of world.loops.factions) {
+    check(!loopFactions.has(faction.id), `地方阵营 id 重复：${faction.id}`);
+    loopFactions.add(faction.id);
+    check(faction.tiers.length > 0, `地方阵营 ${faction.id} 没有阶位`);
+    if (faction.tiers.length > 0) {
+      check(faction.tiers[0]?.value === 0, `地方阵营 ${faction.id} 的首阶 value 必须为 0`);
+      for (let index = 1; index < faction.tiers.length; index += 1) {
+        const current = faction.tiers[index];
+        const previous = faction.tiers[index - 1];
+        check(
+          current !== undefined && previous !== undefined && current.value > previous.value,
+          `地方阵营 ${faction.id} 的阶位 value 必须严格递增`,
+        );
+      }
+    }
+  }
+
+  const findNodeDef = (nodeId: string) =>
+    world.map.nodes[nodeId] ??
+    world.submaps.flatMap((submap) => Object.values(submap.graph.nodes)).find((node) => node.id === nodeId);
+
+  const commissionIds = new Set<string>();
+  for (const commission of world.loops.commissions) {
+    check(!commissionIds.has(commission.id), `地方委托 id 重复：${commission.id}`);
+    commissionIds.add(commission.id);
+    check(
+      loopFactions.has(commission.faction),
+      `地方委托 ${commission.id} 引用了不存在的阵营 ${commission.faction}`,
+    );
+    if (commission.node) {
+      check(seenNodeIds.has(commission.node), `地方委托 ${commission.id} 引用了不存在的地点 ${commission.node}`);
+    }
+    if (commission.npc) {
+      check(
+        world.npcs.some((npc) => npc.id === commission.npc),
+        `地方委托 ${commission.id} 引用了不存在的人物 ${commission.npc}`,
+      );
+    }
+    if (commission.cond) {
+      const error = validateExpression(commission.cond);
+      check(error === null, `地方委托 ${commission.id} 的条件无法解析：${error ?? ''}`);
+    }
+
+    const taskIds = new Set<string>();
+    for (const task of commission.tasks) {
+      check(!taskIds.has(task.id), `地方委托 ${commission.id} 的任务步骤 id 重复：${task.id}`);
+      taskIds.add(task.id);
+      if (task.type === 'reach') {
+        check(seenNodeIds.has(task.node ?? ''), `地方委托 ${commission.id} 引用了不存在的地点 ${task.node ?? ''}`);
+      }
+      if (task.type === 'event') {
+        check(
+          world.events.some((event) => event.id === task.event),
+          `地方委托 ${commission.id} 引用了不存在的事件 ${task.event ?? ''}`,
+        );
+      }
+      if (task.type === 'craft' || task.type === 'collect') {
+        check(Boolean(task.item), `地方委托 ${commission.id} 的 ${task.type} 步骤缺少 item`);
+        check(
+          Boolean(world.items[task.item ?? '']),
+          `地方委托 ${commission.id} 引用了不存在的物品 ${task.item ?? ''}`,
+        );
+        if (task.type === 'craft') {
+          check(
+            world.recipes.some((recipe) => recipe.output === task.item),
+            `地方委托 ${commission.id} 的 craft 步骤没有丹方产出 ${task.item ?? ''}`,
+          );
+        }
+        if (task.type === 'collect') {
+          check(
+            obtainable.has(task.item ?? ''),
+            `地方委托 ${commission.id} 的 collect 步骤没有获取渠道 ${task.item ?? ''}（丹方 / 作物 / 货架 / 事件奖励）`,
+          );
+        }
+      }
+      if (task.type === 'talk') {
+        check(Boolean(task.npc), `地方委托 ${commission.id} 的 talk 步骤缺少 npc`);
+        check(
+          world.npcs.some((npc) => npc.id === task.npc),
+          `地方委托 ${commission.id} 引用了不存在的人物 ${task.npc ?? ''}`,
+        );
+      }
+    }
+    checkEffects(commission.rewards, `地方委托 ${commission.id} 的奖励`);
+  }
+
+  const incidentIds = new Set<string>();
+  for (const incident of world.loops.incidents) {
+    check(!incidentIds.has(incident.id), `地方事件 id 重复：${incident.id}`);
+    incidentIds.add(incident.id);
+    check(
+      loopFactions.has(incident.faction),
+      `地方事件 ${incident.id} 引用了不存在的阵营 ${incident.faction}`,
+    );
+    check(
+      world.events.some((event) => event.id === incident.eventId),
+      `地方事件 ${incident.id} 引用了不存在的事件 ${incident.eventId}`,
+    );
+    if (incident.node) {
+      check(seenNodeIds.has(incident.node), `地方事件 ${incident.id} 引用了不存在的地点 ${incident.node}`);
+    }
+    if (incident.npc) {
+      check(
+        world.npcs.some((npc) => npc.id === incident.npc),
+        `地方事件 ${incident.id} 引用了不存在的人物 ${incident.npc}`,
+      );
+    }
+    if (incident.action) {
+      check(Boolean(world.actions[incident.action]), `地方事件 ${incident.id} 引用了不存在的行动 ${incident.action}`);
+      if (incident.node) {
+        const nodeDef = findNodeDef(incident.node);
+        if (nodeDef) {
+          check(
+            nodeDef.actions.includes(incident.action),
+            `地方事件 ${incident.id} 的行动 ${incident.action} 不在地点 ${incident.node} 的可执行行动中`,
+          );
+        }
+      }
+    }
+    if (incident.cond) {
+      const error = validateExpression(incident.cond);
+      check(error === null, `地方事件 ${incident.id} 的条件无法解析：${error ?? ''}`);
+    }
+    checkEffects(incident.rewards, `地方事件 ${incident.id} 的奖励`);
+  }
+
   // 丹方与作物
   for (const recipe of world.recipes) {
     check(Boolean(world.items[recipe.output]), `丹方 ${recipe.id} 的产出物品不存在：${recipe.output}`);
@@ -649,6 +786,9 @@ function validateWorld(pathId: string): WorldReport {
       钩子: world.hooks.length,
       传承: (world.legacyUpgrades ?? []).length,
       目标: (world.goals ?? []).length,
+      地方阵营: world.loops.factions.length,
+      地方委托: world.loops.commissions.length,
+      地方事件: world.loops.incidents.length,
       百艺: world.arts.length,
       物品: Object.keys(world.items).length,
       词条: world.affixes.length,

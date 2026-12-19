@@ -50,6 +50,18 @@ import { activeMap, activeWorld, canEnterSubmap, enterSubmap, exitSubmap, visibl
 import { asEvent, fallbackDialogue, pickDialogue, presentDialogue } from './core/dialogue';
 import { nodePlaceLabel, questTaskGuidance, type TaskGuidance } from './core/guidance';
 import {
+  acceptCommission,
+  commissionTaskLines,
+  commissionView,
+  factionTier,
+  incidentView,
+  nextFactionTier,
+  syncCommissions,
+  type CommissionBlock,
+  type CommissionDef,
+  type CommissionFailure,
+} from './core/local-loop';
+import {
   buyLegacyRank,
   evaluateAchievements,
   goalStatuses,
@@ -120,6 +132,24 @@ const DAOTU_REASON: Record<DaotuSwitchFailure, string> = {
   'same-daotu': '已在此道途',
   'not-initial-realm': '只有大境初期才能改修',
   'already-switched': '本大境已改修过一次',
+};
+
+const COMMISSION_BLOCK_TEXT: Record<CommissionBlock, string> = {
+  cond: '条件未满足',
+  renown: '声望不足',
+  npc: '尚未结识发布人',
+  location: '不在接取地点',
+};
+
+const COMMISSION_FAILURE_TEXT: Record<CommissionFailure, string> = {
+  'unknown-commission': '没有这项委托',
+  active: '委托已在进行中',
+  done: '这项委托已完成',
+  cooldown: '委托冷却中',
+  cond: '条件未满足',
+  renown: '声望不足',
+  npc: '尚未结识发布人',
+  location: '不在接取地点',
 };
 
 const LEGACY_REASON: Record<LegacyFailure, string> = {
@@ -461,6 +491,7 @@ let questsCollapsed = false;
 let peopleCollapsed = true;
 let codexCollapsed = true;
 let goalsCollapsed = true;
+let localCollapsed = true;
 let endingShown = false;
 /** 已完成任务挂出的章末钩子；等当前弹窗关掉后按顺序补上 */
 const hookQueue: string[] = [];
@@ -492,6 +523,14 @@ app.innerHTML = `
           <span class="quests-caret" aria-hidden="true">▾</span>
         </button>
         <div class="quest-list" id="quest-list"></div>
+      </aside>
+      <aside class="quests" id="local" hidden>
+        <button class="quests-toggle" id="local-toggle" aria-expanded="false" aria-controls="local-list">
+          <span class="quests-title">地方</span>
+          <span class="quests-count" id="local-count"></span>
+          <span class="quests-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="quest-list" id="local-list" hidden></div>
       </aside>
       <aside class="quests" id="goals">
         <button class="quests-toggle" id="goals-toggle" aria-expanded="false" aria-controls="goals-list">
@@ -584,6 +623,10 @@ const codexListEl = requireElement<HTMLElement>('#codex-list');
 const goalsToggle = requireElement<HTMLButtonElement>('#goals-toggle');
 const goalsCountEl = requireElement<HTMLElement>('#goals-count');
 const goalsListEl = requireElement<HTMLElement>('#goals-list');
+const localEl = requireElement<HTMLElement>('#local');
+const localToggle = requireElement<HTMLButtonElement>('#local-toggle');
+const localCountEl = requireElement<HTMLElement>('#local-count');
+const localListEl = requireElement<HTMLElement>('#local-list');
 const endingEl = requireElement<HTMLElement>('#ending');
 const endingTitleEl = requireElement<HTMLElement>('#ending-title');
 const endingTextEl = requireElement<HTMLElement>('#ending-text');
@@ -1378,6 +1421,169 @@ function renderGoals(): void {
   goalsListEl.scrollTop = prevScroll;
 }
 
+function localNodeName(nodeId: string): string {
+  return activeMap(world, state).graph.nodes[nodeId]?.name ?? nodeId;
+}
+
+function localNpcName(npcId: string): string {
+  return world.npcs.find((npc) => npc.id === npcId)?.name ?? npcId;
+}
+
+function appendLocalLocate(parent: HTMLElement, nodeId: string, text: string): void {
+  if (!activeMap(world, state).graph.nodes[nodeId]) return;
+  const button = el('button', 'quest-guide', text);
+  button.type = 'button';
+  button.dataset.locateNode = nodeId;
+  button.title = '点击定位到该地点';
+  button.addEventListener('click', () => focusNode(nodeId));
+  parent.append(button);
+}
+
+/** 侧栏「地方」面板（C-020）：地方声望 / 地方委托 / 地方事件循环；当前地图无循环内容时隐藏 */
+function renderLocal(): void {
+  const loops = world.loops;
+  const hasLoops = loops.factions.length > 0 || loops.commissions.length > 0 || loops.incidents.length > 0;
+  localEl.hidden = !hasLoops;
+  if (!hasLoops) return;
+
+  const views = loops.commissions.map((def) => commissionView(state, world, def));
+  const incidents = loops.incidents.map((def) => incidentView(state, world, def));
+  const actionable = views.filter((view) => view.status === 'available' || view.status === 'active').length;
+  localCountEl.textContent = String(actionable);
+  localListEl.hidden = localCollapsed;
+  localToggle.setAttribute('aria-expanded', String(!localCollapsed));
+  const prevScroll = localListEl.scrollTop;
+  localListEl.replaceChildren();
+  if (localCollapsed) return;
+
+  if (loops.factions.length > 0) {
+    localListEl.append(el('h3', 'quest-title', '地方声望'));
+    for (const faction of loops.factions) {
+      const renown = state.localRenown[faction.id] ?? 0;
+      const tier = factionTier(faction, renown);
+      const nextTier = nextFactionTier(faction, renown);
+      const row = el('div', 'quest-task');
+      row.dataset.factionId = faction.id;
+      row.title = faction.description;
+      const suffix = nextTier
+        ? `${tier.name} · 距下一阶 ${nextTier.value - renown}`
+        : `${tier.name} · 已满阶`;
+      row.append(
+        el('span', 'quest-mark', '◆'),
+        el('span', 'quest-label', `${faction.name} ${renown}（${suffix}）`),
+      );
+      localListEl.append(row);
+    }
+  }
+
+  if (views.length > 0) {
+    localListEl.append(el('h3', 'quest-title', '地方委托'));
+    for (const view of views) {
+      const def = view.def;
+      const card = el('div', 'quest');
+      card.dataset.commissionId = def.id;
+      const repeat = def.once ? ' · 一次' : def.cooldownDays ? ` · 冷却 ${def.cooldownDays} 日` : ' · 可重复';
+      card.append(el('h3', 'quest-title', `${def.title}${repeat}`));
+      card.append(el('div', 'quest-task', def.description));
+
+      const faction = loops.factions.find((candidate) => candidate.id === def.faction);
+      const metaParts: string[] = [];
+      if (faction) metaParts.push(`声望 ${faction.name}${def.renown ? ` +${def.renown}` : ''}`);
+      if (def.node) metaParts.push(`地点 ${localNodeName(def.node)}`);
+      if (def.npc) metaParts.push(`发布 ${localNpcName(def.npc)}`);
+      if (metaParts.length > 0) card.append(el('div', 'quest-task', metaParts.join(' · ')));
+
+      if (view.status === 'active') {
+        const lines = commissionTaskLines(def, view.progress);
+        for (const line of lines) {
+          const row = el('div', line.done ? 'quest-task done' : 'quest-task');
+          const suffix = line.task.count > 1 ? ` ${line.value}/${line.task.count}` : '';
+          row.append(
+            el('span', 'quest-mark', line.done ? '◆' : '◇'),
+            el('span', 'quest-label', `${line.task.label}${suffix}`),
+          );
+          card.append(row);
+        }
+        const firstUndone = lines.find((line) => !line.done);
+        if (firstUndone) {
+          const guidance = questTaskGuidance(firstUndone.task, world, state);
+          if (guidance) {
+            card.append(el('div', 'quest-task', `↳ ${guidance.text}`));
+            if (guidance.nodeId) appendLocalLocate(card, guidance.nodeId, '↳ 点击定位目标地点');
+          }
+        }
+      } else if (view.status === 'available') {
+        const accept = el('button', 'mini', '接取');
+        accept.type = 'button';
+        accept.dataset.acceptCommission = def.id;
+        accept.title = '接下这项地方委托';
+        accept.addEventListener('click', () => runAcceptCommission(def.id));
+        card.append(accept);
+      } else if (view.status === 'locked') {
+        let reason = COMMISSION_BLOCK_TEXT[view.block ?? 'cond'];
+        if (view.block === 'renown') {
+          const min = def.minRenown ?? 0;
+          reason = `需「${faction?.name ?? def.faction}」声望 ${min}（当前 ${state.localRenown[def.faction] ?? 0}）`;
+        } else if (view.block === 'location' && def.node) {
+          reason = `需前往「${localNodeName(def.node)}」接取`;
+        } else if (view.block === 'npc' && def.npc) {
+          reason = `需先结识「${localNpcName(def.npc)}」`;
+        }
+        card.append(el('div', 'quest-task', `↳ ${reason}`));
+        if (view.block === 'location' && def.node) {
+          appendLocalLocate(card, def.node, '↳ 前往接取地点');
+        } else if (view.block === 'npc' && def.npc) {
+          const npcNode = world.npcs.find((npc) => npc.id === def.npc)?.node;
+          if (npcNode) appendLocalLocate(card, npcNode, '↳ 前往发布人所在');
+        }
+      } else if (view.status === 'cooldown') {
+        const remain = Math.max(0, (view.readyDay ?? state.day) - state.day);
+        card.append(el('div', 'quest-task', `↳ 冷却中 · 余 ${remain} 日可再接下`));
+      } else {
+        const times = view.completedCount > 1 ? `（共 ${view.completedCount} 次）` : '';
+        card.append(el('div', 'quest-task done', `◆ 已完成${times}`));
+      }
+      localListEl.append(card);
+    }
+  }
+
+  if (incidents.length > 0) {
+    localListEl.append(el('h3', 'quest-title', '地方事件'));
+    for (const view of incidents) {
+      const def = view.def;
+      const row = el('div', 'quest-task');
+      row.dataset.incidentId = def.id;
+      row.dataset.status = view.status;
+      row.title = def.description;
+      const where = def.node ? `在「${localNodeName(def.node)}」` : '任意地点';
+      const how = def.action
+        ? `执行「${world.actions[def.action]?.name ?? def.action}」`
+        : '执行行动';
+      let label = def.title;
+      if (view.status === 'ready') {
+        label = `${def.title} · 已解锁（${where}${how}）`;
+      } else if (view.status === 'locked') {
+        if (view.block === 'renown') {
+          const faction = loops.factions.find((candidate) => candidate.id === def.faction);
+          label = `${def.title} · 需「${faction?.name ?? def.faction}」声望 ${def.minRenown ?? 0}`;
+        } else {
+          label = `${def.title} · 尚未解锁`;
+        }
+      } else if (view.status === 'cooldown') {
+        label = `${def.title} · 冷却中 余 ${view.remainingDays} 日`;
+      } else {
+        label = `${def.title} · 已完成`;
+      }
+      row.append(
+        el('span', 'quest-mark', view.status === 'ready' ? '◆' : '◇'),
+        el('span', 'quest-label', label),
+      );
+      localListEl.append(row);
+    }
+  }
+  localListEl.scrollTop = prevScroll;
+}
+
 function renderEnding(): void {
   if (!isDead(state)) {
     endingEl.hidden = true;
@@ -1436,7 +1642,31 @@ function syncQuestsNow(stateBefore: GameState, signal: QuestSignal): SyncResult 
       rewards: [...combined.rewards, ...follow.rewards],
     };
   }
-  return combined;
+  /** 地方委托（C-020）：与任务共用同一批信号，完成时把奖励并入同一气泡队列 */
+  const local = syncCommissions(combined.state, world, signal);
+  return {
+    state: local.state,
+    completed: combined.completed,
+    rewards: [...combined.rewards, ...local.rewards],
+  };
+}
+
+/** 本地循环变化提示：委托完成与阵营声望变化（比较前后状态，由 commit / 背景推进调用） */
+function notifyLocalChanges(before: GameState, after: GameState): void {
+  for (const def of world.loops.commissions) {
+    const previous = before.commissions[def.id];
+    const next = after.commissions[def.id];
+    if (previous?.status === 'active' && next !== undefined && next.status !== 'active') {
+      pushBubble(`委托完成：${def.title}`, 'gain');
+    }
+  }
+  for (const faction of world.loops.factions) {
+    const previous = before.localRenown[faction.id] ?? 0;
+    const next = after.localRenown[faction.id] ?? 0;
+    if (previous === next) continue;
+    const diff = next - previous;
+    pushBubble(`${faction.name} ${diff > 0 ? '+' : ''}${fmt(diff)}`, diff > 0 ? 'gain' : 'notice');
+  }
 }
 
 /** 结算新达成目标：发放道韵 / 效果并提示；无新达成时原样返回 */
@@ -1453,6 +1683,7 @@ function settleAchievements(next: GameState): GameState {
 }
 
 function resetSession(next: GameState, signal: QuestSignal = { kind: 'none' }): void {
+  const before = state;
   state = syncQuestsNow(settleAchievements(next), signal).state;
   selected = mobileLayout.matches ? null : state.location;
   pending = null;
@@ -1463,6 +1694,7 @@ function resetSession(next: GameState, signal: QuestSignal = { kind: 'none' }): 
   view.setScene(scene());
   frameMap();
   renderHud();
+  notifyLocalChanges(before, state);
 }
 
 function doReincarnate(): void {
@@ -2678,6 +2910,7 @@ function renderHud(): void {
   renderTopBar();
   renderQuests();
   renderPeople();
+  renderLocal();
   renderGoals();
   renderCodex();
   renderStats();
@@ -2755,15 +2988,17 @@ function commit(
   nextPending: PendingEvent | null,
   options: { chapter?: boolean } = {},
 ): void {
+  const before = state;
   const settled = settleAchievements(next);
-  const completed = newlyCompletedQuests(state, settled);
-  queueHooks(state, settled);
+  const completed = newlyCompletedQuests(before, settled);
+  queueHooks(before, settled);
   state = withPending(settled, nextPending);
   pending = nextPending;
   if (nextPending) audio.play('event');
   persist();
   view.setScene(scene());
   renderHud();
+  notifyLocalChanges(before, state);
 
   /** 章节完成过场：挂了章末钩子的任务由钩子弹出时统一播放，避免与钩子弹窗错位 */
   const chapter = completed.find((def) => !def.hook);
@@ -3151,6 +3386,21 @@ function runEquip(uid: string): void {
   commit(result.state, null);
 }
 
+function runAcceptCommission(id: string): void {
+  const result = acceptCommission(state, world, id);
+  if (!result.ok) {
+    pushBubble(COMMISSION_FAILURE_TEXT[result.reason], 'notice');
+    return;
+  }
+  const def = world.loops.commissions.find((candidate) => candidate.id === id);
+  pushBubble(`接下委托：${def?.title ?? id}`, 'gain');
+  audio.play('success');
+  /** 接取后立刻同步一次：已在目标地点 / 已持有物品等前置可能当场满足 */
+  const synced = syncQuestsNow(result.state, { kind: 'none' });
+  pushBubbles(synced.rewards);
+  commit(synced.state, null);
+}
+
 function runBuyLegacy(id: string): void {
   const result = buyLegacyRank(state, world, id);
   if (!result.ok) {
@@ -3255,6 +3505,10 @@ codexToggle.addEventListener('click', () => {
 goalsToggle.addEventListener('click', () => {
   goalsCollapsed = !goalsCollapsed;
   renderGoals();
+});
+localToggle.addEventListener('click', () => {
+  localCollapsed = !localCollapsed;
+  renderLocal();
 });
 pathCancelButton.addEventListener('click', () => {
   pathConfirm = null;
@@ -3367,6 +3621,7 @@ function applyBackground(days: number, allowEvents: boolean): void {
   /** 挂机期间完成的章节要立刻弹钩子，否则会等到下一次操作才出现 */
   if (hookQueue.length > 0 && !pending && !resultView) {
     renderHud();
+    notifyLocalChanges(before, state);
     return;
   }
 
@@ -3374,7 +3629,9 @@ function applyBackground(days: number, allowEvents: boolean): void {
   refreshActionButtons();
   /** 背景时钟里相遇的故人要及时出现在故人录，否则要等下一次事件才刷新 */
   renderPeople();
+  renderLocal();
   renderGoals();
+  notifyLocalChanges(before, state);
 }
 
 function tick(): void {
@@ -3427,6 +3684,14 @@ if (import.meta.env.DEV) {
       goals: () => goalStatuses(state, world),
       steps: () => nextSteps(state, world),
       legacyGain: () => legacyGain(state),
+      local: () => ({
+        factions: world.loops.factions.map((faction) => {
+          const renown = state.localRenown[faction.id] ?? 0;
+          return { def: faction, renown, tier: factionTier(faction, renown) };
+        }),
+        commissions: world.loops.commissions.map((def) => commissionView(state, world, def)),
+        incidents: world.loops.incidents.map((def) => incidentView(state, world, def)),
+      }),
     },
   });
 }
