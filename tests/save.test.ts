@@ -179,4 +179,22 @@ describe('存档', () => {
     if (!result.ok) return;
     expect(result.state.puppets).toEqual({});
   });
+
+  it('版本 18 迁移补齐 bonded 字段', () => {
+    const legacy = newState() as unknown as Record<string, unknown>;
+    delete legacy.bonded;
+    const result = decodeSave(envelopeOf(18, legacy));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.bonded).toBeNull();
+  });
+
+  it('存档往返保留本命法器记录（v19）', () => {
+    const state = newState();
+    const bonded = { ...state, bonded: { uid: 'i1', nurture: 12 } };
+    const result = decodeSave(encodeSave(bonded, 4000));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.bonded).toEqual({ uid: 'i1', nurture: 12 });
+  });
 });

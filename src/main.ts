@@ -2,6 +2,8 @@ import './styles.css';
 import { DEFAULT_PATH_ID, PATHS, loadWorld, realmName } from './content';
 import {
   DEFAULT_DAOTU_ID,
+  daotuOf,
+  daotuTraits,
   switchDaotu as switchDaotuCore,
   type DaotuSwitchFailure,
 } from './core/daotu';
@@ -46,7 +48,7 @@ import { isDead, reincarnate } from './core/reincarnate';
 import { Rng } from './core/rng';
 import { SAVE_KEY, decodeSave, encodeSave, readSave, writeSave } from './core/save';
 import { buyItem, sellItem, sellPrice, shopRows, type ShopFailure } from './core/shop';
-import { TECHNIQUE_SLOTS, learnTechnique, type LearnFailure } from './core/technique';
+import { TECHNIQUE_SLOTS, learnTechnique, techniqueSlotCap, type LearnFailure } from './core/technique';
 import {
   advanceBackground,
   performAction,
@@ -848,11 +850,12 @@ function renderStats(): void {
     row('岁月', `第 ${state.day} 日`),
   );
 
-  const daotu = world.daotu.find((candidate) => candidate.id === state.daotuId);
+  const daotu = daotuOf(state, world);
   statsEl.append(
     row('道途', daotu?.name ?? state.daotuId),
     row('丹毒', `${fmt(state.dandu)} / 100`),
   );
+  if (daotu?.description) statsEl.append(el('div', 'quest-task', daotu.description));
 
   if (world.daotu.length > 1) {
     const daotuRow = el('div', 'actions persistent');
@@ -871,7 +874,13 @@ function renderStats(): void {
   }
 
   statsEl.append(sectionTitle('功法'));
-  statsEl.append(row('已学', `${state.techniques.length} / ${TECHNIQUE_SLOTS}`));
+  const techniqueCap = techniqueSlotCap(state, world);
+  statsEl.append(
+    row(
+      '已学',
+      `${state.techniques.length} / ${Number.isFinite(techniqueCap) ? techniqueCap : '无上限'}`,
+    ),
+  );
   for (const techniqueId of state.techniques) {
     const technique = world.techniques.find((candidate) => candidate.id === techniqueId);
     if (technique) statsEl.append(row(technique.name, ''));
@@ -1896,8 +1905,9 @@ function renderNodeMenu(): void {
             );
 
             const actions = el('div', 'actions');
+            const reforgeDiscount = daotuTraits(state, world).reforgeDiscount ?? 0;
             const addReforge = (sealIndex: number | null, label: string): void => {
-              const cost = reforgeCost(item.quality, sealIndex !== null);
+              const cost = reforgeCost(item.quality, sealIndex !== null, reforgeDiscount);
               if (!cost) return;
               const button = el('button', 'action');
               button.append(
@@ -2711,6 +2721,11 @@ function switchDaotu(id: string): void {
 function runLearn(uid: string): void {  const before = state;
   const result = learnTechnique(state, world, uid);
   if (!result.ok) {
+    if (result.reason === 'no-slot') {
+      const cap = techniqueSlotCap(state, world);
+      pushBubble(Number.isFinite(cap) ? `已学满 ${cap} 门功法` : LEARN_REASON['no-slot'], 'notice');
+      return;
+    }
     pushBubble(LEARN_REASON[result.reason], 'notice');
     return;
   }

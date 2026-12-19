@@ -1,4 +1,5 @@
 import { registerItem } from './codex';
+import { daotuTraits } from './daotu';
 import {
   AFFIX_SLOTS,
   findItem,
@@ -41,13 +42,19 @@ export type ReforgeResult = ReforgeSuccess | { ok: false; reason: ReforgeFailure
  * 重铸费用：按品质总槽位与是否封印计算。
  * 封印一条后只重铸其余槽位，费用相应降低；无词条槽位的下品不可重铸。
  */
-export function reforgeCost(quality: QualityId, hasSeal: boolean): ReforgeCost | null {
+export function reforgeCost(quality: QualityId, hasSeal: boolean, discount = 0): ReforgeCost | null {
   const slots = AFFIX_SLOTS[quality];
   const total = slots.prefix + slots.suffix;
   if (total <= 0) return null;
   const rerolled = total - (hasSeal ? 1 : 0);
   if (rerolled <= 0) return null;
-  return { lingshi: 10 + 8 * rerolled, qili: 2 + rerolled, days: 1 + rerolled };
+  const rate = 1 - Math.min(0.5, Math.max(0, discount));
+  const scaled = (base: number): number => Math.max(1, Math.round(base * rate));
+  return {
+    lingshi: scaled(10 + 8 * rerolled),
+    qili: scaled(2 + rerolled),
+    days: 1 + rerolled,
+  };
 }
 
 function hasForgeFacility(state: GameState, world: World): boolean {
@@ -91,7 +98,7 @@ export function reforge(
     sealedGroup = affix.group;
   }
 
-  const cost = reforgeCost(item.quality, sealed !== null);
+  const cost = reforgeCost(item.quality, sealed !== null, daotuTraits(state, world).reforgeDiscount ?? 0);
   if (!cost) return { ok: false, reason: 'invalid-seal' };
   if (state.attrs.lingshi < cost.lingshi) return { ok: false, reason: 'not-enough-lingshi' };
   if (state.attrs.qili < cost.qili) return { ok: false, reason: 'not-enough-qili' };

@@ -357,11 +357,16 @@ function validateWorld(pathId: string): WorldReport {
     }
   }
 
-  // 道途：默认道途必须在数据里存在
+  // 道途：默认道途必须在数据里存在，id 不得重复（C-017）
   check(
     world.daotu.some((daotu) => daotu.id === DEFAULT_DAOTU_ID),
     `默认道途 ${DEFAULT_DAOTU_ID} 未在 daotu.json 中定义`,
   );
+  const daotuIds = new Set<string>();
+  for (const daotu of world.daotu) {
+    check(!daotuIds.has(daotu.id), `道途 id 重复：${daotu.id}`);
+    daotuIds.add(daotu.id);
+  }
 
   // 章末钩子：id 唯一，不与事件撞名
   const hookIds = new Set<string>();

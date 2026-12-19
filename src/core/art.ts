@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { registerItem } from './codex';
 import { DANDU_MAX } from './dandu';
+import { daotuTraits } from './daotu';
 import {
   QUALITY_IDS,
   collectModifiers,
@@ -61,7 +62,8 @@ export const HEAT_EFFECT: Record<Heat, { label: string; success: number; quality
 
 /**
  * 工艺成功率（炼丹 / 炼器等共用；界面用它明示不同火候的差别）。
- * 炼丹道途的 craftSuccess 专属加成只作用于炼丹，不跨百艺生效；通用的 yield 修正对所有工艺生效。
+ * 道途专属成功率只作用于对应百艺：craftSuccess → 炼丹，forgeSuccess → 炼器；
+ * 通用的 yield 修正对所有工艺生效。
  */
 export function craftChance(
   state: GameState,
@@ -71,8 +73,13 @@ export function craftChance(
 ): number {
   const level = artLevel(state, recipe.artId);
   const modifiers = collectModifiers(state, world);
-  const daotu = world.daotu.find((candidate) => candidate.id === state.daotuId);
-  const craftSuccess = recipe.artId === 'alchemy' ? (daotu?.traits?.craftSuccess ?? 0) : 0;
+  const traits = daotuTraits(state, world);
+  const craftSuccess =
+    recipe.artId === 'alchemy'
+      ? (traits.craftSuccess ?? 0)
+      : recipe.artId === 'forging'
+        ? (traits.forgeSuccess ?? 0)
+        : 0;
   const raw =
     recipe.baseSuccess +
     (level - 1) * 0.04 +

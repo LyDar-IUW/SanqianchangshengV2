@@ -1,7 +1,7 @@
 # schema 契约
 
-> 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-016 保持有效。
-> 最后更新：2026-12-19 ｜ 存档版本：18 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸、C-015 符箓与阵法、C-016 傀儡均已合入
+> 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-017 保持有效。
+> 最后更新：2026-12-19 ｜ 存档版本：19 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸、C-015 符箓与阵法、C-016 傀儡、C-017 道途扩展框架均已合入
 > 内容侧（Qoder）只按本文件写数据；未列入「已生效」的字段不要写进提交。
 
 ## 1. 所有权
@@ -67,13 +67,14 @@
 
 区域解锁建议写法：`quest.q_main_sect_02`、`node.node_backhill`、`g.realm>=4`，可用 `&&` / `||` 组合。
 
-### C-004 存档 v14 / v15 / v16 / v17
+### C-004 存档 v14 / v15 / v16 / v17 / v18 / v19
 
 - v14：新增 `submapId: string | null`、`submapReturn: string | null`。
 - v15：新增 `daotuSwitchRealm: number`（上次改修时的大境起点，`-1` 表示本世未改）。
 - v16：`pendingEvent` 新增 `conflict: { round, enemyHp, intentIndex, used: number[] } | null`（多回合冲突进行中的回合状态；非冲突与旧档为 `null`）。
 - v17：新增 `formations: Record<nodeId, { defId: string; expiresDay: number }>`（C-015 阵法；旧档 16→17 迁移补 `{}`；轮回重置为空）。
 - v18：新增 `puppets: Record<nodeId, { item, sinceDay, workedDays, cycleProgress, buffer }>`（C-016 傀儡；旧档 17→18 迁移补 `{}`；轮回清空）。
+- v19：新增 `bonded: { uid: string; nurture: number } | null`（C-017 本命法器；旧档 18→19 迁移补 `null`；轮回清空）。
 - 迁移：旧档逐版补齐；`save.test.ts` 必须覆盖 1…当前版本的全链迁移。
 - 规则：改动 `GameState` 必须升版本并在 `save.ts` 补迁移。
 
@@ -208,7 +209,7 @@
 - 14 → 15 新增 `daotuSwitchRealm: number`（`-1` 表示本世未改修），旧档迁移填 `-1`。
 - 轮回保留 `daotuId`，改修机会随新一世重置。
 
-**扩展点 `daotu.json` 的 `traits`**（数值加成仍走 `modifiers`，`traits` 只放必须改引擎行为的开关）
+**扩展点 `daotu.json` 的 `traits`**（数值加成仍走 `modifiers`，`traits` 只放必须改引擎行为的开关；C-017 另增 `forgeSuccess` / `reforgeDiscount` / `techniqueCap` / `spellCap` / `crossLifeInsight` / `bondedArtifact`，见 C-017）
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
@@ -514,6 +515,67 @@
 3. 产出与供养需形成取舍：离线挂机有上限、需补符 / 灵石、依赖阵法；不上架卖钱防套利；validate 零警告后回执。
 
 **实现与验证**：`src/core/puppets.ts`（派驻 / 召回 / 状态 / 逐日结算）、`src/core/sim.ts`（`advance` 逐日接入，在线与离线共用）、存档 18 与 17→18 迁移、`tools/validate.ts`（kind 与配置双向约束 / 节点与物品引用 / `maxDays >= cycleDays`）、`src/main.ts`（节点面板「傀儡」区、属性面板「傀儡」区与召回）、`src/core/shop.ts`（基价 `puppet: 30`）；`tests/puppets.test.ts` 9 项 + `tests/save.test.ts` v17 迁移 1 项；全量 **400 项测试（41 文件）**、validate 零错误零警告、build 通过。
+
+### C-017 道途扩展框架与两条新道途字段（**已生效**，存档 19）
+
+**原则**：道途按 `daotu.json` 数据驱动，不硬编码 id；开局选择、改修条件与代价、轮回保留沿用 C-010。新增道途只需在 `daotu.json` 追加定义，引擎统一按 `modifiers` 与 `traits` 读取。存档 19 先冻结 `bonded` 字段；本命法器的完整引擎交互随 Task 8 落地（届时只补实现，不再改字段口径）。
+
+**`traits` 扩展（均在 `daotu.json` 的 `traits` 内，缺省不变）**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `forgeSuccess` | number?（-0.5–0.5） | 炼器成功率加成；只在 `recipe.artId === "forging"` 时叠加（与只作用炼丹的 `craftSuccess` 分开） |
+| `reforgeDiscount` | number?（0–0.5） | 重铸折扣：`灵石 = max(1, round(原值 × (1 - d)))`、`气力 = max(1, round(原值 × (1 - d)))`，`日` 不变 |
+| `techniqueCap` | `1–20` 或 `"unlimited"`? | 同时修习功法上限；缺省 4 门；数字直接作为上限，`"unlimited"` 解除上限 |
+| `spellCap` | `1–20` 或 `"unlimited"`? | 预留：仙法 / 法术槽上限（后续仙法系统启用；当前只入库校验，不改变行为） |
+| `crossLifeInsight` | boolean? | 预留：跨世保留功法 / 领悟（C-019 生效；当前只入库校验） |
+| `bondedArtifact` | boolean? | 开启「本命法器」通道（字段先冻结，引擎交互随 Task 8 落地） |
+
+**本命法器通道（`bondedArtifact: true` 的道途可用；存档 19 新增 `bonded`）**
+
+- 存档：`bonded: { uid: string; nurture: number } | null`（18→19 迁移补 `null`；轮回清空）。
+- 绑定：仅当前道途 `traits.bondedArtifact === true` 时可绑定行囊中一件 `weapon` 仙器（`uid`）；同一时刻仅一件；首次绑定不耗资源。
+- 蕴养：`nurture` 为整数、0 起；**锻造成功**（`artId === "forging"`）+2，**重铸成功** +1；上限 `nurtureCap = (floor(realm / 4) + 1) × 10`（炼气 10，每大境 +10）。
+- 收益：仅当当前道途带 `bondedArtifact` 且绑定实例仍在行囊时生效；`steps = min(12, floor(nurture / 5))`，提供 `cultivation +0.005 × steps`、`breakthrough +0.002 × steps`（计入 `collectModifiers`）。
+- 转移：把本命改绑到另一件仙器时，消耗灵石 20、气力 2、1 日，`nurture` 保留 `floor(nurture / 2)`；原绑定实例被卖出 / 移除时绑定自动解除。
+- 改修离开带 `bondedArtifact` 的道途后记录保留但不再生效 / 不再蕴养，改回后恢复。
+
+**两条新道途字段口径（Qoder 按此写入 `daotu.json`）**
+
+```jsonc
+// 器魂（建议 id qihun）：以器养魂，锻造更稳、重铸更省，本命法器随蕴养渐生灵性
+{
+  "id": "qihun",
+  "name": "器魂",
+  "description": "以器养魂：锻造更稳、重铸更省，本命法器随蕴养渐生灵性。",
+  "modifiers": [
+    { "target": "yield", "value": 0.08 },
+    { "target": "breakthrough", "value": 0.03 }
+  ],
+  "traits": {
+    "forgeSuccess": 0.08,
+    "reforgeDiscount": 0.25,
+    "bondedArtifact": true
+  }
+}
+
+// 仙法（建议 id xianfa）：广纳百法，功法修习不再设限，仙力增长略缓
+{
+  "id": "xianfa",
+  "name": "仙法",
+  "description": "广纳百法：功法与仙法可修之门不再设限；仙力增长略缓，需以法力填其渊。",
+  "modifiers": [
+    { "target": "cultivation", "value": 0.03 },
+    { "target": "recovery", "value": 0.1 }
+  ],
+  "traits": { "techniqueCap": "unlimited" }
+}
+```
+
+- 不改 `paths.json`，不新增地图 / 节点 / 物品；可选 2 条 `g.daotu == "qihun"` / `g.daotu == "xianfa"` 的条件事件或对话（不影响旧主线）。
+- 现有两条道途（`lianqi` / `dandu`）无需改动；`techniqueCap` 缺省仍为 4 门，旧行为不变。
+
+**实现与验证**：`src/core/daotu.ts`（traits schema 与读取 helper）、`src/core/art.ts`（`forgeSuccess`）、`src/core/reforge.ts`（`reforgeDiscount`）、`src/core/technique.ts`（`techniqueSlotCap`）、`src/core/state.ts` / `save.ts` / `version.ts`（v19 `bonded` 与 18→19 迁移）、`tools/validate.ts`（道途 id 唯一）、`src/main.ts`（功法上限显示 / 重铸折扣预览 / 道途说明）；`tests/daotu.test.ts`、`tests/save.test.ts`、`tests/reincarnate.test.ts`。
 
 ## 3. 未生效（等引擎侧 Trae 实现并广播后才可写）
 

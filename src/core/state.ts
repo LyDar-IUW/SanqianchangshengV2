@@ -125,6 +125,14 @@ export const PuppetRecordSchema = z.object({
 
 export type PuppetRecord = z.infer<typeof PuppetRecordSchema>;
 
+/** 本命法器（C-017，存档 19）：绑定的仙器实例 uid 与蕴养值 */
+export const BondedArtifactSchema = z.object({
+  uid: z.string().min(1),
+  nurture: z.number().int().min(0),
+});
+
+export type BondedArtifact = z.infer<typeof BondedArtifactSchema>;
+
 export const SpeedTierSchema = z.custom<SpeedTier>(
   (value) => typeof value === 'number' && (SPEED_TIERS as readonly number[]).includes(value),
   { message: '倍速档必须是 1 / 4 / 16' },
@@ -167,6 +175,8 @@ export const GameStateSchema = z.object({
   formations: z.record(z.string(), FormationRecordSchema),
   /** 各地点已派驻的傀儡（存档 18）；同一地点最多一只 */
   puppets: z.record(z.string(), PuppetRecordSchema),
+  /** 本命法器（存档 19）：绑定仙器实例与蕴养值；null 表示未绑定 */
+  bonded: BondedArtifactSchema.nullable(),
   plots: z.array(PlotSchema),
   nextUid: z.number().int().min(1),
   /** 常驻行动：在线挂机与离线补算期间持续执行的行动 */
@@ -249,6 +259,7 @@ export function createInitialState(params: NewGameParams): GameState {
     submapReturn: null,
     formations: {},
     puppets: {},
+    bonded: null,
     plots: [
       { cropId: null, readyDay: 0 },
       { cropId: null, readyDay: 0 },

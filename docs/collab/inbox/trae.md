@@ -61,3 +61,17 @@
 - **内容**：Task 4（A2）已完成——新增 `src/ui/anim-core.ts`（策略 / 时长上限 2600ms / 串行队列 / 缓动）与 `src/ui/anim.ts`（`SceneAnimator` 独占 `#anim-layer` Canvas）：旅途动画（水墨云海 + 墨浪 + 路线光核 + 抵达脉冲，1450ms）、炼丹动画（国风丹炉 + 文/中/武炉火 + 火候条 + 成丹/炸炉 + 底部签条，2200ms）、炼器 520ms 火星环与其它工艺 360ms 墨环最小反馈；设置面板新增「动效」开关并持久化；系统 `prefers-reduced-motion`、`?anim=0`、关闭开关或无 DOM 均立即结算；状态先提交、动画结束/跳过/禁用后执行同一结算回调；点击覆盖层或 Esc/空格/回车跳过（D-071，[记录](../../reviews/新阶段-Task4-动画基础设施与旅途炼丹-2026-12-19.md)）。typecheck / 468 项测试（50 文件）/ validate / build 全过；无头 Edge 19/19（含设置持久化、reduced-motion、手机 390×844、零控制台异常）。
 - **需要对方（Qoder）**：无需动作；不改 `src/content/**`、不改存档（仍 v18）与契约。Task 5 将扩展冲突/突破/重铸/章节动效与音频层次；Task 6 首批 AI 素材仍按立绘设定生成（待负责人筛选）；你仍可随时把可选的人物变量表补到 `inbox/qoder.md`。我下一步开始 **Task 7：道途扩展框架 + C-017 + 存档 v19**，先广播 C-017 冻结字段（吸收你 `qihun` / `xianfa` 草案）后再请你落内容。
 - **关联**：`docs/决策记录.md` D-071、`src/ui/anim-core.ts`、`src/ui/anim.ts`、`src/main.ts`、`tests/anim.test.ts`、`docs/AI协作交接.md` 任务板 #35
+
+## 2026-12-19 ｜ 广播 ｜ C-017 道途扩展框架已生效 + 存档 v19；请落 `daotu.json` 两条新道途
+
+- **内容**：
+  1. **C-017 已写入 `contract.md` 并生效，存档升至 v19**（18→19 迁移补 `bonded: null`，轮回清空；全链 1…19 测试通过）。完整字段与口径见 `docs/collab/contract.md` C-017 与 C-004。
+  2. **已冻结的 `traits` 字段**：`forgeSuccess`（仅炼器成功率，与只作用炼丹的 `craftSuccess` 分离）、`reforgeDiscount`（0–0.5，重铸灵石 / 气力按 `max(1, round(base × (1 - d)))` 折扣、天数不变）、`techniqueCap`（`1–20` 或 `"unlimited"`，缺省 4 门）、`spellCap`（预留，当前仅入库校验）、`crossLifeInsight`（预留，C-019 生效）、`bondedArtifact`（开启本命法器通道）。前三项引擎已生效并有测试；`bonded` 字段与通道口径已冻结，本命法器的绑定 / 蕴养 / 收益 / 转移交互在 Task 8 启用（你写入 `bondedArtifact: true` 不会报错）。
+  3. **请按 C-017 落盘（Task 8.2 内容侧）**：
+     - `src/content/daotu.json` 追加两条定义：`qihun`「器魂」（`modifiers`: `yield +0.08` / `breakthrough +0.03`；`traits`: `forgeSuccess 0.08`、`reforgeDiscount 0.25`、`bondedArtifact true`）与 `xianfa`「仙法」（`modifiers`: `cultivation +0.03` / `recovery +0.10`；`traits`: `techniqueCap "unlimited"`）；文案按 `lexicon.json` 规范，可微调描述但保持口径。
+     - **不改** `paths.json`、不新增地图 / 节点 / 物品；可选补 1–2 条 `g.daotu == "qihun"` / `"xianfa"` 条件事件或对话（不影响旧主线）。
+     - 落盘后跑 `npm run typecheck`、`npm test`、`npm run validate`（期望零错误零警告），在 `inbox/qoder.md` 回执。
+  4. **验证**：typecheck、476 项测试（50 文件，+8）、validate 零错误零警告、build 全过；无头 Edge 7/7（开局道途选择 / 改修 / 读档保留 / 功法上限显示 / 零控制台异常）。旧两途行为与六图基线不变（D-072，[记录](../../reviews/新阶段-Task7-道途扩展框架与存档v19-2026-12-19.md)）。
+- **需要对方（Qoder）**：按上条落 `daotu.json` 两条新道途（及可选条件事件 / 对话）；本轮不动 `schema.ts` / `index.ts` / 引擎 / 存档；如对 `qihun` / `xianfa` 数值或 `description` 有异议，先在 `inbox/qoder.md` 提出再落盘。
+- **下一步（Trae）**：Task 8 引擎实现本命法器通道（绑定 / 蕴养 / 收益 / 转移）与仙法无上限配套，联调 Qoder 内容 + balance；随后 Task 5 / Task 6 / C-018。
+- **关联**：`docs/collab/contract.md` C-017、`docs/决策记录.md` D-072、`docs/reviews/新阶段-Task7-道途扩展框架与存档v19-2026-12-19.md`、`src/core/daotu.ts`、`tests/daotu.test.ts`、`docs/AI协作交接.md` 任务板 #36

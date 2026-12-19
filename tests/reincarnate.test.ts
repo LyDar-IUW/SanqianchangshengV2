@@ -114,6 +114,20 @@ describe('死亡与转世', () => {
     expect(result.state.marks).toEqual(['mark_cycle']);
   });
 
+  it('转世保留道途，清空本命法器并重置改修机会', () => {
+    const state: GameState = {
+      ...base(),
+      daotuId: 'dandu',
+      daotuSwitchRealm: 3,
+      bonded: { uid: 'i9', nurture: 12 },
+    };
+    const result = reincarnate(state, world, '仙力枯竭', 1000);
+    if (!result.ok) throw new Error('应可转世');
+    expect(result.state.daotuId).toBe('dandu');
+    expect(result.state.bonded).toBeNull();
+    expect(result.state.daotuSwitchRealm).toBe(-1);
+  });
+
   it('本源耗尽时无法转世', () => {
     const state = { ...base(), origin: 0 };
     expect(reincarnate(state, world, '仙力枯竭', 1000)).toEqual({ ok: false, reason: 'no-origin' });

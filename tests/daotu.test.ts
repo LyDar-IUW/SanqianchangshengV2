@@ -1,13 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { loadWorld } from '../src/content';
 import { craftChance } from '../src/core/art';
-import { canSwitchDaotu, switchDaotu } from '../src/core/daotu';
+import {
+  DaotuDefSchema,
+  DaotuTraitsSchema,
+  canSwitchDaotu,
+  daotuTraits,
+  switchDaotu,
+  type DaotuDef,
+} from '../src/core/daotu';
 import { DANDU_MAX, danduGain, medicineTolerance } from '../src/core/dandu';
 import { attemptBreakthrough, breakthroughOdds } from '../src/core/breakthrough';
 import { collectModifiers, createInstance, useItem } from '../src/core/item';
+import { reforge, reforgeCost } from '../src/core/reforge';
+import { reincarnate } from '../src/core/reincarnate';
 import { Rng } from '../src/core/rng';
 import { advance } from '../src/core/sim';
 import { createInitialState, type GameState } from '../src/core/state';
+import { TECHNIQUE_SLOTS, learnTechnique, techniqueSlotCap } from '../src/core/technique';
+import type { World } from '../src/core/world';
 
 const world = loadWorld();
 
@@ -168,6 +179,169 @@ describe('改修道途', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.state.attrs.xianli).toBeGreaterThan(0);
+  });
+});
+
+describe('道途扩展框架（C-017）', () => {
+  const qihunBase: DaotuDef = DaotuDefSchema.parse({
+    id: 'qihun',
+    name: '器魂',
+    description: '以器养魂：锻造更稳、重铸更省，本命法器随蕴养渐生灵性。',
+    modifiers: [
+      { target: 'yield', value: 0.08 },
+      { target: 'breakthrough', value: 0.03 },
+    ],
+    traits: { reforgeDiscount: 0.25, bondedArtifact: true },
+  });
+  const qihun: DaotuDef = {
+    ...qihunBase,
+    traits: { ...qihunBase.traits, forgeSuccess: 0.08 },
+  };
+  const xianfa: DaotuDef = DaotuDefSchema.parse({
+    id: 'xianfa',
+    name: '仙法',
+    description: '广纳百法：功法与仙法可修之门不再设限；仙力增长略缓，需以法力填其渊。',
+    modifiers: [
+      { target: 'cultivation', value: 0.03 },
+      { target: 'recovery', value: 0.1 },
+    ],
+    traits: { techniqueCap: 'unlimited', spellCap: 6, crossLifeInsight: true },
+  });
+  const capTwo: DaotuDef = DaotuDefSchema.parse({
+    id: 'captwo',
+    name: '双法',
+    description: '只可同修两门功法。',
+    modifiers: [],
+    traits: { techniqueCap: 2 },
+  });
+
+  function worldWith(...extra: DaotuDef[]): World {
+    return { ...world, daotu: [...world.daotu, ...extra] };
+  }
+
+  it('traits schema 接受扩展字段并拦截越界值', () => {
+    expect(DaotuTraitsSchema.safeParse({ forgeSuccess: 0.08 }).success).toBe(true);
+    expect(DaotuTraitsSchema.safeParse({ reforgeDiscount: 0.25 }).success).toBe(true);
+    expect(DaotuTraitsSchema.safeParse({ techniqueCap: 'unlimited' }).success).toBe(true);
+    expect(DaotuTraitsSchema.safeParse({ techniqueCap: 5 }).success).toBe(true);
+    expect(DaotuTraitsSchema.safeParse({ techniqueCap: 0 }).success).toBe(false);
+    expect(DaotuTraitsSchema.safeParse({ techniqueCap: 21 }).success).toBe(false);
+    expect(
+      DaotuTraitsSchema.safeParse({ spellCap: 3, crossLifeInsight: true, bondedArtifact: true }).success,
+    ).toBe(true);
+    expect(DaotuTraitsSchema.safeParse({ reforgeDiscount: 0.6 }).success).toBe(false);
+    expect(DaotuTraitsSchema.safeParse({ forgeSuccess: 0.9 }).success).toBe(false);
+  });
+
+  it('新道途 id 可直接选择、改修、计算修正与轮回保留', () => {
+    const custom = worldWith(qihun, xianfa);
+    const fresh = base('lianqi');
+    expect(canSwitchDaotu(fresh, custom, 'qihun')).toBeNull();
+
+    const switched = switchDaotu(fresh, custom, 'qihun');
+    expect(switched.ok).toBe(true);
+    if (!switched.ok) return;
+    expect(switched.state.daotuId).toBe('qihun');
+    expect(daotuTraits(switched.state, custom).forgeSuccess).toBe(0.08);
+
+    const mods = collectModifiers(base('qihun'), custom);
+    expect(mods.yield).toBeCloseTo(0.08, 5);
+    expect(mods.breakthrough).toBeCloseTo(0.03, 5);
+
+    const next = reincarnate(
+      { ...base('qihun'), bonded: { uid: 'i1', nurture: 5 } },
+      custom,
+      '坐化',
+      100,
+    );
+    expect(next.ok).toBe(true);
+    if (!next.ok) return;
+    expect(next.state.daotuId).toBe('qihun');
+    expect(next.state.bonded).toBeNull();
+  });
+
+  it('forgeSuccess 只加炼器成功率，不影响炼丹', () => {
+    const forgeRecipe = world.recipes.find((recipe) => recipe.artId === 'forging');
+    const pillRecipe = world.recipes.find((recipe) => recipe.artId === 'alchemy');
+    expect(forgeRecipe).toBeDefined();
+    expect(pillRecipe).toBeDefined();
+    if (!forgeRecipe || !pillRecipe) return;
+
+    const without = worldWith(qihunBase);
+    const withForge = worldWith(qihun);
+    const deltaForge =
+      craftChance(base('qihun'), withForge, forgeRecipe) -
+      craftChance(base('qihun'), without, forgeRecipe);
+    const deltaPill =
+      craftChance(base('qihun'), withForge, pillRecipe) -
+      craftChance(base('qihun'), without, pillRecipe);
+    expect(deltaForge).toBeCloseTo(0.08, 5);
+    expect(deltaPill).toBeCloseTo(0, 5);
+  });
+
+  it('reforgeDiscount 减免重铸灵石与气力，天数不变', () => {
+    expect(reforgeCost('upper', false, 0.25)).toEqual({ lingshi: 20, qili: 3, days: 3 });
+    expect(reforgeCost('middle', false, 0.25)).toEqual({ lingshi: 14, qili: 2, days: 2 });
+    expect(reforgeCost('middle', false, 0.25)!.days).toBe(reforgeCost('middle', false)!.days);
+
+    const custom = worldWith(qihun);
+    let state = createInitialState({
+      seed: 7,
+      pathId: world.pathId,
+      daotuId: 'qihun',
+      startNode: 'node_market',
+      knownNodes: [],
+      initial: { lingshi: 1000 },
+      now: 0,
+    });
+    state = { ...state, attrs: { ...state.attrs, qili: 30 } };
+    const created = createInstance(state, 'item_qingfeng_sword', 'upper', []);
+    const result = reforge(created.state, custom, created.item.uid);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.cost).toEqual({ lingshi: 20, qili: 3, days: 3 });
+    expect(result.state.attrs.lingshi).toBe(1000 - 20);
+  });
+
+  it('techniqueCap 解除功法上限，数值上限仍生效，默认 4 门', () => {
+    const custom = worldWith(xianfa, capTwo);
+    expect(techniqueSlotCap(base('lianqi'), custom)).toBe(TECHNIQUE_SLOTS);
+    expect(techniqueSlotCap(base('xianfa'), custom)).toBe(Infinity);
+    expect(techniqueSlotCap(base('captwo'), custom)).toBe(2);
+
+    const manuals = [
+      'item_manual_qi_flow',
+      'item_manual_sword_heart',
+      'item_manual_still_water',
+      'item_manual_green_wood',
+      'item_manual_star_step',
+    ];
+    const learnAll = (daotuId: string, count: number) => {
+      let state = base(daotuId);
+      for (let i = 0; i < count; i++) {
+        const manual = manuals[i];
+        if (!manual) break;
+        const index = state.nextUid;
+        state = {
+          ...state,
+          inventory: [
+            ...state.inventory,
+            { uid: `i${index}`, defId: manual, quality: 'lower', affixes: [] },
+          ],
+          nextUid: index + 1,
+        };
+        const result = learnTechnique(state, custom, `i${index}`);
+        if (!result.ok) return { state, reason: result.reason };
+        state = result.state;
+      }
+      return { state, reason: null as string | null };
+    };
+
+    expect(learnAll('lianqi', 5).reason).toBe('no-slot');
+    expect(learnAll('captwo', 3).reason).toBe('no-slot');
+    const unlimited = learnAll('xianfa', 5);
+    expect(unlimited.reason).toBeNull();
+    expect(unlimited.state.techniques).toHaveLength(5);
   });
 });
 

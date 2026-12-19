@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { daotuTraits } from './daotu';
 import { findItem, removeItem, ModifierSchema } from './item';
 import { Rng } from './rng';
 import { advance } from './sim';
@@ -7,6 +8,13 @@ import type { World } from './world';
 
 /** 同时参悟的功法上限，与设定文档"仙法最多 4 门"一致 */
 export const TECHNIQUE_SLOTS = 4;
+
+/** 当前道途的同时修习功法上限；Infinity 表示无上限（traits.techniqueCap） */
+export function techniqueSlotCap(state: GameState, world: World): number {
+  const cap = daotuTraits(state, world).techniqueCap;
+  if (cap === 'unlimited') return Infinity;
+  return cap ?? TECHNIQUE_SLOTS;
+}
 
 /** 研读一本功法书消耗的修仙日与气力 */
 const LEARN_DAYS = 30;
@@ -47,7 +55,7 @@ export function learnTechnique(state: GameState, world: World, uid: string): Lea
   const technique = world.techniques.find((candidate) => candidate.id === techniqueId);
   if (!technique) return { ok: false, reason: 'not-a-manual' };
   if (state.techniques.includes(techniqueId)) return { ok: false, reason: 'already-learned' };
-  if (state.techniques.length >= TECHNIQUE_SLOTS) return { ok: false, reason: 'no-slot' };
+  if (state.techniques.length >= techniqueSlotCap(state, world)) return { ok: false, reason: 'no-slot' };
   if (state.attrs.qili < LEARN_QILI) return { ok: false, reason: 'not-enough-qili' };
 
   const rng = new Rng(state.rng);
