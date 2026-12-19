@@ -79,6 +79,34 @@
       "days": 3,
       "qili": 2,
       "baseSuccess": 0.6
+    },
+    {
+      "id": "rc_field_puppet",
+      "name": "守田傀",
+      "artId": "forging",
+      "output": "item_field_puppet",
+      "inputs": [
+        { "itemId": "item_iron_ore", "count": 2 },
+        { "itemId": "item_qi_grass", "count": 2 },
+        { "itemId": "item_gather_array", "count": 1 }
+      ],
+      "days": 6,
+      "qili": 4,
+      "baseSuccess": 0.5
+    },
+    {
+      "id": "rc_herb_puppet",
+      "name": "采药傀",
+      "artId": "forging",
+      "output": "item_herb_puppet",
+      "inputs": [
+        { "itemId": "item_iron_ore", "count": 1 },
+        { "itemId": "item_qi_grass", "count": 2 },
+        { "itemId": "item_calm_talisman", "count": 1 }
+      ],
+      "days": 5,
+      "qili": 3,
+      "baseSuccess": 0.55
     }
   ]
 }

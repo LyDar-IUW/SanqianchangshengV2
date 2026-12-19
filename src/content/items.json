@@ -219,6 +219,56 @@
           }
         ]
       }
+    },
+    {
+      "id": "item_field_puppet",
+      "name": "守田傀",
+      "kind": "puppet",
+      "description": "玄铁为骨的田垄傀儡，胸前嵌着一枚小阵盘。布下阵法后，它会自己翻土、下种、看苗。",
+      "useEffects": [],
+      "equipModifiers": [],
+      "puppet": {
+        "allowedNodes": [
+          "node_field"
+        ],
+        "cycleDays": 7,
+        "maxDays": 70,
+        "requiresFormation": true,
+        "upkeep": {
+          "lingshi": 1
+        },
+        "outputs": [
+          {
+            "itemId": "item_qi_grass",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "item_herb_puppet",
+      "name": "采药傀",
+      "kind": "puppet",
+      "description": "巴掌大的木石傀儡，背篓里贴着一张凝神符。放它在药圃或后山，它会自己认药、采药。",
+      "useEffects": [],
+      "equipModifiers": [],
+      "puppet": {
+        "allowedNodes": [
+          "node_herb",
+          "node_backhill"
+        ],
+        "cycleDays": 10,
+        "maxDays": 60,
+        "upkeep": {
+          "lingshi": 2
+        },
+        "outputs": [
+          {
+            "itemId": "item_qi_grass",
+            "count": 2
+          }
+        ]
+      }
     }
   ]
 }
