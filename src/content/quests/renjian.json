@@ -1,44 +1,371 @@
 {
   "quests": [
     {
-      "id": "q_rj_main",
-      "title": "王朝兴衰",
-      "summary": "山下换了年号的消息传得满城都是。你想去县城看看告示，再上望川台看一眼这条大江。",
-      "tasks": [
-        { "id": "reach_county", "type": "reach", "node": "node_rj_county", "count": 1, "label": "前往县城" },
-        { "id": "edict", "type": "event", "event": "ev_rj_edict", "count": 1, "label": "看县衙的新告示" },
-        { "id": "reach_peak", "type": "reach", "node": "node_rj_peak", "count": 1, "label": "登上望川台" }
+      "id": "q_main_rj_01",
+      "title": "山寺问钟",
+      "summary": "山居虽静，修行却要有去处。山寺就在左近，晚钟常年不断，先去认一认门。",
+      "chapter": 1,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "认门",
+          "tasks": [
+            { "id": "reach_temple", "type": "reach", "node": "node_rj_temple", "count": 1, "label": "到山寺认门" }
+          ]
+        }
       ],
+      "next": "q_main_rj_02",
+      "rewards": [{ "target": "flag.rj_temple_found", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_rj_02",
+      "title": "初见老僧",
+      "summary": "山寺里敲钟的老僧，是这附近少数看得见因果的人。去见他一面，听他说两句。",
+      "chapter": 1,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_monk", "type": "talk", "npc": "npc_rj_monk", "count": 1, "label": "在山寺见寺中老僧" }
+          ]
+        }
+      ],
+      "next": "q_main_rj_03",
       "rewards": [
-        { "target": "g.attrs.xinjing", "op": "add", "value": 5 },
-        { "target": "g.xiuwei", "op": "add", "value": 60 },
-        { "target": "item.item_calm_pill", "op": "add", "value": 1 }
+        { "target": "flag.rj_met_monk", "op": "set", "value": 1 },
+        { "target": "flag.rj_ready_scripture", "op": "set", "value": 1 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
       ]
     },
     {
-      "id": "q_rj_academy",
-      "title": "书院听讲",
-      "summary": "书院今日讲《春秋》，听说满堂学子在争修堤的事。",
-      "tasks": [
-        { "id": "reach_academy", "type": "reach", "node": "node_rj_academy", "count": 1, "label": "前往书院" },
-        { "id": "debate", "type": "event", "event": "ev_rj_academy_debate", "count": 1, "label": "参与一次论学" }
+      "id": "q_main_rj_03",
+      "title": "山寺抄经",
+      "summary": "老僧说，心浮的人先抄经。山寺偏殿案上摆着一卷残经，一砚墨，抄完它，再下山不迟。",
+      "chapter": 1,
+      "ring": 3,
+      "hook": "hk_rj_ch1",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "抄经",
+          "tasks": [
+            { "id": "scripture", "type": "event", "event": "ev_rj_scripture", "count": 1, "label": "在山寺抄完残经" }
+          ]
+        }
       ],
+      "next": "q_main_rj_04",
       "rewards": [
-        { "target": "g.xiuwei", "op": "add", "value": 40 },
-        { "target": "g.attrs.lingshi", "op": "add", "value": 20 }
+        { "target": "g.attrs.lingshi", "op": "add", "value": 80 },
+        { "target": "flag.rj_scripture_done", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 30 }
       ]
     },
     {
-      "id": "q_rj_battle",
+      "id": "q_main_rj_04",
+      "title": "县城烟火",
+      "summary": "山下的县城，是这一方人间的根。柴米油盐、生老病死，都在集市的烟火里。",
+      "chapter": 2,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "入县",
+          "tasks": [
+            { "id": "reach_market", "type": "reach", "node": "node_rj_market", "count": 1, "label": "到集市看看" }
+          ]
+        }
+      ],
+      "next": "q_main_rj_05",
+      "rewards": [{ "target": "flag.rj_market_entered", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_rj_05",
+      "title": "药摊苏婆",
+      "summary": "集市的药摊上，苏药婆认药也认人。想在这方水土立足，先听听她怎么说。",
+      "chapter": 2,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_apothecary", "type": "talk", "npc": "npc_rj_apothecary", "count": 1, "label": "到集市药摊见苏药婆" }
+          ]
+        }
+      ],
+      "next": "q_main_rj_06",
+      "rewards": [
+        { "target": "flag.rj_met_apothecary", "op": "set", "value": 1 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_main_rj_06",
+      "title": "头炉丹",
+      "summary": "苏药婆说，县城的丹铺肯借炉给生人，只认得成色。炼一炉聚气丹出来，也算在人间站住了脚。",
+      "chapter": 2,
+      "ring": 3,
+      "hook": "hk_rj_ch2",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "炼丹",
+          "tasks": [
+            { "id": "craft_qi_pill", "type": "craft", "item": "item_qi_pill", "count": 1, "label": "在县城丹铺炼一炉聚气丹交差" }
+          ]
+        }
+      ],
+      "next": "q_main_rj_07",
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 90 },
+        { "target": "flag.rj_first_pill", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 40 }
+      ]
+    },
+    {
+      "id": "q_main_rj_07",
+      "title": "渡口看船",
+      "summary": "县城临江，渡口是往来要冲。去渡口走一走，看看渡船与水势。",
+      "chapter": 3,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "到渡口",
+          "tasks": [
+            { "id": "reach_ferry", "type": "reach", "node": "node_rj_ferry", "count": 1, "label": "到渡口看船" }
+          ]
+        }
+      ],
+      "next": "q_main_rj_08",
+      "rewards": [{ "target": "flag.rj_ferry_found", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_rj_08",
+      "title": "老艄公",
+      "summary": "老艄公在这渡口撑了五十年船，南来北往的事，都记在他的烟袋锅里。",
+      "chapter": 3,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_boatman", "type": "talk", "npc": "npc_rj_boatman", "count": 1, "label": "到渡口见老艄公" }
+          ]
+        }
+      ],
+      "next": "q_main_rj_09",
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 140 },
+        { "target": "flag.rj_met_boatman", "op": "set", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_main_rj_09",
+      "title": "换一座炉",
+      "summary": "借来的丹炉终究不便。县城的丹铺里摆着一座青铜丹炉，标价不低，攒够了就去换回来。",
+      "chapter": 3,
+      "ring": 3,
+      "hook": "hk_rj_ch3",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "换炉",
+          "tasks": [
+            { "id": "buy_furnace", "type": "collect", "item": "item_alchemy_furnace", "count": 1, "label": "到县城买下青铜丹炉" }
+          ]
+        }
+      ],
+      "next": "q_main_rj_10",
+      "rewards": [{ "target": "flag.rj_furnace_bought", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_rj_10",
       "title": "古战场",
-      "summary": "古战场里露出半副残甲，铭文磨平了。去看一眼，也算不白走这一趟。",
-      "tasks": [
-        { "id": "reach_battlefield", "type": "reach", "node": "node_rj_battlefield", "count": 1, "label": "前往古战场" },
-        { "id": "bones", "type": "event", "event": "ev_rj_battle_bones", "count": 1, "label": "查看残甲" }
+      "summary": "渡口往北，有一片前朝的古战场。草下埋着残甲，也埋着没散尽的旧事。",
+      "chapter": 4,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "往古战场",
+          "tasks": [
+            { "id": "reach_battlefield", "type": "reach", "node": "node_rj_battlefield", "count": 1, "label": "到古战场看残甲" }
+          ]
+        }
+      ],
+      "next": "q_main_rj_11",
+      "rewards": [{ "target": "flag.rj_battle_seen", "op": "set", "value": 1 }]
+    },
+    {
+      "id": "q_main_rj_11",
+      "title": "戍边旧将",
+      "summary": "草里埋着他半辈子的同袍，他不许人踩。去见他，听他说说这片草地下的事。",
+      "chapter": 4,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "见人",
+          "tasks": [
+            { "id": "talk_general", "type": "talk", "npc": "npc_rj_general", "count": 1, "label": "到古战场见戍边旧将" }
+          ]
+        }
+      ],
+      "next": "q_main_rj_12",
+      "rewards": [
+        { "target": "flag.rj_met_general", "op": "set", "value": 1 },
+        { "target": "flag.rj_ready_battle", "op": "set", "value": 1 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_main_rj_12",
+      "title": "驱散战魂",
+      "summary": "古战场深处起了阴风，残甲战魂挡在路当中。把这一片旧魂安顿好，路才走得通。",
+      "chapter": 4,
+      "ring": 3,
+      "hook": "hk_rj_ch4",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "战魂",
+          "tasks": [
+            { "id": "calm_spirit", "type": "event", "event": "cf_rj_spirit", "count": 1, "label": "到古战场驱散战魂" }
+          ]
+        }
+      ],
+      "next": "q_main_rj_13",
+      "rewards": [
+        { "target": "flag.rj_battle_passed", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 80 }
+      ]
+    },
+    {
+      "id": "q_main_rj_13",
+      "title": "陵下地宫",
+      "summary": "皇陵外垣的石卫夜夜盯着来人，外垣之下还有一处旧地宫，寻常人走不到宫门前。",
+      "chapter": 5,
+      "ring": 1,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "入地宫",
+          "tasks": [
+            { "id": "reach_palacegate", "type": "reach", "node": "node_rj_palacegate", "count": 1, "label": "入陵下地宫到宫门" }
+          ]
+        }
+      ],
+      "next": "q_main_rj_14",
+      "rewards": [
+        { "target": "flag.rj_digong_entered", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 30 }
+      ]
+    },
+    {
+      "id": "q_main_rj_14",
+      "title": "前朝残卷",
+      "summary": "地宫石门的凹槽里嵌着一只铜匣，匣中是半卷前朝残卷。把它取出来，看看旧朝留下了什么。",
+      "chapter": 5,
+      "ring": 2,
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "取卷",
+          "tasks": [
+            { "id": "take_scroll", "type": "event", "event": "ev_rj_scroll", "count": 1, "label": "到地宫石门取前朝残卷" }
+          ]
+        }
+      ],
+      "next": "q_main_rj_15",
+      "rewards": [
+        { "target": "flag.rj_scroll_taken", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 50 }
+      ]
+    },
+    {
+      "id": "q_main_rj_15",
+      "title": "破境筑基",
+      "summary": "残卷里的旧意在丹田打了个转。人间看遍，尘缘也该有个了断。撑过这一关，入筑基。",
+      "chapter": 5,
+      "ring": 3,
+      "hook": "hk_rj_ch5",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "突破",
+          "tasks": [
+            { "id": "breakthrough", "type": "realm", "realm": 4, "count": 1, "label": "闭关突破至筑基" }
+          ]
+        }
       ],
       "rewards": [
-        { "target": "g.attrs.xinjing", "op": "add", "value": 3 },
-        { "target": "item.item_qi_pill", "op": "add", "value": 1 }
+        { "target": "flag.rj_foundation", "op": "set", "value": 1 },
+        { "target": "g.xiuwei", "op": "add", "value": 120 }
+      ]
+    },
+    {
+      "id": "q_rj_boy_cow",
+      "title": "走失的牛",
+      "summary": "牧童阿福家的老黄牛挣了绳，往山坳里去了。地上蹄印一深一浅，像是牛腿受了伤。",
+      "cond": "flag.rj_met_monk == 1",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "寻牛",
+          "tasks": [
+            { "id": "find_cow", "type": "event", "event": "ev_rj_boy_cow", "count": 1, "label": "到山居附近寻牛" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "target": "g.xiuwei", "op": "add", "value": 25 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+        { "target": "flag.rj_cow_done", "op": "set", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_rj_academy_case",
+      "title": "书院旧案",
+      "summary": "书院后库的木箱里是二十年前一桩旧案的卷宗。当年一名学子被逐出书院，卷宗却缺了最后一页。",
+      "cond": "flag.rj_market_entered == 1",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "查案",
+          "tasks": [
+            { "id": "check_case", "type": "event", "event": "ev_rj_academy_case", "count": 1, "label": "到书院查旧案" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 10 },
+        { "target": "g.xiuwei", "op": "add", "value": 25 },
+        { "target": "flag.rj_academy_case_done", "op": "set", "value": 1 }
+      ]
+    },
+    {
+      "id": "q_rj_county_deficit",
+      "title": "县库亏空",
+      "summary": "周县令把县库账本推到你面前：修堤的银子拨了三次，库里的银箱却少了整整两成。",
+      "cond": "flag.rj_ferry_found == 1",
+      "objectives": [
+        {
+          "id": "o1",
+          "title": "对账",
+          "tasks": [
+            { "id": "check_deficit", "type": "event", "event": "ev_rj_county_deficit", "count": 1, "label": "到县城盘点县库" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 15 },
+        { "target": "g.xiuwei", "op": "add", "value": 20 },
+        { "target": "flag.rj_deficit_done", "op": "set", "value": 1 }
       ]
     }
   ]

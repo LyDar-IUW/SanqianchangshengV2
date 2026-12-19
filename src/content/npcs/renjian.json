@@ -59,6 +59,26 @@
       "node": "node_rj_battlefield",
       "relation": -5,
       "note": "在这片草里埋了半辈子同袍，不许人踩。"
+    },
+    {
+      "id": "npc_rj_smith",
+      "name": "秦铁匠",
+      "role": "铁铺匠人",
+      "realm": 0,
+      "lifespan": 70,
+      "node": "node_rj_tiepu",
+      "relation": 0,
+      "note": "在县城打了一辈子铁，炉火一旺就舍不得说话。"
+    },
+    {
+      "id": "npc_rj_apothecary",
+      "name": "苏药婆",
+      "role": "药摊主人",
+      "realm": 1,
+      "lifespan": 80,
+      "node": "node_rj_market",
+      "relation": 5,
+      "note": "药摊摆了三十年，认药准，认人更准。"
     }
   ]
 }

@@ -88,6 +88,79 @@
       ]
     },
     {
+      "id": "ev_rj_weed",
+      "title": "田埂除草",
+      "pools": ["farm_daily"],
+      "weight": 9,
+      "cooldown": 120,
+      "cond": "flag.rj_temple_found == 1",
+      "text": "田埂上的野草蔓到了畦里，比禾苗长得还快。邻家老农扔给你一把短锄，说草根不除净，来年还得再长一遍。你卷起裤脚，沿着田垄一锄一锄刨过去。",
+      "choices": [
+        {
+          "label": "刨净草根",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 3 },
+            { "target": "item.item_qi_grass", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 5, "max": 10 } }
+          ]
+        },
+        {
+          "label": "只割草叶",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "flag.rj_weed_cut", "op": "set", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_once_well",
+      "title": "古井",
+      "pools": ["rj_hut"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.rj_temple_found == 1",
+      "text": "山居后头那口古井，井沿的青石被绳子磨出深深浅浅的沟。你往下看，水面比记忆里低了许多，井壁上露出一道被人刻过的痕，像是一个字。",
+      "choices": [
+        {
+          "label": "细看那个字",
+          "effects": [
+            { "target": "flag.rj_well_word", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "打一桶上来",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_boy_cow",
+      "title": "走失的牛",
+      "pools": ["rj_hut"],
+      "weight": 8,
+      "cooldown": 240,
+      "cond": "flag.rj_met_monk == 1",
+      "text": "牧童阿福蹲在山居外的岔路口抹眼泪，说他家的老黄牛昨夜挣了绳，往山坳里去了。他指着地上几枚蹄印，印子一深一浅，像是牛腿受了伤。",
+      "choices": [
+        {
+          "label": "循蹄印去找",
+          "check": { "attr": "qili", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "flag.rj_cow_found", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }
+          ],
+          "failure": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }]
+        },
+        {
+          "label": "劝他回村喊人",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
       "id": "ev_rj_edict",
       "title": "县衙告示",
       "pools": ["rj_county"],
@@ -147,6 +220,31 @@
       ]
     },
     {
+      "id": "ev_rj_county_deficit",
+      "title": "县库亏空",
+      "pools": ["rj_county"],
+      "weight": 8,
+      "cooldown": 240,
+      "cond": "flag.rj_ferry_found == 1",
+      "text": "周县令把县库的账本推到你面前，眉头拧成一团。账上记着修堤的银子拨了三次，可库里的银箱比账上少了整整两成，管库的书吏昨夜没来点卯。",
+      "choices": [
+        {
+          "label": "替县令对账",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "flag.rj_deficit_clue", "op": "set", "value": 1 },
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 8, "max": 15 } }
+          ],
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
+          "label": "劝他先封库",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
       "id": "ev_rj_post_rider",
       "title": "驿骑",
       "pools": ["rj_post", "travel"],
@@ -172,6 +270,29 @@
         {
           "label": "原样奉还",
           "effects": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_post_letter",
+      "title": "驿路家书",
+      "pools": ["rj_post"],
+      "weight": 9,
+      "cooldown": 120,
+      "text": "驿站的木架上落着一封没寄出的家书，封皮上的地址被雨水泡花了。驿丞说寄信的人走了半年还没回来，信却一直留在架子上，谁也不肯扔。",
+      "choices": [
+        {
+          "label": "替他收好",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "问清地址送去",
+          "check": { "attr": "xinjing", "dc": 40 },
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 8, "max": 15 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }]
         }
       ]
     },
@@ -206,6 +327,76 @@
       ]
     },
     {
+      "id": "ev_rj_ferry_net",
+      "title": "收网",
+      "pools": ["rj_ferry"],
+      "weight": 9,
+      "cooldown": 120,
+      "text": "{place}的渔人收网，网里除了鱼，还挂着几件沉甸甸的旧物。有锈了的铁片，也有洗得发白的玉佩。渔人挑出一件递给你，说水里捞出来的东西，见者有份。",
+      "choices": [
+        {
+          "label": "收下铁片",
+          "effects": [{ "target": "item.item_iron_ore", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "收下旧玉",
+          "effects": [{ "target": "g.attrs.lingshi", "op": "add", "value": { "min": 6, "max": 12 } }]
+        },
+        {
+          "label": "都不要",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_ferry_toll",
+      "title": "渡钱",
+      "pools": ["rj_ferry"],
+      "weight": 9,
+      "cooldown": 90,
+      "text": "渡船靠岸，几个挑夫为渡钱和船家吵了起来。船家说水涨了船耗大，挑夫说担子轻了挣不着钱。老艄公蹲在船头抽烟，眼皮都不抬，只看你怎么说。",
+      "choices": [
+        {
+          "label": "替挑夫说话",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "success": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }],
+          "failure": [{ "target": "g.attrs.lingshi", "op": "sub", "value": 5 }]
+        },
+        {
+          "label": "劝各让一步",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_once_ferry",
+      "title": "旧锚",
+      "pools": ["rj_ferry"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.rj_ferry_found == 1",
+      "text": "老艄公指着滩涂上半埋的铁锚，说那是他师父的师父留下的。锚身早已锈透，链环上却系着一绺褪色的红布，颜色旧得几乎看不出来。他说这是渡口的老规矩，锚在，人就还在。",
+      "choices": [
+        {
+          "label": "解下红布看",
+          "effects": [
+            { "target": "flag.rj_anchor", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "帮他把锚扶正",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
       "id": "ev_rj_academy_debate",
       "title": "书院论学",
       "pools": ["rj_academy"],
@@ -229,6 +420,56 @@
         {
           "label": "起身告辞",
           "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_academy_night",
+      "title": "夜读",
+      "pools": ["rj_academy"],
+      "weight": 9,
+      "cooldown": 150,
+      "text": "{place}的更漏敲过三下，斋舍里还亮着一盏灯。你推门进去，桌上摊着一卷没有批注的旧书，纸页边角被人翻得卷了起来，书脊上却落着薄薄一层灰。",
+      "choices": [
+        {
+          "label": "坐下读完",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } }
+          ]
+        },
+        {
+          "label": "挑灯抄几页",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_academy_case",
+      "title": "书院旧案",
+      "pools": ["rj_academy"],
+      "weight": 8,
+      "cooldown": 240,
+      "cond": "flag.rj_market_entered == 1",
+      "text": "书院后库堆着几只落灰的木箱，陆山长说里面是二十年前一桩旧案的卷宗。当年一名学子被逐出书院，卷宗却缺了最后一页，谁都不愿再提。",
+      "choices": [
+        {
+          "label": "翻查缺页",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "flag.rj_case_clue", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }
+          ],
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
+          "label": "合上箱子",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
         }
       ]
     },
@@ -260,6 +501,56 @@
       ]
     },
     {
+      "id": "ev_rj_market_price",
+      "title": "米价",
+      "pools": ["rj_market"],
+      "weight": 9,
+      "cooldown": 90,
+      "text": "集市上的米价又涨了，米铺前头排起长队。一个老妇攥着几枚铜钱数了又数，算来算去还差一些。摊主别过脸去，像是没看见，又像是看见了不肯吱声。",
+      "choices": [
+        {
+          "label": "替她补上",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "sub", "value": 5 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 3 }
+          ]
+        },
+        {
+          "label": "劝摊主让些",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "success": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 },
+            { "target": "flag.rj_market_kind", "op": "set", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_market_stall",
+      "title": "药摊",
+      "pools": ["rj_market"],
+      "weight": 9,
+      "cooldown": 120,
+      "cond": "flag.rj_met_apothecary == 1",
+      "text": "苏药婆的药摊前摆着新晒的草叶，风一吹，半条街都是苦香。她抓起一把放在你鼻尖下，问你认不认得，又说认药不难，难的是认人。你低头闻了闻，答了一句。",
+      "choices": [
+        {
+          "label": "细辨药性",
+          "check": { "attr": "xinjing", "dc": 40 },
+          "success": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }],
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
+          "label": "讨一包药渣",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "item.item_qi_grass", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
       "id": "ev_rj_battle_bones",
       "title": "古战场残甲",
       "pools": ["rj_battlefield", "explore"],
@@ -285,6 +576,49 @@
         {
           "label": "原地掩埋",
           "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 3 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_battle_horn",
+      "title": "残号",
+      "pools": ["rj_battlefield"],
+      "weight": 9,
+      "cooldown": 180,
+      "text": "{place}的土里露出半截铜号，号身被踩得变了形。你把它挖出来擦净，吹口处还留着牙印。风从草上刮过，远处像是有人应了一声，再听又什么都没有。",
+      "choices": [
+        {
+          "label": "收好铜号",
+          "effects": [
+            { "target": "flag.rj_horn", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "放回草里",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_once_armor",
+      "title": "残甲铭文",
+      "pools": ["rj_battlefield"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.rj_battle_seen == 1",
+      "text": "草根里压着一片完整的护心镜，背面刻着两行小字：家书已寄，勿念。刻痕细而深，像是有人趴在战壕里，用刀尖一笔一笔凿出来的。你把镜面翻过来，映出一片灰白的天。",
+      "choices": [
+        {
+          "label": "把铭文抄下",
+          "effects": [
+            { "target": "flag.rj_armor_text", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "放回原处",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
         }
       ]
     },
@@ -319,6 +653,56 @@
       ]
     },
     {
+      "id": "ev_rj_scroll",
+      "title": "前朝残卷",
+      "pools": ["rj_tomb"],
+      "weight": 8,
+      "cooldown": 120,
+      "cond": "flag.rj_digong_entered == 1",
+      "text": "石门的凹槽里嵌着一只铜匣，匣里是半卷前朝残卷，字迹被水汽洇得发淡。卷末没有署名，只有一方模糊的朱印，印文像是朝廷的年号。",
+      "choices": [
+        {
+          "label": "小心展开",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 45 } },
+            { "target": "flag.rj_scroll_read", "op": "set", "value": 1 }
+          ],
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "整匣带走",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 8, "max": 16 } },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_once_epitaph",
+      "title": "地宫残碑",
+      "pools": ["rj_tomb"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.rj_digong_entered == 1",
+      "text": "地宫甬道尽头倒着半截石碑，碑面上的名字密密麻麻。你蹲下去辨认，发现这些名字都只有一个姓，像是记着某一家满门的人。碑脚压着一枚干透的供果。",
+      "choices": [
+        {
+          "label": "细读碑文",
+          "effects": [
+            { "target": "flag.rj_epitaph", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "合掌一礼",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        }
+      ]
+    },
+    {
       "id": "ev_rj_temple_bell",
       "title": "山寺钟声",
       "pools": ["rj_temple"],
@@ -346,6 +730,56 @@
       ]
     },
     {
+      "id": "ev_rj_scripture",
+      "title": "山寺抄经",
+      "pools": ["rj_temple"],
+      "weight": 10,
+      "cooldown": 150,
+      "cond": "flag.rj_ready_scripture == 1",
+      "text": "老僧把一卷残经摊在案上，纸页发黄，边角却被翻得起了毛。他推过砚台，说抄完这一卷，心就能静下来。你提笔时，窗外钟声正好敲到一半。",
+      "choices": [
+        {
+          "label": "工整抄完",
+          "check": { "attr": "xinjing", "dc": 45 },
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ],
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
+        },
+        {
+          "label": "只抄末页",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_once_monk",
+      "title": "念珠",
+      "pools": ["rj_temple"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.rj_met_monk == 1",
+      "text": "老僧数着念珠念经，数到第十七颗时停了停。他睁开眼，把那颗有裂纹的珠子拨到一边，说这颗是替一个下山的人留的，人没回来，珠子也没换。",
+      "choices": [
+        {
+          "label": "问那人去了哪",
+          "effects": [
+            { "target": "flag.rj_monk_asked", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "替他把灯添满",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        }
+      ]
+    },
+    {
       "id": "ev_rj_peak_river",
       "title": "望川",
       "pools": ["rj_peak"],
@@ -365,6 +799,125 @@
           "effects": [
             { "target": "g.attrs.xinjing", "op": "add", "value": 4 },
             { "target": "g.attrs.qili", "op": "sub", "value": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_peak_cloud",
+      "title": "望川云",
+      "pools": ["rj_peak"],
+      "weight": 9,
+      "cooldown": 150,
+      "cond": "flag.rj_temple_found == 1",
+      "text": "{place}下的江水拐了个弯，雾从江面漫上来，把对岸的村子遮去一半。你站在台边，看云在海一样的山间翻卷，心里的杂念也跟着淡了。江风很潮，吹得人清醒。",
+      "choices": [
+        {
+          "label": "临风静立",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "闭目调息",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 30 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_peak_wind",
+      "title": "台畔风",
+      "pools": ["rj_peak"],
+      "weight": 8,
+      "cooldown": 180,
+      "text": "望川台上的石栏缺了一角，风从缺口灌进来，呜呜地响。你扶着石栏站定，想起寺里老僧说过，人的心也像这石栏，缺了角才听得见风声。",
+      "choices": [
+        {
+          "label": "迎风站一会儿",
+          "check": { "attr": "qili", "dc": 40 },
+          "success": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }],
+          "failure": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }]
+        },
+        {
+          "label": "补一补缺口",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_once_river",
+      "title": "望川旧碑",
+      "pools": ["rj_peak"],
+      "weight": 8,
+      "once": true,
+      "cond": "flag.rj_temple_found == 1",
+      "text": "望川台的石缝里嵌着半截旧碑，碑上的字被江风吹得只剩几笔。你用手掌抹去浮尘，认出开头的年号，距今已有三百年，后面却只剩一道深深的裂痕。",
+      "choices": [
+        {
+          "label": "拓下残字",
+          "effects": [
+            { "target": "flag.rj_peak_stele", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "坐看江流",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_gather_reeds",
+      "title": "河滩芦根",
+      "pools": ["gather"],
+      "weight": 9,
+      "cooldown": 120,
+      "text": "{place}的浅滩上长着一片芦苇，根须泡在水里，白生生的。老辈人说芦根能清火，也能充饥，灾年里救过不少人的命。你挽起裤腿蹚进水里，水凉得刺骨。",
+      "choices": [
+        {
+          "label": "挖一捆芦根",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "item.item_qi_grass", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "只折几根",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 5, "max": 10 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_gather_herbs",
+      "title": "田埂药草",
+      "pools": ["gather"],
+      "weight": 9,
+      "cooldown": 120,
+      "cond": "flag.rj_temple_found == 1",
+      "text": "{place}的田埂背阴处生着几株车前草，叶片贴地，穗子挺得笔直。山寺的老僧教过你，这草随处可见，却最是平和，采回去晒干，能配不少药。",
+      "choices": [
+        {
+          "label": "连根采下",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 2 },
+            { "target": "item.item_qi_grass", "op": "add", "value": { "min": 1, "max": 2 } }
+          ]
+        },
+        {
+          "label": "只摘穗子",
+          "effects": [
+            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
+            { "target": "item.item_qi_grass", "op": "add", "value": 1 }
           ]
         }
       ]
@@ -405,6 +958,7 @@
       "choices": [
         {
           "label": "出手驱散",
+          "risk": "mid",
           "check": { "attr": "xianli", "dc": 50 },
           "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }],
           "success": [
@@ -417,12 +971,14 @@
         },
         {
           "label": "亮出修为",
+          "risk": "low",
           "check": { "attr": "xinjing", "dc": 45 },
           "success": [{ "target": "g.attrs.xinjing", "op": "add", "value": 3 }],
           "failure": [{ "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 10, "max": 20 } }]
         },
         {
           "label": "破财免灾",
+          "risk": "low",
           "effects": [{ "target": "g.attrs.lingshi", "op": "sub", "value": { "min": 15, "max": 30 } }]
         }
       ]
@@ -434,31 +990,111 @@
       "pools": ["rj_battlefield", "explore"],
       "weight": 8,
       "cooldown": 180,
+      "cond": "flag.rj_ready_battle == 1",
       "text": "古战场深处起了阴风，一队残缺的人影从草里站起，甲胄相击之声不绝。它们没有看你，只是挡在路当中。",
+      "enemy": {
+        "name": "残甲战魂",
+        "hp": 6,
+        "intents": [
+          {
+            "label": "刀风",
+            "text": "为首的战魂抬刀一斩，风声里带着铁锈味。",
+            "threat": "mid",
+            "effects": [
+              {
+                "target": "g.attrs.xianli",
+                "op": "sub",
+                "scale": "max",
+                "value": { "min": 0.1, "max": 0.15 }
+              }
+            ]
+          },
+          {
+            "label": "列阵",
+            "text": "残缺的人影在草间各归其位，甲片轻轻相碰。",
+            "threat": "low",
+            "effects": []
+          },
+          {
+            "label": "冲锋",
+            "text": "队列骤然前压，刀光连成一片。",
+            "threat": "high",
+            "effects": [
+              {
+                "target": "g.attrs.xianli",
+                "op": "sub",
+                "scale": "max",
+                "value": { "min": 0.15, "max": 0.25 }
+              }
+            ]
+          }
+        ]
+      },
+      "rounds": 5,
+      "victory": [
+        { "target": "g.xiuwei", "op": "add", "value": { "min": 30, "max": 55 } },
+        { "target": "flag.rj_spirit", "op": "add", "value": 1 }
+      ],
+      "timeout": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }],
       "choices": [
         {
           "label": "以法力超度",
+          "risk": "mid",
           "check": { "attr": "fali", "dc": 55 },
           "cost": [{ "target": "g.attrs.fali", "op": "sub", "value": { "min": 10, "max": 20 } }],
-          "success": [
-            { "target": "g.xiuwei", "op": "add", "value": { "min": 30, "max": 55 } },
-            { "target": "flag.rj_spirit", "op": "add", "value": 1 }
-          ],
-          "failure": [
-            { "target": "g.attrs.xianli", "op": "sub", "scale": "max", "value": { "min": 0.15, "max": 0.3 } }
-          ]
+          "enemyDamage": { "success": 2, "failure": 1 },
+          "failure": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
         },
         {
-          "label": "静心让路",
+          "label": "静心念往生",
+          "risk": "mid",
           "check": { "attr": "xinjing", "dc": 50 },
-          "success": [{ "target": "g.attrs.xinjing", "op": "add", "value": 4 }],
-          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 5 }]
+          "cost": [{ "target": "g.attrs.qili", "op": "sub", "value": 2 }],
+          "enemyDamage": { "success": 2, "failure": 1 },
+          "failure": [{ "target": "g.attrs.xinmo", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "符纸镇魂",
+          "risk": "low",
+          "cond": "art.talisman >= 2",
+          "once": true,
+          "skipEnemy": true,
+          "enemyDamage": { "success": 3 }
         },
         {
           "label": "退回战场外",
-          "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }]
+          "risk": "low",
+          "retreat": true,
+          "effects": [{ "target": "g.attrs.xinjing", "op": "sub", "value": 1 }]
         }
       ]
+    }
+  ],
+  "hooks": [
+    {
+      "id": "hk_rj_ch1",
+      "title": "无风自鸣",
+      "text": "抄完经抬头，山寺的钟没有风，自己响了一声。"
+    },
+    {
+      "id": "hk_rj_ch2",
+      "title": "新墨未干",
+      "text": "药摊的赊账本上，多出一个不存在的名字，墨迹还没干。"
+    },
+    {
+      "id": "hk_rj_ch3",
+      "title": "夜渡",
+      "text": "渡口的老艄公说，昨夜有人包船往北，给了三倍的渡资。"
+    },
+    {
+      "id": "hk_rj_ch4",
+      "title": "新土",
+      "text": "皇陵外垣的新土翻了一半，像是有人从里面挖出来的。"
+    },
+    {
+      "id": "hk_rj_ch5",
+      "title": "地宫题字",
+      "text": "地宫石门的背面刻着一行小字：莫问来处，只问归途。"
     }
   ]
 }

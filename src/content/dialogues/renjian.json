@@ -1,0 +1,382 @@
+{
+  "dialogues": [
+    {
+      "id": "dlg_rj_monk_01",
+      "npc": "npc_rj_monk",
+      "title": "晚钟",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}把扫帚靠在钟架上，侧耳听了一会儿余音。「钟敲七下，是给活人听的。」他回过身，「你从山上来，路上可听见什么？」",
+      "choices": [
+        {
+          "label": "摇头说没有",
+          "effects": [
+            { "target": "flag.rj_monk_first", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "说听见了钟",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_rj_monk_02",
+      "npc": "npc_rj_monk",
+      "title": "抄经",
+      "weight": 9,
+      "cond": "flag.rj_ready_scripture == 1",
+      "text": "老僧把残经往案上推了推。「抄经不是练字，是把心里的杂音一笔一笔磨掉。」他顿了顿，「抄错了也不必换纸，接着往下写。」",
+      "choices": [
+        {
+          "label": "提笔就抄",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        },
+        {
+          "label": "问他抄过多少",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_rj_monk_03",
+      "npc": "npc_rj_monk",
+      "title": "不肯走",
+      "weight": 8,
+      "cond": "flag.rj_met_general == 1",
+      "text": "「古战场那位将军，三十年没离开过那片草。」老僧拨了拨灯芯，「他不是走不了，是不肯走。人间的债，总要有人还。」",
+      "choices": [
+        {
+          "label": "默然片刻",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "问自己可有债",
+          "effects": [
+            { "target": "flag.rj_monk_debt", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_rj_monk_04",
+      "npc": "npc_rj_monk",
+      "title": "归途",
+      "weight": 6,
+      "cond": "g.realm >= 4",
+      "text": "你突破那日，山寺的钟敲得比往常久。老僧站在阶前，把一串旧念珠递给你，珠子少了一颗。「那颗留在该留的地方了。往后的路，记得回来听听钟。」",
+      "choices": [
+        {
+          "label": "收下念珠",
+          "effects": [
+            { "target": "flag.rj_monk_beads", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
+          ]
+        },
+        {
+          "label": "问少了哪颗",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 40 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_rj_apothecary_01",
+      "npc": "npc_rj_apothecary",
+      "title": "药摊",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}把一把晒干的草叶拨到秤盘里，秤杆翘得老高。「山上下来的？你这手上药气不轻。」她眼皮一抬，「会认药，还是会认人？」",
+      "choices": [
+        {
+          "label": "跟婆婆学认药",
+          "effects": [
+            { "target": "flag.rj_apothecary_first", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "两样都想学",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_rj_apothecary_02",
+      "npc": "npc_rj_apothecary",
+      "title": "丹铺",
+      "weight": 9,
+      "cond": "flag.rj_market_entered == 1",
+      "text": "苏药婆朝县城方向努了努嘴。「丹铺的炉子肯借人，可不赊账。你要开炉，攒够了本钱再去，别跟人家磨嘴皮子。」",
+      "choices": [
+        {
+          "label": "谢她提醒",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问哪味药值钱",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_rj_apothecary_03",
+      "npc": "npc_rj_apothecary",
+      "title": "认人",
+      "weight": 8,
+      "cond": "flag.rj_met_apothecary == 1",
+      "text": "「药苦不苦，入口就知道。人心苦不苦，要看他对旁人如何。」苏药婆把药包系好递给你，「这包药渣拿去，倒田里肥土。」",
+      "choices": [
+        {
+          "label": "接过后道谢",
+          "effects": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "问她为何给我",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_rj_boatman_01",
+      "npc": "npc_rj_boatman",
+      "title": "渡口",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}蹲在船头磕了磕烟袋锅，眼也不抬。「过江的、逃难的、做官的，我都撑过。」他终于看你一眼，「你身上的气，不像凡人。」",
+      "choices": [
+        {
+          "label": "笑而不答",
+          "effects": [
+            { "target": "flag.rj_boatman_first", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "问他看出什么",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_rj_boatman_02",
+      "npc": "npc_rj_boatman",
+      "title": "水势",
+      "weight": 9,
+      "cond": "flag.rj_ferry_found == 1",
+      "text": "老艄公指着江心翻卷的水花。「水急莫抢渡，船头要顺着它走。」他吐出口烟，「修行大概也一样，你说是吧？」",
+      "choices": [
+        {
+          "label": "点头记下",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }]
+        },
+        {
+          "label": "说我不懂水",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_rj_boatman_03",
+      "npc": "npc_rj_boatman",
+      "title": "夜船",
+      "weight": 8,
+      "cond": "flag.rj_met_boatman == 1",
+      "text": "「昨夜有人包船往北，给了三倍的渡资。」老艄公把烟袋别回腰上，「我没问是谁。渡口有渡口的规矩，不问来处。」",
+      "choices": [
+        {
+          "label": "谢他告知",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问往北何处",
+          "effects": [
+            { "target": "flag.rj_boatman_hint", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_rj_scholar_01",
+      "npc": "npc_rj_scholar",
+      "title": "书院",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}把手里的书卷合上，指了指末席的蒲团。「书院不问出身，只问你坐不坐得住。」他推过一册旧书，「先读三页，再说别的。」",
+      "choices": [
+        {
+          "label": "坐下读三页",
+          "effects": [
+            { "target": "flag.rj_scholar_first", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "问读什么书",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_rj_scholar_02",
+      "npc": "npc_rj_scholar",
+      "title": "修堤",
+      "weight": 9,
+      "cond": "flag.rj_market_entered == 1",
+      "text": "「修堤是苦差，可堤不修，来年就要淹死人的。」陆山长望着窗外，「读书人若只谈风月，不读农桑，那书就白读了。」",
+      "choices": [
+        {
+          "label": "记下先生的话",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }]
+        },
+        {
+          "label": "问往年谁修堤",
+          "effects": [{ "target": "flag.rj_scholar_asked", "op": "set", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_rj_scholar_03",
+      "npc": "npc_rj_scholar",
+      "title": "旧案",
+      "weight": 8,
+      "cond": "flag.rj_first_pill == 1",
+      "text": "陆山长从书堆里抬起头。「二十年前，书院也出过一个会炼丹的学子。」他摩挲着书脊，「后来卷宗缺了一页，人也走了。」",
+      "choices": [
+        {
+          "label": "问那人叫什么",
+          "effects": [
+            { "target": "flag.rj_scholar_case", "op": "set", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        },
+        {
+          "label": "不再追问",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_rj_general_01",
+      "npc": "npc_rj_general",
+      "title": "草地",
+      "weight": 12,
+      "once": true,
+      "text": "{npc}拄着一截断枪站在荒草里，背影像一块生锈的界碑。「脚收着点，」他头也不回，「底下躺着的，都是二十岁的后生。」",
+      "choices": [
+        {
+          "label": "退后一步",
+          "effects": [
+            { "target": "flag.rj_general_first", "op": "set", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "问他守了多久",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_rj_general_02",
+      "npc": "npc_rj_general",
+      "title": "战魂",
+      "weight": 9,
+      "cond": "flag.rj_met_general == 1",
+      "text": "「夜里风大，他们就出来列队。」老将压低声音，「不是要吓人，是还没听见收兵的号。你要是能让他们听见，这片草就安静了。」",
+      "choices": [
+        {
+          "label": "应下此事",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }]
+        },
+        {
+          "label": "问怎么才算收兵",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_rj_general_03",
+      "npc": "npc_rj_general",
+      "title": "收兵",
+      "weight": 8,
+      "cond": "flag.rj_battle_passed == 1",
+      "text": "战魂散尽后，老将把断枪插回原处，朝草里深深一揖。「三十年了，总算听见收兵的号。」他回头看你，「这地方，记你一份情。」",
+      "choices": [
+        {
+          "label": "回以一礼",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+        },
+        {
+          "label": "问他往后去哪",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_rj_magistrate_01",
+      "npc": "npc_rj_magistrate",
+      "title": "县务",
+      "weight": 10,
+      "text": "{npc}从案牍后抬起头，眼下青黑一片。「修堤的银子、赈灾的粮、上头的催文。」他揉了揉眉心，「这知县当得，还不如田里一头牛清闲。」",
+      "choices": [
+        {
+          "label": "劝他保重",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问县库缺什么",
+          "effects": [{ "target": "flag.rj_magistrate_asked", "op": "set", "value": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_rj_boy_01",
+      "npc": "npc_rj_boy",
+      "title": "放牛",
+      "weight": 10,
+      "text": "{npc}骑在牛背上，嘴里叼着一根草茎，见你出来就咧嘴笑。「先生今儿又不出门？俺娘说，山上的日子闷，让俺多来陪你说说话。」",
+      "choices": [
+        {
+          "label": "跟他聊两句",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        },
+        {
+          "label": "问他山上事",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 5, "max": 10 } }]
+        }
+      ]
+    },
+    {
+      "id": "dlg_rj_smith_01",
+      "npc": "npc_rj_smith",
+      "title": "炉火",
+      "weight": 10,
+      "text": "{npc}挥锤砸在通红的铁胚上，火星溅了一地。他趁淬火的空隙看了你一眼。「打铁的，讲究一个火候，火大了脆，火小了软，跟你们修行一个理。」",
+      "choices": [
+        {
+          "label": "讨教火候",
+          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+        },
+        {
+          "label": "看他把刀打完",
+          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+        }
+      ]
+    }
+  ]
+}
