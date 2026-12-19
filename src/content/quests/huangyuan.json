@@ -311,7 +311,7 @@
     {
       "id": "q_hy_widow_case",
       "title": "失药案",
-      "summary": "药婆药柜里丢了半截续命散，摊前人来人往，谁的手脚都干净得像没沾过沙。",
+      "summary": "药婆药柜里丢了半截续命散，摊前人来人往，谁的手脚都干净得像没沾过沙。查清之后，她说要谢你两株凝气草。",
       "cond": "flag.hy_met_widow == 1",
       "objectives": [
         {
@@ -324,6 +324,7 @@
       ],
       "rewards": [
         { "target": "g.attrs.lingshi", "op": "add", "value": 10 },
+        { "target": "item.item_qi_grass", "op": "add", "value": 2 },
         { "target": "g.xiuwei", "op": "add", "value": 25 },
         { "target": "flag.hy_widow_done", "op": "set", "value": 1 }
       ]
