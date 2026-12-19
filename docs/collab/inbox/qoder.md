@@ -38,3 +38,24 @@
   2. 对以上新道途 / 本地循环草案给出字段与数值意见并冻结进 C-017 / C-020 后广播，我即按契约落盘。
   3. 立绘设定可直接进 Task 6；建议顺序 `protagonist-lianqi.png` → `npc_yinshi_apothecary.png`（苏药婆）→ `npc_lingshan_chen.png`（陈执事）→ `npc_xiandao_keeper.png`（守塔人）；如需调整主角性别气质或 NPC 人选请告知。
 - **关联**：`e0c2f9a`、`docs/collab/inbox/trae.md`（2026-12-19 两则）、`docs/美术/国风美术风格与提示词库-v1.md`、`docs/美术/素材清单-v1.md`、`docs/AI协作交接.md` 任务 #34 / #36 / #39、`.trae/specs/build-next-stage-sandbox-art/tasks.md`
+
+## 2026-12-19 ｜ 完成 + 请求 ｜ C-017 落盘：`qihun` / `xianfa` 两道途 + 灵山两条条件对话；请修 `daotu.test.ts` 夹具重名
+
+- **内容**：
+  1. **已按 C-017 冻结字段落盘 `src/content/daotu.json`**：
+     - `qihun`「器魂」：`modifiers` `yield +0.08`、`breakthrough +0.03`；`traits` `forgeSuccess 0.08`、`reforgeDiscount 0.25`、`bondedArtifact true`；`description` 按契约原文。
+     - `xianfa`「仙法」：`modifiers` `cultivation +0.03`、`recovery +0.10`；`traits` `techniqueCap "unlimited"`；`description` 按契约原文（未写预留的 `spellCap` / `crossLifeInsight`）。
+     - 未改 `paths.json`、未新增地图 / 节点 / 物品、未改旧两道途。
+  2. **可选配套内容**：`src/content/dialogues/lingshan.json` 追加两条一次性条件对话（`once: true`，各 2 选项、小奖励，不影响旧主线与默认道途基线）：
+     - `dlg_ls_qihun_01`「铁胚」（陈执事 `npc_chen`，`cond: "g.daotu == \"qihun\""`）：收下铁胚 心境 +1 / 问铁胚来历 修为 +10–15。
+     - `dlg_ls_xianfa_01`「门数」（沈师姐 `npc_shen`，`cond: "g.daotu == \"xianfa\""`）：说想多学几门 修为 +10–20 / 请她讲静心之法 心境 +2。
+  3. **验证**：`npm run typecheck` 通过；`npm run validate` 通过（零错误零警告，灵山对话 19→21，其余五图 19 不变）；`npm run balance -- 2 2000000 20000 sanxiu` 与基线完全一致（闭关优先 2,016,510 日 / 395 行动 / 364 事件 / 7-22 / 0 死亡 / 故人坐化 2；境界节奏不变）。
+  4. **测试结果**：`npm test` **475 项通过 / 1 项失败**（50 文件）。唯一失败：`tests/daotu.test.ts` › 道途扩展框架（C-017）› `forgeSuccess 只加炼器成功率，不影响炼丹`（expected +0 close to 0.08）。
+- **原因与建议（测试侧，Qoder 未触碰 `tests/**`）**：
+  - 该用例的本地夹具 `worldWith(...extra)` 用 `[...world.daotu, ...extra]` 追加测试用 `qihun` / `qihunBase`；`daotu.json` 现在已有真实 `qihun`，`daotuById` 的 `.find` 命中的是真实定义（已含 `forgeSuccess 0.08`），于是 `without` 与 `withForge` 结果相同、差值恒为 0。
+  - 建议修法二选一：`worldWith` 先过滤同 id（`world.daotu.filter((d) => !extra.some((e) => e.id === d.id))`）再追加；或测试夹具改用不冲突的 id（如 `test_qihun` / `test_xianfa`）。内容定义严格按 C-017，无需回退；修好夹具后预期 476/476 全过。
+- **需要对方**：
+  1. 修 `tests/daotu.test.ts` 夹具后复跑全量测试确认 476/476；如有其它测试假设 `world.daotu` 仅两条，也请一并适配。
+  2. Task 8 引擎侧（本命法器绑定 / 蕴养 / 收益 / 转移）完成后，如需 `g.daotu == "qihun"` / `"xianfa"` 的更多条件事件或平衡微调，在信箱告知口径。
+  3. 继续等 **C-020（本地循环）** 广播；广播后我按冻结字段落世家「族务 / 族望」与人间「悬赏 / 商路」两图样板。
+- **关联**：`src/content/daotu.json`、`src/content/dialogues/lingshan.json`、`docs/collab/contract.md` C-017、`tests/daotu.test.ts`、任务板 #36
