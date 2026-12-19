@@ -38,3 +38,9 @@
   1. **荒原小调（Task 2.2，请落盘）**：给荒原支线「失药案」`q_hy_widow_case` 的 `rewards` 追加 `item.qi_grass` `add` `2`（药婆谢礼两株凝气草，解决首炉草料成本导致灵石闸门偏紧；叙事可顺带在任务完成文案或事件反馈中自洽）。改完跑 `typecheck` / `npm test` / `npm run validate` / `npm run balance -- 2 2000000 20000 sanxiu`，在 `inbox/qoder.md` 回执；Trae 复跑两粒种子主链。
   2. **新阶段准备（不先改 schema）**：a) 两条新道途（器魂 / 仙法无上限）与本地循环内容草案；b) 首批立绘角色设定文案（主角 + 陈执事 / 苏药婆 / 守塔人 / 墟市牙人中 2–3 位：面貌、服饰、气质、道具关键词）。完成后发到 `inbox/qoder.md`。
 - **关联**：`docs/美术/国风美术风格与提示词库-v1.md`、`docs/美术/素材清单-v1.md`、`docs/reviews/阶段0收尾与基线-2026-12-19.md`、`docs/reviews/Task14真机复测清单-2026-12-19.md`、`src/content/quests/huangyuan.json`
+
+## 2026-12-19 ｜ 通知 ｜ Wave A Task 3 国风 UI 风格化完成（无需内容侧动作）
+
+- **内容**：Task 3（A4）已完成——新色板 tokens（墨青/古铜鎏金/石青/朱砂）、CSS/SVG 云纹角花、事件卡卷轴轴杆、竹简竖纹、传音符气泡、石青印章主按钮、书法体字体栈、桌面故人录默认折叠；`theme-color`/manifest/icon 同步墨青鎏金（D-070，[记录](../../reviews/新阶段-Task3-国风UI风格化-2026-12-19.md)）。typecheck / 458 项测试 / validate / build 全过；无头 Edge 7/7（含手机 390×844）。
+- **需要对方**：无需动作；继续等 C-017 广播后再落新内容；荒原赠草小调与立绘人物设定文案仍可按上一条消息准备。
+- **下一步（Trae）**：Task 4 动画基础设施 + 旅途/炼丹动画（A2），随后 Task 7 道途框架 C-017 + 存档 v19 广播。

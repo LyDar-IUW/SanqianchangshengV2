@@ -1,13 +1,33 @@
 :root {
-  --sky: #0b1220;
-  --abyss: #101a2e;
-  --gold: #c9a227;
-  --gold-light: #e8c766;
-  --white: #f5f1e8;
-  --ink: #1c2430;
-  --silver: #8fa6c9;
-  --jade: #9fe0cc;
+  /* 国风水墨 · 淡墨青绿低饱和色板（Task 3） */
+  --sky: #0a1212;
+  --abyss: #101c1b;
+  --gold: #a17f4b;
+  --gold-light: #d4b878;
+  --white: #ede8db;
+  --ink: #182322;
+  --silver: #a7b6ad;
+  --jade: #8dc0af;
+  --shiqing: #4e7f86;
+  --shiqing-deep: #2f555c;
+  --zhusha: #9b4b3e;
+  --zhusha-light: #c98b78;
+  --panel-ink: #0d1a19;
+  --font-brush: 'STKaiti', 'KaiTi', 'Kaiti SC', 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+  /* 古铜鎏金云纹角花（内联 SVG，低饱和） */
+  --ornament-corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4b878' stroke-width='1.1' opacity='.55'%3E%3Cpath d='M2 9c3-4 6-4 8-1 2-4 7-4 10 1'/%3E%3Cpath d='M2 15c4 2 8 2 11 0 2 2 5 2 7 0'/%3E%3Ccircle cx='6' cy='5' r='1'/%3E%3C/svg%3E");
+  --ornament-corner-flip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a17f4b' stroke-width='1.1' opacity='.5' transform='rotate(180 12 12)'%3E%3Cpath d='M2 9c3-4 6-4 8-1 2-4 7-4 10 1'/%3E%3Cpath d='M2 15c4 2 8 2 11 0 2 2 5 2 7 0'/%3E%3C/svg%3E");
   color-scheme: dark;
+}
+
+::selection {
+  background: rgba(78, 127, 134, 0.55);
+  color: #f3efe4;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(161, 127, 75, 0.55) transparent;
 }
 
 * {
@@ -55,7 +75,7 @@ body {
   flex-wrap: wrap;
   gap: 0.4rem;
   padding: 0.6rem 0.75rem 0.8rem;
-  background: linear-gradient(180deg, rgba(11, 18, 32, 0.85), rgba(11, 18, 32, 0));
+  background: linear-gradient(180deg, rgba(10, 18, 18, 0.85), rgba(10, 18, 18, 0));
 }
 
 .side-panels {
@@ -67,20 +87,37 @@ body {
   padding: 0 0.75rem;
 }
 
-/* 深蓝琉璃面板，鎏金细线描边与内发光 */
+/* 国风墨青纸面面板：古铜鎏金细线 + 云纹角花 */
 .chip,
 .quests,
 .talisman,
 .event-card {
-  border: 1px solid rgba(201, 162, 39, 0.45);
-  border-radius: 10px;
-  background: linear-gradient(160deg, rgba(16, 26, 46, 0.88), rgba(11, 18, 32, 0.8));
+  border: 1px solid rgba(176, 138, 79, 0.5);
+  border-radius: 6px;
+  background-color: var(--panel-ink);
+  background-image: linear-gradient(160deg, rgba(17, 33, 31, 0.92), rgba(8, 18, 17, 0.86));
   box-shadow:
-    inset 0 0 18px rgba(201, 162, 39, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 2px rgba(176, 138, 79, 0.08),
+    inset 0 0 22px rgba(78, 127, 134, 0.1),
     0 8px 24px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(8px);
   color: var(--white);
+}
+
+.chip {
+  border-radius: 999px;
+}
+
+.quests,
+.talisman,
+.event-card {
+  background-image:
+    var(--ornament-corner),
+    var(--ornament-corner-flip),
+    linear-gradient(160deg, rgba(17, 33, 31, 0.94), rgba(8, 18, 17, 0.9));
+  background-position: left 6px top 6px, right 6px bottom 6px, center;
+  background-repeat: no-repeat;
+  background-size: 22px 22px, 22px 22px, auto;
 }
 
 .chip {
@@ -114,8 +151,8 @@ body {
 .chip-ready {
   border-color: var(--gold-light);
   box-shadow:
-    inset 0 0 18px rgba(201, 162, 39, 0.3),
-    0 0 12px rgba(201, 162, 39, 0.55);
+    inset 0 0 18px rgba(176, 138, 79, 0.3),
+    0 0 12px rgba(176, 138, 79, 0.55);
 }
 
 .bar {
@@ -123,7 +160,7 @@ body {
   width: 4.5rem;
   height: 0.35rem;
   border-radius: 999px;
-  background: rgba(143, 166, 201, 0.25);
+  background: rgba(167, 182, 173, 0.25);
 }
 
 .bar-fill {
@@ -137,6 +174,14 @@ body {
   width: 14rem;
   padding: 0.5rem 0.8rem 0.6rem;
   pointer-events: auto;
+  /* 竹简：细竖纹 + 云纹角花 */
+  background-image:
+    var(--ornament-corner),
+    repeating-linear-gradient(90deg, rgba(212, 184, 120, 0.055) 0 1px, transparent 1px 19px),
+    linear-gradient(160deg, rgba(17, 33, 31, 0.94), rgba(8, 18, 17, 0.9));
+  background-position: left 6px top 6px, 0 0, center;
+  background-repeat: no-repeat, repeat, no-repeat;
+  background-size: 22px 22px, auto, auto;
 }
 
 .quests[hidden] {
@@ -184,7 +229,7 @@ body {
 
 .quest {
   padding: 0.35rem 0 0.2rem;
-  border-top: 1px solid rgba(201, 162, 39, 0.2);
+  border-top: 1px solid rgba(176, 138, 79, 0.2);
 }
 
 .quest-title {
@@ -281,9 +326,9 @@ button.quest-guide:hover {
 
 .bubble {
   padding: 0.15rem 0.6rem;
-  border: 1px solid rgba(201, 162, 39, 0.55);
+  border: 1px solid rgba(176, 138, 79, 0.55);
   border-radius: 999px;
-  background: rgba(11, 18, 32, 0.92);
+  background: rgba(10, 18, 18, 0.92);
   color: var(--white);
   font-size: 0.8125rem;
   white-space: nowrap;
@@ -295,7 +340,7 @@ button.quest-guide:hover {
 }
 
 .bubble.loss {
-  border-color: rgba(143, 166, 201, 0.6);
+  border-color: rgba(167, 182, 173, 0.6);
   color: var(--silver);
 }
 
@@ -378,7 +423,7 @@ button.quest-guide:hover {
 .menu-summary {
   margin-bottom: 0.8rem;
   padding: 0.55rem 0.75rem;
-  border: 1px solid rgba(201, 162, 39, 0.25);
+  border: 1px solid rgba(176, 138, 79, 0.25);
   border-radius: 8px;
   font-size: 0.8125rem;
   line-height: 1.75;
@@ -419,7 +464,7 @@ button.quest-guide:hover {
 .menu-notice {
   margin-bottom: 0.5rem;
   padding: 0.3rem 0.6rem;
-  border: 1px solid rgba(159, 224, 204, 0.45);
+  border: 1px solid rgba(141, 192, 175, 0.45);
   border-radius: 6px;
   color: var(--jade);
   font-size: 0.8125rem;
@@ -428,7 +473,7 @@ button.quest-guide:hover {
 
 .save-slot {
   padding: 0.55rem 0;
-  border-top: 1px solid rgba(201, 162, 39, 0.2);
+  border-top: 1px solid rgba(176, 138, 79, 0.2);
 }
 
 .save-title {
@@ -462,7 +507,7 @@ button.quest-guide:hover {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.55rem 0;
-  border-top: 1px solid rgba(201, 162, 39, 0.2);
+  border-top: 1px solid rgba(176, 138, 79, 0.2);
   font-size: 0.875rem;
 }
 
@@ -482,14 +527,14 @@ button.quest-guide:hover {
 .path-confirm {
   margin-top: 0.65rem;
   padding: 0.55rem 0.7rem;
-  border: 1px solid rgba(201, 162, 39, 0.5);
+  border: 1px solid rgba(176, 138, 79, 0.5);
   border-radius: 8px;
-  background: rgba(201, 162, 39, 0.08);
+  background: rgba(176, 138, 79, 0.08);
 }
 
 .path-confirm {
   margin-top: 0;
-  background: rgba(11, 18, 32, 0.97);
+  background: rgba(10, 18, 18, 0.97);
 }
 
 .path-confirm[hidden] {
@@ -523,7 +568,7 @@ button.quest-guide:hover {
   gap: 0.5rem;
   margin-top: 0.8rem;
   padding: 0.5rem 0 0.2rem;
-  background: linear-gradient(180deg, rgba(11, 18, 32, 0), rgba(11, 18, 32, 0.98) 38%);
+  background: linear-gradient(180deg, rgba(10, 18, 18, 0), rgba(10, 18, 18, 0.98) 38%);
 }
 
 .path-footer > .mini {
@@ -556,7 +601,7 @@ button.quest-guide:hover {
   display: block;
   width: 100%;
   margin-bottom: 0.5rem;
-  border: 1px solid rgba(201, 162, 39, 0.45);
+  border: 1px solid rgba(176, 138, 79, 0.45);
   border-radius: 6px;
   aspect-ratio: 4 / 3;
   object-fit: cover;
@@ -590,7 +635,7 @@ button.quest-guide:hover {
 .section-title {
   margin: 0.7rem 0 0.3rem;
   padding-bottom: 0.15rem;
-  border-bottom: 1px solid rgba(201, 162, 39, 0.3);
+  border-bottom: 1px solid rgba(176, 138, 79, 0.3);
   color: var(--gold-light);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -612,9 +657,9 @@ button.quest-guide:hover {
 .action,
 .choice {
   padding: 0.35rem 0.8rem;
-  border: 1px solid rgba(201, 162, 39, 0.45);
+  border: 1px solid rgba(176, 138, 79, 0.45);
   border-radius: 6px;
-  background: rgba(201, 162, 39, 0.1);
+  background: rgba(176, 138, 79, 0.1);
   color: var(--white);
   font: inherit;
   text-align: left;
@@ -623,7 +668,7 @@ button.quest-guide:hover {
 
 .action:hover,
 .choice:hover {
-  background: rgba(201, 162, 39, 0.24);
+  background: rgba(176, 138, 79, 0.24);
 }
 
 .action:disabled,
@@ -657,8 +702,8 @@ button.quest-guide:hover {
 }
 
 .go:disabled {
-  border-color: rgba(143, 166, 201, 0.4);
-  background: rgba(143, 166, 201, 0.2);
+  border-color: rgba(167, 182, 173, 0.4);
+  background: rgba(167, 182, 173, 0.2);
   color: var(--silver);
   cursor: default;
 }
@@ -687,9 +732,9 @@ button.quest-guide:hover {
 
 .mini {
   padding: 0.1rem 0.5rem;
-  border: 1px solid rgba(201, 162, 39, 0.45);
+  border: 1px solid rgba(176, 138, 79, 0.45);
   border-radius: 4px;
-  background: rgba(201, 162, 39, 0.1);
+  background: rgba(176, 138, 79, 0.1);
   color: var(--white);
   font: inherit;
   font-size: 0.75rem;
@@ -698,7 +743,7 @@ button.quest-guide:hover {
 
 .mini.active {
   border-color: var(--gold-light);
-  background: rgba(201, 162, 39, 0.35);
+  background: rgba(176, 138, 79, 0.35);
 }
 
 .event {
@@ -745,9 +790,9 @@ button.quest-guide:hover {
 .conflict-panel {
   margin: 0 0 0.85rem;
   padding: 0.65rem 0.75rem;
-  border: 1px solid rgba(201, 162, 39, 0.35);
+  border: 1px solid rgba(176, 138, 79, 0.35);
   border-radius: 8px;
-  background: rgba(8, 14, 28, 0.55);
+  background: rgba(8, 18, 17, 0.55);
 }
 
 .conflict-panel[hidden] {
@@ -785,7 +830,7 @@ button.quest-guide:hover {
   flex: 1;
   height: 0.4rem;
   border-radius: 999px;
-  background: rgba(143, 166, 201, 0.25);
+  background: rgba(167, 182, 173, 0.25);
   overflow: hidden;
 }
 
@@ -803,7 +848,7 @@ button.quest-guide:hover {
 
 .conflict-intent {
   padding-top: 0.4rem;
-  border-top: 1px solid rgba(201, 162, 39, 0.2);
+  border-top: 1px solid rgba(176, 138, 79, 0.2);
 }
 
 .conflict-intent-head {
@@ -834,7 +879,7 @@ button.quest-guide:hover {
 .threat-badge {
   display: inline-flex;
   padding: 0.05rem 0.4rem;
-  border: 1px solid rgba(143, 166, 201, 0.5);
+  border: 1px solid rgba(167, 182, 173, 0.5);
   border-radius: 999px;
   font-size: 0.6875rem;
   line-height: 1.5;
@@ -842,12 +887,12 @@ button.quest-guide:hover {
 
 .threat-badge.threat-low {
   color: var(--jade);
-  border-color: rgba(159, 224, 204, 0.5);
+  border-color: rgba(141, 192, 175, 0.5);
 }
 
 .threat-badge.threat-mid {
   color: var(--gold-light);
-  border-color: rgba(232, 199, 102, 0.55);
+  border-color: rgba(212, 184, 120, 0.55);
 }
 
 .threat-badge.threat-high,
@@ -931,7 +976,7 @@ button.quest-guide:hover {
 .path-daotu {
   margin-bottom: 0.7rem;
   padding: 0.4rem 0.6rem;
-  border: 1px solid rgba(201, 162, 39, 0.25);
+  border: 1px solid rgba(176, 138, 79, 0.25);
   border-radius: 6px;
 }
 
@@ -951,9 +996,9 @@ button.quest-guide:hover {
   flex-direction: column;
   gap: 0.25rem;
   padding: 0.7rem 0.9rem;
-  border: 1px solid rgba(201, 162, 39, 0.45);
+  border: 1px solid rgba(176, 138, 79, 0.45);
   border-radius: 8px;
-  background: rgba(201, 162, 39, 0.08);
+  background: rgba(176, 138, 79, 0.08);
   color: var(--white);
   font: inherit;
   text-align: left;
@@ -962,12 +1007,12 @@ button.quest-guide:hover {
 
 .path-card:hover {
   border-color: var(--gold-light);
-  background: rgba(201, 162, 39, 0.22);
+  background: rgba(176, 138, 79, 0.22);
 }
 
 .path-card.current {
   border-color: var(--gold-light);
-  box-shadow: inset 0 0 14px rgba(201, 162, 39, 0.28);
+  box-shadow: inset 0 0 14px rgba(176, 138, 79, 0.28);
 }
 
 .path-name {
@@ -985,6 +1030,246 @@ button.quest-guide:hover {
 .path-meta {
   color: var(--silver);
   font-size: 0.75rem;
+}
+
+/* ================= 国风装饰与载体（Task 3 · A4） ================= */
+.chip-label,
+.menu-heading,
+.menu-title-main,
+.quests-title,
+.node-menu .menu-title,
+.event-title,
+.section-title {
+  font-family: var(--font-brush);
+}
+
+.hud-top .chip-value {
+  font-family: var(--font-brush);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.event-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.event-title::before,
+.event-title::after {
+  content: '';
+  flex: 1 1 1.5rem;
+  max-width: 4.5rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(176, 138, 79, 0.8));
+}
+
+.event-title::after {
+  background: linear-gradient(90deg, rgba(176, 138, 79, 0.8), transparent);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-bottom: none;
+}
+
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(176, 138, 79, 0.5), transparent);
+}
+
+/* 事件卡 = 卷轴载体：上下古铜轴 + 云纹角花 */
+.event-card {
+  position: relative;
+  padding-top: 1.55rem;
+  padding-bottom: 1.55rem;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 2px rgba(176, 138, 79, 0.08),
+    inset 0 0 28px rgba(78, 127, 134, 0.14),
+    0 14px 40px rgba(0, 0, 0, 0.52);
+}
+
+.event-card::before,
+.event-card::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(212, 184, 120, 0.55) 12%,
+    rgba(161, 127, 75, 0.85) 50%,
+    rgba(212, 184, 120, 0.55) 88%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.event-card::before {
+  top: 6px;
+}
+
+.event-card::after {
+  bottom: 6px;
+}
+
+.talisman,
+.node-menu {
+  border-radius: 4px;
+}
+
+/* 传音符气泡：纸笺缺口角 + 朱砂/石青细边 */
+.bubble {
+  border-radius: 3px 10px 3px 10px;
+  border-color: rgba(78, 127, 134, 0.65);
+  background: rgba(10, 24, 23, 0.93);
+  box-shadow:
+    inset 0 0 0 1px rgba(212, 184, 120, 0.2),
+    0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.bubble.gain {
+  border-color: rgba(212, 184, 120, 0.55);
+  color: var(--gold-light);
+}
+
+.bubble.notice {
+  border-color: rgba(141, 192, 175, 0.7);
+  color: var(--jade);
+}
+
+/* 行动 / 选项：墨青纸签，石青强调，朱砂标示危险 */
+.action,
+.choice {
+  border-radius: 4px;
+  border-color: rgba(176, 138, 79, 0.48);
+  background: linear-gradient(180deg, rgba(20, 39, 36, 0.9), rgba(12, 25, 23, 0.9));
+  box-shadow: inset 0 0 0 1px rgba(212, 184, 120, 0.06);
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.action:hover,
+.choice:hover {
+  border-color: var(--gold-light);
+  background: linear-gradient(180deg, rgba(26, 50, 46, 0.95), rgba(14, 30, 28, 0.95));
+}
+
+.action-name {
+  letter-spacing: 0.04em;
+}
+
+/* 主按钮 = 石青印章：古铜描边 + 内细线 */
+.go {
+  border-radius: 4px;
+  border: 1px solid var(--gold-light);
+  background: linear-gradient(180deg, var(--shiqing) 0%, var(--shiqing-deep) 100%);
+  color: #f4efe2;
+  box-shadow:
+    inset 0 0 0 2px rgba(10, 18, 18, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 3px 10px rgba(0, 0, 0, 0.35);
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+}
+
+.go:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.go:disabled {
+  border-color: rgba(167, 182, 173, 0.35);
+  background: rgba(167, 182, 173, 0.16);
+  color: var(--silver);
+  box-shadow: none;
+}
+
+.mini {
+  border-radius: 3px;
+  border-color: rgba(176, 138, 79, 0.5);
+  background: rgba(176, 138, 79, 0.08);
+}
+
+.mini:hover {
+  border-color: var(--gold-light);
+  background: rgba(78, 127, 134, 0.22);
+}
+
+.mini.active {
+  border-color: var(--gold-light);
+  background: rgba(78, 127, 134, 0.35);
+}
+
+.mini.danger,
+.choice-danger {
+  border-color: rgba(201, 139, 120, 0.7);
+  background: rgba(155, 75, 62, 0.16);
+  color: #f0d3c8;
+}
+
+.choice-danger {
+  background: linear-gradient(180deg, rgba(120, 50, 42, 0.35), rgba(74, 30, 26, 0.35));
+}
+
+.path-card {
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(20, 39, 36, 0.78), rgba(12, 25, 23, 0.78));
+}
+
+.path-card:hover {
+  background: linear-gradient(180deg, rgba(29, 56, 51, 0.92), rgba(14, 30, 28, 0.92));
+}
+
+.path-card.current {
+  border-color: var(--gold-light);
+  box-shadow:
+    inset 0 0 0 2px rgba(176, 138, 79, 0.16),
+    inset 0 0 14px rgba(78, 127, 134, 0.25);
+}
+
+.conflict-panel {
+  border-radius: 4px;
+  background: rgba(8, 19, 18, 0.62);
+}
+
+.conflict-hp-fill {
+  background: linear-gradient(90deg, var(--zhusha), var(--gold-light));
+}
+
+.threat-badge.threat-low {
+  color: var(--jade);
+  border-color: rgba(141, 192, 175, 0.55);
+}
+
+.threat-badge.threat-mid {
+  color: var(--gold-light);
+  border-color: rgba(212, 184, 120, 0.55);
+}
+
+.threat-badge.threat-high,
+.threat-badge.lethal-possible,
+.threat-badge.lethal-certain {
+  color: #e8bfb1;
+  border-color: rgba(201, 139, 120, 0.7);
+  background: rgba(155, 75, 62, 0.22);
+}
+
+.menu-summary,
+.menu-button,
+.path-confirm,
+.menu-confirm {
+  border-radius: 4px;
 }
 
 @media (max-width: 720px) {
@@ -1015,6 +1300,10 @@ button.quest-guide:hover {
     gap: 0.22rem;
     padding: 0.16rem 0.42rem;
     font-size: 0.72rem;
+  }
+
+  .hud-top .chip-value {
+    font-size: 0.74rem;
   }
 
   .bar {
@@ -1172,8 +1461,16 @@ button.quest-guide:hover {
   }
 
   .event-card {
-    padding: 1rem 0.95rem;
+    padding: 1.15rem 0.95rem;
     max-height: calc(100dvh - 1.2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+
+  .event-card::before {
+    top: 4px;
+  }
+
+  .event-card::after {
+    bottom: 4px;
   }
 
   .event-title {

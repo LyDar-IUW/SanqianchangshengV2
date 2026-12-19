@@ -416,7 +416,8 @@ function heatFor(artId: string): Heat {
 /** 窄屏或竖屏默认收起面板，避免遮挡地图；任务常驻展开，方便看清当前目标 */
 const narrowScreen = mobileLayout.matches;
 let questsCollapsed = false;
-let peopleCollapsed = narrowScreen;
+/** 故人录默认折叠（桌面与手机一致），避免长列表遮挡地图；点标题可展开 */
+let peopleCollapsed = true;
 let codexCollapsed = true;
 let endingShown = false;
 /** 已完成任务挂出的章末钩子；等当前弹窗关掉后按顺序补上 */
