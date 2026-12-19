@@ -250,6 +250,63 @@ function applyCamera(
   ctx.translate(-camera.x, -camera.y);
 }
 
+/**
+ * 世界矩形缩到视口内时，把靠近矩形边缘的地貌与云海渐隐进屏幕背景。
+ * 用 destination-in 的线性渐变蒙版分别处理横纵两个方向：只有落在视口内的那条边才渐隐，
+ * 世界比视口大时整层保持不透明，不会出现「地图一块、背景一块」的硬边。
+ */
+function featherWorldEdges(
+  ctx: CanvasRenderingContext2D,
+  layout: LayoutResult,
+  camera: Camera,
+  viewWidth: number,
+  viewHeight: number,
+): void {
+  const x0 = (0 - camera.x) * camera.zoom + viewWidth / 2;
+  const y0 = (0 - camera.y) * camera.zoom + viewHeight / 2;
+  const x1 = (layout.width - camera.x) * camera.zoom + viewWidth / 2;
+  const y1 = (layout.height - camera.y) * camera.zoom + viewHeight / 2;
+  if (x0 >= viewWidth || x1 <= 0 || y0 >= viewHeight || y1 <= 0) return;
+
+  const rectW = Math.max(1, x1 - x0);
+  const rectH = Math.max(1, y1 - y0);
+  const featherW = Math.min(Math.max(24, rectW * 0.16), 160);
+  const featherH = Math.min(Math.max(24, rectH * 0.16), 160);
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'destination-in';
+
+  const leftVisible = x0 > 0;
+  const rightVisible = x1 < viewWidth;
+  if (leftVisible || rightVisible) {
+    const gradient = ctx.createLinearGradient(x0, 0, x1, 0);
+    const tLeft = leftVisible ? Math.min(0.45, featherW / rectW) : 0;
+    const tRight = rightVisible ? Math.max(0.55, 1 - featherW / rectW) : 1;
+    gradient.addColorStop(0, `rgba(0, 0, 0, ${leftVisible ? 0 : 1})`);
+    if (leftVisible) gradient.addColorStop(tLeft, 'rgba(0, 0, 0, 1)');
+    if (rightVisible) gradient.addColorStop(tRight, 'rgba(0, 0, 0, 1)');
+    gradient.addColorStop(1, `rgba(0, 0, 0, ${rightVisible ? 0 : 1})`);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, viewWidth, viewHeight);
+  }
+
+  const topVisible = y0 > 0;
+  const bottomVisible = y1 < viewHeight;
+  if (topVisible || bottomVisible) {
+    const gradient = ctx.createLinearGradient(0, y0, 0, y1);
+    const tTop = topVisible ? Math.min(0.45, featherH / rectH) : 0;
+    const tBottom = bottomVisible ? Math.max(0.55, 1 - featherH / rectH) : 1;
+    gradient.addColorStop(0, `rgba(0, 0, 0, ${topVisible ? 0 : 1})`);
+    if (topVisible) gradient.addColorStop(tTop, 'rgba(0, 0, 0, 1)');
+    if (bottomVisible) gradient.addColorStop(tBottom, 'rgba(0, 0, 0, 1)');
+    gradient.addColorStop(1, `rgba(0, 0, 0, ${bottomVisible ? 0 : 1})`);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, viewWidth, viewHeight);
+  }
+
+  ctx.restore();
+}
+
 export function drawTerrain(ctx: CanvasRenderingContext2D, options: TerrainOptions): void {
   const { style, map, layout, progress, seed, ambience, camera, viewWidth, viewHeight } = options;
   const layer = worldLayer(style, map, layout, progress, seed);
@@ -262,10 +319,6 @@ export function drawTerrain(ctx: CanvasRenderingContext2D, options: TerrainOptio
   if (sctx) {
     sctx.save();
     applyCamera(sctx, camera, viewWidth, viewHeight);
-    // 地图缩小时世界矩形会小于视口，云海必须裁在世界范围内，不能溢出到天空上
-    sctx.beginPath();
-    sctx.rect(0, 0, layout.width, layout.height);
-    sctx.clip();
     sctx.drawImage(layer.terrain, 0, 0);
     drawDriftClouds(sctx, style, layout, seed, ambience);
     sctx.restore();
@@ -277,6 +330,9 @@ export function drawTerrain(ctx: CanvasRenderingContext2D, options: TerrainOptio
       sctx.fillRect(0, 0, viewWidth, viewHeight);
       sctx.globalCompositeOperation = 'source-over';
     }
+
+    /** 边缘渐隐到屏幕背景：缩小后不再露出世界矩形的硬边 */
+    featherWorldEdges(sctx, layout, camera, viewWidth, viewHeight);
 
     if (scratch) ctx.drawImage(scratch, 0, 0, viewWidth, viewHeight);
   }
