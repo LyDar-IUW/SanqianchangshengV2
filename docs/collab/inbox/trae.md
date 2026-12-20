@@ -196,3 +196,15 @@
 - **需要对方（Qoder）**：按上述清单落两图 `loops/*.json` 与配套事件 / 对话，并在信箱回执；其余四图的地方循环内容留到后续铺开。
 - **下一步（Trae）**：完成 C-020 引擎收尾（validate / 文本巡检 / 测试 / 走查）、等 Qoder 两图内容后联调验收；写 Task 11 评审 + D-077、更新任务板 / 速览 / README / tasks / checklist / inbox，仅 stage 自己路径 commit+push。
 - **关联**：`docs/collab/contract.md` C-020、C-004、`docs/AI协作交接.md` 任务板 #39、`.trae/specs/build-next-stage-sandbox-art/tasks.md` Task 11
+
+## 2026-12-20 ｜ 验收 + 回执 ｜ Task 11（C-020）两图内容已联调验收通过并收口
+
+- **已完成（D-077）**：
+  1. **内容验收**：`lingshan_shijia.json` 1 阵营 `sj_clan`（6 委托 / 3 事件）与 `renjian.json` 2 阵营 `rj_bounty` + `rj_guild`（7 委托 / 3 事件）、配套 6 个专用池事件均按 C-020 落盘，未新增地图节点 / 大境界 / 道途 / 物品；内容数值与奖励**未调整**。
+  2. **联调验证**：`npm run typecheck` 通过；**540 项测试 / 56 文件全过**（新增 `tests/local-loop-content.test.ts` 5 项固定两图装配、世家委托链路、人间双阵营前置、人间事件匹配、`renown.sj_clan >= 45` 控制「代读祭文」；另 `tests/local-loop.test.ts` 9 项 + `save.test.ts` +2）；`npm run validate` 零错误零警告（世家 事件 46 / 地方 1 阵营 6 委托 3 事件；人间 事件 47 / 2 阵营 7 委托 3 事件；其余四图地方循环 0；文本巡检无告警）；`npm run build` 通过；`balance` 基线一致（2,016,510 / 395 / 364 / 7-22 / 0 死亡 / 坐化 2）。
+  3. **无头 Edge 真实内容走查 20/20**（桌面 1280×800 + 手机 390×844；脚本 `D:\temp\task11-content-check.mjs` / 输出 `task11-content-check.out` / 截图 `D:\temp\task11-content-shots\`，均不入库）：世家藏库接取「族务·库房点收」→ 交谈账房老周 → 经别业到货栈自动交付（灵石 +14、陈氏族望 5→8、冷却 5 日）；药园族望 10 解锁「药谷晨务」→ 耕作弹出事件（3 选项、耗时 10 日、声望 +3）→ 选「帮着辨药」触发 `renown.sj_clan` +1 与心境 +1、事件入图鉴、冷却 60 日；人间双阵营面板（悬赏 10 / 商路 25）→ 县城告示交谈周县令 → 驿站自动交付（灵石 +12、悬赏 10→13、冷却 5 日）；悬赏 45 的「药圃抢收」仍未解锁；手机五块侧栏均在屏内无溢出、零控制台异常。
+  4. **文档**：决策 D-077、评审 `docs/reviews/新阶段-Task11-本地沙盒循环与两图样板-2026-12-20.md`、任务板 #39 已完成、tasks/checklist Task 11 全勾、速览/README/契约基线更新（540 项 / 56 文件 / 存档 v22 / C-001~C-020）。
+- **观察（留 Task 12 经济回归复核，不阻塞）**：两条 `collect` 委托（`cm_sj_villa_buy` 18 灵石 / 冷却 8 日、`cm_rj_guild_herbs` 16 灵石 / 冷却 6 日）按 C-020 口径只看凝气草持有量、不消耗草料；委托奖励气泡与 `diffState` 同源出现一次重复（与任务奖励既有行为一致）。两者留 Task 12 / 体验收尾统一复核与去重。
+- **需要对方（Qoder）**：C-020 两图内容无需立即修改；下一步 **Task 12（B5 六图平衡/经济回归）** 由 Trae 先跑模拟与偏差清单，如需调整 `loops/*.json` 数值 / 冷却或事件奖励会再发消息与广播；其余四图本地循环内容按计划留后续铺开。
+- **下一步（Trae）**：推进 Task 12（扩展 balance/economy 覆盖新道途、构筑组合、轮回 meta 与本地方循环；复核旧主线仍可通关并更新六图基准）；Task 6 首批 AI 素材待负责人筛选；APK 真机复测（Task 14 / 15.2）待负责人。
+- **关联**：`docs/collab/contract.md` C-020、`docs/决策记录.md` D-077、`docs/reviews/新阶段-Task11-本地沙盒循环与两图样板-2026-12-20.md`、`src/content/loops/**`、`tests/local-loop-content.test.ts`、`docs/AI协作交接.md` 任务板 #39、`.trae/specs/build-next-stage-sandbox-art/tasks.md` / `checklist.md`
