@@ -1,0 +1,151 @@
+{
+  "factions": [
+    {
+      "id": "xx_credit",
+      "name": "墟市信记",
+      "description": "星墟里认物不认人，唯有墟市牙人记下的信记，能让拾荒者与炉匠都肯与你换货。",
+      "tiers": [
+        { "name": "初到裂隙", "value": 0 },
+        { "name": "墟市熟面", "value": 10 },
+        { "name": "拾荒信重", "value": 25 },
+        { "name": "星道闻名", "value": 45 }
+      ]
+    }
+  ],
+  "commissions": [
+    {
+      "id": "cm_xx_market_barter",
+      "faction": "xx_credit",
+      "title": "墟务·墟市换货",
+      "description": "墟市新到一批星砂，牙人让你去星砂坡看一眼成色，回来好定价钱。",
+      "node": "node_xx_market",
+      "npc": "npc_xx_broker",
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_xx_broker", "count": 1, "label": "到墟市找牙人领差事" },
+        { "id": "t_reach", "type": "reach", "node": "node_xx_xingsha", "count": 1, "label": "到星砂坡看一批星砂" }
+      ],
+      "rewards": [{ "target": "g.attrs.lingshi", "op": "add", "value": 14 }],
+      "renown": 3,
+      "cooldownDays": 5
+    },
+    {
+      "id": "cm_xx_field_weed",
+      "faction": "xx_credit",
+      "title": "墟务·星田送粮",
+      "description": "星尘田这一茬收成不错，农人要往墟市送一筐新粮，自己走不开，托你跑一趟。",
+      "node": "node_xx_field",
+      "npc": "npc_xx_farmer",
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_xx_farmer", "count": 1, "label": "到星尘田找农人领差事" },
+        { "id": "t_reach", "type": "reach", "node": "node_xx_market", "count": 1, "label": "把一筐星尘粮送到墟市" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 12 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ],
+      "renown": 4,
+      "cooldownDays": 6
+    },
+    {
+      "id": "cm_xx_husk_pick",
+      "faction": "xx_credit",
+      "title": "墟务·残骸拾遗",
+      "description": "陨星带昨夜又落了一片碎壳。拾荒者年纪大了，托你去看看有没有能用的玄铁。",
+      "node": "node_xx_husk",
+      "npc": "npc_xx_wanderer",
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_xx_wanderer", "count": 1, "label": "到星辰残骸找拾荒者领差事" },
+        { "id": "t_reach", "type": "reach", "node": "node_xx_belt", "count": 1, "label": "去陨星带看看坠落的碎壳" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 12 },
+        { "target": "item.item_iron_ore", "op": "add", "value": 1 }
+      ],
+      "renown": 4,
+      "cooldownDays": 7
+    },
+    {
+      "id": "cm_xx_forge_parts",
+      "faction": "xx_credit",
+      "title": "墟务·残骸坞送料",
+      "description": "万炉匠新开一炉，缺一块好铁。他让你去墟市取订好的玄铁，顺便把炉灰单子捎回来。",
+      "node": "node_xx_canhaiku",
+      "npc": "npc_xx_smith",
+      "minRenown": 10,
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_xx_smith", "count": 1, "label": "到残骸坞听万炉匠吩咐" },
+        { "id": "t_reach", "type": "reach", "node": "node_xx_market", "count": 1, "label": "去墟市取一块订好的玄铁" }
+      ],
+      "rewards": [{ "target": "g.attrs.lingshi", "op": "add", "value": 16 }],
+      "renown": 4,
+      "cooldownDays": 7
+    },
+    {
+      "id": "cm_xx_once_altar",
+      "faction": "xx_credit",
+      "title": "墟务·星文旧拓",
+      "description": "祭坛抄经人整理旧拓时少了一页，托你去星文壁对照残纹，把缺的字补回来。",
+      "node": "node_xx_altar",
+      "npc": "npc_xx_scribe",
+      "minRenown": 25,
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_xx_scribe", "count": 1, "label": "到祭坛向抄经人问旧拓" },
+        { "id": "t_reach", "type": "reach", "node": "node_xx_xingwenbi", "count": 1, "label": "去星文壁对照残纹" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 25 },
+        { "target": "item.item_calm_pill", "op": "add", "value": 1 }
+      ],
+      "renown": 6,
+      "cooldownDays": 0,
+      "once": true
+    }
+  ],
+  "incidents": [
+    {
+      "id": "li_xx_market_box",
+      "faction": "xx_credit",
+      "title": "无主星匣",
+      "description": "墟市里有人摆出一只无主的星匣，围了不少人。牙人朝你招手，让你过去帮着辨一辨真假。",
+      "eventId": "ev_xx_local_market",
+      "node": "node_xx_market",
+      "action": "trade",
+      "npc": "npc_xx_broker",
+      "minRenown": 10,
+      "renown": 3,
+      "rewards": [],
+      "cooldownDays": 60,
+      "once": false
+    },
+    {
+      "id": "li_xx_field_frost",
+      "faction": "xx_credit",
+      "title": "星田薄霜",
+      "description": "星尘田一夜之间结出一层薄霜，农人蹲在田头不敢下手。他抬头见你来了，忙让你帮着看看。",
+      "eventId": "ev_xx_local_field",
+      "node": "node_xx_field",
+      "action": "farm",
+      "npc": "npc_xx_farmer",
+      "minRenown": 25,
+      "renown": 4,
+      "rewards": [],
+      "cooldownDays": 90,
+      "once": false
+    },
+    {
+      "id": "li_xx_altar_star",
+      "faction": "xx_credit",
+      "title": "祭坛残星",
+      "description": "星骸祭坛中央浮起一粒残星，光亮得有些反常。抄经人合上经卷，让你站到祭纹外头听一听。",
+      "eventId": "ev_xx_local_altar",
+      "node": "node_xx_altar",
+      "action": "visit",
+      "npc": "npc_xx_scribe",
+      "minRenown": 45,
+      "renown": 5,
+      "rewards": [],
+      "cooldownDays": 0,
+      "once": true
+    }
+  ]
+}

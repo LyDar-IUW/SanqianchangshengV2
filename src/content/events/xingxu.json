@@ -999,6 +999,87 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ev_xx_local_market",
+      "title": "无主星匣",
+      "pools": ["xx_local"],
+      "weight": 10,
+      "text": "墟市里有人摆出一只无主的星匣，匣面没有刻记，围了不少人。牙人朝你招手，让你过去帮着辨一辨真假，说看准了才敢开价。匣缝里透出一线微光。",
+      "choices": [
+        {
+          "label": "细辨星匣",
+          "check": { "attr": "xinjing", "dc": 50 },
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 18 } },
+            { "target": "renown.xx_credit", "op": "add", "value": 2 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        },
+        {
+          "label": "只看不问",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_local_field",
+      "title": "星田薄霜",
+      "pools": ["xx_local"],
+      "weight": 10,
+      "text": "星尘田一夜之间结出一层薄霜，禾叶边缘泛着淡光。农人蹲在田头不敢下手，抬头见你来了，忙让你帮着看看是好是坏。远处墟市的灯还亮着。",
+      "choices": [
+        {
+          "label": "下田查看",
+          "check": { "attr": "qili", "dc": 50 },
+          "success": [
+            { "target": "item.item_qi_grass", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 30 } },
+            { "target": "renown.xx_credit", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        },
+        {
+          "label": "帮农人记下异状",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "renown.xx_credit", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_local_altar",
+      "title": "祭坛残星",
+      "pools": ["xx_local"],
+      "weight": 10,
+      "text": "星骸祭坛中央浮起一粒残星，光亮得有些反常。抄经人合上经卷，让你站到祭纹外头听一听，说有些东西只听一遍就该记下。石阶上的星尘微微发亮。",
+      "choices": [
+        {
+          "label": "静听星语",
+          "check": { "attr": "xinjing", "dc": 55 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 35, "max": 50 } },
+            { "target": "renown.xx_credit", "op": "add", "value": 2 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        },
+        {
+          "label": "把所见记下",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 12, "max": 18 } },
+            { "target": "renown.xx_credit", "op": "add", "value": 1 }
+          ]
+        }
+      ]
     }
   ],
   "hooks": [

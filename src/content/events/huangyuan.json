@@ -1029,6 +1029,88 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ev_hy_local_post",
+      "title": "驿站封缄",
+      "pools": ["hy_local"],
+      "weight": 10,
+      "text": "戈壁驿站的风一阵紧过一阵，檐下铜铃响个不停。驿丞把一封蜡封的急信按在桌上，说人手不够，要请你帮着核对封缄再送进驿柜。桌上茶碗里的水皮都起了皱。",
+      "choices": [
+        {
+          "label": "帮着封缄",
+          "effects": [
+            { "target": "renown.hy_road", "op": "add", "value": 2 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }
+          ]
+        },
+        {
+          "label": "核对驿簿",
+          "check": { "attr": "xinjing", "dc": 50 },
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 16 } },
+            { "target": "renown.hy_road", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_local_market",
+      "title": "绿洲议价",
+      "pools": ["hy_local"],
+      "weight": 10,
+      "text": "绿洲集市上两拨行商围着一口泉眼争价，谁也说不服谁。有人认出你常替集镇办事，把你拉到中间，让你评个公道。泉边的水桶还冒着热气。",
+      "choices": [
+        {
+          "label": "按水价折算",
+          "check": { "attr": "xinjing", "dc": 50 },
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 16 } },
+            { "target": "renown.hy_road", "op": "add", "value": 2 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        },
+        {
+          "label": "劝各退一步",
+          "effects": [
+            { "target": "renown.hy_road", "op": "add", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_local_bones",
+      "title": "沙梁残甲",
+      "pools": ["hy_local"],
+      "weight": 10,
+      "text": "风沙退去，古战场露出半截残甲，甲片上的纹路还看得清。猎荒人蹲在沙梁上看了很久，回头招手让你跟上，说底下兴许还压着东西。远处有秃鹫盘着不走。",
+      "choices": [
+        {
+          "label": "跟着挖开",
+          "check": { "attr": "qili", "dc": 55 },
+          "success": [
+            { "target": "item.item_iron_ore", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 25, "max": 35 } },
+            { "target": "renown.hy_road", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        },
+        {
+          "label": "先记下方位",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "renown.hy_road", "op": "add", "value": 1 }
+          ]
+        }
+      ]
     }
   ],
   "hooks": [

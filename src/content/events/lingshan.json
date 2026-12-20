@@ -2846,6 +2846,98 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ev_ls_sect_bell",
+      "title": "晨钟点名",
+      "pools": ["ls_sect"],
+      "weight": 10,
+      "text": "山门晨钟响过三遍，阶前已经站了两排外门弟子。陈执事捧着名册点到一半，抬眼看见你，把一枚旧木牌递过来，让你领着新来的去认路。石阶上的露水还没干透。",
+      "choices": [
+        {
+          "label": "领人认路",
+          "effects": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } },
+            { "target": "renown.ls_sect", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "帮着点名",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "renown.ls_sect", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "先扫阶前",
+          "effects": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 16 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_sect_furnace",
+      "title": "丹房夜炉",
+      "pools": ["ls_sect"],
+      "weight": 10,
+      "text": "夜里的丹房只剩炉火还亮着。苏执役守在炉边，额上都是汗，说风门像是堵了，让你帮着看火添柴。炉膛里的药香一阵浓一阵淡，窗纸被热气烘得微微发软。",
+      "choices": [
+        {
+          "label": "通开风门",
+          "check": { "attr": "qili", "dc": 55 },
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 16 } },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } },
+            { "target": "renown.ls_sect", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        },
+        {
+          "label": "守着火候",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "renown.ls_sect", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_ls_sect_market",
+      "title": "旧摊认人",
+      "pools": ["ls_sect"],
+      "weight": 10,
+      "text": "坊市深处的旧摊上摆着几样残旧物件，摊主不吆喝，只低头擦一盏铜灯。柳三把你往前推了推，说这摊子只认熟面人，让你自己挑一样。铜灯的光在摊布上晃了晃。",
+      "choices": [
+        {
+          "label": "问铜灯来历",
+          "check": { "attr": "xinjing", "dc": 55 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 30, "max": 45 } },
+            { "target": "renown.ls_sect", "op": "add", "value": 2 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        },
+        {
+          "label": "买枚旧符",
+          "cond": "g.attrs.lingshi >= 8",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "sub", "value": 8 },
+            { "target": "item.item_calm_talisman", "op": "add", "value": 1 },
+            { "target": "renown.ls_sect", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "谢过便走",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
     }
   ],
   "hooks": [

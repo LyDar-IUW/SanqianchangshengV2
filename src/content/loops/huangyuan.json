@@ -1,0 +1,151 @@
+{
+  "factions": [
+    {
+      "id": "hy_road",
+      "name": "沙道名望",
+      "description": "在荒原上，接得下悬赏、护得住驼队的人，名字会沿着沙道传开。",
+      "tiers": [
+        { "name": "初到集镇", "value": 0 },
+        { "name": "悬赏熟面", "value": 10 },
+        { "name": "驼队信重", "value": 25 },
+        { "name": "荒原闻名", "value": 45 }
+      ]
+    }
+  ],
+  "commissions": [
+    {
+      "id": "cm_hy_bounty_post",
+      "faction": "hy_road",
+      "title": "荒务·悬赏揭榜",
+      "description": "悬赏亭木牌上又钉了新活计。牙人老贾让你去挑一桩妥当的揭下来，先替集镇探个路。",
+      "node": "node_hy_town",
+      "npc": "npc_hy_broker",
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_hy_broker", "count": 1, "label": "到集镇找牙人老贾领路" },
+        { "id": "t_reach", "type": "reach", "node": "node_hy_xuanshangting", "count": 1, "label": "往悬赏亭揭一桩活计" }
+      ],
+      "rewards": [{ "target": "g.attrs.lingshi", "op": "add", "value": 12 }],
+      "renown": 3,
+      "cooldownDays": 5
+    },
+    {
+      "id": "cm_hy_yaotan_herb",
+      "faction": "hy_road",
+      "title": "荒务·药摊点收",
+      "description": "药婆今日要清点药摊上的干货，腿脚不便，托你去摊前帮着收货记账。",
+      "node": "node_hy_town",
+      "npc": "npc_hy_widow",
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_hy_widow", "count": 1, "label": "到集镇药摊向药婆领差事" },
+        { "id": "t_reach", "type": "reach", "node": "node_hy_yaotan", "count": 1, "label": "去药摊后头点收药材" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 12 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ],
+      "renown": 3,
+      "cooldownDays": 5
+    },
+    {
+      "id": "cm_hy_mine_ore",
+      "faction": "hy_road",
+      "title": "荒务·矿脉运料",
+      "description": "残垣坊的炉子近日缺料。顾铁匠让你去废弃矿脉看看碎石，挑块能用的玄铁带回来。",
+      "node": "node_hy_canyuanfang",
+      "npc": "npc_hy_smith",
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_hy_smith", "count": 1, "label": "到残垣坊向顾铁匠领差事" },
+        { "id": "t_reach", "type": "reach", "node": "node_hy_mine", "count": 1, "label": "去废弃矿脉看一趟矿料" },
+        { "id": "t_collect", "type": "collect", "item": "item_iron_ore", "count": 1, "label": "带回一块玄铁" }
+      ],
+      "rewards": [{ "target": "g.attrs.lingshi", "op": "add", "value": 16 }],
+      "renown": 4,
+      "cooldownDays": 7
+    },
+    {
+      "id": "cm_hy_camp_rumor",
+      "faction": "hy_road",
+      "title": "荒务·驼队传话",
+      "description": "戈壁驿站来了新消息，要递给驼队首领。驿丞走不开，托你往营地跑一趟。",
+      "node": "node_hy_post",
+      "npc": "npc_hy_postmaster",
+      "minRenown": 10,
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_hy_postmaster", "count": 1, "label": "到戈壁驿站听驿丞吩咐" },
+        { "id": "t_reach", "type": "reach", "node": "node_hy_camp", "count": 1, "label": "去驼队营地传口信" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 15 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ],
+      "renown": 4,
+      "cooldownDays": 7
+    },
+    {
+      "id": "cm_hy_once_oasis",
+      "faction": "hy_road",
+      "title": "荒务·绿洲旧刻",
+      "description": "绿洲隐修说泉眼边有块旧石刻，字迹被风沙磨得快看不清了，托你去拓一份回来。",
+      "node": "node_hy_oasis",
+      "npc": "npc_hy_hermit",
+      "minRenown": 25,
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_hy_hermit", "count": 1, "label": "到绿洲向隐修问旧事" },
+        { "id": "t_reach", "type": "reach", "node": "node_hy_quanyan", "count": 1, "label": "去泉眼拓一份旧刻" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 25 },
+        { "target": "item.item_calm_pill", "op": "add", "value": 1 }
+      ],
+      "renown": 6,
+      "cooldownDays": 0,
+      "once": true
+    }
+  ],
+  "incidents": [
+    {
+      "id": "li_hy_post_seal",
+      "faction": "hy_road",
+      "title": "驿站封缄",
+      "description": "戈壁驿站起了风，檐下铜铃响个不停。驿丞招手让你进院，说有一封急信要人帮着封缄。",
+      "eventId": "ev_hy_local_post",
+      "node": "node_hy_post",
+      "action": "visit",
+      "npc": "npc_hy_postmaster",
+      "minRenown": 10,
+      "renown": 3,
+      "rewards": [],
+      "cooldownDays": 60,
+      "once": false
+    },
+    {
+      "id": "li_hy_market_price",
+      "faction": "hy_road",
+      "title": "绿洲议价",
+      "description": "绿洲集市上两拨行商为水价争得面红耳赤。有人认出你常替集镇办事，拉你过去评理。",
+      "eventId": "ev_hy_local_market",
+      "node": "node_hy_lvzhou_market",
+      "action": "trade",
+      "minRenown": 25,
+      "renown": 4,
+      "rewards": [],
+      "cooldownDays": 90,
+      "once": false
+    },
+    {
+      "id": "li_hy_bones_once",
+      "faction": "hy_road",
+      "title": "沙梁残甲",
+      "description": "风沙退去，古战场露出半截残甲。猎荒人蹲在沙梁上看了很久，回头招手让你跟上。",
+      "eventId": "ev_hy_local_bones",
+      "node": "node_hy_bones",
+      "action": "explore",
+      "npc": "npc_hy_hunter",
+      "minRenown": 45,
+      "renown": 5,
+      "rewards": [],
+      "cooldownDays": 0,
+      "once": true
+    }
+  ]
+}

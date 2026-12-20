@@ -1075,6 +1075,84 @@
           "effects": [{ "target": "g.attrs.qili", "op": "sub", "value": 3 }]
         }
       ]
+    },
+    {
+      "id": "ev_cm_local_tide",
+      "title": "潮旗报信",
+      "pools": ["cm_local"],
+      "weight": 10,
+      "text": "渡海港的潮旗换了色，港务使站在栈桥头看了许久。见你走近，他抬手指了指远处的浪线，说今日潮信不对，得有人去各船说一声。栈桥下的水拍得比往日急。",
+      "choices": [
+        {
+          "label": "挨船传信",
+          "effects": [
+            { "target": "renown.cm_sea", "op": "add", "value": 2 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }
+          ]
+        },
+        {
+          "label": "帮着看潮",
+          "check": { "attr": "xinjing", "dc": 50 },
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 16 } },
+            { "target": "renown.cm_sea", "op": "add", "value": 1 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_cm_local_fair",
+      "title": "贝匣竞价",
+      "pools": ["cm_local"],
+      "weight": 10,
+      "text": "海市上几户行商围着一只旧贝匣竞价，匣盖一开，里头的光映得人脸都亮了。海市行商朝你使了个眼色，让你帮着掌一眼成色。潮气顺着板缝漫上来。",
+      "choices": [
+        {
+          "label": "细看成色",
+          "check": { "attr": "xinjing", "dc": 50 },
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 10, "max": 18 } },
+            { "target": "renown.cm_sea", "op": "add", "value": 2 }
+          ],
+          "failure": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        },
+        {
+          "label": "劝双方缓价",
+          "effects": [
+            { "target": "renown.cm_sea", "op": "add", "value": 1 },
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_cm_local_lamp",
+      "title": "守塔夜灯",
+      "pools": ["cm_local"],
+      "weight": 10,
+      "text": "夜里海雾漫上镇海塔，塔灯忽然暗了一瞬。守塔人扶住灯架，让你帮忙添一勺灯油，再把灯罩上的盐霜擦净。塔阶下的浪声一阵高过一阵。",
+      "choices": [
+        {
+          "label": "添油擦罩",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 30 } },
+            { "target": "renown.cm_sea", "op": "add", "value": 1 }
+          ]
+        },
+        {
+          "label": "记下灯纹",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 12, "max": 18 } },
+            { "target": "renown.cm_sea", "op": "add", "value": 1 }
+          ]
+        }
+      ]
     }
   ],
   "hooks": [

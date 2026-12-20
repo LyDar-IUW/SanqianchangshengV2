@@ -1,0 +1,151 @@
+{
+  "factions": [
+    {
+      "id": "cm_sea",
+      "name": "海路声望",
+      "description": "仙城与海市往来，靠的是潮信与口碑。海路声望越高，港口的船与货越肯托付给你。",
+      "tiers": [
+        { "name": "初上仙岛", "value": 0 },
+        { "name": "港市熟面", "value": 10 },
+        { "name": "船坞信重", "value": 25 },
+        { "name": "潮头名望", "value": 45 }
+      ]
+    }
+  ],
+  "commissions": [
+    {
+      "id": "cm_cm_harbor_ledger",
+      "faction": "cm_sea",
+      "title": "海务·港口点货",
+      "description": "渡海港新到一船灵材，货单要送修船坞过目。港务使忙得脱不开身，让你跑这趟腿。",
+      "node": "node_cm_harbor",
+      "npc": "npc_cm_harbormaster",
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_cm_harbormaster", "count": 1, "label": "到渡海港听港务使吩咐" },
+        { "id": "t_reach", "type": "reach", "node": "node_cm_xiuchuanwu", "count": 1, "label": "去修船坞核对货单" }
+      ],
+      "rewards": [{ "target": "g.attrs.lingshi", "op": "add", "value": 14 }],
+      "renown": 3,
+      "cooldownDays": 5
+    },
+    {
+      "id": "cm_cm_reef_pearl",
+      "faction": "cm_sea",
+      "title": "海务·礁上收珠",
+      "description": "采珠女今日要走一趟暗礁湾，顾不上礁边的珠筐。她托你去望一眼潮水，把珠筐收好。",
+      "node": "node_cm_reef",
+      "npc": "npc_cm_diver",
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_cm_diver", "count": 1, "label": "到珊瑚礁找采珠女领差事" },
+        { "id": "t_reach", "type": "reach", "node": "node_cm_anjao", "count": 1, "label": "去暗礁湾查看珠筐" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 12 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ],
+      "renown": 4,
+      "cooldownDays": 6
+    },
+    {
+      "id": "cm_cm_village_net",
+      "faction": "cm_sea",
+      "title": "海务·渔村补网",
+      "description": "渔村的旧网破了几处，老渔夫托你往晒盐场走一趟，取回补网要用的麻线与桐油。",
+      "node": "node_cm_village",
+      "npc": "npc_cm_fisher",
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_cm_fisher", "count": 1, "label": "到渔村向老渔夫领差事" },
+        { "id": "t_reach", "type": "reach", "node": "node_cm_shaiyanchang", "count": 1, "label": "去晒盐场取麻线与桐油" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 10 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ],
+      "renown": 3,
+      "cooldownDays": 5
+    },
+    {
+      "id": "cm_cm_fair_trade",
+      "faction": "cm_sea",
+      "title": "海务·海市问价",
+      "description": "海市来了一批外海灵材，价钱一日三变。海市行商请你回仙城递个口信，把今日的行情报给城主府。",
+      "node": "node_cm_fair",
+      "npc": "npc_cm_merchant",
+      "minRenown": 10,
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_cm_merchant", "count": 1, "label": "到海市找海市行商问价" },
+        { "id": "t_reach", "type": "reach", "node": "node_cm_city", "count": 1, "label": "回仙城报个行价" }
+      ],
+      "rewards": [{ "target": "g.attrs.lingshi", "op": "add", "value": 16 }],
+      "renown": 4,
+      "cooldownDays": 7
+    },
+    {
+      "id": "cm_cm_once_keeper",
+      "faction": "cm_sea",
+      "title": "海务·塔灯旧账",
+      "description": "镇海塔的灯油账对不上，守塔人想请你往镇海阵台走一趟，看看旧灯座旁的刻数是否一致。",
+      "node": "node_cm_pagoda",
+      "npc": "npc_cm_keeper",
+      "minRenown": 25,
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_cm_keeper", "count": 1, "label": "到镇海塔向守塔人问灯油账" },
+        { "id": "t_reach", "type": "reach", "node": "node_cm_zhenhaizhentai", "count": 1, "label": "去镇海阵台查看旧灯" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 24 },
+        { "target": "item.item_calm_pill", "op": "add", "value": 1 }
+      ],
+      "renown": 6,
+      "cooldownDays": 0,
+      "once": true
+    }
+  ],
+  "incidents": [
+    {
+      "id": "li_cm_harbor_tide",
+      "faction": "cm_sea",
+      "title": "潮旗报信",
+      "description": "渡海港的潮旗换了色，港务使站在栈桥头看潮。见你过来，他招手让你帮着认一认潮色。",
+      "eventId": "ev_cm_local_tide",
+      "node": "node_cm_harbor",
+      "action": "visit",
+      "npc": "npc_cm_harbormaster",
+      "minRenown": 10,
+      "renown": 3,
+      "rewards": [],
+      "cooldownDays": 60,
+      "once": false
+    },
+    {
+      "id": "li_cm_fair_bid",
+      "faction": "cm_sea",
+      "title": "贝匣竞价",
+      "description": "海市上几户行商围着一只旧贝匣竞价。海市行商朝你使了个眼色，让你帮着掌一眼成色。",
+      "eventId": "ev_cm_local_fair",
+      "node": "node_cm_fair",
+      "action": "trade",
+      "npc": "npc_cm_merchant",
+      "minRenown": 25,
+      "renown": 4,
+      "rewards": [],
+      "cooldownDays": 90,
+      "once": false
+    },
+    {
+      "id": "li_cm_pagoda_lamp",
+      "faction": "cm_sea",
+      "title": "守塔夜灯",
+      "description": "夜里海雾漫上镇海塔，塔灯忽然暗了一瞬。守塔人扶住灯架，让你帮忙添一勺灯油。",
+      "eventId": "ev_cm_local_lamp",
+      "node": "node_cm_pagoda",
+      "action": "study",
+      "npc": "npc_cm_keeper",
+      "minRenown": 45,
+      "renown": 5,
+      "rewards": [],
+      "cooldownDays": 0,
+      "once": true
+    }
+  ]
+}

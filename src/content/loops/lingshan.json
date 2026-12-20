@@ -1,0 +1,151 @@
+{
+  "factions": [
+    {
+      "id": "ls_sect",
+      "name": "青云宗望",
+      "description": "青云宗外门的差事、月例与人情，都记在这份宗望里。",
+      "tiers": [
+        { "name": "初入山门", "value": 0 },
+        { "name": "外门熟面", "value": 10 },
+        { "name": "执事信重", "value": 25 },
+        { "name": "山门砥柱", "value": 45 }
+      ]
+    }
+  ],
+  "commissions": [
+    {
+      "id": "cm_ls_duty_board",
+      "faction": "ls_sect",
+      "title": "宗务·差牌领办",
+      "description": "杂役院的差牌又挂满了。陈执事让你去领一块，顺手把院里的杂务清点一遍。",
+      "node": "node_gate",
+      "npc": "npc_chen",
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_chen", "count": 1, "label": "到山门向陈执事领差牌" },
+        { "id": "t_reach", "type": "reach", "node": "node_duty", "count": 1, "label": "去杂役院清点杂务" }
+      ],
+      "rewards": [{ "target": "g.attrs.lingshi", "op": "add", "value": 12 }],
+      "renown": 3,
+      "cooldownDays": 5
+    },
+    {
+      "id": "cm_ls_danfang_shift",
+      "faction": "ls_sect",
+      "title": "宗务·丹房杂役",
+      "description": "丹房的炉灰堆了一角，苏执役腰疼，托你帮着把今日的灰渣送到药渣场。",
+      "node": "node_danfang",
+      "npc": "npc_su",
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_su", "count": 1, "label": "到丹房向苏执役领杂役" },
+        { "id": "t_reach", "type": "reach", "node": "node_ash", "count": 1, "label": "把炉灰送到药渣场" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 12 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ],
+      "renown": 4,
+      "cooldownDays": 6
+    },
+    {
+      "id": "cm_ls_market_price",
+      "faction": "ls_sect",
+      "title": "宗务·坊市问价",
+      "description": "坊市新到一批灵草，货郎周想请人往脚店走一趟，问问过路行商的口风。",
+      "node": "node_market",
+      "npc": "npc_zhou",
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_zhou", "count": 1, "label": "到坊市找货郎周问价" },
+        { "id": "t_reach", "type": "reach", "node": "node_inn", "count": 1, "label": "去脚店打听行商口风" }
+      ],
+      "rewards": [{ "target": "g.attrs.lingshi", "op": "add", "value": 14 }],
+      "renown": 3,
+      "cooldownDays": 5
+    },
+    {
+      "id": "cm_ls_sword_ground",
+      "faction": "ls_sect",
+      "title": "宗务·剑坪洒扫",
+      "description": "剑坪近日弟子练剑勤，木桩与石锁散了一地。沈师姐让你帮着清点，再把缺的记下来。",
+      "node": "node_sword",
+      "npc": "npc_shen",
+      "minRenown": 10,
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_shen", "count": 1, "label": "到剑坪向沈师姐领差事" },
+        { "id": "t_reach", "type": "reach", "node": "node_trial", "count": 1, "label": "去试炼场清点木桩" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 10 },
+        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+      ],
+      "renown": 4,
+      "cooldownDays": 6
+    },
+    {
+      "id": "cm_ls_once_ledger",
+      "faction": "ls_sect",
+      "title": "宗务·外门旧档",
+      "description": "外门的旧档积了多年，陈执事把一串钥匙交到你手里，让你挑出近年的名录送去藏经阁归档。",
+      "node": "node_gate",
+      "npc": "npc_chen",
+      "minRenown": 25,
+      "tasks": [
+        { "id": "t_talk", "type": "talk", "npc": "npc_chen", "count": 1, "label": "到山门向陈执事领旧档" },
+        { "id": "t_reach", "type": "reach", "node": "node_library", "count": 1, "label": "把旧档送到藏经阁归档" }
+      ],
+      "rewards": [
+        { "target": "g.attrs.lingshi", "op": "add", "value": 22 },
+        { "target": "item.item_calm_pill", "op": "add", "value": 1 }
+      ],
+      "renown": 5,
+      "cooldownDays": 0,
+      "once": true
+    }
+  ],
+  "incidents": [
+    {
+      "id": "li_ls_gate_bell",
+      "faction": "ls_sect",
+      "title": "晨钟点名",
+      "description": "山门晨钟响过三遍，陈执事在阶前点名，新来的外门弟子缺个带路的。",
+      "eventId": "ev_ls_sect_bell",
+      "node": "node_gate",
+      "action": "visit",
+      "npc": "npc_chen",
+      "minRenown": 10,
+      "renown": 3,
+      "rewards": [],
+      "cooldownDays": 60,
+      "once": false
+    },
+    {
+      "id": "li_ls_danfang_night",
+      "faction": "ls_sect",
+      "title": "丹房夜炉",
+      "description": "丹房夜炉的火忽然暗了一截。苏执役腾不开手，让你凑近炉口看看，是风门堵了还是药引潮了。",
+      "eventId": "ev_ls_sect_furnace",
+      "node": "node_danfang",
+      "action": "study",
+      "npc": "npc_su",
+      "minRenown": 25,
+      "renown": 4,
+      "rewards": [],
+      "cooldownDays": 90,
+      "once": false
+    },
+    {
+      "id": "li_ls_market_once",
+      "faction": "ls_sect",
+      "title": "旧摊认人",
+      "description": "坊市深处有人摆了旧摊，摊上几样东西不似寻常。柳三把你拉到一边，说这摊子只认熟面人。",
+      "eventId": "ev_ls_sect_market",
+      "node": "node_market",
+      "action": "trade",
+      "npc": "npc_liu",
+      "minRenown": 45,
+      "renown": 5,
+      "rewards": [],
+      "cooldownDays": 0,
+      "once": true
+    }
+  ]
+}
