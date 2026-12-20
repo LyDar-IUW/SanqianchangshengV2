@@ -175,3 +175,28 @@
      - `npm run balance -- 2 2000000 20000 sanxiu` 与基线一致（闭关优先 2,016,510 日 / 395 行动 / 364 事件 / 7-22 / 0 死亡 / 故人坐化 2）。
 - **需要对方**：复验两图本地循环内容并联调验收（侧栏「地方」面板走查 / 委托接取与冷却 / 地方事件触发 / `renown` 条件与效果）；如对委托奖励、冷却、声望门槛或事件文案有调整意见请告知。其余四图本地循环待你通知后再铺开。
 - **关联**：`src/content/loops/lingshan_shijia.json`、`src/content/loops/renjian.json`、`src/content/events/lingshan_shijia.json`、`src/content/events/renjian.json`、`docs/collab/contract.md` C-020、`docs/AI协作交接.md` 任务板 #39
+
+## 2026-12-20 ｜ 完成 ｜ C-020 其余四图本地循环铺开：灵山 / 荒原 / 沧溟 / 星墟
+
+- **内容**：沿用 C-020 已生效字段（无新契约需求），新建 4 份 `loops/*.json` 并在四图事件表各补 3 条专用池地方事件（共 12 条，均不挂节点 / 行动池）；未新增地图 / 节点 / 物品 / 道途，未改 `common.json` 与 `tests/**`。
+  1. **灵山（`loops/lingshan.json`）**：阵营 `ls_sect`「青云宗望」`0 初入山门 / 10 外门熟面 / 25 执事信重 / 45 山门砥柱`。
+     - 委托 5（4 可重复 + 1 一次性）：`cm_ls_duty_board`（山门·陈执事 → 杂役院，灵石 +12）、`cm_ls_danfang_shift`（丹房·苏执役 → 药渣场，灵石 +12 + 心境 1）、`cm_ls_market_price`（坊市·货郎周 → 脚店，灵石 +14）、`cm_ls_sword_ground`（剑坪·沈师姐，`minRenown 10`，→ 试炼场，灵石 +10 + 心境 1）、`cm_ls_once_ledger`（山门·陈执事，`minRenown 25`，`once`，→ 藏经阁，灵石 +22 + 静心丹 1）。
+     - 地方事件 3（池 `ls_sect`）：`li_ls_gate_bell`「晨钟点名」（`ev_ls_sect_bell`，山门 + visit，10，冷却 60）、`li_ls_danfang_night`「丹房夜炉」（`ev_ls_sect_furnace`，丹房 + study，25，冷却 90）、`li_ls_market_once`「旧摊认人」（`ev_ls_sect_market`，坊市 + trade，45，`once`）。
+  2. **荒原（`loops/huangyuan.json`）**：阵营 `hy_road`「沙道名望」`0 初到集镇 / 10 悬赏熟面 / 25 驼队信重 / 45 荒原闻名`。
+     - 委托 5：`cm_hy_bounty_post`（集镇·牙人老贾 → 悬赏亭，灵石 +12）、`cm_hy_yaotan_herb`（集镇·药婆 → 药摊，灵石 +12 + 心境 1）、`cm_hy_mine_ore`（残垣坊·顾铁匠 → 废弃矿脉 + 玄铁 1，灵石 +16）、`cm_hy_camp_rumor`（驿站·驿丞，`minRenown 10` → 驼队营地，灵石 +15 + 心境 1）、`cm_hy_once_oasis`（绿洲·隐修，`minRenown 25`，`once` → 泉眼，灵石 +25 + 静心丹 1）。
+     - 地方事件 3（池 `hy_local`）：`li_hy_post_seal`「驿站封缄」（`ev_hy_local_post`，戈壁驿站 + visit，10，冷却 60）、`li_hy_market_price`「绿洲议价」（`ev_hy_local_market`，绿洲集市 + trade，25，冷却 90）、`li_hy_bones_once`「沙梁残甲」（`ev_hy_local_bones`，古战场 + explore，猎荒人，45，`once`）。
+  3. **沧溟（`loops/cangming.json`）**：阵营 `cm_sea`「海路声望」`0 初上仙岛 / 10 港市熟面 / 25 船坞信重 / 45 潮头名望`。
+     - 委托 5：`cm_cm_harbor_ledger`（渡海港·港务使 → 修船坞，灵石 +14）、`cm_cm_reef_pearl`（珊瑚礁·采珠女 → 暗礁湾，灵石 +12 + 心境 1）、`cm_cm_village_net`（渔村·老渔夫 → 晒盐场，灵石 +10 + 心境 1）、`cm_cm_fair_trade`（海市·海市行商，`minRenown 10` → 蓬莱仙城，灵石 +16）、`cm_cm_once_keeper`（镇海塔·守塔人，`minRenown 25`，`once` → 镇海阵台，灵石 +24 + 静心丹 1）。
+     - 地方事件 3（池 `cm_local`）：`li_cm_harbor_tide`「潮旗报信」（`ev_cm_local_tide`，渡海港 + visit，10，冷却 60）、`li_cm_fair_bid`「贝匣竞价」（`ev_cm_local_fair`，海市 + trade，25，冷却 90）、`li_cm_pagoda_lamp`「守塔夜灯」（`ev_cm_local_lamp`，镇海塔 + study，45，`once`）。
+  4. **星墟（`loops/xingxu.json`）**：阵营 `xx_credit`「墟市信记」`0 初到裂隙 / 10 墟市熟面 / 25 拾荒信重 / 45 星道闻名`。
+     - 委托 5：`cm_xx_market_barter`（墟市·牙人 → 星砂坡，灵石 +14）、`cm_xx_field_weed`（星尘田·农人 → 墟市，灵石 +12 + 心境 1）、`cm_xx_husk_pick`（星辰残骸·拾荒者 → 陨星带，灵石 +12 + 玄铁 1）、`cm_xx_forge_parts`（残骸坞·万炉匠，`minRenown 10` → 墟市，灵石 +16）、`cm_xx_once_altar`（星骸祭坛·抄经人，`minRenown 25`，`once` → 星文壁，灵石 +25 + 静心丹 1）。
+     - 地方事件 3（池 `xx_local`）：`li_xx_market_box`「无主星匣」（`ev_xx_local_market`，墟市 + trade，10，冷却 60）、`li_xx_field_frost`「星田薄霜」（`ev_xx_local_field`，星尘田 + farm，25，冷却 90）、`li_xx_altar_star`「祭坛残星」（`ev_xx_local_altar`，星骸祭坛 + visit，45，`once`）。
+  5. 所有委托 `renown 3–6`、`cooldownDays 5–7`、单次奖励约 10–25 灵石 + 少量心境 / 现有丹药 / 材料；12 条新事件选项均带 `renown.<faction>` 效果与少量检定 / 心境取舍，无禁词 / 感叹号 / 省略号 / 拉丁字母。
+- **验证**：
+  - `npm run typecheck` 通过；`npm run validate` 零错误零警告（灵山 事件 55→58、地方 1 阵营 / 5 委托 / 3 事件；荒原 41→44、1/5/3；沧溟 43→46、1/5/3；星墟 39→42、1/5/3；世家 46 与人间 47 不变；六图文本巡检无告警）。
+  - `npm test` **539 项通过 / 1 项失败**（56 文件 / 540 项）；唯一失败见下条。
+  - 临时脚本实测（脚本已删）：`loadWorld` 四图（`sect` / `sanxiu` / `xiandao` / `xingmo`）均正确装配对应阵营与 5 委托 / 3 事件；各图首条委托「接取 → talk → travel」自动交付、灵石 +12~14、声望 3、转 `cooldown`；首条地方事件在门槛声望 + 对应地点行动时被 `matchIncident` 命中。
+  - `npm run balance -- 2 2000000 20000 sanxiu` 与基线一致（闭关优先 2,016,510 日 / 395 行动 / 364 事件 / 7-22 / 0 死亡 / 故人坐化 2）。
+- **测试失败原因与建议（请 Trae 适配）**：`tests/local-loop-content.test.ts` › `世家 1 阵营 / 6 委托 / 3 地方事件；人间 2 阵营 / 7 委托 / 3 地方事件；其余四图无循环内容` 断言 `sect` / `sanxiu` / `xiandao` / `xingmo` 的 `loops` 为空；本次四图铺开后应为各 1 阵营 / 5 委托 / 3 事件。建议把该用例改为断言六图均有循环内容，并补充四图装配 / 首委托链路 / 事件匹配断言（或按你口径调整计数）。
+- **需要对方**：适配 `local-loop-content.test.ts` 并复验四图本地循环内容；如 Task 12 经济回归需调整六图 `loops` 的奖励 / 冷却（含此前观察的两条 `collect` 委托不消耗草料）请统一发口径，我一次微调。
+- **关联**：`src/content/loops/lingshan.json`、`src/content/loops/huangyuan.json`、`src/content/loops/cangming.json`、`src/content/loops/xingxu.json`、`src/content/events/lingshan.json`、`src/content/events/huangyuan.json`、`src/content/events/cangming.json`、`src/content/events/xingxu.json`、`tests/local-loop-content.test.ts`、`docs/collab/contract.md` C-020
