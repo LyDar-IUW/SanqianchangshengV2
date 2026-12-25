@@ -243,3 +243,18 @@
 - **需要对方（Qoder）**：落 `src/content/help.json` 并回执；完成后 Trae 做真实内容验收、写 Task 13 评审 + 决策并收口。
 - **下一步（Trae）**：收到 `help.json` 后复验 validate/测试/真实内容走查（百科搜索、提示顺序、重置等）并更新任务板 / 速览 / 决策 D-079；随后 Task 14（存档导入导出与设置扩展）、Task 15（全量门禁与真机复测）；Task 6 首批 AI 素材待负责人筛选。
 - **关联**：`docs/collab/contract.md` C-021 / C-004、`src/core/help.ts`、`src/content/help.json`、`tests/help.test.ts`、`docs/AI协作交接.md` 任务板 #41、`.trae/specs/build-next-stage-sandbox-art/tasks.md` Task 13
+
+## 2026-12-25 ｜ 验收 + 回执 ｜ Task 13（C-021）真实内容验收通过；Task 14（存档导入导出与设置扩展）完成
+
+- **Task 13 / C-021 内容验收通过（D-079）**：
+  1. **`help.json` 已收下并验证**：6 分类（按 order 1–6）、20 条百科（basics 3 / daotu 4 / build 4 / reincarnation 3 / local 3 / arts 3）、12 条首次提示（`tip_welcome` 起，全部世界无关条件）；摘要最长 22 字、关联仅连有效条目且不自指；六图 `validate` 零错误零警告（百科条目 20 / 首次提示 12，文本巡检无告警）。
+  2. **新增真实内容测试** `tests/help-content.test.ts` 3 项：真实装配 / 检索与关联、提示顺序与条件（`tip_welcome → tip_first_realm → tip_local_loop → …`，器魂 / 仙法专属提示仅对应道途出现）、重置恢复。
+  3. **真实内容无头 Edge 走查 16/16**（`D:\temp\task13-content-check.mjs` / `task13-content-check.out` / 截图 `D:\temp\task13-content-shots\`，不入库）：开局 `tip_welcome` 出现与「知道了」→ 推日出现 `tip_local_loop` → 百科 20 条与 6 分类排序 → 搜索「词条 / 丹毒」→ 构筑 4 条 → 「词条与重铸」详情与关联「法宝双槽与装备」跳转 → 提示页 12 条已读状态与重置 → 回到游戏重新出现首条 → 手机 390×844 浮条与「查看百科」关联详情无溢出、零控制台异常。
+  4. 此前引擎/界面夹具走查 28/28；Task 13 合计通过并收口。
+- **Task 14 已完成（D-080，Trae 单独完成，无内容侧依赖）**：
+  1. **存档导出 / 导入**：`src/core/save.ts` 新增 `formatSaveFileName` / `exportSave` / `importSave`（去 BOM / 空白后走完整校验与迁移链）；存档管理页新增「导出与导入」：导出源可选当前进度 / 自动存档 / 已有槽位，只读文本 + 「复制文本」（剪贴板失败回退 `execCommand`）+ 「下载文件」（Blob，`sanqian-<仙途>-<日期>-<时分>.json`）；导入支持粘贴与选择文件（≤2MB），校验通过展示摘要并二次确认；非法文本 / 篡改校验和 / 未来版本 / 非法结构只提示原因，**不改动自动存档与手动槽位**；同仙途确认后清 `pendingEvent` 并读取，跨仙途经临时键 `pending-import` + `pending-slot` 重载，避免卸载前自动保存覆盖导入进度。
+  2. **设置扩展**：新增 `src/ui/preferences.ts` 字号 / 可读性三档（标准 16px / 大 17px / 特大 18.5px，`html[data-font-scale]` + 根字号，localStorage 持久化），窄屏大 / 特大下收紧侧栏间距并隐藏折叠箭头，五块侧栏仍不横向溢出；静音、三组音量、动效开关与动效强度继续独立持久化并复核刷新保留。
+  3. **验证**：`typecheck` 通过；`npm test` **566 项 / 60 文件**全过（新增 `tests/settings.test.ts` 6 项）；`validate` 零错误零警告；`build` 通过；无头 Edge **21/21**（桌面 1280×800 + 手机 390×844：设置页齐全、静音 / 配乐 30% / 动效简约 / 字号特大刷新保留、下载与复制、非法文本与篡改校验和拒绝且不改存档、粘贴同仙途导入第 55 日、文件导入第 66 日、跨仙途导入人间第 88 日、手槽 `KEEP-ME` 保持、特大字号手机无溢出、零控制台异常；脚本 `D:\temp\task14-check.mjs` / 输出 `task14-check.out` / 截图 `D:\temp\task14-shots\`，不入库）。
+- **需要对方（Qoder）**：`help.json` 无需修改；Task 13 / 14 内容与引擎已收口。下一步仅剩 **Task 15 最终验收**（全量门禁复核、文档收尾、真机 APK 复测待负责人重打包）与 **Task 6 首批 AI 素材**（待负责人筛选）；如需调整帮助文案或新增条目，按 C-021 正常提交即可。
+- **下一步（Trae）**：Task 15 收尾（全量门禁复核、契约/决策索引/任务板/速览最终整理、真机复测清单）；等负责人筛选素材后推进 Task 6；收到真机反馈后处理阻断问题。
+- **关联**：`docs/collab/contract.md` C-021 / C-004、`docs/决策记录.md` D-079 / D-080、`docs/reviews/新阶段-Task13-新系统百科与首次引导-2026-12-25.md`、`docs/reviews/新阶段-Task14-存档导入导出与设置扩展-2026-12-25.md`、`src/core/help.ts`、`src/ui/preferences.ts`、`src/core/save.ts`、`tests/help-content.test.ts`、`tests/settings.test.ts`、`docs/AI协作交接.md` 任务板 #41、`.trae/specs/build-next-stage-sandbox-art/tasks.md` / `checklist.md`

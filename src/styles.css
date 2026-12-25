@@ -466,6 +466,8 @@ button.quest-guide:hover {
 
 .menu-card {
   width: min(28rem, 100%);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
 }
 
 .menu-summary {
@@ -547,6 +549,100 @@ button.quest-guide:hover {
   flex-wrap: wrap;
   gap: 0.4rem;
   margin-top: 0.35rem;
+}
+
+/* 存档导出 / 导入（Task 14） */
+.save-transfer {
+  margin-top: 0.35rem;
+}
+
+.save-transfer-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.35rem 0;
+}
+
+.save-select,
+.save-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.35rem 0.45rem;
+  border: 1px solid rgba(176, 138, 79, 0.35);
+  border-radius: 6px;
+  background: rgba(22, 38, 36, 0.85);
+  color: var(--white);
+  font-size: 0.75rem;
+}
+
+.save-select {
+  flex: 1;
+  min-width: 0;
+}
+
+.save-textarea {
+  margin: 0.25rem 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  line-height: 1.45;
+  word-break: break-all;
+  resize: vertical;
+}
+
+.save-transfer-ok,
+.save-transfer-info,
+.save-transfer-error {
+  margin: 0.25rem 0;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.save-transfer-ok {
+  color: var(--jade);
+}
+
+.save-transfer-info {
+  color: var(--gold-light);
+}
+
+.save-transfer-error {
+  color: #ffb8a8;
+}
+
+.save-file-input {
+  display: none;
+}
+
+.save-file-label {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.font-options {
+  flex: 1;
+  justify-content: flex-end;
+}
+
+@media (max-width: 720px), (orientation: portrait) {
+  html[data-font-scale='large'] .quests-toggle,
+  html[data-font-scale='xlarge'] .quests-toggle {
+    gap: 0.25rem;
+  }
+
+  html[data-font-scale='large'] .quests-caret,
+  html[data-font-scale='xlarge'] .quests-caret {
+    display: none;
+  }
+
+  html[data-font-scale='large'] .side-panels .quests,
+  html[data-font-scale='xlarge'] .side-panels .quests {
+    padding-left: 0.3rem;
+    padding-right: 0.3rem;
+  }
+
+  html[data-font-scale='xlarge'] .quests-title {
+    letter-spacing: 0.05em;
+  }
 }
 
 .setting-row {

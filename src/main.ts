@@ -86,7 +86,7 @@ import { npcView, relationTier, type NpcView } from './core/npc';
 import { questTasks, questView, syncQuests, type QuestSignal, type SyncResult } from './core/quest';
 import { isDead, reincarnate } from './core/reincarnate';
 import { Rng } from './core/rng';
-import { SAVE_KEY, decodeSave, encodeSave, readSave, writeSave } from './core/save';
+import { SAVE_KEY, decodeSave, encodeSave, exportSave, formatSaveFileName, importSave, readSave, writeSave, type LoadFailure } from './core/save';
 import { buyItem, sellItem, sellPrice, shopRows, type ShopFailure } from './core/shop';
 import { TECHNIQUE_SLOTS, learnTechnique, techniqueSlotCap, type LearnFailure } from './core/technique';
 import {
@@ -115,6 +115,14 @@ import {
   volumePercent,
 } from './ui/audio-core';
 import { browserStore } from './ui/storage';
+import {
+  FONT_SCALES,
+  FONT_SCALE_LABEL,
+  FONT_SCALE_PX,
+  readFontScale,
+  writeFontScale,
+  type FontScale,
+} from './ui/preferences';
 
 const TERRAIN_SEED = 20261211;
 
@@ -392,13 +400,30 @@ const FIGURE_SVG = `
 `;
 
 const store = browserStore();
+/** 字号 / 可读性：根字号按设置缩放（标准 16 / 大 17 / 特大 18.5），持久化在 localStorage */
+let fontScale: FontScale = readFontScale(store);
+function applyFontScale(): void {
+  document.documentElement.dataset.fontScale = fontScale;
+  document.documentElement.style.fontSize = `${FONT_SCALE_PX[fontScale]}px`;
+}
+applyFontScale();
+function setFontScale(next: FontScale): void {
+  if (next === fontScale) return;
+  fontScale = next;
+  writeFontScale(store, next);
+  applyFontScale();
+  pushBubble(`字号：${FONT_SCALE_LABEL[next]}`, 'notice');
+  if (menuView === 'settings') renderMenu();
+}
+
 const SLOT_KEYS = ['sanqian-changsheng/slot-1', 'sanqian-changsheng/slot-2', 'sanqian-changsheng/slot-3'] as const;
 const PENDING_SLOT_KEY = 'sanqian-changsheng/pending-slot';
+/** 跨仙途导入的临时槽位：避免页面跳转前的自动保存覆盖导入进度 */
+const IMPORT_SLOT_KEY = 'sanqian-changsheng/pending-import';
 let savedGame = readSave(store);
 
 /** 跨仙途读档：先把目标槽位记下，再带 ?path= 重新载入对应世界 */
 const pendingSlotKey = store.getItem(PENDING_SLOT_KEY);
-if (pendingSlotKey) store.removeItem(PENDING_SLOT_KEY);
 
 function readSlotState(key: string): GameState | null {
   const text = store.getItem(key);
@@ -408,6 +433,10 @@ function readSlotState(key: string): GameState | null {
 }
 
 const pendingSlot = pendingSlotKey ? readSlotState(pendingSlotKey) : null;
+if (pendingSlotKey) {
+  store.removeItem(PENDING_SLOT_KEY);
+  if (pendingSlotKey === IMPORT_SLOT_KEY) store.removeItem(IMPORT_SLOT_KEY);
+}
 
 /**
  * 载入哪条仙途：优先 URL 的 ?path=，其次待读取的存档槽位，再次存档里记录的仙途，最后回到默认。
@@ -1860,6 +1889,78 @@ let helpUi: { tab: 'entries' | 'tips'; category: HelpCategoryId | 'all'; query: 
 let menuNotice: string | null = null;
 /** 菜单内的二次确认（不依赖 WebView 的原生弹窗） */
 let menuConfirm: { message: string; run: () => void } | null = null;
+/** 存档导出 / 导入界面状态（不入存档） */
+type TransferNotice = { kind: 'ok' | 'info' | 'error'; text: string };
+let transferSource = 'current';
+let transferNotice: TransferNotice | null = null;
+let importDraft = '';
+const IMPORT_ERROR_TEXT: Record<LoadFailure, string> = {
+  empty: '导入内容为空',
+  malformed: '不是有效的 JSON 文本',
+  'not-a-save': '不是三千长生存档',
+  'checksum-mismatch': '存档校验和不匹配，可能已损坏或被改动',
+  'unsupported-version': '存档版本过新，当前版本暂不支持',
+  'invalid-payload': '存档结构不合法',
+};
+
+/** 校验导入文本并弹出二次确认；失败只给提示，不触碰任何现有存档 */
+function attemptImport(raw: string): void {
+  const result = importSave(raw);
+  if (!result.ok) {
+    transferNotice = { kind: 'error', text: `导入失败：${IMPORT_ERROR_TEXT[result.reason]}` };
+    renderMenu();
+    return;
+  }
+  const loaded = result.state;
+  if (!locationExistsInWorld(loaded.pathId, loaded.location)) {
+    transferNotice = { kind: 'error', text: '导入失败：存档中的仙途或地点已不存在' };
+    renderMenu();
+    return;
+  }
+  const pathName = PATHS.find((path) => path.id === loaded.pathId)?.name ?? loaded.pathId;
+  transferNotice = {
+    kind: 'info',
+    text: `校验通过：${pathName} · ${realmName(loaded.realm)} · 第 ${loaded.day} 日`,
+  };
+  menuConfirm = {
+    message: `导入会覆盖当前自动存档并读取进度（${pathName}），手动槽位不受影响。继续？`,
+    run: () => importLoadedState(loaded),
+  };
+  renderMenu();
+}
+
+/** 校验导入的存档路径与地点；跨仙途时载入目标世界校验，避免把存档写到错误世界 */
+function locationExistsInWorld(pathId: string, locationId: string): boolean {
+  if (pathId === world.pathId) return locationExists(locationId);
+  if (!PATHS.some((path) => path.id === pathId)) return false;
+  try {
+    const target = loadWorld(pathId as Parameters<typeof loadWorld>[0]);
+    if (target.map.nodes[locationId]) return true;
+    return target.submaps.some((submap) => submap.nodes.some((node) => node.id === locationId));
+  } catch {
+    return false;
+  }
+}
+
+/** 确认导入：清除待决事件后读取进度；跨仙途写自动存档并带 ?path= 重载，手动槽位保持不变 */
+function importLoadedState(loaded: GameState): void {
+  const cleaned: GameState = { ...loaded, pendingEvent: null };
+  if (cleaned.pathId !== world.pathId) {
+    /** 跨仙途导入：先写临时槽并记下待读键，再重载到目标仙途；旧页的自动保存不会覆盖它 */
+    store.setItem(IMPORT_SLOT_KEY, encodeSave(cleaned, Date.now()));
+    store.setItem(PENDING_SLOT_KEY, IMPORT_SLOT_KEY);
+    location.search = `?path=${encodeURIComponent(cleaned.pathId)}`;
+    return;
+  }
+  const synced = syncQuestsNow(cleaned, { kind: 'none' });
+  closeMenu();
+  resetSession(synced.state);
+  savedGame = readSave(store);
+  transferNotice = null;
+  importDraft = '';
+  transferSource = 'current';
+  pushBubble('已导入存档并读取进度', 'notice');
+}
 
 function openMenu(view: Exclude<MenuView, 'closed'>): void {
   if (view !== 'help') {
@@ -2139,6 +2240,189 @@ function renderSaveMenu(): void {
     body.append(slot);
   });
 
+  /** 导出与导入（Task 14）：导出当前进度或已有槽位；导入粘贴文本 / 文件并完整校验 */
+  const transfer = el('div', 'save-slot save-transfer');
+  transfer.append(el('div', 'save-title', '导出与导入'));
+  if (transferNotice) {
+    const cls =
+      transferNotice.kind === 'error'
+        ? 'save-transfer-error'
+        : transferNotice.kind === 'ok'
+          ? 'save-transfer-ok'
+          : 'save-transfer-info';
+    transfer.append(el('div', cls, transferNotice.text));
+  }
+
+  const sourceOptions: { value: string; label: string }[] = [{ value: 'current', label: '当前进度' }];
+  const autoRaw = store.getItem(SAVE_KEY);
+  if (autoRaw && decodeSave(autoRaw).ok) sourceOptions.push({ value: SAVE_KEY, label: '自动存档' });
+  SLOT_KEYS.forEach((key, index) => {
+    const raw = store.getItem(key);
+    if (raw && decodeSave(raw).ok) {
+      sourceOptions.push({ value: key, label: `存档${names[index] ?? String(index + 1)}` });
+    }
+  });
+  if (!sourceOptions.some((option) => option.value === transferSource)) transferSource = 'current';
+
+  let exportData: { text: string; fileName: string } | null = null;
+  if (transferSource === 'current') {
+    const exported = exportSave(state, Date.now());
+    exportData = { text: exported.text, fileName: exported.fileName };
+  } else {
+    const raw = store.getItem(transferSource);
+    const decoded = raw ? decodeSave(raw) : null;
+    if (raw && decoded?.ok) {
+      exportData = {
+        text: raw,
+        fileName: formatSaveFileName(decoded.state.pathId, decoded.state.savedAt),
+      };
+    }
+  }
+
+  const exportRow = el('div', 'save-transfer-row');
+  exportRow.append(el('span', 'save-meta', '导出源'));
+  const exportSelect = document.createElement('select');
+  exportSelect.id = 'export-source';
+  exportSelect.className = 'save-select';
+  for (const option of sourceOptions) {
+    const item = document.createElement('option');
+    item.value = option.value;
+    item.textContent = option.label;
+    exportSelect.append(item);
+  }
+  exportSelect.value = transferSource;
+  exportSelect.addEventListener('change', () => {
+    transferSource = exportSelect.value;
+    transferNotice = null;
+    renderMenu();
+  });
+  exportRow.append(exportSelect);
+  transfer.append(exportRow);
+
+  const exportText = document.createElement('textarea');
+  exportText.id = 'export-text';
+  exportText.className = 'save-textarea';
+  exportText.rows = 3;
+  exportText.readOnly = true;
+  exportText.value = exportData?.text ?? '';
+  exportText.setAttribute('aria-label', '导出存档文本');
+  transfer.append(exportText);
+
+  const exportActions = el('div', 'save-actions');
+  const copyBtn = el('button', 'mini', '复制文本');
+  copyBtn.type = 'button';
+  copyBtn.id = 'export-copy';
+  copyBtn.disabled = !exportData;
+  copyBtn.addEventListener('click', () => {
+    if (!exportData) return;
+    const data = exportData;
+    const finish = (copied: boolean): void => {
+      transferNotice = copied
+        ? { kind: 'ok', text: '已复制导出文本' }
+        : { kind: 'error', text: '复制失败，请手动全选文本复制' };
+      renderMenu();
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(data.text)
+        .then(() => finish(true))
+        .catch(() => {
+          let copied = false;
+          try {
+            exportText.focus();
+            exportText.select();
+            copied = document.execCommand('copy');
+          } catch {
+            copied = false;
+          }
+          finish(copied);
+        });
+      return;
+    }
+    let copied = false;
+    try {
+      exportText.focus();
+      exportText.select();
+      copied = document.execCommand('copy');
+    } catch {
+      copied = false;
+    }
+    finish(copied);
+  });
+  exportActions.append(copyBtn);
+
+  const downloadBtn = el('button', 'mini', '下载文件');
+  downloadBtn.type = 'button';
+  downloadBtn.id = 'export-download';
+  downloadBtn.disabled = !exportData;
+  downloadBtn.addEventListener('click', () => {
+    if (!exportData) return;
+    const data = exportData;
+    const blob = new Blob([data.text], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = data.fileName;
+    anchor.style.display = 'none';
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    transferNotice = { kind: 'ok', text: `已导出 ${data.fileName}` };
+    renderMenu();
+  });
+  exportActions.append(downloadBtn);
+  transfer.append(exportActions);
+
+  const importText = document.createElement('textarea');
+  importText.id = 'import-text';
+  importText.className = 'save-textarea';
+  importText.rows = 3;
+  importText.placeholder = '粘贴存档文本，或选择存档文件';
+  importText.value = importDraft;
+  importText.setAttribute('aria-label', '导入存档文本');
+  importText.addEventListener('input', () => {
+    importDraft = importText.value;
+  });
+  transfer.append(importText);
+
+  const importActions = el('div', 'save-actions');
+  const importBtn = el('button', 'mini', '校验并导入');
+  importBtn.type = 'button';
+  importBtn.id = 'import-confirm';
+  importBtn.addEventListener('click', () => attemptImport(importText.value));
+  importActions.append(importBtn);
+
+  const fileLabel = el('label', 'mini save-file-label', '选择文件');
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.id = 'import-file';
+  fileInput.className = 'save-file-input';
+  fileInput.accept = '.json,.txt,application/json,text/plain';
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      transferNotice = { kind: 'error', text: '导入失败：文件超过 2MB' };
+      renderMenu();
+      return;
+    }
+    file
+      .text()
+      .then((text) => {
+        importDraft = text;
+        attemptImport(text);
+      })
+      .catch(() => {
+        transferNotice = { kind: 'error', text: '导入失败：无法读取文件' };
+        renderMenu();
+      });
+  });
+  fileLabel.append(fileInput);
+  importActions.append(fileLabel);
+  transfer.append(importActions);
+  body.append(transfer);
+
   mainMenuContentEl.replaceChildren(body);
 }
 
@@ -2249,8 +2533,22 @@ function renderSettingsMenu(): void {
   intensityToggle.addEventListener('click', toggleAnimIntensity);
   intensityRow.append(intensityToggle);
   body.append(intensityRow);
+
+  const fontRow = el('div', 'setting-row');
+  fontRow.append(el('span', 'setting-label', '字号 / 可读性'));
+  const fontOptions = el('div', 'setting-volume font-options');
+  for (const scale of FONT_SCALES) {
+    const button = el('button', fontScale === scale ? 'mini active' : 'mini', FONT_SCALE_LABEL[scale]);
+    button.type = 'button';
+    button.id = `font-scale-${scale}`;
+    button.dataset.fontScale = scale;
+    button.addEventListener('click', () => setFontScale(scale));
+    fontOptions.append(button);
+  }
+  fontRow.append(fontOptions);
+  body.append(fontRow);
   body.append(
-    el('p', 'menu-tip', '「简约」缩短动效时长并减少粒子，适合低性能设备；关闭上方「动效」则不播放任何动画。'),
+    el('p', 'menu-tip', '「简约」缩短动效时长并减少粒子，适合低性能设备；关闭上方「动效」则不播放任何动画。字号放大后界面文字整体变大，设置会自动记住。'),
   );
   if (animator.isReducedMotion()) {
     body.append(el('p', 'menu-tip', '系统已开启「减弱动态效果」，旅途与炼丹动画会自动跳过。'));

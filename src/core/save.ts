@@ -29,6 +29,39 @@ export interface KeyValueStore {
   removeItem(key: string): void;
 }
 
+export interface ExportedSave {
+  text: string;
+  fileName: string;
+  savedAt: number;
+}
+
+/** 导出文件名：sanqian-<仙途>-<UTC 日期>-<时分>.json */
+export function formatSaveFileName(pathId: string, savedAt: number): string {
+  const date = new Date(savedAt);
+  const pad = (value: number) => String(value).padStart(2, '0');
+  const stamp = `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}-${pad(
+    date.getUTCHours(),
+  )}${pad(date.getUTCMinutes())}`;
+  return `sanqian-${pathId}-${stamp}.json`;
+}
+
+/** 导出当前进度为可复制 / 可下载的存档文本（含校验和信封） */
+export function exportSave(state: GameState, now: number): ExportedSave {
+  return {
+    text: encodeSave(state, now),
+    fileName: formatSaveFileName(state.pathId, now),
+    savedAt: now,
+  };
+}
+
+/** 导入存档文本：去掉 BOM 与首尾空白后走完整解码 / 校验 / 迁移；失败不触碰任何现有存储 */
+export function importSave(raw: string): LoadResult {
+  if (typeof raw !== 'string') return { ok: false, reason: 'malformed' };
+  const text = raw.replace(/^\uFEFF/, '').trim();
+  if (!text) return { ok: false, reason: 'empty' };
+  return decodeSave(text);
+}
+
 /** 迁移函数表，键为「从哪一版迁移到下一版」。 */
 export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   1: (payload) => {
