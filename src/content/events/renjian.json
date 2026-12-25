@@ -553,7 +553,7 @@
     {
       "id": "ev_rj_battle_bones",
       "title": "古战场残甲",
-      "pools": ["rj_battlefield", "explore"],
+      "pools": ["rj_battlefield"],
       "weight": 10,
       "cooldown": 240,
       "text": "古战场的荒草里露出半副残甲，甲片上的铭文早已磨平。你拨开草，底下还有一截锈住的刀鞘。",
@@ -987,7 +987,7 @@
       "id": "cf_rj_spirit",
       "kind": "conflict",
       "title": "战魂",
-      "pools": ["rj_battlefield", "explore"],
+      "pools": ["rj_battlefield"],
       "weight": 8,
       "cooldown": 180,
       "cond": "flag.rj_ready_battle == 1",
@@ -1148,6 +1148,56 @@
           "effects": [
             { "target": "renown.rj_bounty", "op": "add", "value": 1 },
             { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_tomb_carving",
+      "title": "石上新痕",
+      "pools": ["rj_tomb", "explore"],
+      "weight": 9,
+      "cooldown": 280,
+      "text": "{place}的石面上有一道新刻的痕迹，边缘还带着湿气。你凑近细看，像是有人用碎石匆匆留下的记号。记号指向的方向，正对着风来的那头，石缝里还卡着半截断草。",
+      "choices": [
+        {
+          "label": "循痕找去",
+          "check": { "attr": "xinjing", "dc": 50 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 32 } }
+          ],
+          "failure": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        },
+        {
+          "label": "把记号记下",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 16 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_rj_old_road",
+      "title": "旧道车辙",
+      "pools": ["explore"],
+      "weight": 8,
+      "cooldown": 240,
+      "text": "{place}的荒草间压着两道旧车辙，辙印很深，却看不到车马的踪影。你沿着辙印走了几步，风从辙沟里卷出一阵细尘，辙印尽头隐进石影里。草叶上还挂着未干的露水。",
+      "choices": [
+        {
+          "label": "沿辙走一段",
+          "effects": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }
+          ]
+        },
+        {
+          "label": "拨草细看",
+          "effects": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 6, "max": 12 } },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 8, "max": 14 } }
           ]
         }
       ]

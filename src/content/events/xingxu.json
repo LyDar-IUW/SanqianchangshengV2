@@ -225,7 +225,7 @@
     {
       "id": "ev_xx_belt_fall",
       "title": "陨星雨",
-      "pools": ["xx_belt", "explore"],
+      "pools": ["xx_belt"],
       "weight": 9,
       "cooldown": 180,
       "text": "陨星带忽然下起了陨星雨。拳头大的碎星拖着尾焰砸下来，落在浮石上，溅起一片光。",
@@ -385,7 +385,7 @@
     {
       "id": "ev_xx_sea_silence",
       "title": "寂灭",
-      "pools": ["xx_sea", "explore"],
+      "pools": ["xx_sea"],
       "weight": 9,
       "cooldown": 300,
       "text": "寂灭之海里没有上下，也没有声音。你往前走了一步，回头时，来时的路已经不见了。",
@@ -876,7 +876,7 @@
       "id": "cf_xx_voidbeast",
       "kind": "conflict",
       "title": "虚空兽",
-      "pools": ["xx_belt", "explore"],
+      "pools": ["xx_belt"],
       "weight": 8,
       "cooldown": 180,
       "cond": "flag.xx_ready_beast == 1",
@@ -1077,6 +1077,59 @@
           "effects": [
             { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 12, "max": 18 } },
             { "target": "renown.xx_credit", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_ruin_echo",
+      "title": "残构回声",
+      "pools": ["xx_husk", "explore"],
+      "weight": 8,
+      "cooldown": 280,
+      "text": "{place}的断壁间回荡着极轻的嗡鸣，像是残存的星阵还在运转。你走近时，脚下的碎屑微微浮起，又缓缓落回原处。那嗡鸣忽近忽远，辨不出从哪一面墙后传来。",
+      "choices": [
+        {
+          "label": "循声查看",
+          "check": { "attr": "xinjing", "dc": 50 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 32 } }
+          ],
+          "failure": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        },
+        {
+          "label": "记下阵纹",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 16 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_xx_dust_lines",
+      "title": "尘中星线",
+      "pools": ["explore"],
+      "weight": 8,
+      "cooldown": 260,
+      "text": "{place}的星尘被脚步惊起，在半空里缓缓排成几道断续的线，像一张没画完的星图。你停下时，那些线便静静悬着，不肯散去。风一过，光点又轻轻晃了晃。",
+      "choices": [
+        {
+          "label": "细看星线",
+          "check": { "attr": "xinjing", "dc": 50 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 18, "max": 30 } }
+          ],
+          "failure": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        },
+        {
+          "label": "静立片刻",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
           ]
         }
       ]

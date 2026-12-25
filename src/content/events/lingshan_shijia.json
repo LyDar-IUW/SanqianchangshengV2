@@ -919,7 +919,7 @@
       "id": "cf_sj_beast",
       "kind": "conflict",
       "title": "禁地妖兽",
-      "pools": ["sj_backhill", "explore"],
+      "pools": ["sj_backhill"],
       "weight": 8,
       "cooldown": 120,
       "cond": "flag.sj_trial_ready == 1",
@@ -1224,6 +1224,33 @@
           "effects": [
             { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 8, "max": 12 } },
             { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 18 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_sj_tomb_echo",
+      "title": "石后叩声",
+      "pools": ["sj_ruin", "explore"],
+      "weight": 8,
+      "cooldown": 260,
+      "text": "{place}的石壁后传来极轻的叩声，一下，两下，不紧不慢。你停下脚步，那声音也停了；你刚要走，它又隔着石壁响起来，像在数着什么。",
+      "choices": [
+        {
+          "label": "循声找去",
+          "check": { "attr": "xinjing", "dc": 50 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 18, "max": 30 } }
+          ],
+          "failure": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        },
+        {
+          "label": "记下方位",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 8, "max": 12 } }
           ]
         }
       ]

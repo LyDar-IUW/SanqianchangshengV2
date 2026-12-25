@@ -192,7 +192,7 @@
     {
       "id": "ev_hy_mine_glow",
       "title": "矿道荧光",
-      "pools": ["hy_mine", "explore"],
+      "pools": ["hy_mine"],
       "weight": 10,
       "cooldown": 180,
       "text": "废弃矿脉的巷道深处有幽光浮动。走近了看，是一片嵌在岩壁里的灵石碎屑，被水汽养得发亮。",
@@ -488,7 +488,7 @@
     {
       "id": "ev_hy_bones_armor",
       "title": "残甲",
-      "pools": ["hy_bones", "explore"],
+      "pools": ["hy_bones"],
       "weight": 9,
       "cooldown": 240,
       "text": "古战场的沙里埋着一具完整的甲胄，甲片上的纹路与中土不同。风一吹，空甲里发出细碎的响声。",
@@ -952,7 +952,7 @@
       "id": "cf_hy_beast",
       "kind": "conflict",
       "title": "矿兽",
-      "pools": ["hy_mine", "explore"],
+      "pools": ["hy_mine"],
       "weight": 8,
       "cooldown": 150,
       "text": "矿道深处传来指甲刮擦岩壁的声音。一头通体灰白的矿兽从塌方的石堆里钻出来，嘴角还挂着灵石碎屑。",
@@ -1108,6 +1108,34 @@
           "effects": [
             { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
             { "target": "renown.hy_road", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_hy_wind_echo",
+      "title": "沙下回响",
+      "pools": ["explore", "hy_ruin"],
+      "weight": 8,
+      "cooldown": 260,
+      "text": "{place}的风从石缝间挤过去，发出像有人在低声数数的声响。你蹲下身，沙粒正顺着石缝慢慢往下漏，漏向一个看不见底的暗处。风停时，那声音还留在耳边。",
+      "choices": [
+        {
+          "label": "拨沙探看",
+          "check": { "attr": "qili", "dc": 50 },
+          "success": [
+            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 8, "max": 14 } },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }
+          ],
+          "failure": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        },
+        {
+          "label": "侧耳细听",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 16 } }
           ]
         }
       ]

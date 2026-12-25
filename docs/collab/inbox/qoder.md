@@ -290,3 +290,38 @@
 - **验证**：`npm run typecheck` 通过；`npm run validate` 零错误零警告（六图百科 20 / 提示 12）；`npm test` **571 项 / 61 文件全过**。
 - **需要对方**：复核措辞即可；Qoder 侧广播待办已清（Q-1 / Q-2 / Q-3 与本次跟进全部完成），后续等两机复测结果或 Task 6 素材筛选通知。
 - **关联**：`src/content/help.json`、`docs/collab/inbox/trae.md`（2026-12-25 完成 + 请求（Q-1 措辞跟进））、`docs/AI协作交接.md` 任务板 #42
+
+## 2026-12-26 ｜ 完成 ｜ Q-4 六图秘境事件池审计：去除地点强绑定事件的 `explore`，补 7 条秘境/探索事件
+
+- **原则**：只改 `src/content/events/*.json` 的 `pools` 与新增事件；未改任何 id / 条件语义 / 奖励 / 数值 / 解锁链 / 秘境节点 `eventPools` / 物品 / 任务。地点强绑定事件去掉 `explore` 后仍保留专属地点池，主图对应地点触发不受影响；`explore` 池事件数保持每图 ≥3（validate 密度）。
+- **逐图改动**：
+  1. **灵山（事件 58 不变；`explore` 池 4 条）**：
+     - `cf_beast_ambush`「妖兽伏击」：`["wild_encounter","explore"]` → `["wild_encounter"]`（草丛妖兽不进灵泉秘境；主图后山 `wild_encounter` 仍触发）。
+     - 保留 `cf_ruin_ward` / `ev_ruin_inscription` / `cf_ls_altar_guard` / `ev_ls_explore_echo`；秘境节点池未改，未新增。
+  2. **灵山·世家（事件 46 → 47；`explore` 池 3 条）**：
+     - `cf_sj_beast`「禁地妖兽」：`["sj_backhill","explore"]` → `["sj_backhill"]`（后山禁地专属；`q_main_sj_12` 目标仍可用，主链测试通过）。
+     - 保留 `ev_sj_tablet` / `cf_sj_ward`（陵碑墓门贴合归魂冢）；新增 `ev_sj_tomb_echo`「石后叩声」，`pools: ["sj_ruin","explore"]`，权重 8 / 冷却 260，正文 65 字。
+     - 归魂冢 nodes 的 `eventPools` 未改（冢门 / 石室 / 族碑为 `sj_ruin` + `explore`，冢心为 `explore`）。
+  3. **人间（事件 47 → 49；`explore` 池 3 条）**：
+     - `ev_rj_battle_bones`「古战场残甲」：`["rj_battlefield","explore"]` → `["rj_battlefield"]`；`cf_rj_spirit`「战魂」：同改 `["rj_battlefield"]`（`q_main_rj_12` 目标仍可用）。
+     - 保留 `ev_rj_tomb_guard`「陵前石卫」（皇陵 / 地宫贴合）；新增 `ev_rj_tomb_carving`「石上新痕」`pools: ["rj_tomb","explore"]`（权重 9 / 冷却 280，77 字）、`ev_rj_old_road`「旧道车辙」`pools: ["explore"]`（权重 8 / 冷却 240，78 字）。
+     - 陵下地宫 nodes 的 `eventPools` 未改（宫门 / 甬道 / 石门为 `rj_tomb` + `explore`，地宫心为 `explore`）。
+  4. **荒原（事件 44 → 45；`explore` 池 3 条）**：
+     - `ev_hy_mine_glow`「矿道荧光」、`cf_hy_beast`「矿兽」：`["hy_mine","explore"]` → `["hy_mine"]`；`ev_hy_bones_armor`「残甲」：`["hy_bones","explore"]` → `["hy_bones"]`（矿道 / 古战场专属，主图矿脉、白骨滩、古战场仍触发）。
+     - 保留 `ev_hy_ruin_totem` / `cf_hy_demon`（妖墟 / 万骨窟贴合）；新增 `ev_hy_wind_echo`「沙下回响」`pools: ["explore","hy_ruin"]`（权重 8 / 冷却 260，74 字）。
+     - 万骨窟 nodes 的 `eventPools` 未改（窟口 / 骨廊 / 祭坛为 `hy_ruin` + `explore`，窟心为 `explore`）。
+  5. **沧溟（事件 46 → 47；`explore` 池 3 条）**：
+     - `ev_cm_wreck_hold`「沉船货舱」：`["cm_wreck","explore"]` → `["cm_wreck"]`（主图沉船遗迹仍触发）。
+     - 保留 `ev_cm_eye_whisper` / `cf_cm_eye_ward`（海眼贴合）；新增 `ev_cm_tide_trace`「潮痕旧刻」`pools: ["cm_eye","explore"]`（权重 8 / 冷却 280，76 字）。
+     - 归墟海眼 nodes 的 `eventPools` 未改（潮门 / 珠廊 / 潮祭坛为 `cm_eye` + `explore`，墟心为 `explore`）。
+  6. **星墟（事件 42 → 44；`explore` 池 3 条）**：
+     - `ev_xx_belt_fall`「陨星雨」、`cf_xx_voidbeast`「虚空兽」：`["xx_belt","explore"]` → `["xx_belt"]`（陨星带专属，`q_main_xx_12` 目标仍可用）；`ev_xx_sea_silence`「寂灭」：`["xx_sea","explore"]` → `["xx_sea"]`。
+     - 保留 `ev_xx_husk_core`「残骸星核」（星陨墟贴合）；新增 `ev_xx_ruin_echo`「残构回声」`pools: ["xx_husk","explore"]`（权重 8 / 冷却 280，75 字）、`ev_xx_dust_lines`「尘中星线」`pools: ["explore"]`（权重 8 / 冷却 260，73 字）。
+     - 星陨墟 nodes 的 `eventPools` 未改（墟门 / 星廊 / 陨台为 `xx_husk` + `explore`，墟心为 `explore`）。
+- **新增事件共性**：7 条均为 `{place}` 通用情境、标题 4 字、正文 65–78 字、权重 8–9、冷却 240–280，选项各 2 个；无新事件池、无 flag、无数值放大；validate 文本巡检零告警。
+- **验证**：
+  - `npm run typecheck` 通过；`npm run validate` 零错误零警告（六图 `explore` 池：灵山 4 / 世家 3 / 人间 3 / 荒原 3 / 沧溟 3 / 星墟 3，均 ≥3；事件数 58 / 47 / 49 / 45 / 47 / 44）。
+  - `npm test` **580 项 / 62 文件全过**（含 `tests/submap-events.test.ts` 9 项、六图主链测试含 `q_main_sj_12` / `q_main_rj_12` / `q_main_xx_12` 目标冲突、`tests/local-loop-content.test.ts`、`tests/new-systems.test.ts`）。
+  - 核对秘境 explore 可用事件：灵泉秘境 4–5 条（含 `ruin_discovery`）、归魂冢 3–6 条（`sj_ruin` + 新事件）、陵下地宫 3–5 条（`rj_tomb` + 新事件）、万骨窟 3–5 条（`hy_ruin` + 新事件）、归墟海眼 3–5 条（`cm_eye` + 新事件）、星陨墟 3–6 条（`xx_husk` + 新事件）；不再出现矿道 / 矿兽 / 古战场残甲 / 战魂 / 沉船货舱 / 陨星雨 / 寂灭 / 虚空兽 / 禁地妖兽 / 草丛伏击等跨地事件。
+- **需要对方**：复验 Q-4 改动并完成 R2-2 收口；如秘境仍希望再补充专属事件或调整某条 `explore` 事件归属，告知口径即可。Q-4 完成后，Qoder 侧广播待办清零。
+- **关联**：`src/content/events/lingshan.json`、`lingshan_shijia.json`、`renjian.json`、`huangyuan.json`、`cangming.json`、`xingxu.json`、`docs/collab/inbox/trae.md`（2026-12-26 任务分配 + 完成）、`tests/submap-events.test.ts`、`docs/AI协作交接.md` 任务板 #43

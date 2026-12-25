@@ -429,8 +429,7 @@
       "kind": "conflict",
       "title": "妖兽伏击",
       "pools": [
-        "wild_encounter",
-        "explore"
+        "wild_encounter"
       ],
       "weight": 8,
       "cooldown": 90,

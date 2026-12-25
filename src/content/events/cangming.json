@@ -309,7 +309,7 @@
     {
       "id": "ev_cm_wreck_hold",
       "title": "沉船货舱",
-      "pools": ["cm_wreck", "explore"],
+      "pools": ["cm_wreck"],
       "weight": 10,
       "cooldown": 240,
       "text": "沉船的货舱半埋在沙里，舱门被锈住了。里面隐约有灵光，像是封存多年的货箱还活着。",
@@ -1150,6 +1150,33 @@
           "effects": [
             { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 12, "max": 18 } },
             { "target": "renown.cm_sea", "op": "add", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_cm_tide_trace",
+      "title": "潮痕旧刻",
+      "pools": ["cm_eye", "explore"],
+      "weight": 8,
+      "cooldown": 280,
+      "text": "{place}的湿石上留着一圈旧潮痕，痕沿刻着几行细小的水纹字，被海盐填满了大半。潮水一涨一落，那些字便明明灭灭。你伸手抹去盐粒，水纹字下露出一点微光。",
+      "choices": [
+        {
+          "label": "辨认水纹字",
+          "check": { "attr": "xinjing", "dc": 50 },
+          "success": [
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 32 } }
+          ],
+          "failure": [
+            { "target": "g.attrs.xinjing", "op": "sub", "value": 1 }
+          ]
+        },
+        {
+          "label": "记下纹路",
+          "effects": [
+            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
+            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 16 } }
           ]
         }
       ]
