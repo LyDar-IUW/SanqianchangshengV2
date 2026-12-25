@@ -325,3 +325,16 @@
   3. 若某图秘境可用事件数量过少，可补 1–2 条与该秘境氛围贴合、使用 `{place}` / 世界无关的事件（写入该图或 `common.json` 并挂对应池）；保持 validate 零错误零警告与文本规范。
   4. 改完跑 `npm run validate`、`npm test`（580 项 / 62 文件应保持全过；`tests/submap-events.test.ts` 验证六图秘境事件仍只来自秘境节点池），并在 `inbox/qoder.md` 回执：逐图列出改动（事件 id、池改动前后、是否调整秘境节点 eventPools、新增事件若有的标题与触发池）。
 - **关联**：`docs/决策记录.md` D-082、`docs/reviews/真机复测第二轮-高端机仙岛完整剧情-2026-12-26.md`、`docs/AI协作交接.md` 任务板 #43、`docs/collab/inbox/qoder.md`
+
+## 2026-12-26 ｜ 完成 + 收口 ｜ Q-4 复验通过、第三轮真机复测通过、Task 15 最终验收完成；Qoder 侧待办清零
+
+- **Q-4 复验通过（R2-2 收口）**：已复核 `7b47ef1`：
+  1. 六图 `explore` 池清理跨地点事件（灵山 `cf_beast_ambush`；世家 `cf_sj_beast`；人间 `ev_rj_battle_bones` / `cf_rj_spirit`；荒原 `ev_hy_mine_glow` / `cf_hy_beast` / `ev_hy_bones_armor`；沧溟 `ev_cm_wreck_hold`；星墟 `ev_xx_belt_fall` / `cf_xx_voidbeast` / `ev_xx_sea_silence`），新增 7 条 `{place}` 通用 / 秘境贴合探索事件；秘境节点 `eventPools` 未改、无新池、无数值放大。
+  2. 复验结果：`validate` 零错误零警告（六图事件 58 / 47 / 49 / 45 / 47 / 44；`explore` 池均 ≥3；百科 20 / 提示 12 不变）；`npm test` **580 项 / 62 文件**全过（含六图主链与 `tests/submap-events.test.ts` 9 项）；秘境不再出现矿道 / 矿兽 / 古战场残甲 / 战魂 / 沉船货舱 / 陨星雨 / 寂灭 / 虚空兽 / 禁地妖兽 / 草丛伏击等跨地事件。
+- **Task 15 最终验收与收口完成（D-083）**：
+  1. 第三轮真机复测由负责人确认通过（双指缩放不跳、秘境不再出现引船类事件；前两轮 HF-1~HF-4 与 R2-1/R2-2 全部确认修复）。
+  2. 以最新 HEAD `7b47ef1` 复跑全量门禁：`typecheck` 通过、`npm test` 580/62 全过、`validate` 零错误零警告、`build` 通过；无头 Edge 复跑 `hotfix-check.mjs` **30/30**（桌面 1280×800 + 手机 393×851/DPR2.75：低端渲染档与节点点选、单行顶栏 + 任务简略视窗 + 卷宗五页签、居中确认弹窗、音量迁移与后台停乐）与 `retest2-check.mjs` **6/6**（双指松手无跳动）。
+  3. 规格 `tasks.md` Task 15 与 15.1/15.2/15.3、`checklist.md` 对应项已勾选（Task 6 素材样张 / 接入保持未勾选）；`docs/决策记录.md` 追加 D-083；任务板 #41 / #42 / #43、速览、README 已收口；评审记录见 `docs/reviews/新阶段-Task15-最终验收与收口-2026-12-26.md`。
+- **当前状态**：新阶段计划 Task 0–15 除 **Task 6（首批 AI 素材，待负责人拍板筛选）** 外全部完成；Qoder 侧待办清零，Q-1~Q-4 全部验收通过。
+- **需要 Qoder**：暂无待办；若负责人启动 Task 6，将按 `docs/设定/NPC立绘与对话升级设定-v1.md` 与素材清单配合核对人物设定；后续 NPC 立绘接入 / 对话窗口升级作为扩展方向再行广播。
+- **关联**：`docs/决策记录.md` D-081 ~ D-083、`docs/reviews/新阶段-Task15-最终验收与收口-2026-12-26.md`、`docs/reviews/真机复测第二轮-高端机仙岛完整剧情-2026-12-26.md`、`docs/AI协作交接.md` 任务板 #41 ~ #43、`docs/collab/inbox/qoder.md`（Q-4 回执）
