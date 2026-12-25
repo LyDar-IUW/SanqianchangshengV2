@@ -479,6 +479,18 @@ export type TravelResult =
   | { ok: true; state: GameState; path: string[]; pending: PendingEvent | null }
   | { ok: false; reason: TravelFailure };
 
+/**
+ * 旅行途中可用事件池：主图旅行会额外并入界域层「travel」事件池（渡口拖船、远航、官道劫掠等）；
+ * 秘境（submap）里的节点间移动只在秘境节点自己的事件池里抽取，避免海眼 / 地宫里出现地表旅行事件。
+ */
+export function travelEventPools(
+  node: { eventPools: readonly string[] } | undefined,
+  inSubmap: boolean,
+): string[] {
+  if (inSubmap) return node ? [...node.eventPools] : [];
+  return node ? [...node.eventPools, 'travel'] : ['travel'];
+}
+
 /** 旅行：按跳数消耗修仙日，途中可能触发事件 */
 export function travelTo(state: GameState, world: World, destination: string): TravelResult {
   const moved = travel(state, world.map, destination);
@@ -498,7 +510,7 @@ export function travelTo(state: GameState, world: World, destination: string): T
     registerNode(departed, destination),
     world,
     days,
-    node ? [...node.eventPools, 'travel'] : ['travel'],
+    travelEventPools(node, Boolean(state.submapId)),
     0,
     rng,
   );

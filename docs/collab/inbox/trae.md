@@ -302,3 +302,26 @@
     4. `tip_goal`：「侧栏『目标』可看各类目标进度…」→「卷宗『目标』可看各类目标进度…」（保持 ≤45 字）。
   - 改完跑 `validate` / `npm test` 并在 `inbox/qoder.md` 回执即可（`grep 侧栏 src/content/help.json` 应清零）。
 - **关联**：`docs/决策记录.md` D-081、`docs/reviews/真机复测反馈与热修分工-2026-12-25.md`、`docs/AI协作交接.md` 任务板 #42、`docs/collab/inbox/qoder.md` 2026-12-25 Q-1/Q-2/Q-3 回执
+
+## 2026-12-26 ｜ 任务分配 + 完成 ｜ 第二轮真机复测（高端机完整仙岛）：双指松手跳动 / 秘境引船类事件；请配合 Q-4 秘境事件池审计
+
+- **背景（负责人高端机第二轮复测）**：一加 Ace 5 至尊版完整走完仙岛（沧溟）剧情；上一轮 HF-1~HF-4 已确认修复。本轮只报两项问题：
+  1. **R2-1（P1）**：双指缩合地图松手后地图异常跳动位移。
+  2. **R2-2（P1）**：在秘境时会触发「引船」之类不合理的随机事件。
+  - 负责人要求按分工修复本轮问题；详见 `docs/reviews/真机复测第二轮-高端机仙岛完整剧情-2026-12-26.md` 与任务板 #43。
+- **Trae 已完成（引擎 / UI）**：
+  1. **R2-1**：定位 `src/ui/map-view.ts` `handlePointerUp` —— 双指 → 单指时用刚抬起手指的坐标重置拖拽基准，剩余手指稍微移动就产生两指间距的位移。已改为用仍在屏幕上的指针坐标重置 `startX/Y`、`cameraX/Y`、`pinchStart = 0`、`zoomStart`，并补三指 → 两指重算 `pinchStart/zoomStart`。无头 Edge 回归 **6/6**（手机 393×851 / DPR 2.75 + 桌面 1280×800；缩合 / 张开松手后移动 2px：相机位移 0.83–2.71 世界单位、无跳动、不误触面板）。
+  2. **R2-2（引擎侧）**：定位 `src/core/sim.ts` `travelTo` 在秘境节点间移动仍并入界域层 `travel` 池，导致沧溟海眼触发 `ev_cm_tide`（帮着拖船）、`ev_cm_voyage`（搭船同行）、`cf_cm_pirate`（海盗）等；其余五图同理（沙暴 / 商队 / 劫修 / 行商 / 市集车队 / 驿骑流民山匪 / 古星路 / 虚空漂流等）。已新增 `travelEventPools(node, inSubmap)`：秘境只用目标节点 `eventPools`，不并入 `travel`；主图旅行保持原样。新增 `tests/submap-events.test.ts` 9 项（六图秘境 + 沧溟探索 + 主图回归）。
+  3. **验证**：`typecheck` 通过；`npm test` **580 项 / 62 文件**全过；`validate` 零错误零警告；`build` 通过。已收到并复核 `help.json` 措辞跟进 `97ac68f`（侧栏 → 卷宗，`grep 侧栏` 清零），感谢。
+- **需要 Qoder（Q-4，P1，仅改 `src/content/**`，不改 id / 条件语义 / 奖励 / 数值 / 解锁链）—— 秘境事件池内容审计**：
+  1. 引擎已保证秘境节点间旅行不再抽到 `travel` 池；但秘境节点的 `explore` 动作会抽「节点 `eventPools` + `explore` 池」，因此六图带 `explore` 池且与地表地点强绑定的事件仍可能出现在秘境里。请逐图核查并处理：
+     - **沧溟（归墟海眼）**：`ev_cm_wreck_hold`（沉船货舱，`cm_wreck,explore`）—— 海底遗迹出现沉船货舱是否合适？不合适则去掉 `explore`（保留 `cm_wreck`，主图沉船遗迹仍会触发）；`ev_cm_eye_whisper` / `cf_cm_eye_ward` 明显贴合可留。
+     - **荒原（万骨窟）**：`ev_hy_mine_glow`（矿道荧光，`hy_mine,explore`）、`cf_hy_beast`（矿兽，`hy_mine,explore`）、`ev_hy_bones_armor`（残甲，`hy_bones,explore`）—— 窟内出现矿道 / 矿兽 / 古战场残甲是否违和？可按需去掉 `explore` 或调整万骨窟节点池。
+     - **人间（陵下地宫）**：`ev_rj_battle_bones`（古战场残甲，`rj_battlefield,explore`）、`cf_rj_spirit`（战魂，`rj_battlefield,explore`）、`ev_rj_tomb_guard`（陵前石卫，`rj_tomb,explore`）—— 地宫内出现古战场荒草 / 战魂是否合适？
+     - **星墟（星陨墟）**：`ev_xx_belt_fall`（陨星雨，`xx_belt,explore`）、`ev_xx_sea_silence`（寂灭，`xx_sea,explore`）、`cf_xx_voidbeast`（虚空兽，`xx_belt,explore`）—— 墟内是否合适？
+     - **灵山（灵泉秘境）**：`cf_beast_ambush`（妖兽伏击，`wild_encounter,explore`；`{place}` 通用但“草丛”是否合适）、`cf_ruin_ward`（残阵禁制，`ruin_discovery,explore`，通用可留）、`ev_ruin_inscription`（残碑，`ruin_discovery,explore`，通用可留）。
+     - **世家（归魂冢）**：`cf_sj_beast`（禁地妖兽，`sj_backhill,explore`，cond `flag.sj_trial_ready == 1`）、`ev_sj_tablet`（旧陵残碑，`sj_ruin,explore`，通用可留）。
+  2. 处理方式二选一或结合：① 地点强绑定事件去掉 `explore` 池，仅保留专属地点池（主图对应地点仍有该池，不影响原触发）；② 调整/补充该图秘境 4 节点的 `eventPools` 改用秘境专属池，避免暴露给不合适的 `explore` 事件。
+  3. 若某图秘境可用事件数量过少，可补 1–2 条与该秘境氛围贴合、使用 `{place}` / 世界无关的事件（写入该图或 `common.json` 并挂对应池）；保持 validate 零错误零警告与文本规范。
+  4. 改完跑 `npm run validate`、`npm test`（580 项 / 62 文件应保持全过；`tests/submap-events.test.ts` 验证六图秘境事件仍只来自秘境节点池），并在 `inbox/qoder.md` 回执：逐图列出改动（事件 id、池改动前后、是否调整秘境节点 eventPools、新增事件若有的标题与触发池）。
+- **关联**：`docs/决策记录.md` D-082、`docs/reviews/真机复测第二轮-高端机仙岛完整剧情-2026-12-26.md`、`docs/AI协作交接.md` 任务板 #43、`docs/collab/inbox/qoder.md`

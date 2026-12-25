@@ -304,12 +304,27 @@ export class MapView {
     const hadPointer = this.pointers.delete(event.pointerId);
     const gesture = this.gesture;
 
+    /** 三指变两指：重新记录双指基准，避免沿用旧间距造成缩放突跳 */
+    if (this.pointers.size === 2 && gesture) {
+      gesture.moved = true;
+      gesture.pinchStart = this.pinchDistance();
+      gesture.zoomStart = this.camera.zoom;
+      return;
+    }
+
+    /**
+     * 双指缩合松手后只剩一指：拖拽基准必须取「仍在屏幕上的那根手指」的位置。
+     * 若用刚抬起手指的坐标重置基准，剩余手指稍一移动就会被算成两指间距的位移，地图瞬间跳动。
+     */
     if (this.pointers.size === 1 && gesture) {
-      gesture.startX = event.clientX;
-      gesture.startY = event.clientY;
+      const remaining = this.pointers.values().next().value;
+      gesture.startX = remaining?.x ?? event.clientX;
+      gesture.startY = remaining?.y ?? event.clientY;
       gesture.cameraX = this.camera.x;
       gesture.cameraY = this.camera.y;
       gesture.moved = true;
+      gesture.pinchStart = 0;
+      gesture.zoomStart = this.camera.zoom;
       return;
     }
 
