@@ -3,7 +3,7 @@ import { grantItems, ownedFacilities, useItem } from '../src/core/item';
 import { applyEffects } from '../src/core/effects';
 import { syncQuests } from '../src/core/quest';
 import { Rng } from '../src/core/rng';
-import { buyItem, sellItem, shopRows } from '../src/core/shop';
+import { buyItem, sellItem, sellPrice, shopRows } from '../src/core/shop';
 import { advance } from '../src/core/sim';
 import { createInitialState, type GameState } from '../src/core/state';
 import { learnTechnique } from '../src/core/technique';
@@ -190,5 +190,167 @@ export function simulateEconomy(sourceWorld: World, options: EconomyOptions) {
     sold, used, medicineBenefit, danduAdded, peakDandu, finalDandu: state.dandu,
     toolDay, manualDay, days: state.day, learned: state.techniques, blocked,
     inventory,
+  };
+}
+
+/** 本地循环审计（Task 12）：按冷却计算重复委托的灵石日上限，不扣旅行 / 交谈耗时，用作乐观上限 */
+export interface LocalLoopCommissionAudit {
+  id: string;
+  faction: string;
+  title: string;
+  repeatable: boolean;
+  cooldownDays: number;
+  lingshi: number;
+  lingshiPerDay: number;
+  /** 至少包含一步需要玩家实际操作的步骤（交谈 / 异点抵达 / 收集 / 炼丹 / 事件） */
+  needsAction: boolean;
+}
+
+export interface LocalLoopAudit {
+  pathId: string;
+  commissionCount: number;
+  repeatableCount: number;
+  onceCount: number;
+  upperLingshiPerDay: number;
+  /** 空任务即可完成（或仅需可预设的 flag / realm / 同点 reach）的委托 id */
+  zeroAction: string[];
+  /** 可重复但冷却 <= 0 的委托 id（可能无限刷新） */
+  zeroCooldownRepeatable: string[];
+  commissions: LocalLoopCommissionAudit[];
+}
+
+function lingshiReward(def: World['loops']['commissions'][number]): number {
+  return def.rewards.reduce((total, effect) => {
+    if (effect.target !== 'g.attrs.lingshi' || effect.op !== 'add' || typeof effect.value !== 'number') return total;
+    return total + effect.value;
+  }, 0);
+}
+
+function needsPlayerAction(def: World['loops']['commissions'][number]): boolean {
+  return def.tasks.some((task) => {
+    if (task.type === 'talk' || task.type === 'event' || task.type === 'craft' || task.type === 'collect') return true;
+    if (task.type === 'reach') return task.node !== def.node;
+    return false;
+  });
+}
+
+/** 六图本地循环经济上限审计：不改变世界，可被测试与 `balance audit` 复用 */
+export function auditLocalLoops(world: World): LocalLoopAudit {
+  const commissions = world.loops.commissions.map((def) => {
+    const repeatable = !def.once;
+    const cooldownDays = def.cooldownDays ?? 0;
+    const lingshi = lingshiReward(def);
+    const lingshiPerDay = repeatable && cooldownDays > 0 ? lingshi / cooldownDays : 0;
+    return {
+      id: def.id,
+      faction: def.faction,
+      title: def.title,
+      repeatable,
+      cooldownDays,
+      lingshi,
+      lingshiPerDay,
+      needsAction: needsPlayerAction(def),
+    };
+  });
+  const upperLingshiPerDay = commissions.reduce((total, row) => total + row.lingshiPerDay, 0);
+  return {
+    pathId: world.pathId,
+    commissionCount: commissions.length,
+    repeatableCount: commissions.filter((row) => row.repeatable).length,
+    onceCount: commissions.filter((row) => !row.repeatable).length,
+    upperLingshiPerDay,
+    zeroAction: commissions.filter((row) => !row.needsAction).map((row) => row.id),
+    zeroCooldownRepeatable: commissions
+      .filter((row) => row.repeatable && row.cooldownDays <= 0)
+      .map((row) => row.id),
+    commissions,
+  };
+}
+
+export interface ArtifactMarginRow {
+  recipeId: string;
+  output: string;
+  outputName: string;
+  kind: string;
+  materialCost: number | null;
+  sellLower: number;
+  sellImmortal: number;
+  maxMargin: number | null;
+  profitable: boolean;
+}
+
+function cheapestShopPrice(world: World, itemId: string, depth = 0): number | null {
+  let best: number | null = null;
+  for (const node of Object.values(world.map.nodes)) {
+    for (const entry of node.shop ?? []) {
+      if (entry.itemId === itemId && (best === null || entry.price < best)) best = entry.price;
+    }
+  }
+  if (best !== null) return best;
+  if (depth > 6) return null;
+  const recipe = world.recipes.find((entry) => entry.output === itemId);
+  if (!recipe) return null;
+  let total = 0;
+  for (const input of recipe.inputs) {
+    const cost = cheapestShopPrice(world, input.itemId, depth + 1);
+    if (cost === null) return null;
+    total += cost * input.count;
+  }
+  return total;
+}
+
+/** 构筑 / 锻造经济审计：按最高品质回收价对比最便宜材料成本，确认买入炼器再卖出不产生正套利 */
+export function auditArtifactMarket(world: World): ArtifactMarginRow[] {
+  return world.recipes
+    .filter((recipe) => recipe.artId === 'forging')
+    .map((recipe) => {
+      const outputDef = world.items[recipe.output];
+      const stockPrice = cheapestShopPrice(world, recipe.output);
+      const materialCost = recipe.inputs.reduce((total, input) => {
+        const price = cheapestShopPrice(world, input.itemId);
+        return total + (price === null ? 0 : price * input.count);
+      }, 0);
+      const allPriced = recipe.inputs.every((input) => cheapestShopPrice(world, input.itemId) !== null);
+      const sellLower = outputDef ? sellPrice(stockPrice ?? undefined, outputDef, 'lower') : 0;
+      const sellImmortal = outputDef ? sellPrice(stockPrice ?? undefined, outputDef, 'immortal') : 0;
+      const cost = allPriced ? materialCost : null;
+      const maxMargin = cost === null ? null : sellImmortal - cost;
+      return {
+        recipeId: recipe.id,
+        output: recipe.output,
+        outputName: outputDef?.name ?? recipe.output,
+        kind: outputDef?.kind ?? 'unknown',
+        materialCost: cost,
+        sellLower,
+        sellImmortal,
+        maxMargin,
+        profitable: maxMargin !== null && maxMargin > 0,
+      };
+    });
+}
+
+export interface LegacyCapAudit {
+  upgrades: number;
+  maxStartLingshi: number;
+  maxModifierByTarget: Record<string, number>;
+  maxModifierTotal: number;
+}
+
+/** 轮回 meta 审计：满阶传承的总修正、新世初始灵石余荫 */
+export function auditLegacyCaps(world: World): LegacyCapAudit {
+  const maxModifierByTarget: Record<string, number> = {};
+  let maxStartLingshi = 0;
+  for (const upgrade of world.legacyUpgrades) {
+    maxStartLingshi += upgrade.maxRank * (upgrade.startLingshi ?? 0);
+    for (const modifier of upgrade.modifiers) {
+      maxModifierByTarget[modifier.target] =
+        (maxModifierByTarget[modifier.target] ?? 0) + modifier.value * upgrade.maxRank;
+    }
+  }
+  return {
+    upgrades: world.legacyUpgrades.length,
+    maxStartLingshi,
+    maxModifierByTarget,
+    maxModifierTotal: Object.values(maxModifierByTarget).reduce((sum, value) => sum + value, 0),
   };
 }

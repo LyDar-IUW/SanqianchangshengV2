@@ -1,5 +1,5 @@
 import { PATHS, loadWorld, realmName } from '../src/content';
-import { simulateEconomy } from './economy';
+import { auditArtifactMarket, auditLegacyCaps, auditLocalLoops, simulateEconomy } from './economy';
 import { cultivationPerDay, xiuweiNeed } from '../src/core/balance';
 import { attemptBreakthrough, breakthroughOdds } from '../src/core/breakthrough';
 import { neighbors } from '../src/core/map';
@@ -210,6 +210,27 @@ function simulate(
   };
 }
 
+/** 新系统审计（Task 12）：本地循环上限、锻造回收套利、轮回传承上限；不改动默认六图平衡输出 */
+if (process.argv[2] === 'audit') {
+  const loops = PATHS.map((path) => {
+    const world = loadWorld(path.id);
+    return { pathId: path.id, name: path.name, ...auditLocalLoops(world) };
+  });
+  const reference = loadWorld(PATHS[0]!.id);
+  console.log(
+    JSON.stringify(
+      {
+        localLoops: loops,
+        artifactMarket: auditArtifactMarket(reference),
+        legacyCaps: auditLegacyCaps(reference),
+      },
+      null,
+      2,
+    ),
+  );
+  process.exit(0);
+}
+
 if (process.argv[2] === 'economy') {
   const count = Number(process.argv[3] ?? 10);
   const cycles = Number(process.argv[4] ?? 20);
@@ -219,7 +240,7 @@ if (process.argv[2] === 'economy') {
   }
   const world = loadWorld('sect');
   console.log('受控经济切片，从第三章第二环后开始，不验证开局主线、旅行、随机事件及全局经济平衡。');
-  for (const daotu of ['lianqi', 'dandu']) {
+  for (const daotu of ['lianqi', 'dandu', 'qihun', 'xianfa']) {
     for (const heat of ['wen', 'zhong', 'wu'] as const) {
       for (const source of ['farm', 'buy'] as const) {
         for (const disposition of ['sell', 'use'] as const) {
@@ -270,8 +291,10 @@ if (!Number.isSafeInteger(seedCount) || seedCount < 1 || seedCount > 1000
   || !Number.isSafeInteger(maxDays) || maxDays < 1
   || !Number.isSafeInteger(maxActions) || maxActions < 1
   || (onlyPath !== undefined && !PATHS.some((path) => path.id === onlyPath))
-  || (onlyDaotu !== undefined && !loadWorld(onlyPath ?? PATHS[0]!.id).daotu.some((def) => def.id === onlyDaotu))) {
-  throw new Error('用法 npm run balance -- [种子数 1–1000] [最大修仙日] [最大行动数] [仙途 id] [道途 id]');
+  || (onlyDaotu !== undefined
+    && !['new', 'all'].includes(onlyDaotu)
+    && !loadWorld(onlyPath ?? PATHS[0]!.id).daotu.some((def) => def.id === onlyDaotu))) {
+  throw new Error('用法 npm run balance -- [种子数 1–1000] [最大修仙日] [最大行动数] [仙途 id] [道途 id | new | all]（或 audit / economy）');
 }
 const seeds = Array.from({ length: seedCount }, (_, index) => 20261211 + index * 977);
 
@@ -288,48 +311,58 @@ for (const path of PATHS) {
     continue;
   }
 
-  const daotuId = onlyDaotu ?? 'lianqi';
-  const reports: Report[] = [];
-  for (const strategy of STRATEGIES) {
-    for (const seed of seeds) {
-      reports.push(simulate(strategy, seed, maxDays, maxActions, world, daotuId));
+  /** new = 两条新道途；all = 本图全部道途；缺省维持 lianqi 旧基线 */
+  const daotuIds = !onlyDaotu
+    ? ['lianqi']
+    : onlyDaotu === 'new'
+      ? ['qihun', 'xianfa']
+      : onlyDaotu === 'all'
+        ? world.daotu.map((def) => def.id)
+        : [onlyDaotu];
+
+  for (const daotuId of daotuIds) {
+    const reports: Report[] = [];
+    for (const strategy of STRATEGIES) {
+      for (const seed of seeds) {
+        reports.push(simulate(strategy, seed, maxDays, maxActions, world, daotuId));
+      }
     }
-  }
 
-  console.log(`${path.name}（${world.realmName}${onlyDaotu ? ` · 道途 ${daotuId}` : ''}）`);
-  console.log('策略              最终境界      修仙日      行动    事件   突破成/试   死亡   故人坐化');
-  for (const strategy of STRATEGIES) {
-    const group = reports.filter((report) => report.strategy === strategy.label);
-    const average = (pick: (report: Report) => number): number =>
-      group.reduce((sum, report) => sum + pick(report), 0) / group.length;
+    console.log(`${path.name}（${world.realmName}${onlyDaotu ? ` · 道途 ${daotuId}` : ''}）`);
+    console.log('策略              最终境界      修仙日      行动    事件   突破成/试   死亡   故人坐化');
+    for (const strategy of STRATEGIES) {
+      const group = reports.filter((report) => report.strategy === strategy.label);
+      const average = (pick: (report: Report) => number): number =>
+        group.reduce((sum, report) => sum + pick(report), 0) / group.length;
 
-    console.log(
-      [
-        strategy.label.padEnd(10, '　'),
-        realmName(Math.round(average((report) => report.finalRealm))).padEnd(8, '　'),
-        String(Math.round(average((report) => report.finalDay))).padStart(10),
-        String(Math.round(average((report) => report.actions))).padStart(8),
-        String(Math.round(average((report) => report.events))).padStart(8),
-        `${Math.round(average((report) => report.successes))}/${Math.round(average((report) => report.attempts))}`.padStart(10),
-        String(Math.round(average((report) => report.deaths))).padStart(6),
-        String(Math.round(average((report) => report.npcDeaths))).padStart(8),
-      ].join('  '),
-    );
-  }
-
-  const primary = reports.find((report) => report.strategy === '闭关优先');
-  if (primary) {
-    console.log(`\n闭关优先（种子 ${primary.seed}）的境界节奏`);
-    console.log('境界          累计修仙日   累计修仙年');
-    for (const milestone of primary.milestones) {
       console.log(
         [
-          realmName(milestone.realm).padEnd(8, '　'),
-          String(milestone.day).padStart(10),
-          (milestone.day / 360).toFixed(1).padStart(12),
-        ].join('   '),
+          strategy.label.padEnd(10, '　'),
+          realmName(Math.round(average((report) => report.finalRealm))).padEnd(8, '　'),
+          String(Math.round(average((report) => report.finalDay))).padStart(10),
+          String(Math.round(average((report) => report.actions))).padStart(8),
+          String(Math.round(average((report) => report.events))).padStart(8),
+          `${Math.round(average((report) => report.successes))}/${Math.round(average((report) => report.attempts))}`.padStart(10),
+          String(Math.round(average((report) => report.deaths))).padStart(6),
+          String(Math.round(average((report) => report.npcDeaths))).padStart(8),
+        ].join('  '),
       );
     }
+
+    const primary = reports.find((report) => report.strategy === '闭关优先');
+    if (primary) {
+      console.log(`\n闭关优先（种子 ${primary.seed}）的境界节奏`);
+      console.log('境界          累计修仙日   累计修仙年');
+      for (const milestone of primary.milestones) {
+        console.log(
+          [
+            realmName(milestone.realm).padEnd(8, '　'),
+            String(milestone.day).padStart(10),
+            (milestone.day / 360).toFixed(1).padStart(12),
+          ].join('   '),
+        );
+      }
+    }
+    console.log('');
   }
-  console.log('');
 }

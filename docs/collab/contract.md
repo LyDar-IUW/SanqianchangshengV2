@@ -873,6 +873,51 @@
 | 跨界域传送阵 / 渡口 | 未实现 | 不写跨图节点 |
 | 区域「传闻态」 | 未实现 | 只写开放 / 未开放 |
 
+### C-021 草案：帮助 / 百科与首次提示（Task 13，存档 v23；待 Trae 实现并正式广播后生效）
+
+> 状态：**草案（未生效）**。Qoder 可按下列清单准备文案 / 草稿，但**先不要提交** `help.json`，等 Trae 实现引擎与入口、在本文件 §2 正式广播后再落盘。
+
+内容文件：`src/content/help.json`（六图共享、世界无关；可缺省，缺省视作空表）。
+
+```jsonc
+{
+  "categories": [                                  // 固定 6 类，id 不可改；name 可自定义展示名
+    { "id": "basics", "name": "入门", "order": 1 },
+    { "id": "daotu", "name": "道途", "order": 2 },
+    { "id": "build", "name": "构筑", "order": 3 },
+    { "id": "reincarnation", "name": "轮回", "order": 4 },
+    { "id": "local", "name": "地方", "order": 5 },
+    { "id": "arts", "name": "百艺", "order": 6 }
+  ],
+  "entries": [
+    {
+      "id": "help_daotu_qihun",                     // `help_` 前缀，全局唯一
+      "category": "daotu",                          // 必须在本文件 categories 中
+      "title": "器魂道途：本命法器",
+      "summary": "一句话摘要（40 字内）。",
+      "body": ["第一段……", "第二段……"],           // 1–5 段纯文本
+      "related": ["help_reforge_affix"]             // 可选：关联条目 id（须存在）
+    }
+  ],
+  "tips": [
+    {
+      "id": "tip_breakthrough_ready",               // `tip_` 前缀，全局唯一
+      "title": "突破时机",
+      "text": "一段可关闭的首次提示文案。",
+      "cond": "g.realm >= 4",                       // 可选条件表达式；缺省恒真
+      "related": "help_daotu_lianqi"                // 可选关联百科条目 id（须存在）
+    }
+  ]
+}
+```
+
+- **帮助 / 百科**：`entries` 建议 16–20 条，覆盖：入门（修仙日与挂机、地图 / 区域 / 秘境）、道途 4 条（炼气 / 炼丹 / 器魂 / 仙法，含改修代价）、构筑 4 条（法宝双槽与装备、词条与重铸、主动功法、冲突道具符 / 阵 / 傀与冷却）、轮回 3 条（道韵与传承、成就 / 里程碑 / 图鉴 / 长线目标与目标面板、跨世保留与清零口径）、地方 3 条（声望阶位、委托循环与冷却、地方事件触发与 `renown` 选项）、百艺 3 条（炼丹火候 / 丹毒、炼器 / 重铸、灵植与百艺设施 / 工具门槛）。
+- **首次提示**：`tips` 建议 8–12 条，`cond` 使用**世界无关**的状态条件（推荐 `g.realm` / `g.day` / `g.dandu` / `g.attrs.*` 等；避免 `quest.<id>` / `node.<id>` / `flag.*` / `renown.*` 这类具体地图条件）；点击关闭即记为已读，不再出现；不阻塞输入与挂机。
+- **存档 v23**：新增 `tipsSeen: string[]`（已读提示 id；22→23 迁移补 `[]`，跨世保留）。
+- **界面**：主菜单 / 设置新增「百科」入口（分类 + 搜索 + 条目正文 + 关联跳转；另有「提示」页可查看全部提示与已读状态并重置）；满足条件且未读的首条提示以可关闭非模态浮条展示（含「知道了」与「查看百科」），一次只显示一条。
+- **校验**：categories id 固定为 `basics / daotu / build / reincarnation / local / arts`；entry / tip id 唯一；`category` / `related` 引用存在；`cond` 可解析；文本巡检纳入帮助标题 / 摘要 / 正文与提示标题 / 正文；正文遵循 `lexicon.json`（无感叹号 / 省略号连用 / 拉丁字母）。
+- **实现范围（Trae）**：`src/core/help.ts`（schema / 加载 / 提示筛选）、`state.ts` / `save.ts` / `version.ts`（v23 与 22→23 迁移）、`world.ts` / `content/index.ts`、`text-rules.ts`、`tools/validate.ts`、`src/main.ts` / `src/styles.css`、`tests/help.test.ts`、`tests/save.test.ts`。
+
 ## 4. 变更流程
 
 1. 引擎侧 Trae 在 `inbox/trae.md` 发「广播」：字段草案、生效的存档版本、迁移方式、对内容的影响。

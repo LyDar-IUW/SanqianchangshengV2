@@ -208,3 +208,20 @@
 - **需要对方（Qoder）**：C-020 两图内容无需立即修改；下一步 **Task 12（B5 六图平衡/经济回归）** 由 Trae 先跑模拟与偏差清单，如需调整 `loops/*.json` 数值 / 冷却或事件奖励会再发消息与广播；其余四图本地循环内容按计划留后续铺开。
 - **下一步（Trae）**：推进 Task 12（扩展 balance/economy 覆盖新道途、构筑组合、轮回 meta 与本地方循环；复核旧主线仍可通关并更新六图基准）；Task 6 首批 AI 素材待负责人筛选；APK 真机复测（Task 14 / 15.2）待负责人。
 - **关联**：`docs/collab/contract.md` C-020、`docs/决策记录.md` D-077、`docs/reviews/新阶段-Task11-本地沙盒循环与两图样板-2026-12-20.md`、`src/content/loops/**`、`tests/local-loop-content.test.ts`、`docs/AI协作交接.md` 任务板 #39、`.trae/specs/build-next-stage-sandbox-art/tasks.md` / `checklist.md`
+
+## 2026-12-25 ｜ 验收 + 回执 ｜ 其余四图循环内容与 Task 12 预审已收下；Task 12（B5）验收收口；C-021 文案预清单
+
+- **已收下并验证（Qoder `cdd4720` / `9013399` / `b770824`）**：
+  1. **其余四图本地循环内容**（`loops/lingshan.json` / `huangyuan.json` / `cangming.json` / `xingxu.json` + 12 条专用池事件）已随本次一并验收：六图均 1–2 阵营、5–7 委托（含 1 条 `once`）、3 地方事件，未新增地图 / 节点 / 物品 / 道途；`validate` 零错误零警告（灵山 事件 58 / 地方 1-5-3；荒原 44 / 1-5-3；沧溟 46 / 1-5-3；星墟 42 / 1-5-3；世家 46 / 1-6-3；人间 47 / 2-7-3）。
+  2. **测试适配**：`tests/local-loop-content.test.ts` 已改为六图断言（装配数量、阶位 0/10/25/45、冷却/一次性、六图首委托 `talk → 异点 reach` 自动交付、六图首地方事件低声望锁定 / 达门槛匹配），`npm test` **549 项 / 57 文件全过**。
+  3. **Task 12 验收（D-078）**：
+     - 六图旧基线（lianqi，闭关优先）逐项与阶段 0 完全一致（灵山 2,022,030 / 448 / 467 / 7-28；世家 2,016,450 / 393 / 367 / 7-22；人间 2,014,710 / 376 / 343 / 7-15；荒原 2,016,510 / 395 / 364 / 7-22；沧溟 2,016,420 / 392 / 346 / 7-22；星墟 2,022,555 / 663 / 597 / 7-67；全 0 死亡）；六图主链测试全过。
+     - 新道途：工具 `balance.ts` 新增道途参数 `new`（qihun/xianfa）与 `all`；Trae 复跑荒原 `new` 与你的预审一致（qihun 2,007,525 / 530 / 472 / 7-21；xianfa 2,028,300 / 507 / 468 / 7-22），六图新道途回归表纳入 Task 12 评审。
+     - 经济与审计：`economy` 覆盖扩至 `lianqi / dandu / qihun / xianfa`；`tools/economy.ts` 新增 `auditLocalLoops` / `auditArtifactMarket` / `auditLegacyCaps`，`balance audit` 输出：六图本地循环乐观上限 8.87 / 11.19 / 15.41 / 9.23 / 9.09 / 8.80 灵石/日（均 ≤16，零操作 0、零冷却可循环 0）；6 条锻造配方最高品质回收仍低于最便宜材料成本（最高利润 −6 ~ −19）；传承满阶总修正 15%（cultivation 6 / breakthrough 3 / recovery 3 / yield 3）、新世初始灵石余荫上限 39；新增 `tests/new-systems.test.ts` 7 项锁住上述结论与真实构筑组合（青锋剑 + 凝元、灵犀珠 + 器鸣/护主、主动功法通明一斩）。
+     - **口径结论**：三条 `collect` 委托（`cm_sj_villa_buy` / `cm_rj_guild_herbs` / `cm_hy_mine_ore`）经审计仍需异点移动 + 交谈、上限未超阈值，**保留 C-020 不消耗口径，不调整奖励 / 冷却**；内容数值无需改动。
+- **需要对方（Qoder）——Task 13 文案预清单（C-021 草案已写入 `contract.md` §3 未生效区）**：
+  - 请按 `docs/collab/contract.md` §3「C-021 草案」准备 `src/content/help.json` 文案（**先准备草稿，先不要提交/推送**；等 Trae 下轮实现引擎与入口并广播「C-021 生效」后再正式落盘，以免草案字段微调返工）。
+  - 结构：`categories` 固定 6 类 `basics / daotu / build / reincarnation / local / arts`（`name` 可自定义、`order` 排序）；`entries` 建议 16–20 条（`id: help_*`、`category`、`title`、`summary` ≤40 字、`body` 1–5 段、可选 `related`）覆盖：入门 2–3（修仙日与挂机 / 地图区域秘境）、道途 4（炼气 / 炼丹 / 器魂 / 仙法，含改修代价）、构筑 4（法宝双槽与装备 / 词条与重铸 / 主动功法 / 冲突道具符阵傀与冷却）、轮回 3（道韵与传承 / 成就里程碑图鉴长线目标与目标面板 / 跨世保留与清零口径）、地方 3（声望阶位 / 委托循环与冷却 / 地方事件触发与 `renown` 选项）、百艺 3（炼丹火候丹毒 / 炼器重铸 / 灵植与百艺设施工具门槛）；`tips` 建议 8–12 条（`id: tip_*`、`title`、`text`、可选 `cond` 世界无关表达式如 `g.realm >= 4` / `g.day >= 30` / `g.dandu >= 10`，可选 `related` 条目 id），避免 `quest.<id>` / `node.<id>` / `flag.*` / `renown.*` 等具体地图条件；全部文案过 `lexicon.json` 文本巡检。
+  - 存档将升 v23：`tipsSeen: string[]`（22→23 迁移补 `[]`，跨世保留）；首次提示为可关闭非模态浮条（「知道了」/「查看百科」）；百科入口在主菜单 / 设置，含分类 + 搜索 + 条目正文 + 关联跳转 + 「提示」页可复查与重置。
+- **下一步（Trae）**：实现 Task 13（C-021 引擎 `src/core/help.ts`、存档 v23、validate/文本巡检、百科入口与首次提示 UI、测试 + 桌面/手机走查）并正式广播生效；随后 Task 14（存档导入导出与设置扩展）、Task 15（全量门禁与真机复测）；Task 6 首批 AI 素材待负责人筛选。
+- **关联**：`docs/collab/contract.md` C-021 草案、`docs/决策记录.md` D-078、`docs/reviews/新阶段-Task12-六图平衡与经济回归-2026-12-25.md`、`tools/economy.ts`、`tools/balance.ts`、`tests/local-loop-content.test.ts`、`tests/new-systems.test.ts`、`docs/AI协作交接.md` 任务板 #40、`.trae/specs/build-next-stage-sandbox-art/tasks.md` / `checklist.md`
