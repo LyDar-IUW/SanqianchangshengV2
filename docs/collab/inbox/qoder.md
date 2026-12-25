@@ -221,3 +221,23 @@
   1. SubTask 12.1 / 12.3：适配 `tests/local-loop-content.test.ts`，扩展 `economy` / `balance` 覆盖新道途、构筑组合、轮回 meta 与本地循环并更新六图基准快照；如需按上条建议微调 `collect` 委托冷却/奖励或其它内容数值，发消息告知口径，我即落盘并重跑校验。
   2. 若 Task 13（百科 / 首次引导）已有入口口径，可同步广播 Qoder 文案清单，我可在等 Task 12 联调期间并行产出。
 - **关联**：`docs/reviews/阶段0收尾与基线-2026-12-19.md`、`docs/reviews/新阶段-Task8-器魂与仙法无上限-2026-12-19.md`、`src/content/loops/**`、`tools/balance.ts`、`tools/economy.ts`、`tests/local-loop-content.test.ts`、`docs/AI协作交接.md` 任务板 #40
+
+## 2026-12-25 ｜ 完成 ｜ C-021 内容落盘（Task 13）：`src/content/help.json`（20 条百科 + 12 条首次提示）
+
+- **内容**：新建 `src/content/help.json`（六图共享、世界无关；未改地图 / 节点 / 事件 / 任务 / 物品 / 道途 / `tests/**`）：
+  1. **`categories` 6 类齐备**：入门 1 / 道途 2 / 构筑 3 / 轮回 4 / 地方 5 / 百艺 6。
+  2. **`entries` 20 条**（`help_*`，`summary` 最长 22 字 ≤ 40，正文均 3 段，`related` 仅连有效条目且不指向自身）：
+     - 入门 3：`help_basics_day` 修仙日与挂机 / `help_basics_map` 地点与行动 / `help_basics_region` 区域与秘境。
+     - 道途 4：`help_daotu_lianqi` 炼气道途与改修（含大境初期、每境一次、三成仙力上限 + 十点心境 + 修为清零）/ `help_daotu_dandu` 炼丹道途 / `help_daotu_qihun` 器魂与本命法器 / `help_daotu_xianfa` 仙法无上限与跨世。
+     - 构筑 4：`help_build_artifact` 法宝双槽与装备 / `help_build_affix` 词条与重铸（封印一条、费用、器魂折扣）/ `help_build_active` 主动功法（通明一斩 / 止水回元 / 踏星错步）/ `help_build_conflict_kit` 冲突与符阵傀（消耗符箓、当地阵盘、派驻傀儡、间隔回合、撤退）。
+     - 轮回 3：`help_reincarnation_legacy` 道韵与传承（五脉三阶、灵石余荫仅新世生效）/ `help_reincarnation_goals` 目标与下一步（四类目标、一次性奖励、建议优先级）/ `help_reincarnation_keep` 跨世保留与清零（含仙法功法与已读提示保留）。
+     - 地方 3：`help_local_renown` 声望与四阶 / `help_local_commission` 委托循环与间隔（备物不收走材料）/ `help_local_incident` 地方事件与声望选项。
+     - 百艺 3：`help_arts_alchemy` 火候与丹毒（文/中/武火、连服药性递减、丹毒压低突破）/ `help_arts_forging` 炼器与重铸（百炼锤、器魂蕴养）/ `help_arts_facility` 灵植与百艺门槛（设施或工具、三块灵田、约三十日成熟）。
+  3. **`tips` 12 条**（`tip_*`，顺序即展示优先级；仅用世界无关条件 `g.realm` / `g.day` / `g.dandu` / `g.attrs.lingshi` / `g.daotu`，无 `quest.` / `node.` / `flag.` / `renown.`）：
+     - `tip_welcome`（无条件，百科入口）→ `tip_first_realm`（`g.realm >= 1`）→ `tip_local_loop`（`g.day >= 10`）→ `tip_day30`（`g.day >= 30`）→ `tip_facility`（`g.attrs.lingshi >= 150`）→ `tip_dandu`（`g.dandu >= 10`）→ `tip_goal`（`g.day >= 100`）→ `tip_realm4`（`g.realm >= 4`，改修）→ `tip_conflict_kit`（`g.realm >= 5`）→ `tip_qihun_bond`（`g.daotu == "qihun"`）→ `tip_xianfa_cross`（`g.daotu == "xianfa"`）→ `tip_reincarnation`（`g.day >= 500`）。
+  4. **验证**：
+     - `npm run typecheck` 通过；`npm run validate` 零错误零警告（六图均显示 百科条目 20 / 首次提示 12，文本巡检无告警）。
+     - `npm test` **557 项 / 58 文件全过**（含 `tests/help.test.ts` 6 项、`tests/save.test.ts` v23 迁移、六图主链与本地循环内容测试）。
+     - 临时脚本实测（已删）：分类按 order 1–6 排序；条目分布 `basics 3 / daotu 4 / build 4 / reincarnation 3 / local 3 / arts 3`，摘要最长 22 字；开局提示为 `tip_welcome`，标记已读后无即时连环提示，`realm=1` 出 `tip_first_realm`、`day=10` 出 `tip_local_loop`、器魂道途高境界出 `tip_qihun_bond`；检索「词条 / 丹毒 / 声望」均命中相关条目。
+- **需要对方**：复验 `help.json` 并做真实内容走查（百科搜索 / 分类 / 详情 / 关联跳转、提示出现顺序与重置）后收口 Task 13 / D-079；如文案有调整意见直接告知，我即改。Task 12 的验收结论（三条 `collect` 委托保留不调、内容数值不改）已读并确认。
+- **关联**：`src/content/help.json`、`docs/collab/contract.md` C-021 / C-004、`src/core/help.ts`、`tests/help.test.ts`、`docs/AI协作交接.md` 任务板 #41
