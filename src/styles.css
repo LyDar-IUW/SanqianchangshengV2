@@ -52,9 +52,8 @@ body {
   position: fixed;
   inset: 0;
   display: block;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
+  width: 100%;
+  height: 100%;
   background: var(--sky);
   touch-action: none;
   cursor: grab;
@@ -466,6 +465,7 @@ button.quest-guide:hover {
 
 .menu-card {
   width: min(28rem, 100%);
+  max-height: calc(100vh - 2rem);
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
 }
@@ -1144,6 +1144,7 @@ button.quest-guide:hover {
 
 .event-card {
   width: min(34rem, 100%);
+  max-height: calc(100vh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   max-height: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   padding: 1.4rem 1.5rem;
@@ -1357,6 +1358,7 @@ button.quest-guide:hover {
 /* 卡片宽度用 vw 计算：百分比在居中网格里可能落到内容的自动宽度上，窄屏会被裁切 */
 .path-picker .event-card {
   width: min(40rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   max-height: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
 }
@@ -1672,6 +1674,193 @@ button.quest-guide:hover {
   }
 }
 
+/* ================= HF-2 主界面任务简略视窗 + 卷宗二级界面 ================= */
+.quest-brief {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-sizing: border-box;
+  width: min(34rem, calc(100% - 1.5rem));
+  margin: 0 0.75rem;
+  padding: 0.28rem 0.55rem;
+  border: 1px solid rgba(176, 138, 79, 0.42);
+  border-radius: 6px;
+  background: rgba(10, 20, 19, 0.84);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
+}
+
+.quest-brief[hidden] {
+  display: none;
+}
+
+.quest-brief-main {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.05rem 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.quest-brief-title {
+  flex: 0 1 auto;
+  max-width: 55%;
+  color: var(--gold-light);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.quest-brief-step {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--white);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.quest-brief-step::before {
+  content: '·';
+  margin-right: 0.3rem;
+  color: var(--silver);
+}
+
+.quest-brief-locate {
+  flex: 0 0 auto;
+}
+
+.quest-brief-locate[hidden] {
+  display: none;
+}
+
+.side-drawer {
+  z-index: 25;
+}
+
+.drawer-card {
+  display: flex;
+  flex-direction: column;
+  width: min(34rem, 100%);
+  max-height: calc(100vh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+}
+
+.drawer-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.1rem 0 0.55rem;
+}
+
+.drawer-tab {
+  padding: 0.34rem 0.68rem;
+  font-size: 0.8rem;
+}
+
+.drawer-tab.active {
+  border-color: var(--gold-light);
+  background: rgba(176, 138, 79, 0.35);
+  color: var(--white);
+}
+
+.drawer-tab[hidden] {
+  display: none;
+}
+
+.drawer-tab-count {
+  margin-left: 0.3rem;
+  color: var(--silver);
+  font-size: 0.72rem;
+}
+
+.drawer-tab-count:empty {
+  display: none;
+}
+
+.drawer-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(64vh, 560px);
+  max-height: min(64dvh, 560px);
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+
+.drawer-panel {
+  width: auto;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.drawer-panel[hidden] {
+  display: none;
+}
+
+.drawer-panel .quest:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+/* ================= HF-3 居中确认弹窗 ================= */
+.confirm-overlay {
+  z-index: 60;
+}
+
+.confirm-card {
+  width: min(22rem, 100%);
+  max-height: none;
+  padding: 1.25rem 1.2rem 1.1rem;
+  overflow: visible;
+}
+
+.confirm-text {
+  margin: 0 0 0.95rem;
+  color: var(--white);
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.confirm-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.confirm-actions .choice {
+  display: block;
+  width: 100%;
+  padding: 0.62rem 0.8rem;
+  text-align: center;
+  letter-spacing: 0.15em;
+}
+
+.confirm-yes {
+  border-color: rgba(220, 130, 110, 0.65);
+  color: #ffd7cc;
+}
+
+.confirm-no {
+  border-color: rgba(176, 138, 79, 0.5);
+}
+
 /* 手机竖屏 / 窄屏：紧凑顶栏、横排面板、底部节点面板，并避让状态栏与手势条 */
 @media (max-width: 720px), (orientation: portrait) {
   /* 只按真实安全区避让：WebView 已在状态栏之下时不再额外顶出空白带 */
@@ -1685,26 +1874,75 @@ button.quest-guide:hover {
   }
 
   .chip {
-    gap: 0.22rem;
-    padding: 0.16rem 0.42rem;
-    font-size: 0.72rem;
+    gap: 0.18rem;
+    padding: 0.14rem 0.36rem;
+    font-size: 0.7rem;
   }
 
   .hud-top .chip-value {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
   }
 
   .bar {
-    width: 2.8rem;
+    width: 2.2rem;
   }
 
-  .chip-path,
-  .chip-sound {
+  /* 手机单行顶栏：境界名、修为进度、日期本身已足够语义化，隐藏前缀标签省出宽度 */
+  .chip-realm .chip-label,
+  .chip-progress .chip-label,
+  .chip-day .chip-label {
     display: none;
   }
 
-  .chip-menu {
+  .drawer-tabs .drawer-tab {
+    padding: 0.26rem 0.4rem;
+    font-size: 0.72rem;
+  }
+
+  .drawer-tabs .drawer-tab-count {
+    margin-left: 0.18rem;
+    font-size: 0.68rem;
+  }
+
+  .chip-path,
+  .chip-sound,
+  .chip-xianli,
+  .chip-qili,
+  .chip-lingshi {
+    display: none;
+  }
+
+  .chip-drawer {
     margin-left: auto;
+  }
+
+  .chip-menu {
+    margin-left: 0;
+  }
+
+  .quest-brief {
+    width: calc(100% - 0.9rem);
+    margin: 0 0.45rem;
+    padding: 0.22rem 0.45rem;
+    gap: 0.3rem;
+  }
+
+  .quest-brief-title {
+    font-size: 0.74rem;
+  }
+
+  .quest-brief-step {
+    font-size: 0.72rem;
+  }
+
+  .drawer-card {
+    max-height: calc(100vh - 1.2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 1.2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+
+  .drawer-body {
+    max-height: min(58vh, 480px);
+    max-height: min(58dvh, 480px);
   }
 
   .side-panels {
@@ -1850,6 +2088,7 @@ button.quest-guide:hover {
 
   .event-card {
     padding: 1.15rem 0.95rem;
+    max-height: calc(100vh - 1.2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     max-height: calc(100dvh - 1.2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   }
 
@@ -1881,6 +2120,11 @@ button.quest-guide:hover {
 
   .path-picker .event-card {
     width: calc(100vw - 1.2rem);
+    max-height: calc(100vh - 1.2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     max-height: calc(100dvh - 1.2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+
+  .confirm-card {
+    padding: 1.05rem 1rem 0.95rem;
   }
 }

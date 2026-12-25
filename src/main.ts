@@ -49,6 +49,7 @@ import { neighbors, type ExploreState, type MapGraph } from './core/map';
 import { activeMap, activeWorld, canEnterSubmap, enterSubmap, exitSubmap, visibleNodes } from './core/region';
 import { asEvent, fallbackDialogue, pickDialogue, presentDialogue } from './core/dialogue';
 import { nodePlaceLabel, questTaskGuidance, type TaskGuidance } from './core/guidance';
+import { qualityTier } from './ui/render-quality';
 import {
   HELP_CATEGORY_IDS,
   activeTip,
@@ -524,14 +525,22 @@ const heats: Partial<Record<string, Heat>> = {};
 function heatFor(artId: string): Heat {
   return heats[artId] ?? 'zhong';
 }
-/** 窄屏或竖屏默认收起面板，避免遮挡地图；任务常驻展开，方便看清当前目标 */
-const narrowScreen = mobileLayout.matches;
-let questsCollapsed = false;
-/** 故人录默认折叠（桌面与手机一致），避免长列表遮挡地图；点标题可展开 */
-let peopleCollapsed = true;
-let codexCollapsed = true;
-let goalsCollapsed = true;
-let localCollapsed = true;
+/** 二级界面「卷宗」页签：主界面只留任务简略视窗，完整信息都收进卷宗 */
+type DrawerTab = 'quests' | 'people' | 'local' | 'goals' | 'codex';
+const DRAWER_TABS: readonly DrawerTab[] = ['quests', 'people', 'local', 'goals', 'codex'];
+let drawerOpen = false;
+let drawerTab: DrawerTab = 'quests';
+const panelAvailable: Record<DrawerTab, boolean> = {
+  quests: false,
+  people: false,
+  local: false,
+  goals: true,
+  codex: true,
+};
+const panelBadges: Record<DrawerTab, string> = { quests: '', people: '', local: '', goals: '', codex: '' };
+/** 主界面任务简略视窗：当前任务标题 + 当前步骤 + 可定位地点 */
+let questBrief: { title: string; step: string; nodeId: string | null } | null = null;
+
 let endingShown = false;
 /** 已完成任务挂出的章末钩子；等当前弹窗关掉后按顺序补上 */
 const hookQueue: string[] = [];
@@ -545,49 +554,36 @@ app.innerHTML = `
     <canvas class="anim-canvas" id="anim-canvas"></canvas>
     <span class="anim-hint" id="anim-hint">轻触跳过</span>
   </div>
-  <div class="hud-top">
+  <div class="hud-top" id="hud-top">
     <header class="top-bar" id="top-bar"></header>
-    <div class="side-panels">
-      <aside class="quests people" id="people" hidden>
-        <button class="quests-toggle" id="people-toggle" aria-expanded="true" aria-controls="people-list">
-          <span class="quests-title">故人</span>
-          <span class="quests-count" id="people-count"></span>
-          <span class="quests-caret" aria-hidden="true">▾</span>
-        </button>
-        <div class="quest-list" id="people-list"></div>
-      </aside>
-      <aside class="quests" id="quests" hidden>
-        <button class="quests-toggle" id="quests-toggle" aria-expanded="true" aria-controls="quest-list">
-          <span class="quests-title">任务</span>
-          <span class="quests-count" id="quests-count"></span>
-          <span class="quests-caret" aria-hidden="true">▾</span>
-        </button>
-        <div class="quest-list" id="quest-list"></div>
-      </aside>
-      <aside class="quests" id="local" hidden>
-        <button class="quests-toggle" id="local-toggle" aria-expanded="false" aria-controls="local-list">
-          <span class="quests-title">地方</span>
-          <span class="quests-count" id="local-count"></span>
-          <span class="quests-caret" aria-hidden="true">▾</span>
-        </button>
-        <div class="quest-list" id="local-list" hidden></div>
-      </aside>
-      <aside class="quests" id="goals">
-        <button class="quests-toggle" id="goals-toggle" aria-expanded="false" aria-controls="goals-list">
-          <span class="quests-title">目标</span>
-          <span class="quests-count" id="goals-count"></span>
-          <span class="quests-caret" aria-hidden="true">▾</span>
-        </button>
-        <div class="quest-list" id="goals-list" hidden></div>
-      </aside>
-      <aside class="quests" id="codex">
-        <button class="quests-toggle" id="codex-toggle" aria-expanded="false" aria-controls="codex-list">
-          <span class="quests-title">图鉴</span>
-          <span class="quests-count" id="codex-count"></span>
-          <span class="quests-caret" aria-hidden="true">▾</span>
-        </button>
-        <div class="quest-list" id="codex-list" hidden></div>
-      </aside>
+    <div class="quest-brief" id="quest-brief" hidden>
+      <button class="quest-brief-main" id="quest-brief-main" type="button" title="打开卷宗查看完整任务">
+        <span class="quest-brief-title" id="quest-brief-title"></span>
+        <span class="quest-brief-step" id="quest-brief-step"></span>
+      </button>
+      <button class="mini quest-brief-locate" id="quest-brief-locate" type="button" hidden>定位</button>
+    </div>
+  </div>
+  <div class="event side-drawer" id="side-drawer" hidden>
+    <div class="event-card drawer-card" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="menu-head">
+        <h2 class="menu-heading" id="drawer-title">卷宗</h2>
+        <button class="mini" id="drawer-close" type="button">关闭</button>
+      </div>
+      <div class="drawer-tabs" id="drawer-tabs" role="tablist" aria-label="卷宗分类">
+        <button class="mini drawer-tab" id="drawer-tab-quests" data-drawer-tab="quests" type="button" role="tab">任务<span class="drawer-tab-count" id="drawer-count-quests"></span></button>
+        <button class="mini drawer-tab" id="drawer-tab-people" data-drawer-tab="people" type="button" role="tab">故人<span class="drawer-tab-count" id="drawer-count-people"></span></button>
+        <button class="mini drawer-tab" id="drawer-tab-local" data-drawer-tab="local" type="button" role="tab">地方<span class="drawer-tab-count" id="drawer-count-local"></span></button>
+        <button class="mini drawer-tab" id="drawer-tab-goals" data-drawer-tab="goals" type="button" role="tab">目标<span class="drawer-tab-count" id="drawer-count-goals"></span></button>
+        <button class="mini drawer-tab" id="drawer-tab-codex" data-drawer-tab="codex" type="button" role="tab">图鉴<span class="drawer-tab-count" id="drawer-count-codex"></span></button>
+      </div>
+      <div class="drawer-body" id="drawer-body">
+        <aside class="quests drawer-panel" id="quests" hidden><div class="quest-list" id="quest-list"></div></aside>
+        <aside class="quests drawer-panel" id="people" hidden><div class="quest-list" id="people-list"></div></aside>
+        <aside class="quests drawer-panel" id="local" hidden><div class="quest-list" id="local-list"></div></aside>
+        <aside class="quests drawer-panel" id="goals" hidden><div class="quest-list" id="goals-list"></div></aside>
+        <aside class="quests drawer-panel" id="codex" hidden><div class="quest-list" id="codex-list"></div></aside>
+      </div>
     </div>
   </div>
   <div class="figure">
@@ -624,8 +620,16 @@ app.innerHTML = `
       <div class="path-daotu" id="path-daotu"></div>
       <div class="path-grid" id="path-grid"></div>
       <div class="path-footer">
-        <div class="path-confirm" id="path-confirm" hidden></div>
         <button class="mini" id="path-cancel" type="button">返回</button>
+      </div>
+    </div>
+  </div>
+  <div class="event confirm-overlay" id="confirm-overlay" hidden>
+    <div class="event-card confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirm-text">
+      <p class="confirm-text" id="confirm-text"></p>
+      <div class="confirm-actions">
+        <button class="choice confirm-yes" id="confirm-yes" type="button" data-confirm="yes">确认</button>
+        <button class="choice confirm-no" id="confirm-no" type="button" data-confirm="no">取消</button>
       </div>
     </div>
   </div>
@@ -650,23 +654,38 @@ function requireElement<T extends Element>(selector: string): T {
 
 const canvas = requireElement<HTMLCanvasElement>('#map');
 const topBarEl = requireElement<HTMLElement>('#top-bar');
+const hudTopEl = requireElement<HTMLElement>('#hud-top');
+const questBriefEl = requireElement<HTMLElement>('#quest-brief');
+const questBriefMain = requireElement<HTMLButtonElement>('#quest-brief-main');
+const questBriefTitleEl = requireElement<HTMLElement>('#quest-brief-title');
+const questBriefStepEl = requireElement<HTMLElement>('#quest-brief-step');
+const questBriefLocateEl = requireElement<HTMLButtonElement>('#quest-brief-locate');
+const sideDrawerEl = requireElement<HTMLElement>('#side-drawer');
+const drawerBodyEl = requireElement<HTMLElement>('#drawer-body');
+const drawerCloseButton = requireElement<HTMLButtonElement>('#drawer-close');
+const drawerTabButtons: Record<DrawerTab, HTMLButtonElement> = {
+  quests: requireElement<HTMLButtonElement>('#drawer-tab-quests'),
+  people: requireElement<HTMLButtonElement>('#drawer-tab-people'),
+  local: requireElement<HTMLButtonElement>('#drawer-tab-local'),
+  goals: requireElement<HTMLButtonElement>('#drawer-tab-goals'),
+  codex: requireElement<HTMLButtonElement>('#drawer-tab-codex'),
+};
+const drawerCountEls: Record<DrawerTab, HTMLElement> = {
+  quests: requireElement<HTMLElement>('#drawer-count-quests'),
+  people: requireElement<HTMLElement>('#drawer-count-people'),
+  local: requireElement<HTMLElement>('#drawer-count-local'),
+  goals: requireElement<HTMLElement>('#drawer-count-goals'),
+  codex: requireElement<HTMLElement>('#drawer-count-codex'),
+};
 const questsEl = requireElement<HTMLElement>('#quests');
-const questsToggle = requireElement<HTMLButtonElement>('#quests-toggle');
-const questsCountEl = requireElement<HTMLElement>('#quests-count');
 const questListEl = requireElement<HTMLElement>('#quest-list');
 const peopleEl = requireElement<HTMLElement>('#people');
-const peopleToggle = requireElement<HTMLButtonElement>('#people-toggle');
-const peopleCountEl = requireElement<HTMLElement>('#people-count');
 const peopleListEl = requireElement<HTMLElement>('#people-list');
-const codexToggle = requireElement<HTMLButtonElement>('#codex-toggle');
-const codexCountEl = requireElement<HTMLElement>('#codex-count');
+const codexEl = requireElement<HTMLElement>('#codex');
 const codexListEl = requireElement<HTMLElement>('#codex-list');
-const goalsToggle = requireElement<HTMLButtonElement>('#goals-toggle');
-const goalsCountEl = requireElement<HTMLElement>('#goals-count');
+const goalsEl = requireElement<HTMLElement>('#goals');
 const goalsListEl = requireElement<HTMLElement>('#goals-list');
 const localEl = requireElement<HTMLElement>('#local');
-const localToggle = requireElement<HTMLButtonElement>('#local-toggle');
-const localCountEl = requireElement<HTMLElement>('#local-count');
 const localListEl = requireElement<HTMLElement>('#local-list');
 const endingEl = requireElement<HTMLElement>('#ending');
 const endingTitleEl = requireElement<HTMLElement>('#ending-title');
@@ -690,8 +709,11 @@ const pathPickerEl = requireElement<HTMLElement>('#path-picker');
 const pathIntroEl = requireElement<HTMLElement>('#path-intro');
 const pathDaotuEl = requireElement<HTMLElement>('#path-daotu');
 const pathGridEl = requireElement<HTMLElement>('#path-grid');
-const pathConfirmEl = requireElement<HTMLElement>('#path-confirm');
 const pathCancelButton = requireElement<HTMLButtonElement>('#path-cancel');
+const confirmOverlayEl = requireElement<HTMLElement>('#confirm-overlay');
+const confirmTextEl = requireElement<HTMLElement>('#confirm-text');
+const confirmYesButton = requireElement<HTMLButtonElement>('#confirm-yes');
+const confirmNoButton = requireElement<HTMLButtonElement>('#confirm-no');
 const mainMenuEl = requireElement<HTMLElement>('#main-menu');
 const mainMenuContentEl = requireElement<HTMLElement>('#main-menu-content');
 const animator = new SceneAnimator({
@@ -748,6 +770,7 @@ function focusNode(nodeId: string): void {
     pushBubble('尚不知此处方位，先沿已知路径探访', 'notice');
     return;
   }
+  closeDrawer();
   selected = nodeId;
   view.setScene(scene());
   view.focus(nodeId);
@@ -895,9 +918,10 @@ function renderTopBar(): void {
     chip('仙力', `${fmt(attrs.xianli)}/${fmt(attrs.xianliMax)}`, 'chip-xianli'),
     chip('气力', `${fmt(attrs.qili)}/${fmt(attrs.qiliMax)}`, 'chip-qili'),
     chip('灵石', fmt(attrs.lingshi), 'chip-lingshi'),
-    chip('岁月', `第 ${state.day} 日`, 'chip-day'),
+    chip('岁月', `第${state.day}日`, 'chip-day'),
     speedChip(),
     soundChip(),
+    drawerChip(),
     menuChip(),
   );
 
@@ -947,6 +971,16 @@ function speedChip(): HTMLElement {
   button.title = max > 1 ? '切换倍速' : '突破至筑基后解锁更高倍速';
   button.append(el('span', 'chip-label', '倍速'), el('span', 'chip-value', `${state.speed}×`));
   button.addEventListener('click', cycleSpeed);
+  return button;
+}
+
+function drawerChip(): HTMLElement {
+  const button = el('button', 'chip chip-button chip-drawer');
+  button.type = 'button';
+  button.id = 'drawer-open';
+  button.title = '卷宗：完整任务、故人、地方、目标与图鉴';
+  button.append(el('span', 'chip-label', '卷宗'));
+  button.addEventListener('click', () => openDrawer());
   return button;
 }
 
@@ -1206,15 +1240,18 @@ function renderStats(): void {
 
 function renderQuests(): void {
   const active = world.quests.filter((def) => state.quests[def.id]?.status === 'active');
-  questsEl.hidden = active.length === 0;
+  panelAvailable.quests = active.length > 0;
+  panelBadges.quests = active.length > 0 ? String(active.length) : '';
+  questBrief = null;
   const prevScroll = questListEl.scrollTop;
   questListEl.replaceChildren();
-  if (active.length === 0) return;
+  if (active.length === 0) {
+    syncSidePanels();
+    return;
+  }
 
-  questsCountEl.textContent = String(active.length);
-  questListEl.hidden = questsCollapsed;
-  questsToggle.setAttribute('aria-expanded', String(!questsCollapsed));
   const guide = guideInfo();
+  const activeGraph = activeMap(world, state).graph;
 
   for (const def of active) {
     const view = questView(def, state.quests[def.id]?.progress);
@@ -1224,6 +1261,10 @@ function renderQuests(): void {
         ? `${view.title}（第${view.chapter}章 · ${view.ring}环）`
         : view.title;
     item.append(el('h3', 'quest-title', heading));
+    const shortTitle =
+      view.chapter !== null && view.ring !== null
+        ? `第${view.chapter}章·${view.ring}环 ${view.title}`
+        : view.title;
 
     for (const objective of view.objectives) {
       if (objective.title) item.append(el('div', 'quest-objective', objective.title));
@@ -1240,14 +1281,21 @@ function renderQuests(): void {
         const record = state.quests[def.id];
         if ((record?.progress[taskDef.id] ?? 0) >= taskDef.count) continue;
         const guidance = guide.byTask.get(`${def.id}#${taskDef.id}`);
+        const targetNode = guidance?.nodeId ?? null;
+        const canLocate =
+          targetNode !== null &&
+          Boolean(activeGraph.nodes[targetNode]) &&
+          Boolean(state.nodes[targetNode]);
+        if (!questBrief) {
+          questBrief = {
+            title: shortTitle,
+            step: guidance?.text ?? taskDef.label,
+            nodeId: canLocate ? targetNode : null,
+          };
+        }
         if (!guidance) continue;
 
-        const canLocate =
-          guidance.nodeId !== null &&
-          Boolean(activeMap(world, state).graph.nodes[guidance.nodeId]) &&
-          Boolean(state.nodes[guidance.nodeId]);
-        if (canLocate && guidance.nodeId) {
-          const targetNode = guidance.nodeId;
+        if (canLocate && targetNode) {
           const button = el('button', 'quest-guide', `↳ ${guidance.text}`);
           button.type = 'button';
           button.dataset.guideNode = targetNode;
@@ -1259,9 +1307,13 @@ function renderQuests(): void {
         }
       }
     }
+    if (!questBrief && view.title) {
+      questBrief = { title: shortTitle, step: '任务进行中', nodeId: null };
+    }
     questListEl.append(item);
   }
   questListEl.scrollTop = prevScroll;
+  syncSidePanels();
 }
 
 function renderPeople(): void {
@@ -1269,14 +1321,14 @@ function renderPeople(): void {
     .map((def) => npcView(def, state.npcs[def.id]))
     .filter((view): view is NpcView => view !== null);
 
-  peopleEl.hidden = views.length === 0;
+  panelAvailable.people = views.length > 0;
+  panelBadges.people = views.length > 0 ? String(views.length) : '';
   const prevScroll = peopleListEl.scrollTop;
   peopleListEl.replaceChildren();
-  if (views.length === 0) return;
-
-  peopleCountEl.textContent = String(views.length);
-  peopleListEl.hidden = peopleCollapsed;
-  peopleToggle.setAttribute('aria-expanded', String(!peopleCollapsed));
+  if (views.length === 0) {
+    syncSidePanels();
+    return;
+  }
 
   for (const view of views) {
     const item = el('div', 'quest');
@@ -1323,6 +1375,7 @@ function renderPeople(): void {
     peopleListEl.append(item);
   }
   peopleListEl.scrollTop = prevScroll;
+  syncSidePanels();
 }
 
 /**
@@ -1360,6 +1413,7 @@ function openDialogue(npcId: string): void {
     npcId,
   };
 
+  closeDrawer();
   commit({ ...state, rng: rng.snapshot() }, dialogue);
 }
 
@@ -1370,12 +1424,10 @@ function renderCodex(): void {
   const total =
     progress.items.total + progress.affixes.total + progress.nodes.total + progress.events.total;
 
-  codexCountEl.textContent = `${found}/${total}`;
-  codexListEl.hidden = codexCollapsed;
-  codexToggle.setAttribute('aria-expanded', String(!codexCollapsed));
+  panelAvailable.codex = true;
+  panelBadges.codex = `${found}/${total}`;
   const prevScroll = codexListEl.scrollTop;
   codexListEl.replaceChildren();
-  if (codexCollapsed) return;
 
   const line = (label: string, value: string, done: boolean): void => {
     const row = el('div', done ? 'quest-task done' : 'quest-task');
@@ -1395,18 +1447,17 @@ function renderCodex(): void {
     }
   }
   codexListEl.scrollTop = prevScroll;
+  syncSidePanels();
 }
 
 function renderGoals(): void {
   const statuses = goalStatuses(state, world);
   const unlocked = statuses.filter((status) => status.unlockedDay !== null).length;
   const steps = nextSteps(state, world);
-  goalsCountEl.textContent = statuses.length > 0 ? `${unlocked}/${statuses.length}` : '指引';
-  goalsListEl.hidden = goalsCollapsed;
-  goalsToggle.setAttribute('aria-expanded', String(!goalsCollapsed));
+  panelAvailable.goals = true;
+  panelBadges.goals = statuses.length > 0 ? `${unlocked}/${statuses.length}` : '指引';
   const prevScroll = goalsListEl.scrollTop;
   goalsListEl.replaceChildren();
-  if (goalsCollapsed) return;
 
   if (steps.length > 0) {
     goalsListEl.append(el('h3', 'quest-title', '下一步'));
@@ -1461,6 +1512,7 @@ function renderGoals(): void {
     }
   }
   goalsListEl.scrollTop = prevScroll;
+  syncSidePanels();
 }
 
 function localNodeName(nodeId: string): string {
@@ -1481,22 +1533,23 @@ function appendLocalLocate(parent: HTMLElement, nodeId: string, text: string): v
   parent.append(button);
 }
 
-/** 侧栏「地方」面板（C-020）：地方声望 / 地方委托 / 地方事件循环；当前地图无循环内容时隐藏 */
+/** 卷宗「地方」页签（C-020）：地方声望 / 地方委托 / 地方事件循环；当前地图无循环内容时隐藏页签 */
 function renderLocal(): void {
   const loops = world.loops;
   const hasLoops = loops.factions.length > 0 || loops.commissions.length > 0 || loops.incidents.length > 0;
-  localEl.hidden = !hasLoops;
-  if (!hasLoops) return;
+  panelAvailable.local = hasLoops;
+  panelBadges.local = '';
+  const prevScroll = localListEl.scrollTop;
+  localListEl.replaceChildren();
+  if (!hasLoops) {
+    syncSidePanels();
+    return;
+  }
 
   const views = loops.commissions.map((def) => commissionView(state, world, def));
   const incidents = loops.incidents.map((def) => incidentView(state, world, def));
   const actionable = views.filter((view) => view.status === 'available' || view.status === 'active').length;
-  localCountEl.textContent = String(actionable);
-  localListEl.hidden = localCollapsed;
-  localToggle.setAttribute('aria-expanded', String(!localCollapsed));
-  const prevScroll = localListEl.scrollTop;
-  localListEl.replaceChildren();
-  if (localCollapsed) return;
+  panelBadges.local = String(actionable);
 
   if (loops.factions.length > 0) {
     localListEl.append(el('h3', 'quest-title', '地方声望'));
@@ -1624,6 +1677,67 @@ function renderLocal(): void {
     }
   }
   localListEl.scrollTop = prevScroll;
+  syncSidePanels();
+}
+
+function firstAvailableTab(): DrawerTab {
+  return DRAWER_TABS.find((key) => panelAvailable[key]) ?? 'goals';
+}
+
+/** 同步卷宗页签与面板显隐，并刷新主界面任务简略视窗 */
+function syncSidePanels(): void {
+  if (!panelAvailable[drawerTab]) drawerTab = firstAvailableTab();
+  const panels: Record<DrawerTab, HTMLElement> = {
+    quests: questsEl,
+    people: peopleEl,
+    local: localEl,
+    goals: goalsEl,
+    codex: codexEl,
+  };
+  for (const key of DRAWER_TABS) {
+    const tab = drawerTabButtons[key];
+    tab.hidden = !panelAvailable[key];
+    tab.classList.toggle('active', key === drawerTab);
+    tab.setAttribute('aria-selected', String(key === drawerTab));
+    drawerCountEls[key].textContent = panelBadges[key];
+    panels[key].hidden = key !== drawerTab || !panelAvailable[key];
+  }
+  renderQuestBrief();
+}
+
+function renderQuestBrief(): void {
+  if (!questBrief) {
+    questBriefEl.hidden = true;
+    questBriefTitleEl.textContent = '';
+    questBriefStepEl.textContent = '';
+    questBriefLocateEl.hidden = true;
+    delete questBriefLocateEl.dataset.briefNode;
+    return;
+  }
+  questBriefEl.hidden = false;
+  questBriefTitleEl.textContent = questBrief.title;
+  questBriefStepEl.textContent = questBrief.step;
+  if (questBrief.nodeId) {
+    questBriefLocateEl.hidden = false;
+    questBriefLocateEl.dataset.briefNode = questBrief.nodeId;
+  } else {
+    questBriefLocateEl.hidden = true;
+    delete questBriefLocateEl.dataset.briefNode;
+  }
+}
+
+function openDrawer(tab?: DrawerTab): void {
+  drawerTab = tab && panelAvailable[tab] ? tab : firstAvailableTab();
+  drawerOpen = true;
+  syncSidePanels();
+  sideDrawerEl.hidden = false;
+}
+
+function closeDrawer(): void {
+  if (!drawerOpen) return;
+  drawerOpen = false;
+  sideDrawerEl.hidden = true;
+  view.setScene(scene());
 }
 
 function renderEnding(): void {
@@ -1756,37 +1870,38 @@ function restart(): void {
 let pathPickerOpen = false;
 /** 开局道途选择；与仙途一起写入 URL，读档后由存档里的 daotuId 接管 */
 let pickedDaotu = resolveDaotuId();
-/** 择仙途页内的二次确认（不依赖 WebView 原生弹窗，安卓 APK 同样可用） */
-let pathConfirm: { message: string; run: () => void } | null = null;
 
-function renderPathConfirm(): void {
-  if (!pathConfirm) {
-    pathConfirmEl.hidden = true;
-    pathConfirmEl.replaceChildren();
-    return;
-  }
-
-  pathConfirmEl.hidden = false;
-  const actions = el('div', 'menu-confirm-actions');
-  const yes = el('button', 'mini danger', '确认重开');
-  yes.type = 'button';
-  yes.dataset.confirmNewGame = 'yes';
-  yes.addEventListener('click', () => {
-    const run = pathConfirm?.run;
-    pathConfirm = null;
-    run?.();
-  });
-  const no = el('button', 'mini', '取消');
-  no.type = 'button';
-  no.dataset.confirmNewGame = 'no';
-  no.addEventListener('click', () => {
-    pathConfirm = null;
-    renderPathPicker();
-  });
-  actions.append(yes, no);
-  pathConfirmEl.replaceChildren(el('div', 'menu-confirm-text', pathConfirm.message), actions);
-  pathConfirmEl.scrollIntoView({ block: 'nearest' });
+/** 居中二次确认弹窗（不依赖 WebView 原生弹窗）：读取 / 删除 / 覆盖 / 导入 / 重开都走这里 */
+interface ConfirmRequest {
+  message: string;
+  confirmLabel?: string;
+  run: () => void;
 }
+let confirmRequest: ConfirmRequest | null = null;
+
+function openConfirm(request: ConfirmRequest): void {
+  confirmRequest = request;
+  confirmTextEl.textContent = request.message;
+  confirmYesButton.textContent = request.confirmLabel ?? '确认';
+  confirmOverlayEl.hidden = false;
+  /** 默认聚焦到取消，避免误触破坏性操作 */
+  confirmNoButton.focus({ preventScroll: true });
+}
+
+function closeConfirm(): void {
+  confirmRequest = null;
+  confirmOverlayEl.hidden = true;
+}
+
+confirmYesButton.addEventListener('click', () => {
+  const request = confirmRequest;
+  closeConfirm();
+  request?.run();
+});
+confirmNoButton.addEventListener('click', () => closeConfirm());
+confirmOverlayEl.addEventListener('click', (event) => {
+  if (event.target === confirmOverlayEl) closeConfirm();
+});
 
 function renderPathPicker(): void {
   pathIntroEl.textContent = savedGame.ok
@@ -1801,7 +1916,6 @@ function renderPathPicker(): void {
     button.title = option.description;
     button.addEventListener('click', () => {
       pickedDaotu = option.id;
-      pathConfirm = null;
       renderPathPicker();
     });
     daotuRow.append(button);
@@ -1842,8 +1956,11 @@ function renderPathPicker(): void {
         };
 
         if (savedGame.ok) {
-          pathConfirm = { message: '当前存档将被新的选择取代，从头开始。继续？', run };
-          renderPathConfirm();
+          openConfirm({
+            message: '当前存档将被新的选择取代，从头开始。继续？',
+            confirmLabel: '确认重开',
+            run,
+          });
           return;
         }
         run();
@@ -1851,8 +1968,6 @@ function renderPathPicker(): void {
       return card;
     }),
   );
-
-  renderPathConfirm();
 }
 
 /** 从标题菜单还是暂停菜单进入择仙途；取消时回到对应菜单 */
@@ -1860,7 +1975,7 @@ let pathPickerReturn: 'title' | 'pause' | null = null;
 
 function openPathPicker(returnTo: 'title' | 'pause' | null = null): void {
   pathPickerReturn = returnTo;
-  pathConfirm = null;
+  closeConfirm();
   renderPathPicker();
   pathPickerOpen = true;
   pathPickerEl.hidden = false;
@@ -1868,7 +1983,7 @@ function openPathPicker(returnTo: 'title' | 'pause' | null = null): void {
 }
 
 function closePathPicker(): void {
-  pathConfirm = null;
+  closeConfirm();
   pathPickerOpen = false;
   pathPickerEl.hidden = true;
 }
@@ -1887,8 +2002,6 @@ let helpUi: { tab: 'entries' | 'tips'; category: HelpCategoryId | 'all'; query: 
   entryId: null,
 };
 let menuNotice: string | null = null;
-/** 菜单内的二次确认（不依赖 WebView 的原生弹窗） */
-let menuConfirm: { message: string; run: () => void } | null = null;
 /** 存档导出 / 导入界面状态（不入存档） */
 type TransferNotice = { kind: 'ok' | 'info' | 'error'; text: string };
 let transferSource = 'current';
@@ -1922,11 +2035,11 @@ function attemptImport(raw: string): void {
     kind: 'info',
     text: `校验通过：${pathName} · ${realmName(loaded.realm)} · 第 ${loaded.day} 日`,
   };
-  menuConfirm = {
+  renderMenu();
+  openConfirm({
     message: `导入会覆盖当前自动存档并读取进度（${pathName}），手动槽位不受影响。继续？`,
     run: () => importLoadedState(loaded),
-  };
-  renderMenu();
+  });
 }
 
 /** 校验导入的存档路径与地点；跨仙途时载入目标世界校验，避免把存档写到错误世界 */
@@ -1967,7 +2080,7 @@ function openMenu(view: Exclude<MenuView, 'closed'>): void {
     if (view === 'title' || view === 'pause') menuReturn = view;
     menuView = view;
     menuNotice = null;
-    menuConfirm = null;
+    closeConfirm();
     renderMenu();
     mainMenuEl.hidden = false;
     return;
@@ -1979,7 +2092,7 @@ function openHelp(from: MenuView = menuView): void {
   if (from === 'title' || from === 'pause' || from === 'settings') helpReturn = from;
   menuView = 'help';
   menuNotice = null;
-  menuConfirm = null;
+  closeConfirm();
   helpUi = { tab: 'entries', category: 'all', query: '', entryId: null };
   renderMenu();
   mainMenuEl.hidden = false;
@@ -1988,6 +2101,7 @@ function openHelp(from: MenuView = menuView): void {
 
 function closeMenu(): void {
   menuView = 'closed';
+  closeConfirm();
   mainMenuEl.hidden = true;
   lastTickAt = performance.now();
   renderTipBanner();
@@ -2043,28 +2157,6 @@ function renderMenu(): void {
   else if (menuView === 'saves') renderSaveMenu();
   else if (menuView === 'settings') renderSettingsMenu();
   else renderHelpMenu();
-
-  if (menuConfirm) {
-    const box = el('div', 'menu-confirm');
-    box.append(el('div', 'menu-confirm-text', menuConfirm.message));
-    const row = el('div', 'menu-confirm-actions');
-    const yes = el('button', 'mini danger', '确认');
-    yes.type = 'button';
-    yes.addEventListener('click', () => {
-      const run = menuConfirm?.run;
-      menuConfirm = null;
-      run?.();
-    });
-    const no = el('button', 'mini', '取消');
-    no.type = 'button';
-    no.addEventListener('click', () => {
-      menuConfirm = null;
-      renderMenu();
-    });
-    row.append(yes, no);
-    box.append(row);
-    mainMenuContentEl.append(box);
-  }
 }
 
 function renderTitleMenu(): void {
@@ -2198,8 +2290,7 @@ function renderSaveMenu(): void {
     write.disabled = !canWrite;
     write.addEventListener('click', () => {
       if (raw) {
-        menuConfirm = { message: `覆盖「存档${name}」？`, run: writeNow };
-        renderMenu();
+        openConfirm({ message: `覆盖「存档${name}」？`, confirmLabel: '确认覆盖', run: writeNow });
         return;
       }
       writeNow();
@@ -2210,11 +2301,11 @@ function renderSaveMenu(): void {
       const load = el('button', 'mini', '读取');
       load.type = 'button';
       load.addEventListener('click', () => {
-        menuConfirm = {
+        openConfirm({
           message: `读取「存档${name}」会覆盖当前进度，继续？`,
+          confirmLabel: '确认读取',
           run: () => loadSlot(key, `存档${name}`),
-        };
-        renderMenu();
+        });
       });
       row.append(load);
     }
@@ -2223,15 +2314,15 @@ function renderSaveMenu(): void {
       const remove = el('button', 'mini', '删除');
       remove.type = 'button';
       remove.addEventListener('click', () => {
-        menuConfirm = {
+        openConfirm({
           message: `删除「存档${name}」？`,
+          confirmLabel: '确认删除',
           run: () => {
             store.removeItem(key);
             menuNotice = `已删除存档${name}`;
             renderMenu();
           },
-        };
-        renderMenu();
+        });
       });
       row.append(remove);
     }
@@ -4065,28 +4156,23 @@ figureButton.addEventListener('pointerleave', () => {
   if (!statsPinned) setStatsVisible(false);
 });
 continueButton.addEventListener('click', continueEvent);
-questsToggle.addEventListener('click', () => {
-  questsCollapsed = !questsCollapsed;
-  renderQuests();
+drawerCloseButton.addEventListener('click', closeDrawer);
+sideDrawerEl.addEventListener('click', (event) => {
+  if (event.target === sideDrawerEl) closeDrawer();
 });
-peopleToggle.addEventListener('click', () => {
-  peopleCollapsed = !peopleCollapsed;
-  renderPeople();
-});
-codexToggle.addEventListener('click', () => {
-  codexCollapsed = !codexCollapsed;
-  renderCodex();
-});
-goalsToggle.addEventListener('click', () => {
-  goalsCollapsed = !goalsCollapsed;
-  renderGoals();
-});
-localToggle.addEventListener('click', () => {
-  localCollapsed = !localCollapsed;
-  renderLocal();
+for (const key of DRAWER_TABS) {
+  drawerTabButtons[key].addEventListener('click', () => {
+    drawerTab = key;
+    syncSidePanels();
+    drawerBodyEl?.scrollTo({ top: 0 });
+  });
+}
+questBriefMain.addEventListener('click', () => openDrawer(panelAvailable.quests ? 'quests' : undefined));
+questBriefLocateEl.addEventListener('click', () => {
+  const nodeId = questBrief?.nodeId;
+  if (nodeId) focusNode(nodeId);
 });
 pathCancelButton.addEventListener('click', () => {
-  pathConfirm = null;
   closePathPicker();
   if (pathPickerReturn) openMenu(pathPickerReturn);
 });
@@ -4103,10 +4189,10 @@ const view = new MapView(
   positionMenu,
 );
 
-/** 竖屏 / 窄屏时框选地图要避开顶栏与底部留白 */
+/** 竖屏 / 窄屏时框选地图要避开顶栏、任务简略视窗与底部留白 */
 function mapInsets(): { top: number; bottom: number } {
   if (!mobileLayout.matches) return { top: 0, bottom: 0 };
-  const top = topBarEl.getBoundingClientRect().bottom + 40;
+  const top = hudTopEl.getBoundingClientRect().bottom + 12;
   const bottom = 76;
   return { top: Math.min(top, window.innerHeight * 0.35), bottom };
 }
@@ -4141,10 +4227,25 @@ for (const eventName of ['pointerdown', 'touchstart', 'keydown'] as const) {
   window.addEventListener(eventName, () => audio.unlock(), { passive: true });
 }
 
-/** 昼夜、星辰与季节持续变化，需要定时重绘；标签页隐藏时浏览器会暂停动画帧 */
+/**
+ * 昼夜、星辰与季节持续变化，需要定时重绘；标签页隐藏时浏览器会暂停动画帧。
+ * 低端机放慢到约 6 帧/秒，且弹窗 / 菜单 / 卷宗打开时暂停背景重绘，把算力留给交互。
+ */
+const ambientInterval = (): number => (qualityTier().id === 'low' ? 170 : 110);
+function ambientPaused(): boolean {
+  return (
+    document.visibilityState !== 'visible' ||
+    menuView !== 'closed' ||
+    pathPickerOpen ||
+    drawerOpen ||
+    Boolean(pending) ||
+    Boolean(resultView) ||
+    breakthroughDialog
+  );
+}
 let lastAmbientDraw = 0;
 function animate(now: number): void {
-  if (now - lastAmbientDraw >= 60) {
+  if (now - lastAmbientDraw >= ambientInterval() && !ambientPaused()) {
     lastAmbientDraw = now;
     view.setScene(scene());
   }
@@ -4225,6 +4326,8 @@ window.setInterval(tick, 250);
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
+    /** HF-4：切后台 / 锁屏即暂停音频上下文与配乐计时，避免退出后仍在后台播放 */
+    audio.pause();
     const now = performance.now();
     const elapsed = (now - lastTickAt) / 1000;
     lastTickAt = now;
@@ -4240,9 +4343,18 @@ document.addEventListener('visibilitychange', () => {
   const since = hiddenAt;
   hiddenAt = null;
   lastTickAt = performance.now();
-  audio.unlock();
+  /** 回到前台恢复音频；此前未解锁（无音频上下文）时保持安静，等首次交互再解锁 */
+  audio.resume();
   if (since === null || menuView !== 'closed' || pending || resultView || breakthroughDialog || pathPickerOpen) return;
   applyBackground(offlineDays((Date.now() - since) / 1000), false);
+});
+
+/** 页面被卸载 / 离开时同样立即停掉音频，覆盖安卓 WebView 直接退出不触发 hidden 的情况 */
+window.addEventListener('pagehide', () => audio.pause());
+window.addEventListener('beforeunload', () => audio.pause());
+/** 从往返缓存恢复时若页面可见，重新接上音频 */
+window.addEventListener('pageshow', () => {
+  if (document.visibilityState === 'visible') audio.resume();
 });
 
 if (import.meta.env.DEV) {
@@ -4257,6 +4369,7 @@ if (import.meta.env.DEV) {
       ambienceAt,
       anim: animator,
       audio,
+      quality: () => ({ id: qualityTier().id, maxDpr: qualityTier().maxDpr }),
       goals: () => goalStatuses(state, world),
       steps: () => nextSteps(state, world),
       legacyGain: () => legacyGain(state),

@@ -1,5 +1,6 @@
 import type { MapGraph, NodeProgress } from '../../core/map';
 import { fade } from '../palette';
+import { qualityTier, worldLayerScale } from '../render-quality';
 import { drawCloud } from './clouds';
 import type { LayoutResult } from './layout';
 import { hash01 } from './noise';
@@ -11,7 +12,6 @@ import type { LandformSpec, Light, MapStyle } from './style';
  * 灯火单独一层，画在昼夜色调之后，入夜依旧明亮。
  */
 
-const LIGHT_SCALE = 0.5;
 const TAU = Math.PI * 2;
 
 export interface WorldLayer {
@@ -35,7 +35,7 @@ function keyOf(
     if (!state || state.explore === 'unknown') continue;
     parts.push(`${id}:${state.explore === 'known' ? 'k' : 'e'}`);
   }
-  return `${style.id}|${seed}|${layout.width}x${layout.height}|${parts.join(',')}`;
+  return `${style.id}|${seed}|${layout.width}x${layout.height}|${qualityTier().id}|${parts.join(',')}`;
 }
 
 /** 地貌尺寸随地点间距伸缩：密集处画小一些，稀疏处画大一些 */
@@ -82,11 +82,15 @@ export function worldLayer(
   const key = keyOf(style, map, layout, progress, seed);
   if (cached && cached.key === key) return cached;
 
+  /** 位图按渲染档位缩放：低端机限制离屏画布像素总量，绘制时仍用世界坐标 */
+  const tier = qualityTier();
+  const terrainScale = worldLayerScale(layout.width, layout.height, tier);
   const terrain = document.createElement('canvas');
-  terrain.width = layout.width;
-  terrain.height = layout.height;
+  terrain.width = Math.max(1, Math.round(layout.width * terrainScale));
+  terrain.height = Math.max(1, Math.round(layout.height * terrainScale));
   const ctx = terrain.getContext('2d');
   if (!ctx) throw new Error('无法创建地形缓存画布');
+  ctx.scale(terrainScale, terrainScale);
 
   style.drawFar(ctx, layout.width, layout.height, seed);
 
@@ -117,11 +121,11 @@ export function worldLayer(
   for (const spec of specs) lights.push(...style.drawLandform(ctx, spec));
 
   const lightCanvas = document.createElement('canvas');
-  lightCanvas.width = Math.ceil(layout.width * LIGHT_SCALE);
-  lightCanvas.height = Math.ceil(layout.height * LIGHT_SCALE);
+  lightCanvas.width = Math.max(1, Math.ceil(layout.width * tier.lightScale));
+  lightCanvas.height = Math.max(1, Math.ceil(layout.height * tier.lightScale));
   const lightCtx = lightCanvas.getContext('2d');
   if (lightCtx) {
-    lightCtx.scale(LIGHT_SCALE, LIGHT_SCALE);
+    lightCtx.scale(tier.lightScale, tier.lightScale);
     for (const light of lights) drawLight(lightCtx, light);
   }
 

@@ -14,6 +14,8 @@ export const AUDIO_GROUP_LABEL: Record<AudioGroup, string> = {
 
 export const MUTE_KEY = 'sanqian-changsheng/muted';
 export const AUDIO_VOLUME_KEY = 'sanqian-changsheng/volumes';
+/** 音量设置结构版本：v2 整体提高默认音量；读到无版本号的旧记忆值时按比例迁移 */
+export const AUDIO_VOLUME_VERSION = 2;
 
 export interface VolumeSettings {
   music: number;
@@ -21,7 +23,10 @@ export interface VolumeSettings {
   sfx: number;
 }
 
-export const DEFAULT_VOLUMES: VolumeSettings = { music: 0.55, ambience: 0.5, sfx: 0.85 };
+/** 热修 HF-4：默认音量整体调高（旧版为 0.55 / 0.5 / 0.85，实际听感偏小） */
+export const DEFAULT_VOLUMES: VolumeSettings = { music: 0.8, ambience: 0.75, sfx: 1 };
+/** v1 默认值：用于把旧的记忆音量按相对比例映射到新默认 */
+const LEGACY_DEFAULT_VOLUMES: VolumeSettings = { music: 0.55, ambience: 0.5, sfx: 0.85 };
 
 export function clampVolume(value: number): number {
   if (!Number.isFinite(value)) return 0;
@@ -59,13 +64,17 @@ export function readVolumes(storage: Pick<Storage, 'getItem'> | null | undefined
   }
   if (!raw) return { ...DEFAULT_VOLUMES };
   try {
-    const parsed = JSON.parse(raw) as Partial<Record<AudioGroup, unknown>>;
-    return {
-      music: typeof parsed.music === 'number' ? clampVolume(parsed.music) : DEFAULT_VOLUMES.music,
-      ambience:
-        typeof parsed.ambience === 'number' ? clampVolume(parsed.ambience) : DEFAULT_VOLUMES.ambience,
-      sfx: typeof parsed.sfx === 'number' ? clampVolume(parsed.sfx) : DEFAULT_VOLUMES.sfx,
+    const parsed = JSON.parse(raw) as Partial<Record<AudioGroup, unknown>> & { version?: unknown };
+    const current = parsed.version === AUDIO_VOLUME_VERSION;
+    const read = (group: AudioGroup): number => {
+      const value = parsed[group];
+      if (typeof value !== 'number') return DEFAULT_VOLUMES[group];
+      if (current) return clampVolume(value);
+      /** 旧版记忆值：保持玩家原来的相对大小，按新旧默认值比例放大 */
+      const factor = DEFAULT_VOLUMES[group] / LEGACY_DEFAULT_VOLUMES[group];
+      return clampVolume(value * factor);
     };
+    return { music: read('music'), ambience: read('ambience'), sfx: read('sfx') };
   } catch {
     return { ...DEFAULT_VOLUMES };
   }
@@ -77,7 +86,15 @@ export function writeVolumes(
 ): void {
   if (!storage) return;
   try {
-    storage.setItem(AUDIO_VOLUME_KEY, JSON.stringify(volumes));
+    storage.setItem(
+      AUDIO_VOLUME_KEY,
+      JSON.stringify({
+        version: AUDIO_VOLUME_VERSION,
+        music: clampVolume(volumes.music),
+        ambience: clampVolume(volumes.ambience),
+        sfx: clampVolume(volumes.sfx),
+      }),
+    );
   } catch {
     // 隐私模式下忽略持久化失败
   }
@@ -149,7 +166,7 @@ const THEMES: Record<string, BgmTheme> = {
     beatMs: 620,
     pattern: [0, 1, 2, 3, 2, 1, 2, -1, 3, 4, 3, 2, 1, -1, 0, -1],
     wave: 'triangle',
-    gain: 0.07,
+    gain: 0.14,
     ambience: ambienceProfile('wind'),
     tensionPattern: [0, -1, 1, 0, 2, 1, -1, 2, 0, -1, 1, 2, 3, 2, 1, 0],
     tensionBeatMs: 380,
@@ -161,7 +178,7 @@ const THEMES: Record<string, BgmTheme> = {
     beatMs: 680,
     pattern: [0, 2, 3, 2, 1, -1, 0, 1, 2, 3, 4, 3, 2, -1, 1, -1],
     wave: 'sine',
-    gain: 0.075,
+    gain: 0.15,
     ambience: ambienceProfile('wind'),
     tensionPattern: [1, -1, 2, 1, 3, 2, -1, 0, 1, -1, 0, 1, 2, 1, 0, -1],
     tensionBeatMs: 400,
@@ -173,7 +190,7 @@ const THEMES: Record<string, BgmTheme> = {
     beatMs: 540,
     pattern: [0, 1, 2, -1, 3, 2, 1, -1, 2, 3, 4, 3, 2, 1, 0, -1],
     wave: 'triangle',
-    gain: 0.065,
+    gain: 0.13,
     ambience: ambienceProfile('wind'),
     tensionPattern: [2, 1, -1, 2, 3, 2, 1, 0, -1, 1, 2, 1, 0, -1, 1, 0],
     tensionBeatMs: 340,
@@ -185,7 +202,7 @@ const THEMES: Record<string, BgmTheme> = {
     beatMs: 740,
     pattern: [0, -1, -1, 2, -1, 1, -1, -1, 3, -1, 2, 1, -1, -1, 0, -1],
     wave: 'sine',
-    gain: 0.075,
+    gain: 0.15,
     ambience: ambienceProfile('sand'),
     tensionPattern: [0, -1, 1, 0, -1, 2, -1, 1, 0, -1, 3, 2, 1, -1, 0, 1],
     tensionBeatMs: 420,
@@ -197,7 +214,7 @@ const THEMES: Record<string, BgmTheme> = {
     beatMs: 580,
     pattern: [0, 2, 4, 3, 2, -1, 1, 2, 3, 4, 5, 4, 3, 2, -1, -1],
     wave: 'sine',
-    gain: 0.065,
+    gain: 0.13,
     ambience: ambienceProfile('water'),
     tensionPattern: [0, 1, 2, 1, -1, 3, 2, 1, 0, -1, 2, 1, 0, 1, 2, -1],
     tensionBeatMs: 380,
@@ -209,7 +226,7 @@ const THEMES: Record<string, BgmTheme> = {
     beatMs: 820,
     pattern: [0, -1, 2, -1, -1, 3, -1, 1, -1, 4, -1, 2, -1, 0, -1, -1],
     wave: 'sine',
-    gain: 0.085,
+    gain: 0.17,
     ambience: ambienceProfile('star'),
     tensionPattern: [0, -1, 1, -1, 2, -1, 1, 0, -1, 3, 2, -1, 1, 0, -1, 1],
     tensionBeatMs: 460,
@@ -223,7 +240,7 @@ const FALLBACK_THEME: BgmTheme = {
   beatMs: 640,
   pattern: [0, 1, 2, 1, 0, -1, 2, 3, 2, 1, 0, -1, 1, 2, 1, -1],
   wave: 'sine',
-  gain: 0.07,
+  gain: 0.14,
   ambience: ambienceProfile('wind'),
   tensionPattern: [0, -1, 1, 0, 2, 1, -1, 2, 0, -1, 1, 2, 1, 0, -1, 1],
   tensionBeatMs: 400,

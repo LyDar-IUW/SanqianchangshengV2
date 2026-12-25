@@ -319,7 +319,7 @@ export function drawTerrain(ctx: CanvasRenderingContext2D, options: TerrainOptio
   if (sctx) {
     sctx.save();
     applyCamera(sctx, camera, viewWidth, viewHeight);
-    sctx.drawImage(layer.terrain, 0, 0);
+    sctx.drawImage(layer.terrain, 0, 0, layout.width, layout.height);
     drawDriftClouds(sctx, style, layout, seed, ambience);
     sctx.restore();
 

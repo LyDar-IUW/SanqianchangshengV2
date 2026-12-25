@@ -2,6 +2,7 @@ import { fitCanvas } from './canvas';
 import { hitTestNode } from './map-render/hit';
 import type { Point } from './map-render/layout';
 import { drawMap, project, type Camera, type MapScene } from './map-render/render';
+import { degradeQuality, qualityTier } from './render-quality';
 
 const MIN_ZOOM = 0.18;
 const MAX_ZOOM = 2.4;
@@ -37,6 +38,8 @@ export class MapView {
   private pendingFrame: readonly string[] | null = null;
   /** 顶栏与底部浮层占掉的屏幕区域：框选地点时避开它们 */
   private insets = { top: 0, bottom: 0 };
+  /** 连续慢帧计数：低端机上画布或离屏层过重时自动降级并重设画布 */
+  private slowFrames = 0;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -54,9 +57,19 @@ export class MapView {
     canvas.addEventListener('pointerup', this.handlePointerUp);
     canvas.addEventListener('pointercancel', this.handlePointerUp);
     canvas.addEventListener('wheel', this.handleWheel, { passive: false });
+    canvas.addEventListener('contextlost', this.handleContextLost);
+    canvas.addEventListener('contextrestored', this.handleContextRestored);
     new ResizeObserver(() => this.resize()).observe(canvas);
+    /** 窗口 / 软键盘 / 地址栏 / 旋转都可能改变可视区域；画布尺寸变化后重设后备分辨率 */
+    window.addEventListener('resize', this.handleViewport);
+    window.addEventListener('orientationchange', this.handleViewport);
+    window.visualViewport?.addEventListener('resize', this.handleViewport);
 
     this.resize();
+    /** 慢机首屏布局可能尚未稳定：补几次校正，确保画布按最终视口重设 */
+    requestAnimationFrame(() => this.resize());
+    window.setTimeout(() => this.resize(), 250);
+    window.setTimeout(() => this.resize(), 900);
   }
 
   setScene(scene: MapScene): void {
@@ -110,7 +123,26 @@ export class MapView {
   render(): void {
     const ctx = this.canvas.getContext('2d');
     if (!ctx) return;
+    const started = performance.now();
     drawMap(ctx, this.scene, this.camera, this.viewWidth, this.viewHeight);
+    const elapsed = performance.now() - started;
+
+    /** 慢帧自检：连续两帧绘制过慢时自动降到低端档并重设画布，避免卡死或半屏黑屏 */
+    if (this.viewWidth > 1 && this.viewHeight > 1 && qualityTier().id !== 'low') {
+      if (elapsed > qualityTier().slowFrameMs) {
+        this.slowFrames += 1;
+        if (this.slowFrames >= 2) {
+          this.slowFrames = 0;
+          if (degradeQuality()) {
+            this.resize();
+            return;
+          }
+        }
+      } else {
+        this.slowFrames = 0;
+      }
+    }
+
     this.onViewChange();
   }
 
@@ -172,6 +204,19 @@ export class MapView {
     this.camera.y =
       halfHeight * 2 >= height ? height / 2 : clamp(this.camera.y, halfHeight, height - halfHeight);
   }
+
+  private readonly handleViewport = (): void => {
+    this.resize();
+  };
+
+  private readonly handleContextLost = (event: Event): void => {
+    /** 阻止浏览器默认的永久丢失；恢复后按当前尺寸重建画布并重绘 */
+    event.preventDefault();
+  };
+
+  private readonly handleContextRestored = (): void => {
+    this.resize();
+  };
 
   private pinchDistance(): number {
     const points = [...this.pointers.values()];

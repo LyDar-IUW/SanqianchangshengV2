@@ -3,6 +3,7 @@ import {
   AUDIO_GROUPS,
   AUDIO_GROUP_LABEL,
   AUDIO_VOLUME_KEY,
+  AUDIO_VOLUME_VERSION,
   DEFAULT_VOLUMES,
   MUTE_KEY,
   PENTATONIC,
@@ -74,7 +75,10 @@ describe('音频设置纯逻辑（audio-core）', () => {
 
     const custom: VolumeSettings = { music: 0.3, ambience: 0.4, sfx: 1 };
     writeVolumes(storage, custom);
-    expect(JSON.parse(storage.getItem(AUDIO_VOLUME_KEY) ?? '{}')).toEqual(custom);
+    expect(JSON.parse(storage.getItem(AUDIO_VOLUME_KEY) ?? '{}')).toEqual({
+      version: AUDIO_VOLUME_VERSION,
+      ...custom,
+    });
     expect(readVolumes(storage)).toEqual(custom);
 
     /** 缺字段与越界值按字段回退/钳制 */
@@ -108,6 +112,27 @@ describe('音频设置纯逻辑（audio-core）', () => {
     expect(stepVolume(0.95, 0.1)).toBe(1);
     expect(stepVolume(0.05, -0.1)).toBe(0);
   });
+
+  it('HF-4：默认音量整体调高，旧版记忆值按相对比例迁移且不丢玩家偏好', () => {
+    expect(DEFAULT_VOLUMES).toEqual({ music: 0.8, ambience: 0.75, sfx: 1 });
+    expect(AUDIO_VOLUME_VERSION).toBe(2);
+
+    const storage = memoryStorage();
+    /** 旧版默认值原样迁移到新默认值 */
+    storage.setItem(
+      AUDIO_VOLUME_KEY,
+      JSON.stringify({ music: 0.55, ambience: 0.5, sfx: 0.85 }),
+    );
+    expect(readVolumes(storage)).toEqual(DEFAULT_VOLUMES);
+
+    /** 玩家调低过的旧值按同一比例放大，0 仍为 0，上限钳到 1 */
+    storage.setItem(AUDIO_VOLUME_KEY, JSON.stringify({ music: 0.275, ambience: 0, sfx: 0.5 }));
+    expect(readVolumes(storage)).toEqual({ music: 0.4, ambience: 0, sfx: 0.59 });
+
+    /** 已写入新版本号的值不再二次放大 */
+    writeVolumes(storage, { music: 0.4, ambience: 0, sfx: 0.59 });
+    expect(readVolumes(storage)).toEqual({ music: 0.4, ambience: 0, sfx: 0.59 });
+  });
 });
 
 describe('分图 BGM 与环境音配置（audio-core）', () => {
@@ -118,7 +143,7 @@ describe('分图 BGM 与环境音配置（audio-core）', () => {
     for (const theme of themes) {
       expect(theme.scale).toEqual(PENTATONIC);
       expect(theme.beatMs).toBeGreaterThan(0);
-      expect(theme.gain).toBeGreaterThan(0);
+      expect(theme.gain).toBeGreaterThanOrEqual(0.13);
       expect(theme.pattern.length).toBeGreaterThan(0);
       expect(theme.tensionPattern.length).toBeGreaterThan(0);
       expect(theme.tensionBeatMs).toBeLessThan(theme.beatMs);

@@ -17,6 +17,7 @@ import {
 } from '../src/ui/anim-core';
 import {
   AUDIO_VOLUME_KEY,
+  DEFAULT_VOLUMES,
   MUTE_KEY,
   readMuted,
   readVolumes,
@@ -87,7 +88,7 @@ describe('Task 14 设置扩展：字号 / 可读性与既有设置持久化', ()
   it('静音记忆、音量分组、动效开关/强度、字号各自独立持久化且互不覆盖', () => {
     const storage = memoryStorage();
     expect(readMuted(storage)).toBe(false);
-    expect(readVolumes(storage)).toEqual({ music: 0.55, ambience: 0.5, sfx: 0.85 });
+    expect(readVolumes(storage)).toEqual(DEFAULT_VOLUMES);
     expect(readAnimPref(storage)).toBe(true);
     expect(readIntensityPref(storage)).toBe('full');
     expect(readFontScale(storage)).toBe('standard');
@@ -116,7 +117,7 @@ describe('Task 14 设置扩展：字号 / 可读性与既有设置持久化', ()
     expect(readFontScale(storage)).toBe('xlarge');
     /** 空 / 坏存储回落默认值，不抛错 */
     expect(readMuted(null)).toBe(false);
-    expect(readVolumes(null)).toEqual({ music: 0.55, ambience: 0.5, sfx: 0.85 });
+    expect(readVolumes(null)).toEqual(DEFAULT_VOLUMES);
     expect(readIntensityPref(null)).toBe('full');
   });
 });

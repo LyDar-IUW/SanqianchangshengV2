@@ -156,6 +156,8 @@ class AudioEngine {
   private mood: AudioMood = 'calm';
   private theme: BgmTheme | null = null;
   private musicTimer: number | null = null;
+  /** 切后台 / 锁屏 / 退出时挂起，期间不再调度配乐，也不响应播放 */
+  private paused = false;
   private patternStep = 0;
   private played: Partial<Record<SoundId, number>> = {};
   private ambienceNodes: {
@@ -180,6 +182,7 @@ class AudioEngine {
     this.muted = muted;
     writeMuted(safeStorage(), muted);
     this.applyGains();
+    if (!muted && !this.paused && this.context && this.musicTimer === null) this.restartMusic();
   }
 
   getVolume(group: AudioGroup): number {
@@ -204,7 +207,7 @@ class AudioEngine {
     this.theme = bgmThemeFor(sceneId);
     this.patternStep = 0;
     if (this.context) {
-      this.restartMusic();
+      if (!this.paused) this.restartMusic();
       this.applyAmbience();
     }
   }
@@ -213,7 +216,7 @@ class AudioEngine {
   setMood(mood: AudioMood): void {
     if (mood === this.mood) return;
     this.mood = mood;
-    if (this.context) this.restartMusic();
+    if (this.context && !this.paused) this.restartMusic();
   }
 
   currentScene(): string {
@@ -227,7 +230,9 @@ class AudioEngine {
   /** 首次用户交互后调用，创建并恢复音频上下文 */
   unlock(): void {
     if (this.context) {
+      if (this.paused) return;
       this.resumeIfNeeded();
+      if (this.musicTimer === null && this.theme) this.restartMusic();
       return;
     }
 
@@ -252,11 +257,51 @@ class AudioEngine {
     sfx.connect(master);
     master.connect(ctx.destination);
     this.buses = { master, music, ambience, sfx };
+    this.paused = false;
     this.applyGains(true);
     this.startAmbience();
     this.restartMusic();
     /** 部分安卓 WebView 在首次交互里创建仍是 suspended，需要手动恢复 */
     this.resumeIfNeeded();
+  }
+
+  /**
+   * 切后台 / 锁屏 / 退出时暂停：停掉配乐计时并挂起音频上下文，
+   * 防止安卓 WebView 在后台继续调度与播放音乐。
+   */
+  pause(): void {
+    if (!this.context) return;
+    this.paused = true;
+    this.clearMusicTimer();
+    try {
+      const result = this.context.suspend();
+      if (result && typeof result.catch === 'function') result.catch(() => {});
+    } catch {
+      // 挂起失败时至少已停止配乐计时
+    }
+  }
+
+  /** 回到前台时恢复：恢复音频上下文并重新开始配乐 */
+  resume(): void {
+    if (!this.context) return;
+    this.paused = false;
+    this.resumeIfNeeded();
+    if (this.musicTimer === null && this.theme) {
+      this.patternStep = 0;
+      this.restartMusic();
+    }
+  }
+
+  isPaused(): boolean {
+    return this.paused;
+  }
+
+  private clearMusicTimer(): void {
+    if (typeof window === 'undefined') return;
+    if (this.musicTimer !== null) {
+      window.clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    }
   }
 
   private applyGains(immediate = false): void {
@@ -275,7 +320,8 @@ class AudioEngine {
         }
       }
     };
-    set(buses.master.gain, this.muted ? 0 : 0.6);
+    /** HF-4：总增益由 0.6 提到 1.0，配合调高的分组默认值让音量明显可闻 */
+    set(buses.master.gain, this.muted ? 0 : 1);
     set(buses.music.gain, this.volumes.music);
     set(buses.ambience.gain, this.volumes.ambience);
     set(buses.sfx.gain, this.volumes.sfx);
@@ -294,7 +340,7 @@ class AudioEngine {
 
   play(id: SoundId): void {
     this.played[id] = (this.played[id] ?? 0) + 1;
-    if (this.muted || !this.context || !this.buses) return;
+    if (this.muted || this.paused || !this.context || !this.buses) return;
     this.resumeIfNeeded();
     for (const tone of SOUNDS[id]) this.playTone(this.buses.sfx, tone);
   }
@@ -327,12 +373,9 @@ class AudioEngine {
   /** 背景配乐：按场景曲目表逐拍合成五声音阶旋律与低音铺底 */
   private restartMusic(): void {
     if (typeof window === 'undefined') return;
-    if (this.musicTimer !== null) {
-      window.clearInterval(this.musicTimer);
-      this.musicTimer = null;
-    }
+    this.clearMusicTimer();
     const theme = this.theme;
-    if (!this.context || !this.buses || !theme) return;
+    if (!this.context || !this.buses || !theme || this.paused) return;
     const { beatMs } = bgmPatternFor(theme, this.mood);
     this.patternStep = 0;
     this.musicTimer = window.setInterval(() => this.stepMusic(), beatMs);
@@ -341,7 +384,7 @@ class AudioEngine {
   private stepMusic(): void {
     const theme = this.theme;
     const buses = this.buses;
-    if (!theme || !buses || this.muted || !this.context) return;
+    if (!theme || !buses || this.muted || this.paused || !this.context) return;
     const { pattern } = bgmPatternFor(theme, this.mood);
     const index = pattern[this.patternStep % pattern.length] ?? -1;
     if (index >= 0) {
@@ -424,9 +467,9 @@ class AudioEngine {
     try {
       nodes.filter.frequency.setTargetAtTime(profile.filterHz, now, 0.4);
       nodes.filter.Q.setTargetAtTime(profile.filterQ, now, 0.4);
-      nodes.gain.gain.setTargetAtTime(0.12 * profile.gain, now, 0.6);
+      nodes.gain.gain.setTargetAtTime(0.24 * profile.gain, now, 0.6);
       nodes.lfo.frequency.setTargetAtTime(profile.lfoHz, now, 0.4);
-      nodes.lfoGain.gain.setTargetAtTime(0.06 * profile.gain, now, 0.6);
+      nodes.lfoGain.gain.setTargetAtTime(0.12 * profile.gain, now, 0.6);
     } catch {
       // 忽略参数调节失败
     }
@@ -437,6 +480,7 @@ class AudioEngine {
     unlocked: boolean;
     contextState: string | null;
     muted: boolean;
+    paused: boolean;
     volumes: VolumeSettings;
     scene: string;
     mood: AudioMood;
@@ -448,6 +492,7 @@ class AudioEngine {
       unlocked: this.context !== null,
       contextState: this.context?.state ?? null,
       muted: this.muted,
+      paused: this.paused,
       volumes: { ...this.volumes },
       scene: this.sceneId,
       mood: this.mood,
