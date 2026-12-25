@@ -2,6 +2,7 @@ import { PATHS, hasWorldContent, loadWorld } from '../src/content';
 import { DEFAULT_DAOTU_ID } from '../src/core/daotu';
 import { STYLES } from '../src/ui/map-render/styles';
 import { validateExpression } from '../src/core/expr';
+import { HELP_CATEGORY_IDS } from '../src/core/help';
 import type { Effect } from '../src/core/effects';
 import type { ConflictAction } from '../src/core/item';
 import { shortestPath } from '../src/core/map';
@@ -725,6 +726,49 @@ function validateWorld(pathId: string): WorldReport {
     checkEffects(incident.rewards, `地方事件 ${incident.id} 的奖励`);
   }
 
+  // 帮助 / 百科与首次提示（C-021）
+  const help = world.help;
+  const hasHelp = help.categories.length > 0 || help.entries.length > 0 || help.tips.length > 0;
+  if (hasHelp) {
+    const categoryIds = new Set<string>();
+    for (const category of help.categories) {
+      check(!categoryIds.has(category.id), `百科分类 id 重复：${category.id}`);
+      categoryIds.add(category.id);
+    }
+    for (const id of HELP_CATEGORY_IDS) {
+      check(categoryIds.has(id), `help.json 缺少分类 ${id}`);
+    }
+    const entryIds = new Set<string>();
+    for (const entry of help.entries) {
+      check(entry.id.startsWith('help_'), `帮助条目 id 需以 help_ 开头：${entry.id}`);
+      check(!entryIds.has(entry.id), `帮助条目 id 重复：${entry.id}`);
+      entryIds.add(entry.id);
+      check(categoryIds.has(entry.category), `帮助条目 ${entry.id} 引用了不存在的分类 ${entry.category}`);
+      check(entry.summary.length <= 40, `帮助条目 ${entry.id} 的摘要超过 40 字（当前 ${entry.summary.length}）`);
+    }
+    for (const entry of help.entries) {
+      for (const related of entry.related ?? []) {
+        check(
+          related !== entry.id && entryIds.has(related),
+          `帮助条目 ${entry.id} 关联了不存在的条目 ${related}`,
+        );
+      }
+    }
+    const tipIds = new Set<string>();
+    for (const tip of help.tips) {
+      check(tip.id.startsWith('tip_'), `提示 id 需以 tip_ 开头：${tip.id}`);
+      check(!tipIds.has(tip.id), `提示 id 重复：${tip.id}`);
+      tipIds.add(tip.id);
+      if (tip.cond) {
+        const error = validateExpression(tip.cond);
+        check(error === null, `提示 ${tip.id} 的条件无法解析：${error ?? ''}`);
+      }
+      if (tip.related) {
+        check(entryIds.has(tip.related), `提示 ${tip.id} 关联了不存在的帮助条目 ${tip.related}`);
+      }
+    }
+  }
+
   // 丹方与作物
   for (const recipe of world.recipes) {
     check(Boolean(world.items[recipe.output]), `丹方 ${recipe.id} 的产出物品不存在：${recipe.output}`);
@@ -789,6 +833,8 @@ function validateWorld(pathId: string): WorldReport {
       地方阵营: world.loops.factions.length,
       地方委托: world.loops.commissions.length,
       地方事件: world.loops.incidents.length,
+      百科条目: world.help.entries.length,
+      首次提示: world.help.tips.length,
       百艺: world.arts.length,
       物品: Object.keys(world.items).length,
       词条: world.affixes.length,

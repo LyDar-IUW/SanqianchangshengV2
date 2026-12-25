@@ -79,6 +79,7 @@ export function reincarnate(
       legacy: state.legacy + legacyGain(state),
       legacyRanks: state.legacyRanks,
       achievements: state.achievements,
+      tipsSeen: state.tipsSeen,
       rng: state.rng,
     },
   };

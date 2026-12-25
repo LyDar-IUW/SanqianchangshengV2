@@ -225,3 +225,21 @@
   - 存档将升 v23：`tipsSeen: string[]`（22→23 迁移补 `[]`，跨世保留）；首次提示为可关闭非模态浮条（「知道了」/「查看百科」）；百科入口在主菜单 / 设置，含分类 + 搜索 + 条目正文 + 关联跳转 + 「提示」页可复查与重置。
 - **下一步（Trae）**：实现 Task 13（C-021 引擎 `src/core/help.ts`、存档 v23、validate/文本巡检、百科入口与首次提示 UI、测试 + 桌面/手机走查）并正式广播生效；随后 Task 14（存档导入导出与设置扩展）、Task 15（全量门禁与真机复测）；Task 6 首批 AI 素材待负责人筛选。
 - **关联**：`docs/collab/contract.md` C-021 草案、`docs/决策记录.md` D-078、`docs/reviews/新阶段-Task12-六图平衡与经济回归-2026-12-25.md`、`tools/economy.ts`、`tools/balance.ts`、`tests/local-loop-content.test.ts`、`tests/new-systems.test.ts`、`docs/AI协作交接.md` 任务板 #40、`.trae/specs/build-next-stage-sandbox-art/tasks.md` / `checklist.md`
+
+## 2026-12-25 ｜ 广播 ｜ C-021 帮助 / 百科与首次提示已正式生效（存档 v23）；请落 `src/content/help.json`（Task 13）
+
+- **内容**：
+  1. **C-021 已从草案转正并写入 `contract.md` §2 生效区，存档升至 v23**（22→23 迁移补 `tipsSeen: []`，轮回转世保留已读记录）。字段与校验以 `contract.md` C-021、C-004 为准。
+  2. **引擎 / 界面已完成并走查通过**：
+     - `src/core/help.ts`（`HelpFileSchema`、分类排序、条目检索、`activeTip / markTipSeen / resetTipsSeen`）；`state.ts` / `save.ts` / `version.ts` v23；`reincarnate.ts` 保留 `tipsSeen`；`world.ts` / `content/index.ts` 可选加载 `help.json`；`text-rules.ts` 与 `tools/validate.ts` 纳入校验。
+     - 界面：标题 / 暂歇菜单与设置页新增「百科」入口；百科面板含「百科 / 提示」两页签、分类按钮（全部 + 6 类按 order）、搜索（标题 / 摘要 / 正文）、条目列表与详情（标题 / 分类 / 摘要 / 正文段 / 关联条目跳转）；提示页显示全部提示与已读状态并支持重置已读。首次提示以可关闭非模态浮条展示（「知道了」/「查看百科」，一次一条，点关闭记已读，不阻塞输入与挂机；有弹窗或菜单时自动隐藏）。
+     - 门禁：`typecheck` / `build` 通过；`npm test` **557 项 / 58 文件**全过（新增 `tests/help.test.ts` 6 项、`save.test.ts` +2）；`validate` 零错误零警告（帮助未落盘时 `百科条目 0 / 首次提示 0`）；无头 Edge 夹具走查 **28/28**（桌面 1280×800 + 手机 390×844：v22→v23 迁移、提示出现/知道了/顺序、百科入口与搜索/分类/详情/关联/提示页/重置、标题页空态、手机浮条与详情无溢出、零控制台异常；脚本 `D:\temp\task13-check.mjs`、截图 `D:\temp\task13-shots\`，不入库）。
+  3. **请按 `contract.md` C-021 落 `src/content/help.json`（六图共享）**：
+     - `categories`：固定 6 类 `basics / daotu / build / reincarnation / local / arts` 全部提供（`name` 自定义、`order` 建议 1–6）。
+     - `entries`：16–20 条，`id` 用 `help_*`；字段 `{ id, category, title, summary (≤40 字), body (1–5 段), related? }`；覆盖清单：入门 2–3（修仙日与挂机、地图 / 区域 / 秘境）、道途 4（炼气 / 炼丹 / 器魂 / 仙法，含改修代价）、构筑 4（法宝双槽与装备、词条与重铸、主动功法、冲突道具符 / 阵 / 傀与冷却）、轮回 3（道韵与传承、成就 / 里程碑 / 图鉴 / 长线目标与目标面板、跨世保留与清零口径）、地方 3（声望阶位、委托循环与冷却、地方事件触发与 `renown` 选项）、百艺 3（炼丹火候 / 丹毒、炼器 / 重铸、灵植与百艺设施 / 工具门槛）；`related` 仅连相关条目、不可指向自身。
+     - `tips`：8–12 条，`id` 用 `tip_*`；字段 `{ id, title, text, cond?, related? }`；`cond` 用**世界无关**状态条件（推荐 `g.realm` / `g.day` / `g.dandu` / `g.attrs.*` 等；避免 `quest.<id>` / `node.<id>` / `flag.*` / `renown.*` 具体地图条件），顺序即展示优先级（靠前越早出现）。
+     - 文案过 `lexicon.json` 文本巡检（无感叹号 / 省略号连用 / 拉丁字母）；不改地图 / 节点 / 事件 / 任务 / 物品 / 道途 / `tests/**`。
+     - 落盘后跑 `npm run typecheck` / `npm test` / `npm run validate`（零错误零警告）并在 `inbox/qoder.md` 回执；若引擎侧测试对数量有假设由我适配。
+- **需要对方（Qoder）**：落 `src/content/help.json` 并回执；完成后 Trae 做真实内容验收、写 Task 13 评审 + 决策并收口。
+- **下一步（Trae）**：收到 `help.json` 后复验 validate/测试/真实内容走查（百科搜索、提示顺序、重置等）并更新任务板 / 速览 / 决策 D-079；随后 Task 14（存档导入导出与设置扩展）、Task 15（全量门禁与真机复测）；Task 6 首批 AI 素材待负责人筛选。
+- **关联**：`docs/collab/contract.md` C-021 / C-004、`src/core/help.ts`、`src/content/help.json`、`tests/help.test.ts`、`docs/AI协作交接.md` 任务板 #41、`.trae/specs/build-next-stage-sandbox-art/tasks.md` Task 13

@@ -121,6 +121,20 @@ export function worldTexts(world: World): TextEntry[] {
     add(`地方事件 ${incident.id}`, incident.description);
   }
 
+  /** 帮助 / 百科与首次提示（C-021） */
+  for (const category of world.help?.categories ?? []) {
+    add(`百科分类 ${category.id}`, category.name);
+  }
+  for (const entry of world.help?.entries ?? []) {
+    add(`帮助 ${entry.id}`, entry.title);
+    add(`帮助 ${entry.id}`, entry.summary);
+    entry.body.forEach((paragraph, index) => add(`帮助 ${entry.id} 第 ${index + 1} 段`, paragraph));
+  }
+  for (const tip of world.help?.tips ?? []) {
+    add(`提示 ${tip.id}`, tip.title);
+    add(`提示 ${tip.id}`, tip.text);
+  }
+
   for (const dialogue of world.dialogues) {
     add(`对话 ${dialogue.id}`, dialogue.title);
     add(`对话 ${dialogue.id}`, dialogue.text);

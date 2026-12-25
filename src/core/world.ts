@@ -8,6 +8,7 @@ import type { QuestDef } from './quest';
 import type { TechniqueDef } from './technique';
 import type { DaotuDef } from './daotu';
 import type { DialogueDef } from './dialogue';
+import type { HelpFile } from './help';
 import type { HookDef } from './hook';
 import type { GoalDef, LegacyUpgradeDef } from './meta';
 import type { LocalLoopFile } from './local-loop';
@@ -49,6 +50,8 @@ export interface World {
   cycleNotes: string[];
   /** 本地沙盒循环（C-020）：地方阵营 / 委托 / 事件循环；无 loops/<mapId>.json 时为空表 */
   loops: LocalLoopFile;
+  /** 帮助 / 百科与首次提示（C-021）：六图共享；无 help.json 时为空表 */
+  help: HelpFile;
   recipes: RecipeDef[];
   crops: CropDef[];
   /** 每日触发一次事件检定的概率（主动行动） */

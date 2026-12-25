@@ -267,6 +267,23 @@ describe('存档', () => {
     expect(result.state.localIncidents).toEqual({ li_sj_test: 33 });
   });
 
+  it('版本 22 迁移补齐 tipsSeen（v23）', () => {
+    const legacy = newState() as unknown as Record<string, unknown>;
+    delete legacy.tipsSeen;
+    const result = decodeSave(envelopeOf(22, legacy));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.tipsSeen).toEqual([]);
+  });
+
+  it('存档往返保留已读首次提示（v23）', () => {
+    const state = newState();
+    const result = decodeSave(encodeSave({ ...state, tipsSeen: ['tip_a', 'tip_b'] }, 6000));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.tipsSeen).toEqual(['tip_a', 'tip_b']);
+  });
+
   it('版本 20 迁移补齐轮回 meta 字段', () => {
     const legacy = newState() as unknown as Record<string, unknown>;
     delete legacy.legacy;

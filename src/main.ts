@@ -50,6 +50,17 @@ import { activeMap, activeWorld, canEnterSubmap, enterSubmap, exitSubmap, visibl
 import { asEvent, fallbackDialogue, pickDialogue, presentDialogue } from './core/dialogue';
 import { nodePlaceLabel, questTaskGuidance, type TaskGuidance } from './core/guidance';
 import {
+  HELP_CATEGORY_IDS,
+  activeTip,
+  helpCategoryName,
+  helpEntryById,
+  markTipSeen,
+  resetTipsSeen,
+  searchHelpEntries,
+  sortedHelpCategories,
+  type HelpCategoryId,
+} from './core/help';
+import {
   acceptCommission,
   commissionTaskLines,
   commissionView,
@@ -556,6 +567,7 @@ app.innerHTML = `
     <div class="talisman stats" id="stats" hidden></div>
   </div>
   <div class="talisman node-menu" id="node-menu" hidden></div>
+  <div class="tip-banner" id="tip-banner" hidden role="status"></div>
   <div class="event" id="event" hidden>
     <div class="event-card" role="dialog" aria-modal="true">
       <h2 class="event-title" id="event-title"></h2>
@@ -636,6 +648,7 @@ const bubblesEl = requireElement<HTMLElement>('#bubbles');
 const figureButton = requireElement<HTMLButtonElement>('#figure-button');
 const statsEl = requireElement<HTMLElement>('#stats');
 const menuEl = requireElement<HTMLElement>('#node-menu');
+const tipBannerEl = requireElement<HTMLElement>('#tip-banner');
 const eventEl = requireElement<HTMLElement>('#event');
 const eventTitleEl = requireElement<HTMLElement>('#event-title');
 const conflictPanelEl = requireElement<HTMLElement>('#conflict-panel');
@@ -1831,27 +1844,52 @@ function closePathPicker(): void {
   pathPickerEl.hidden = true;
 }
 
-type MenuView = 'closed' | 'title' | 'pause' | 'saves' | 'settings';
+type MenuView = 'closed' | 'title' | 'pause' | 'saves' | 'settings' | 'help';
 let menuView: MenuView = 'closed';
 /** 存档 / 设置页的返回目标 */
 let menuReturn: 'title' | 'pause' = 'title';
+/** 百科页的返回目标（标题 / 暂歇 / 设置） */
+let helpReturn: 'title' | 'pause' | 'settings' = 'title';
+/** 百科面板的界面状态（不入存档） */
+let helpUi: { tab: 'entries' | 'tips'; category: HelpCategoryId | 'all'; query: string; entryId: string | null } = {
+  tab: 'entries',
+  category: 'all',
+  query: '',
+  entryId: null,
+};
 let menuNotice: string | null = null;
 /** 菜单内的二次确认（不依赖 WebView 的原生弹窗） */
 let menuConfirm: { message: string; run: () => void } | null = null;
 
 function openMenu(view: Exclude<MenuView, 'closed'>): void {
-  if (view === 'title' || view === 'pause') menuReturn = view;
-  menuView = view;
+  if (view !== 'help') {
+    if (view === 'title' || view === 'pause') menuReturn = view;
+    menuView = view;
+    menuNotice = null;
+    menuConfirm = null;
+    renderMenu();
+    mainMenuEl.hidden = false;
+    return;
+  }
+  openHelp(helpReturn);
+}
+
+function openHelp(from: MenuView = menuView): void {
+  if (from === 'title' || from === 'pause' || from === 'settings') helpReturn = from;
+  menuView = 'help';
   menuNotice = null;
   menuConfirm = null;
+  helpUi = { tab: 'entries', category: 'all', query: '', entryId: null };
   renderMenu();
   mainMenuEl.hidden = false;
+  renderTipBanner();
 }
 
 function closeMenu(): void {
   menuView = 'closed';
   mainMenuEl.hidden = true;
   lastTickAt = performance.now();
+  renderTipBanner();
 }
 
 function menuButton(label: string, onClick: () => void, hint?: string): HTMLElement {
@@ -1902,7 +1940,8 @@ function renderMenu(): void {
   if (menuView === 'title') renderTitleMenu();
   else if (menuView === 'pause') renderPauseMenu();
   else if (menuView === 'saves') renderSaveMenu();
-  else renderSettingsMenu();
+  else if (menuView === 'settings') renderSettingsMenu();
+  else renderHelpMenu();
 
   if (menuConfirm) {
     const box = el('div', 'menu-confirm');
@@ -1962,6 +2001,7 @@ function renderTitleMenu(): void {
     );
   }
   actions.append(menuButton('存档管理', () => openMenu('saves')));
+  actions.append(menuButton('百科', () => openHelp('title')));
   actions.append(menuButton('设置', () => openMenu('settings')));
   mainMenuContentEl.append(actions);
 }
@@ -1970,6 +2010,7 @@ function renderPauseMenu(): void {
   const actions = el('div', 'menu-actions');
   actions.append(menuButton('继续修行', () => closeMenu()));
   actions.append(menuButton('存档管理', () => openMenu('saves')));
+  actions.append(menuButton('百科', () => openHelp('pause')));
   actions.append(menuButton('设置', () => openMenu('settings')));
   actions.append(
     menuButton(
@@ -2215,6 +2256,15 @@ function renderSettingsMenu(): void {
     body.append(el('p', 'menu-tip', '系统已开启「减弱动态效果」，旅途与炼丹动画会自动跳过。'));
   }
 
+  const helpRow = el('div', 'setting-row');
+  helpRow.append(el('span', 'setting-label', '百科与提示'));
+  const helpOpen = el('button', 'mini', '打开百科');
+  helpOpen.type = 'button';
+  helpOpen.id = 'help-open-btn';
+  helpOpen.addEventListener('click', () => openHelp('settings'));
+  helpRow.append(helpOpen);
+  body.append(helpRow);
+
   body.append(
     el(
       'p',
@@ -2223,6 +2273,228 @@ function renderSettingsMenu(): void {
     ),
   );
   mainMenuContentEl.replaceChildren(body);
+}
+
+function helpTabButton(tab: 'entries' | 'tips', label: string): HTMLElement {
+  const button = el('button', helpUi.tab === tab ? 'mini active' : 'mini', label);
+  button.type = 'button';
+  button.dataset.helpTab = tab;
+  button.addEventListener('click', () => {
+    helpUi = { ...helpUi, tab };
+    renderMenu();
+  });
+  return button;
+}
+
+function openHelpEntry(entryId: string): void {
+  if (!helpEntryById(world.help, entryId)) return;
+  helpUi = { tab: 'entries', category: 'all', query: '', entryId };
+  renderMenu();
+}
+
+/** 百科面板（C-021）：分类 + 搜索 + 条目正文 / 关联跳转 + 提示页（已读状态与重置） */
+function renderHelpMenu(): void {
+  const body = el('div', 'menu-body help-body');
+  body.append(menuHeader('百科', () => openMenu(helpReturn)));
+  const tabs = el('div', 'help-tabs');
+  tabs.append(helpTabButton('entries', '百科'), helpTabButton('tips', '提示'));
+  body.append(tabs);
+
+  const tips = world.help.tips;
+  const entries = world.help.entries;
+
+  if (helpUi.tab === 'tips') {
+    const seen = new Set(state.tipsSeen);
+    body.append(
+      el('div', 'help-meta', `共 ${tips.length} 条提示，已读 ${tips.filter((tip) => seen.has(tip.id)).length} 条`),
+    );
+    const list = el('div', 'help-tip-list');
+    if (tips.length === 0) list.append(el('div', 'help-empty', '暂无首次提示。'));
+    for (const tip of tips) {
+      const read = seen.has(tip.id);
+      const item = el('div', read ? 'help-tip-row done' : 'help-tip-row');
+      item.dataset.tipRow = tip.id;
+      item.dataset.seen = read ? 'true' : 'false';
+      item.append(el('div', 'help-tip-head', `${read ? '◆' : '◇'} ${tip.title}`));
+      item.append(el('div', 'help-tip-text', tip.text));
+      if (tip.cond) item.append(el('div', 'help-tip-cond', `触发条件：${tip.cond}`));
+      if (tip.related && helpEntryById(world.help, tip.related)) {
+        const open = el('button', 'mini', '查看百科');
+        open.type = 'button';
+        open.addEventListener('click', () => openHelpEntry(tip.related ?? ''));
+        item.append(open);
+      }
+      list.append(item);
+    }
+    body.append(list);
+    const reset = el('button', 'mini', '重置已读提示');
+    reset.type = 'button';
+    reset.id = 'help-reset-tips';
+    reset.disabled = state.tipsSeen.length === 0;
+    reset.addEventListener('click', () => {
+      state = resetTipsSeen(state);
+      persist();
+      renderMenu();
+    });
+    body.append(reset);
+    mainMenuContentEl.replaceChildren(body);
+    return;
+  }
+
+  const entry = helpEntryById(world.help, helpUi.entryId);
+  if (entry) {
+    const detail = el('div', 'help-detail');
+    detail.dataset.helpEntry = entry.id;
+    const head = el('div', 'help-detail-head');
+    head.append(el('h3', 'help-detail-title', entry.title));
+    const back = el('button', 'mini', '返回列表');
+    back.type = 'button';
+    back.addEventListener('click', () => {
+      helpUi = { ...helpUi, entryId: null };
+      renderMenu();
+    });
+    head.append(back);
+    detail.append(head);
+    detail.append(el('div', 'help-detail-cat', helpCategoryName(world.help, entry.category)));
+    detail.append(el('p', 'help-detail-summary', entry.summary));
+    for (const paragraph of entry.body) detail.append(el('p', 'help-paragraph', paragraph));
+    const relatedIds = (entry.related ?? []).filter((id) => helpEntryById(world.help, id));
+    if (relatedIds.length > 0) {
+      const related = el('div', 'help-related');
+      related.append(el('span', 'help-related-label', '相关条目'));
+      for (const id of relatedIds) {
+        const target = helpEntryById(world.help, id);
+        if (!target) continue;
+        const button = el('button', 'mini', target.title);
+        button.type = 'button';
+        button.dataset.helpRelated = target.id;
+        button.addEventListener('click', () => openHelpEntry(target.id));
+        related.append(button);
+      }
+      detail.append(related);
+    }
+    body.append(detail);
+    mainMenuContentEl.replaceChildren(body);
+    return;
+  }
+
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.className = 'help-search';
+  search.id = 'help-search';
+  search.placeholder = '搜索条目';
+  search.value = helpUi.query;
+  search.setAttribute('aria-label', '搜索百科条目');
+  const resultsEl = el('div', 'help-results');
+  resultsEl.id = 'help-results';
+  const renderResults = (): void => {
+    resultsEl.replaceChildren();
+    const results = searchHelpEntries(world.help, helpUi.query, helpUi.category);
+    if (results.length === 0) {
+      resultsEl.append(el('div', 'help-empty', '没有找到相关条目。'));
+      return;
+    }
+    for (const item of results) {
+      const button = el('button', 'help-item');
+      button.type = 'button';
+      button.dataset.helpEntry = item.id;
+      button.append(el('span', 'help-item-title', item.title), el('small', 'help-item-summary', item.summary));
+      button.addEventListener('click', () => openHelpEntry(item.id));
+      resultsEl.append(button);
+    }
+  };
+  search.addEventListener('input', () => {
+    helpUi = { ...helpUi, query: search.value };
+    renderResults();
+  });
+  body.append(search);
+
+  const categories = el('div', 'help-categories');
+  const allButton = el('button', helpUi.category === 'all' ? 'mini active' : 'mini', '全部');
+  allButton.type = 'button';
+  allButton.dataset.helpCategory = 'all';
+  allButton.addEventListener('click', () => {
+    helpUi = { ...helpUi, category: 'all' };
+    renderMenu();
+  });
+  categories.append(allButton);
+  const sorted = sortedHelpCategories(world.help);
+  const categoryList = sorted.length > 0
+    ? sorted.map((category) => ({ id: category.id, name: category.name }))
+    : HELP_CATEGORY_IDS.map((id) => ({ id, name: helpCategoryName(world.help, id) }));
+  for (const category of categoryList) {
+    const button = el('button', helpUi.category === category.id ? 'mini active' : 'mini', category.name);
+    button.type = 'button';
+    button.dataset.helpCategory = category.id;
+    button.addEventListener('click', () => {
+      helpUi = { ...helpUi, category: category.id };
+      renderMenu();
+    });
+    categories.append(button);
+  }
+  body.append(categories);
+  renderResults();
+  body.append(resultsEl);
+  if (entries.length === 0) body.append(el('div', 'help-empty', '暂无百科条目。'));
+  mainMenuContentEl.replaceChildren(body);
+}
+
+/** 首次提示浮条（C-021）：满足条件且未读的首条提示，非模态、可关闭、不阻塞操作 */
+function renderTipBanner(): void {
+  if (
+    menuView !== 'closed' ||
+    pending ||
+    resultView ||
+    breakthroughDialog ||
+    pathPickerOpen ||
+    isDead(state)
+  ) {
+    tipBannerEl.hidden = true;
+    tipBannerEl.replaceChildren();
+    delete tipBannerEl.dataset.tipId;
+    return;
+  }
+  const tip = activeTip(state, world);
+  if (!tip) {
+    tipBannerEl.hidden = true;
+    tipBannerEl.replaceChildren();
+    delete tipBannerEl.dataset.tipId;
+    return;
+  }
+  tipBannerEl.hidden = false;
+  tipBannerEl.dataset.tipId = tip.id;
+  tipBannerEl.replaceChildren();
+  const content = el('div', 'tip-banner-body');
+  content.append(el('div', 'tip-banner-title', tip.title), el('div', 'tip-banner-text', tip.text));
+  const actions = el('div', 'tip-banner-actions');
+  const known = el('button', 'mini', '知道了');
+  known.type = 'button';
+  known.dataset.tipDismiss = tip.id;
+  known.addEventListener('click', () => dismissTip(tip.id, false));
+  actions.append(known);
+  if (tip.related && helpEntryById(world.help, tip.related)) {
+    const open = el('button', 'mini', '查看百科');
+    open.type = 'button';
+    open.dataset.tipHelp = tip.related;
+    open.addEventListener('click', () => dismissTip(tip.id, true));
+    actions.append(open);
+  }
+  tipBannerEl.append(content, actions);
+}
+
+/** 关闭提示并记为已读；「查看百科」会顺带打开对应条目 */
+function dismissTip(tipId: string, openHelpAfter: boolean): void {
+  state = markTipSeen(state, tipId);
+  persist();
+  tipBannerEl.hidden = true;
+  tipBannerEl.replaceChildren();
+  delete tipBannerEl.dataset.tipId;
+  if (openHelpAfter) {
+    const tip = world.help.tips.find((candidate) => candidate.id === tipId);
+    const related = tip?.related && helpEntryById(world.help, tip.related) ? tip.related : null;
+    if (menuView === 'closed') openHelp('pause');
+    if (related) openHelpEntry(related);
+  }
 }
 
 function renderNodeMenu(): void {
@@ -2919,6 +3191,7 @@ function renderHud(): void {
   flushHooks();
   renderEvent();
   renderEnding();
+  renderTipBanner();
 }
 
 function deathNotices(before: GameState, after: GameState): string[] {
@@ -3635,6 +3908,7 @@ function applyBackground(days: number, allowEvents: boolean): void {
   renderPeople();
   renderLocal();
   renderGoals();
+  renderTipBanner();
   notifyLocalChanges(before, state);
 }
 
@@ -3660,8 +3934,8 @@ document.addEventListener('visibilitychange', () => {
       applyBackground(backgroundDays(elapsed, state.speed), true);
     }
     hiddenAt = Date.now();
-    /** 选仙途 / 道途与停在标题时不要落盘，否则会抢先写死默认选择 */
-    if (!pathPickerOpen && menuView !== 'title') persist();
+    /** 选仙途 / 道途与停在标题（含从标题打开的百科）时不要落盘，否则会抢先写死默认选择 */
+    if (!pathPickerOpen && menuView !== 'title' && !(menuView === 'help' && helpReturn === 'title')) persist();
     return;
   }
 
@@ -3688,6 +3962,14 @@ if (import.meta.env.DEV) {
       goals: () => goalStatuses(state, world),
       steps: () => nextSteps(state, world),
       legacyGain: () => legacyGain(state),
+      help: () => ({
+        categories: world.help.categories.length,
+        entries: world.help.entries.length,
+        tips: world.help.tips.length,
+        activeTip: activeTip(state, world)?.id ?? null,
+        seen: state.tipsSeen,
+      }),
+      openHelp: () => openHelp(menuView === 'closed' ? 'pause' : menuView),
       local: () => ({
         factions: world.loops.factions.map((faction) => {
           const renown = state.localRenown[faction.id] ?? 0;

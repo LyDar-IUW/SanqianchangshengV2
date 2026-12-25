@@ -200,6 +200,13 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
       localIncidents: record.localIncidents ?? {},
     };
   },
+  22: (payload) => {
+    const record = payload as Record<string, unknown>;
+    return {
+      ...record,
+      tipsSeen: record.tipsSeen ?? [],
+    };
+  },
 };
 
 /** FNV-1a 32 位校验和，用于拦截存档被截断或手工改动 */

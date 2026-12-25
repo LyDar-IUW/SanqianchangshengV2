@@ -215,6 +215,8 @@ export const GameStateSchema = z.object({
   commissions: z.record(z.string(), CommissionRecordSchema),
   /** 地方事件循环：事件循环 id → 最近触发日（C-020，存档 v22；轮回清零） */
   localIncidents: z.record(z.string(), z.number().int().min(0)),
+  /** 已读的首次提示 id（C-021，存档 v23；跨世保留，避免重复打扰） */
+  tipsSeen: z.array(z.string()),
   /** 背景时钟累积的不足一日的余数 */
   timeCarry: z.number().min(0),
   rng: RngStateSchema,
@@ -305,6 +307,7 @@ export function createInitialState(params: NewGameParams): GameState {
     localRenown: {},
     commissions: {},
     localIncidents: {},
+    tipsSeen: [],
     timeCarry: 0,
     rng: { seed, streams: {} },
   };

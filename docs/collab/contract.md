@@ -1,7 +1,7 @@
 # schema 契约
 
-> 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-020 保持有效。
-> 最后更新：2026-12-20 ｜ 存档版本：22 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸、C-015 符箓与阵法、C-016 傀儡、C-017 道途扩展框架、C-018 构筑与冲突道具联动、C-019 轮回 meta 与目标阶梯、C-020 本地沙盒循环均已合入
+> 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-021 保持有效。
+> 最后更新：2026-12-25 ｜ 存档版本：23 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸、C-015 符箓与阵法、C-016 傀儡、C-017 道途扩展框架、C-018 构筑与冲突道具联动、C-019 轮回 meta 与目标阶梯、C-020 本地沙盒循环、C-021 帮助 / 百科与首次提示均已合入
 > 内容侧（Qoder）只按本文件写数据；未列入「已生效」的字段不要写进提交。
 
 ## 1. 所有权
@@ -67,7 +67,7 @@
 
 区域解锁建议写法：`quest.q_main_sect_02`、`node.node_backhill`、`g.realm>=4`，可用 `&&` / `||` 组合。
 
-### C-004 存档 v14 / v15 / v16 / v17 / v18 / v19 / v20
+### C-004 存档 v14 / v15 / v16 / v17 / v18 / v19 / v20 / v21 / v22 / v23
 
 - v14：新增 `submapId: string | null`、`submapReturn: string | null`。
 - v15：新增 `daotuSwitchRealm: number`（上次改修时的大境起点，`-1` 表示本世未改）。
@@ -78,6 +78,7 @@
 - v20：`equipment` 扩为 `{ weapon: string | null; artifact: string | null }`（C-018 法宝槽；旧档 19→20 迁移补 `artifact: null`）；`pendingEvent.conflict` 允许 `cooldowns?: Record<string, number>`（C-018 冲突冷却，键 → 可再次使用的回合号；旧档补 `{}`）。
 - v21：新增 `legacy: number`（轮回道韵，跨世保留）、`legacyRanks: Record<string, number>`（已购传承阶数，跨世保留）、`achievements: Record<string, number>`（已解锁目标 id → 解锁日，跨世保留）；旧档 20→21 迁移补 `0 / {} / {}`。
 - v22：新增 `localRenown: Record<string, number>`（地方声望：阵营 id → 数值）、`commissions: Record<string, { status, progress, acceptedDay, readyDay?, completedCount }>`（地方委托记录）、`localIncidents: Record<string, number>`（地方事件循环 id → 最近触发日）；旧档 21→22 迁移补 `{} / {} / {}`；轮回转世后随新世清零。
+- v23：新增 `tipsSeen: string[]`（已读首次提示 id，C-021）；旧档 22→23 迁移补 `[]`；轮回转世跨世保留（不重复打扰）。
 - 迁移：旧档逐版补齐；`save.test.ts` 必须覆盖 1…当前版本的全链迁移。
 - 规则：改动 `GameState` 必须升版本并在 `save.ts` 补迁移。
 
@@ -866,16 +867,7 @@
 
 **实现与验证**：新增 `src/core/local-loop.ts`；修改 `src/core/state.ts` / `save.ts` / `version.ts`（v22 与 21→22 迁移）、`src/core/expr.ts` / `event.ts`（`renown.` 前缀）、`src/core/effects.ts`（`renown.` 效果）、`src/core/quest.ts`（导出共享步骤进度）、`src/core/sim.ts`（`performAction` 地方事件优先）、`src/core/world.ts` / `src/content/index.ts`（加载 `loops/<mapId>.json`）、`src/core/text-rules.ts`、`tools/validate.ts`、`src/main.ts` / `src/styles.css`；`tests/local-loop.test.ts`、`tests/save.test.ts`。
 
-## 3. 未生效（等引擎侧 Trae 实现并广播后才可写）
-
-| 字段 / 能力 | 状态 | 内容侧动作 |
-|---|---|---|
-| 跨界域传送阵 / 渡口 | 未实现 | 不写跨图节点 |
-| 区域「传闻态」 | 未实现 | 只写开放 / 未开放 |
-
-### C-021 草案：帮助 / 百科与首次提示（Task 13，存档 v23；待 Trae 实现并正式广播后生效）
-
-> 状态：**草案（未生效）**。Qoder 可按下列清单准备文案 / 草稿，但**先不要提交** `help.json`，等 Trae 实现引擎与入口、在本文件 §2 正式广播后再落盘。
+### C-021 帮助 / 百科与首次提示（**已生效**，存档 23）
 
 内容文件：`src/content/help.json`（六图共享、世界无关；可缺省，缺省视作空表）。
 
@@ -896,7 +888,7 @@
       "title": "器魂道途：本命法器",
       "summary": "一句话摘要（40 字内）。",
       "body": ["第一段……", "第二段……"],           // 1–5 段纯文本
-      "related": ["help_reforge_affix"]             // 可选：关联条目 id（须存在）
+      "related": ["help_reforge_affix"]             // 可选：关联条目 id（须存在，不可指向自身）
     }
   ],
   "tips": [
@@ -914,9 +906,17 @@
 - **帮助 / 百科**：`entries` 建议 16–20 条，覆盖：入门（修仙日与挂机、地图 / 区域 / 秘境）、道途 4 条（炼气 / 炼丹 / 器魂 / 仙法，含改修代价）、构筑 4 条（法宝双槽与装备、词条与重铸、主动功法、冲突道具符 / 阵 / 傀与冷却）、轮回 3 条（道韵与传承、成就 / 里程碑 / 图鉴 / 长线目标与目标面板、跨世保留与清零口径）、地方 3 条（声望阶位、委托循环与冷却、地方事件触发与 `renown` 选项）、百艺 3 条（炼丹火候 / 丹毒、炼器 / 重铸、灵植与百艺设施 / 工具门槛）。
 - **首次提示**：`tips` 建议 8–12 条，`cond` 使用**世界无关**的状态条件（推荐 `g.realm` / `g.day` / `g.dandu` / `g.attrs.*` 等；避免 `quest.<id>` / `node.<id>` / `flag.*` / `renown.*` 这类具体地图条件）；点击关闭即记为已读，不再出现；不阻塞输入与挂机。
 - **存档 v23**：新增 `tipsSeen: string[]`（已读提示 id；22→23 迁移补 `[]`，跨世保留）。
-- **界面**：主菜单 / 设置新增「百科」入口（分类 + 搜索 + 条目正文 + 关联跳转；另有「提示」页可查看全部提示与已读状态并重置）；满足条件且未读的首条提示以可关闭非模态浮条展示（含「知道了」与「查看百科」），一次只显示一条。
-- **校验**：categories id 固定为 `basics / daotu / build / reincarnation / local / arts`；entry / tip id 唯一；`category` / `related` 引用存在；`cond` 可解析；文本巡检纳入帮助标题 / 摘要 / 正文与提示标题 / 正文；正文遵循 `lexicon.json`（无感叹号 / 省略号连用 / 拉丁字母）。
-- **实现范围（Trae）**：`src/core/help.ts`（schema / 加载 / 提示筛选）、`state.ts` / `save.ts` / `version.ts`（v23 与 22→23 迁移）、`world.ts` / `content/index.ts`、`text-rules.ts`、`tools/validate.ts`、`src/main.ts` / `src/styles.css`、`tests/help.test.ts`、`tests/save.test.ts`。
+- **界面（已实现）**：标题 / 暂歇主菜单与设置页新增「百科」入口；百科面板含「百科 / 提示」两页签、按 `order` 排列的分类按钮（全部 + 6 类）、搜索（标题 / 摘要 / 正文子串）、条目列表与详情（标题 / 分类 / 摘要 / 正文段落 / 关联条目跳转）；「提示」页列出全部提示与已读状态（◆ 已读 / ◇ 未读）并可重置已读。满足条件且未读的首条提示以可关闭非模态浮条展示（「知道了」/「查看百科」，一次一条，点关闭记已读，不阻塞输入与挂机；打开弹窗/菜单时不显示）。
+- **引擎（已实现）**：`src/core/help.ts`（`HelpFileSchema` / `sortedHelpCategories` / `helpEntriesIn` / `searchHelpEntries` / `tipVisible` / `activeTip` / `markTipSeen` / `resetTipsSeen`）；`state.ts` / `save.ts` / `version.ts`（v23 与 22→23 迁移）；`reincarnate.ts` 保留 `tipsSeen`；`world.ts` / `content/index.ts` 可选加载 `help.json`；`text-rules.ts` 纳入分类名 / 条目标题摘要正文 / 提示标题正文；`tools/validate.ts` 检查分类固定齐全、id 唯一与前后缀、`category` / `related` 引用、摘要 ≤40 字、`cond` 可解析；`tests/help.test.ts` 6 项 + `tests/save.test.ts` +2。无头 Edge 夹具走查 28/28（桌面 1280×800 + 手机 390×844）。
+- **校验**：categories id 固定为 `basics / daotu / build / reincarnation / local / arts` 且六类齐全；entry id 以 `help_` 开头、tip id 以 `tip_` 开头且各自唯一；`category` / `related` 引用存在；`summary` ≤40 字；`body` 1–5 段；`cond` 可解析；文本巡检纳入帮助标题 / 摘要 / 正文与提示标题 / 正文；文案遵循 `lexicon.json`（无感叹号 / 省略号连用 / 拉丁字母）。
+- **内容侧落地清单（Qoder，Task 13）**：新建 `src/content/help.json`，按上述结构提供 `categories`（六类齐备，名称可自定、`order` 建议 1–6）、`entries` 16–20 条（按上述覆盖清单，`id` 用 `help_*`、`summary` ≤40 字、`body` 1–5 段、`related` 只连相关条目）与 `tips` 8–12 条（`id` 用 `tip_*`、`cond` 用世界无关条件如 `g.realm >= 1` / `g.day >= 30` / `g.dandu >= 10` / `g.attrs.xianli <= ...`，避免具体地图条件）；不改地图 / 节点 / 事件 / 任务 / 物品 / 道途 / 测试；落盘后跑 `npm run typecheck` / `npm test` / `npm run validate`（零错误零警告）并在 `inbox/qoder.md` 回执。
+
+## 3. 未生效（等引擎侧 Trae 实现并广播后才可写）
+
+| 字段 / 能力 | 状态 | 内容侧动作 |
+|---|---|---|
+| 跨界域传送阵 / 渡口 | 未实现 | 不写跨图节点 |
+| 区域「传闻态」 | 未实现 | 只写开放 / 未开放 |
 
 ## 4. 变更流程
 
