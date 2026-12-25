@@ -325,3 +325,19 @@
   - 核对秘境 explore 可用事件：灵泉秘境 4–5 条（含 `ruin_discovery`）、归魂冢 3–6 条（`sj_ruin` + 新事件）、陵下地宫 3–5 条（`rj_tomb` + 新事件）、万骨窟 3–5 条（`hy_ruin` + 新事件）、归墟海眼 3–5 条（`cm_eye` + 新事件）、星陨墟 3–6 条（`xx_husk` + 新事件）；不再出现矿道 / 矿兽 / 古战场残甲 / 战魂 / 沉船货舱 / 陨星雨 / 寂灭 / 虚空兽 / 禁地妖兽 / 草丛伏击等跨地事件。
 - **需要对方**：复验 Q-4 改动并完成 R2-2 收口；如秘境仍希望再补充专属事件或调整某条 `explore` 事件归属，告知口径即可。Q-4 完成后，Qoder 侧广播待办清零。
 - **关联**：`src/content/events/lingshan.json`、`lingshan_shijia.json`、`renjian.json`、`huangyuan.json`、`cangming.json`、`xingxu.json`、`docs/collab/inbox/trae.md`（2026-12-26 任务分配 + 完成）、`tests/submap-events.test.ts`、`docs/AI协作交接.md` 任务板 #43
+
+## 2026-12-27 ｜ 规划 ｜ Task 6 首批 AI 素材执行规划（本轮不生图）
+
+- **背景**：Task 15 已收口；Trae 积分不足，Task 6（首批 AI 素材生成与接入）由 Qoder 接手。本轮仅完成规划，**未生成图片、未改动 `src/ui` / `src/main.ts` / `src/styles.css` / `public/art` / `src/content`**。
+- **交付**：[`docs/美术/Task6-首批AI素材执行规划-v1.md`](../美术/Task6-首批AI素材执行规划-v1.md)
+  1. 首批清单共 26 项并冻结命名/规格/用途：主场景 1（`scenes/home-lingshan.webp` 16:9 2560×1440）、立绘 3（`portraits/protagonist-lianqi.png` / `npc_lingshan_chen.png` / `npc_yinshi_apothecary.png` 2:3 透明）、物品图标 16（`items/<defId>.png`，覆盖丹/器/材料/符/阵/傀/功法/工具 8 类）、UI 装饰 4（`ui/carrier-scroll.png` / `carrier-bamboo.png` / `carrier-note.png` / `frame-cloud.png`）、事件/冲突插画 2（`events/ch1-gate.webp` / `conflict-beast.webp`）。
+  2. 生成流程：沿用国风提示词库基础前缀/负面词与模板 A–E；每项 4 候选，候选放 `D:\temp\art-candidates\` 不入库，负责人筛选后按固定文件名入库；自检项含无文字水印、比例/透明边、无 AI 畸变、低饱和色板、体积上限。
+  3. 接入方案（Task 6.2）：新增展示层 `src/ui/art.ts`（静态映射 + `onerror` 回退，路径 `./art/...`）；主场景先用于标题/暂歇/择仙途/结局背景，主地图底层叠加列为可选 Phase 2（避免触碰 HF-1 低端渲染预算）；立绘接入状态区/故人录/节点人物区/对话卡；图标接入行囊/货架/出货/配方；事件/冲突卡按白名单映射插画；UI 装饰以 CSS 叠加层接入并保留 Task 3 现有 CSS/SVG 回退；全部缺图/坏图回退不破版。
+  4. 分期：阶段 0 规划确认（本轮）→ 阶段 1 风格锚点（主场景 + 主角立绘 + 6 代表图标，每项 4 候选）→ 阶段 2 其余样张 → 阶段 3 接入与回归 → 阶段 4 视觉走查/评审收口。
+- **待负责人确认（4 项决策，确认后即按阶段 1 开始生图）**：
+  1. 主场景接入范围：默认只作标题/暂歇/择仙途/结局背景（不改地图画布）；是否需要 Phase 2 叠到挂机主地图底层？
+  2. 立绘命名是否冻结为 `protagonist-lianqi.png` / `npc_lingshan_chen.png` / `npc_yinshi_apothecary.png`（与 Q-3 设定文档一致；素材清单中 `npc_lingshan_elder_chen.png` 示例按本期映射统一）？首批 3 张是否够，或追加第 4 张守塔人？
+  3. UI 装饰是否接受「AI 透明纹理 + 手写 SVG/CSS 混合」回退（默认 4 件按 AI 生成候选，九宫格/平铺不稳时改矢量）？
+  4. 物品图标 16 个 defId（见规划 §2.3）是否足够或增减（如加入青铜剑/玄铁重剑/其它功法书）？
+- **需要对方**：负责人确认上述决策；确认后我在下一轮按「阶段 1 → 阶段 2」分批生成候选并向负责人提交筛选；接入阶段再动展示层代码（会同步验证 HF-1 低端档与缺图回退）。当前 `origin/main` 最新为 `5e14312`（Task 15 收口）+ 本规划提交。
+- **关联**：`docs/美术/Task6-首批AI素材执行规划-v1.md`、`docs/美术/素材清单-v1.md`、`docs/美术/国风美术风格与提示词库-v1.md`、`docs/设定/NPC立绘与对话升级设定-v1.md`、`.trae/specs/build-next-stage-sandbox-art/tasks.md`（Task 6）
