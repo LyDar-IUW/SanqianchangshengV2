@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <pattern id="cb-slips" width="32" height="64" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="9" height="64" fill="#ede8db" fill-opacity=".04" />
+      <rect x="0" y="0" width="1" height="64" fill="#d4b878" fill-opacity=".085" />
+      <rect x="31" y="0" width="1" height="64" fill="#000000" fill-opacity=".22" />
+    </pattern>
+  </defs>
+  <rect width="512" height="512" fill="url(#cb-slips)" />
+</svg>

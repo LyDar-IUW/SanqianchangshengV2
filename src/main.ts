@@ -108,6 +108,7 @@ import { layoutMap } from './ui/map-render/layout';
 import type { MapScene } from './ui/map-render/render';
 import { styleFor } from './ui/map-render/styles';
 import { SceneAnimator } from './ui/anim';
+import { applySceneBackdrop, decorativeImage, eventArtFor, installArtDecor, itemIconSrc, portraitSrcForNpc, PROTAGONIST_PORTRAIT } from './ui/art';
 import { audio } from './ui/audio';
 import {
   AUDIO_GROUPS,
@@ -588,13 +589,14 @@ app.innerHTML = `
   </div>
   <div class="figure">
     <div class="bubble-stack" id="bubbles" aria-live="polite"></div>
-    <button class="figure-button" id="figure-button" aria-expanded="false" aria-controls="stats" aria-label="修仙者状态">${FIGURE_SVG}</button>
+    <button class="figure-button" id="figure-button" aria-expanded="false" aria-controls="stats" aria-label="修仙者状态">${FIGURE_SVG}<img class="figure-portrait" id="figure-portrait" src="${PROTAGONIST_PORTRAIT}" alt="" aria-hidden="true" decoding="async"></button>
     <div class="talisman stats" id="stats" hidden></div>
   </div>
   <div class="talisman node-menu" id="node-menu" hidden></div>
   <div class="tip-banner" id="tip-banner" hidden role="status"></div>
   <div class="event" id="event" hidden>
     <div class="event-card" role="dialog" aria-modal="true">
+      <div class="event-art" id="event-art" hidden></div>
       <h2 class="event-title" id="event-title"></h2>
       <div class="conflict-panel" id="conflict-panel" hidden></div>
       <p class="event-text" id="event-text"></p>
@@ -716,6 +718,14 @@ const confirmYesButton = requireElement<HTMLButtonElement>('#confirm-yes');
 const confirmNoButton = requireElement<HTMLButtonElement>('#confirm-no');
 const mainMenuEl = requireElement<HTMLElement>('#main-menu');
 const mainMenuContentEl = requireElement<HTMLElement>('#main-menu-content');
+const eventArtEl = requireElement<HTMLElement>('#event-art');
+const figurePortrait = requireElement<HTMLImageElement>('#figure-portrait');
+figurePortrait.addEventListener('load', () => figureButton.classList.add('has-portrait'));
+figurePortrait.addEventListener('error', () => figurePortrait.remove());
+installArtDecor();
+applySceneBackdrop(mainMenuEl, world.pathId);
+applySceneBackdrop(pathPickerEl, world.pathId);
+applySceneBackdrop(endingEl, world.pathId);
 const animator = new SceneAnimator({
   layer: requireElement<HTMLElement>('#anim-layer'),
   canvas: requireElement<HTMLCanvasElement>('#anim-canvas'),
@@ -818,6 +828,15 @@ function row(label: string, value: string): HTMLElement {
 
 function sectionTitle(text: string): HTMLElement {
   return el('h2', 'section-title', text);
+}
+
+/** 行动/配方按钮标题：命中图标白名单时在名称前嵌小图标，未命中保持纯文字 */
+function actionName(text: string, defId: string | null | undefined): HTMLElement {
+  const wrap = el('span', 'action-name');
+  const icon = decorativeImage(itemIconSrc(defId), 'action-icon');
+  if (icon) wrap.append(icon);
+  wrap.append(document.createTextNode(text));
+  return wrap;
 }
 
 function fmt(value: number): string {
@@ -1188,6 +1207,8 @@ function renderStats(): void {
     if (!def) continue;
 
     const line = el('div', 'item');
+    const icon = decorativeImage(itemIconSrc(def.id), 'item-icon');
+    if (icon) line.append(icon);
     const name = el('span', 'item-name', `${QUALITY_LABEL[item.quality]}·${def.name}`);
     const affixes = item.affixes.map((picked) => affixText(picked)).join(' ');
     line.append(name);
@@ -1332,7 +1353,11 @@ function renderPeople(): void {
 
   for (const view of views) {
     const item = el('div', 'quest');
-    item.append(el('h3', 'quest-title', `${view.name} · ${view.role}`));
+    const head = el('div', 'quest-head');
+    const avatar = decorativeImage(portraitSrcForNpc(view.id), 'people-avatar');
+    if (avatar) head.append(avatar);
+    head.append(el('h3', 'quest-title', `${view.name} · ${view.role}`));
+    item.append(head);
 
     const line = el('div', view.alive ? 'quest-task' : 'quest-task done');
     line.append(
@@ -2949,6 +2974,8 @@ function renderNodeMenu(): void {
       const record = state.npcs[def.id];
       const alive = record?.alive !== false;
       const line = el('div', 'item');
+      const avatar = decorativeImage(portraitSrcForNpc(def.id), 'npc-avatar');
+      if (avatar) line.append(avatar);
       line.append(
         el('span', 'item-name', `${def.name} · ${def.role}`),
         el('small', 'item-affix', alive ? def.note : '已坐化'),
@@ -3039,7 +3066,7 @@ function renderNodeMenu(): void {
           .map((input) => `${world.items[input.itemId]?.name ?? input.itemId}×${input.count}`)
           .join(' ');
         button.append(
-          el('span', 'action-name', recipe.name),
+          actionName(recipe.name, recipe.output),
           el(
             'small',
             'action-meta',
@@ -3256,7 +3283,7 @@ function renderNodeMenu(): void {
         button.dataset.buyIndex = String(entry.index);
         button.disabled = !entry.affordable;
         button.append(
-          el('span', 'action-name', `买入 ${entry.name}`),
+          actionName(`买入 ${entry.name}`, entry.itemId),
           el('small', 'action-meta', `${entry.price} 灵石`),
         );
         button.addEventListener('click', () => runBuy(node.id, entry.index));
@@ -3274,7 +3301,7 @@ function renderNodeMenu(): void {
         const button = el('button', 'action');
         button.dataset.sellUid = item.uid;
         button.append(
-          el('span', 'action-name', `卖出 ${QUALITY_LABEL[item.quality]}·${def.name}`),
+          actionName(`卖出 ${QUALITY_LABEL[item.quality]}·${def.name}`, def.id),
           el('small', 'action-meta', `${price} 灵石`),
         );
         button.addEventListener('click', () => runSell(node.id, item.uid));
@@ -3425,8 +3452,48 @@ function syncAudioScene(): void {
   audio.setMood(pending?.view.kind === 'conflict' ? 'conflict' : 'calm');
 }
 
+/**
+ * 事件卡顶部插画/立绘：多回合冲突用妖兽拦路、指定灵山事件用山门晨雾、对话卡用 NPC 立绘；
+ * 无图、坏图或结算态隐藏容器，回到纯文字卡。
+ */
+function renderEventArt(): void {
+  eventArtEl.replaceChildren();
+  if (!pending || resultView || breakthroughDialog) {
+    eventArtEl.hidden = true;
+    eventArtEl.className = 'event-art';
+    return;
+  }
+  const npcPortrait = pending.dialogue ? portraitSrcForNpc(pending.npcId) : null;
+  const illustration = pending.dialogue
+    ? null
+    : eventArtFor({
+        kind: pending.view.kind,
+        id: pending.view.id,
+        hasEnemy: Boolean(pending.def.enemy),
+      });
+  const src = npcPortrait ?? illustration;
+  if (!src) {
+    eventArtEl.hidden = true;
+    eventArtEl.className = 'event-art';
+    return;
+  }
+  const portrait = Boolean(npcPortrait);
+  eventArtEl.className = portrait ? 'event-art event-art-portrait' : 'event-art event-art-illustration';
+  const img = decorativeImage(src, portrait ? 'event-art-portrait-img' : 'event-art-img', { lazy: false });
+  if (!img) {
+    eventArtEl.hidden = true;
+    return;
+  }
+  img.addEventListener('error', () => {
+    eventArtEl.hidden = true;
+  });
+  eventArtEl.append(img);
+  eventArtEl.hidden = false;
+}
+
 function renderEvent(): void {
   syncAudioScene();
+  renderEventArt();
   if (resultView) {
     eventEl.hidden = false;
     conflictPanelEl.hidden = true;

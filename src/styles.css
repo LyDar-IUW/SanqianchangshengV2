@@ -156,8 +156,7 @@ body {
 }
 
 .quests,
-.talisman,
-.event-card {
+.talisman {
   background-image:
     var(--ornament-corner),
     var(--ornament-corner-flip),
@@ -165,6 +164,18 @@ body {
   background-position: left 6px top 6px, right 6px bottom 6px, center;
   background-repeat: no-repeat;
   background-size: 22px 22px, 22px 22px, auto;
+}
+
+/* 事件卡 / 卷宗 / 菜单卡：卷轴纸纹叠层 + 云纹角花（UI 装饰未加载时回退 CSS 角花与墨色渐变） */
+.event-card {
+  background-image:
+    var(--ui-cloud, var(--ornament-corner)),
+    var(--ornament-corner-flip),
+    var(--ui-scroll, none),
+    linear-gradient(160deg, rgba(17, 33, 31, 0.94), rgba(8, 18, 17, 0.9));
+  background-position: left 6px top 6px, right 6px bottom 6px, center, center;
+  background-repeat: no-repeat;
+  background-size: 26px 26px, 22px 22px, 100% 100%, auto;
 }
 
 .chip {
@@ -221,14 +232,14 @@ body {
   width: 14rem;
   padding: 0.5rem 0.8rem 0.6rem;
   pointer-events: auto;
-  /* 竹简：细竖纹 + 云纹角花 */
+  /* 竹简：细竖纹 + 云纹角花（UI 竹简纹理加载后替换竖纹层） */
   background-image:
     var(--ornament-corner),
-    repeating-linear-gradient(90deg, rgba(212, 184, 120, 0.055) 0 1px, transparent 1px 19px),
+    var(--ui-bamboo, repeating-linear-gradient(90deg, rgba(212, 184, 120, 0.055) 0 1px, transparent 1px 19px)),
     linear-gradient(160deg, rgba(17, 33, 31, 0.94), rgba(8, 18, 17, 0.9));
   background-position: left 6px top 6px, 0 0, center;
   background-repeat: no-repeat, repeat, no-repeat;
-  background-size: 22px 22px, auto, auto;
+  background-size: 22px 22px, 96px auto, auto;
 }
 
 .quests[hidden] {
@@ -2126,5 +2137,191 @@ button.quest-guide:hover {
 
   .confirm-card {
     padding: 1.05rem 1rem 0.95rem;
+  }
+}
+
+/* ================= Task 6 首批美术素材接入（全部可缺图回退） ================= */
+
+/* 主场景背景层：标题 / 暂歇 / 择仙途 / 结局；缺图时仅剩墨色渐变 */
+.event.has-scene {
+  background-color: #0a1212;
+  background-image:
+    linear-gradient(180deg, rgba(8, 16, 16, 0.74) 0%, rgba(8, 16, 16, 0.42) 36%, rgba(6, 12, 12, 0.9) 100%),
+    var(--scene-art, none);
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+
+/* 修仙者状态区：主角立绘头像（加载成功后隐藏原 SVG 剪影，失败保留 SVG） */
+.figure-button {
+  position: relative;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.figure-button.has-portrait {
+  border: 1px solid rgba(212, 184, 120, 0.55);
+  background: radial-gradient(circle at 50% 34%, #2a4540 0%, #142825 55%, #0b1716 100%);
+  filter: none;
+}
+
+.figure-button.has-portrait .figure-svg {
+  display: none;
+}
+
+.figure-portrait {
+  position: absolute;
+  left: -50%;
+  top: -7%;
+  width: 200%;
+  height: 300%;
+  max-width: none;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 故人录 / 节点人物头像 */
+.quest-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.quest-head .quest-title {
+  margin: 0;
+  min-width: 0;
+}
+
+.people-avatar {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 52px;
+  object-fit: cover;
+  object-position: 50% 6%;
+  border: 1px solid rgba(176, 138, 79, 0.45);
+  border-radius: 5px;
+  background: radial-gradient(circle at 50% 32%, rgba(78, 127, 134, 0.32), rgba(10, 20, 19, 0.92));
+}
+
+.npc-avatar {
+  flex: 0 0 auto;
+  align-self: center;
+  width: 36px;
+  height: 44px;
+  object-fit: cover;
+  object-position: 50% 6%;
+  border: 1px solid rgba(176, 138, 79, 0.4);
+  border-radius: 5px;
+  background: radial-gradient(circle at 50% 32%, rgba(78, 127, 134, 0.3), rgba(10, 20, 19, 0.92));
+}
+
+/* 物品图标：行囊条目 / 货架买卖 / 配方按钮 */
+.item-icon {
+  flex: 0 0 auto;
+  align-self: center;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
+.action-icon {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  margin-right: 0.35rem;
+  vertical-align: -0.35rem;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* 事件卡插画 / 对话立绘 */
+.event-art {
+  margin: 0 0 0.85rem;
+}
+
+.event-art[hidden] {
+  display: none;
+}
+
+.event-art-illustration {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(176, 138, 79, 0.4);
+  border-radius: 4px;
+  aspect-ratio: 16 / 9;
+  max-height: 32vh;
+  background: rgba(8, 18, 17, 0.6);
+}
+
+.event-art-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.event-art-illustration::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 18, 17, 0) 52%, rgba(8, 18, 17, 0.55) 100%);
+  pointer-events: none;
+}
+
+.event-art-portrait {
+  display: flex;
+  justify-content: center;
+}
+
+.event-art-portrait-img {
+  display: block;
+  width: 112px;
+  height: 168px;
+  object-fit: contain;
+  object-position: 50% 100%;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+}
+
+/* 首次提示浮条：传音符纸笺底 + 云纹角花（UI 装饰未加载时保留原墨色底） */
+.tip-banner {
+  background-color: rgba(10, 20, 19, 0.95);
+  background-image: var(--ui-cloud, none), var(--ui-note, none);
+  background-position: left 4px top 4px, center;
+  background-size: 24px 24px, 100% 100%;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 720px), (orientation: portrait) {
+  .people-avatar {
+    width: 34px;
+    height: 44px;
+  }
+
+  .npc-avatar {
+    width: 30px;
+    height: 38px;
+  }
+
+  .item-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .action-icon {
+    width: 22px;
+    height: 22px;
+    vertical-align: -0.3rem;
+  }
+
+  .event-art-illustration {
+    max-height: 24vh;
+  }
+
+  .event-art-portrait-img {
+    width: 76px;
+    height: 114px;
   }
 }

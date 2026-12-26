@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 256" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="cn-paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#17302c" />
+      <stop offset="1" stop-color="#0c1a18" />
+    </linearGradient>
+    <pattern id="cn-fiber" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M0 13 H26" stroke="#ede8db" stroke-opacity=".04" />
+      <path d="M13 0 V26" stroke="#ede8db" stroke-opacity=".022" />
+    </pattern>
+  </defs>
+  <rect x="3" y="3" width="506" height="250" rx="8" fill="url(#cn-paper)" stroke="#a17f4b" stroke-opacity=".65" stroke-width="2" />
+  <rect x="3" y="3" width="506" height="250" rx="8" fill="url(#cn-fiber)" />
+  <rect x="9.5" y="9.5" width="493" height="237" rx="5" stroke="#d4b878" stroke-opacity=".22" stroke-width="1" />
+  <g stroke="#d4b878" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round">
+    <path d="M21 38 V25 a7 7 0 0 1 7-7 h13" />
+    <path d="M26 31 c3-3.4 7.4-1.6 7.4 1.6 0 2.2-2.4 3.2-4 2" />
+    <path d="M491 218 v13 a7 7 0 0 1-7 7 h-13" />
+    <path d="M486 225 c-3 3.4-7.4 1.6-7.4-1.6 0-2.2 2.4-3.2 4-2" />
+  </g>
+  <g fill="#d4b878" fill-opacity=".45">
+    <circle cx="494" cy="24" r="1.8" />
+    <circle cx="18" cy="232" r="1.8" />
+  </g>
+</svg>

@@ -1,6 +1,7 @@
 # Task 6 首批 AI 素材执行规划 v1
 
 > 2026-12-27 ｜ 负责：Qoder（Trae 积分不足，Task 6 转由 Qoder 执行）｜ 状态：**规划稿，本轮不生图、不改代码**
+> **执行状态（2026-12-26 更新）**：阶段 1–4 已按本规划完成——26 项素材已入库 `public/art/**`、展示层接入与缺图回退已落地（`src/ui/art.ts` / `src/main.ts` / `src/styles.css` / `tests/art-ui.test.ts`），走查与门禁结果见 [`reviews/新阶段-Task6-首批AI素材生成与接入-2026-12-26.md`](../reviews/新阶段-Task6-首批AI素材生成与接入-2026-12-26.md)。默认决策：主场景仅作标题/暂歇/择仙途/结局背景（不做地图底层叠加）；立绘 3 张按冻结命名；UI 装饰 4 件以手写矢量 SVG 落地（`art/ui/*.svg`）；图标 16 个 defId 不变。
 > 依据：新阶段规格 Task 6（`.trae/specs/build-next-stage-sandbox-art/tasks.md` / `checklist.md`）、[`美术规范.md`](../美术规范.md)、[`美术/国风美术风格与提示词库-v1.md`](./国风美术风格与提示词库-v1.md)、[`美术/素材清单-v1.md`](./素材清单-v1.md)、[`设定/NPC立绘与对话升级设定-v1.md`](../设定/NPC立绘与对话升级设定-v1.md)
 > 现状：`public/art/` 仅有 10 张旧灵山节点图；`src/main.ts` 目前只接入节点图 `./art/nodes/<nodeId>.webp`。因此 Task 6 除生图与筛选外，还包含一轮轻量展示层接入（见 §4）。
 

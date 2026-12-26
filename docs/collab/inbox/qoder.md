@@ -341,3 +341,29 @@
   4. 物品图标 16 个 defId（见规划 §2.3）是否足够或增减（如加入青铜剑/玄铁重剑/其它功法书）？
 - **需要对方**：负责人确认上述决策；确认后我在下一轮按「阶段 1 → 阶段 2」分批生成候选并向负责人提交筛选；接入阶段再动展示层代码（会同步验证 HF-1 低端档与缺图回退）。当前 `origin/main` 最新为 `5e14312`（Task 15 收口）+ 本规划提交。
 - **关联**：`docs/美术/Task6-首批AI素材执行规划-v1.md`、`docs/美术/素材清单-v1.md`、`docs/美术/国风美术风格与提示词库-v1.md`、`docs/设定/NPC立绘与对话升级设定-v1.md`、`.trae/specs/build-next-stage-sandbox-art/tasks.md`（Task 6）
+
+## 2026-12-26 ｜ 完成 ｜ Task 6：首批 AI 素材 26 项入库 + 展示层接入 + 回退走查（D-084，待负责人视觉拍板）
+
+- **交付结论**：Task 6.1 / 6.2 / 6.3 全部完成。按规划 `21e6e3f` 冻结命名入库 `public/art/**`（26 项，合计约 1.77MB），接入展示层并验证缺图/坏图回退；`src/core/**`、`src/content/**`、存档（仍 v23）、契约均未改动。
+  1. 主场景 1：`public/art/scenes/home-lingshan.webp`（2560×1440 WebP，202KB；MeituHub 4 候选 → 选 `b2-4/c2` 崖边洞府）。
+  2. 立绘 3（800×1200 透明 PNG，189–210KB）：`protagonist-lianqi.png`（可灵 `kling1`，青瓷小灯 + 葫芦 + 玉牌）、`npc_lingshan_chen.png`（Flova 候选 1，账册 + 算盘 + 钥匙竹牌）、`npc_yinshi_apothecary.png`（可灵 `kling1`，小杆秤 + 药包 + 干草）。都经神火 `cutout` 或本地透明化去角标水印；备选（可灵 `kling2`/`kling3`、MeituHub `c2`、陈执事候选 2）留在 `D:\temp\art-candidates\`。
+  3. 物品图标 16：`public/art/items/<defId>.png`（256/512 透明 PNG，20.6–57.5KB，均 ≤60KB）。Flova 统一重出全套（首批 6 类的可灵候选留备选：净心符 c1 含可读汉字、守田傀腿部缺口、聚气丹偏玉盘）；本地去右上角标 + 透明底/去底影 + 调色板压缩。
+  4. 事件/冲突插画 2（1920×1080 WebP）：`events/ch1-gate.webp` 复用 MeituHub `b2-4/c3` 浮空山门晨雾（98KB）；`events/conflict-beast.webp` 取可灵青背山魈拦路并裁去左 7.9%/右 2.5%/底 10.4% 去角标（297KB）。
+  5. UI 装饰 4（手写矢量 SVG，0.5–2.1KB）：`ui/carrier-scroll.svg`、`carrier-bamboo.svg`、`carrier-note.svg`、`frame-cloud.svg`。Flova 非会员额度受限后按规划允许的「手写矢量回退」落地，缺图仍回退 Task 3 CSS。
+- **管线与额度**：MeituHub（场景 4 + 主角 1，额度 0）→ 可灵（首批图标 24 候选 + 主角 3 + 苏药婆 + 妖兽插画，116→0）→ Flova（16 图标重出 + 陈执事 2 候选，290→200；余 200 积分对非会员报「积分不足 / available 0」，暂停）→ 神火 `cutout`（去背去角标，余 170）→ 本地 `sharp` 后处理 → 手写 SVG。候选与中间件均在 `D:\temp\art-candidates\`，不入库。
+- **展示层改动**：
+  - 新增 `src/ui/art.ts`：`ITEM_ICON_IDS`（16）/ `itemIconSrc`、`NPC_PORTRAITS` / `portraitSrcForNpc`、`SCENE_PATHS`（仅 `sect`）/ `sceneSrcFor`、`EVENT_ART` / `eventArtFor`、`UI_ART`（4 矢量）、`decorativeImage`（缺图移除）、`installArtDecor`（探测成功才写 CSS 变量）、`applySceneBackdrop`；并以 `artUrl()` 按 `document.baseURI` 解析绝对地址，修正生产构建下 CSS 变量 `url()` 落到 `/assets/art/...` 的问题（构建预览确认实际请求 `/art/...`）。
+  - `src/main.ts`：标题/暂歇/择仙途/结局场景背景层；主界面 `#figure-button` 主角立绘（加载成功才隐藏原 SVG 剪影，失败保留）；故人录 `people-avatar`（40×52，手机 34×44）；节点人物行 `npc-avatar`（36×44）；行囊 `item-icon`（30×30，仅白名单）；坊市买入/出货、配方按钮 `action-icon`（24×24，`item_heavy_sword` 等非白名单保持纯文字）；新增 `renderEventArt()`：带 `def.enemy` 的多回合冲突 → 妖兽插画、`ev_sect_errand` / `hk_ls_ch1` → 山门插画、对话卡 → NPC 立绘（桌面 112×168，手机 76×114）；结算/突破态隐藏。
+  - `src/styles.css`：事件卡/卷宗/菜单卡背景层拆分（`--ui-cloud` 优先、缺图回退 `--ornament-corner`；叠加 `--ui-scroll`）、`.quests` 竹简层、`.tip-banner` 传音符层、场景层 `.event.has-scene`、头像/图标/事件插画与手机档位。
+  - 新增 `tests/art-ui.test.ts`（5 项纯映射回归）。
+- **验证**：
+  - `typecheck` 通过；`npm test` **585 项 / 63 文件全过**（原 580 项无回归）；`npm run validate` 零错误零警告；`npm run build` 通过。
+  - 无头 Edge 开发走查 **33/33 PASS**（`D:\temp\task6-ui-check.mjs`，截图 `D:\temp\task6-shots\` 01–21）：桌面 1280×800（标题/暂歇/择仙途场景层、主角头像 88×88 且 SVG 隐藏、节点人物头像、故人录 40×52、陈执事/苏药婆对话立绘 112×168、行囊 7 有图 / 1 非白名单无图、坊市 15 个图标无破图、山门事件插画 453×254 保持 16:9、多回合冲突插画 + 冲突面板、卷宗背景层含 `carrier-scroll.svg`/`frame-cloud.svg`）；手机 390×844 DPR 2.75（无横向溢出，头像 60×60 / 34×44、立绘 76×114、冲突插画自适应卡片）；缺图回退（CDP 拦截全部新美术：头像恢复 SVG、文字/按钮保留、事件与对话回退纯文字、事件卡回退 CSS 角花、菜单保持墨色渐变、零 JS 异常且无其他控制台错误，解除拦截后恢复）；16 枚图标与全部静态资源独立加载通过。
+  - 构建产物预览冒烟 **7/7 PASS**（`D:\temp\task6-preview-smoke.mjs`，`vite preview` 4173）：标题→择仙途→开局→对话全链、场景背景实际加载（`/art/scenes/home-lingshan.webp`，2560）、UI 装饰路径为 `/art/ui/*.svg`、控制台零异常。
+- **默认口径（据此前「按默认推进」与已通过的可灵/Flova/智能图片编辑方案）**：主场景仅作标题/暂歇/择仙途/结局背景（不做 `terrain.ts` 地图底层叠加）；立绘 3 张按冻结命名、不追加守塔人；图标 16 个 defId 不变；UI 装饰以手写矢量落地。备选图可原位覆盖同名文件换片，无需改代码。
+- **需要负责人 / 注意事项**：
+  1. 请做 Task 6 最终视觉拍板；如需换图，候选在 `D:\temp\art-candidates\`（替换后无需改代码），或告知重出（可灵/MeituHub 额度已 0，Flova 余 200 非会员不可用，神火余 170）。`.trae/specs/.../tasks.md` 与 `checklist.md` 中 Task 6 勾选暂留给负责人/Trae 在拍板后勾上。
+  2. 第二批（其余 NPC 立绘与表情差分、剩余图标、地图底层场景叠加 Phase 2）需先补额度；陈执事面相较「四十余岁」略年轻、守田傀偏机甲感，可在第二批一起优化。
+  3. **`tools/art.ts`（`npm run art`）会批量转换 `public/art` 下全部 PNG**（原用于节点立绘源图）；新立绘/图标为直接入库 PNG，请勿直接运行，建议后续限定只处理 `public/art/nodes/` 或排除 `portraits/`、`items/`。
+  4. 提交以 `git log` 为准：本次入库/接入/文档为同一提交（D-084）；评审记录与素材清单迭代表已同步更新。
+- **关联**：`public/art/{scenes,portraits,items,events,ui}/**`、`src/ui/art.ts`、`src/main.ts`、`src/styles.css`、`tests/art-ui.test.ts`、`docs/reviews/新阶段-Task6-首批AI素材生成与接入-2026-12-26.md`、`docs/美术/素材清单-v1.md` §4.1、`docs/美术/Task6-首批AI素材执行规划-v1.md`、`docs/决策记录.md` D-084、`docs/AI协作交接.md` 任务板 #44
