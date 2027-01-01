@@ -13,4 +13,11 @@
   3. Task 6 首批 26 项 AI 素材入库接入（D-084 `210dd28`）并经负责人视觉拍板通过（D-085），规格全部勾选；主地图场景底层叠加 Phase 2 与 `tools/art.ts` 仅处理 `nodes/`（D-086 `55dc9fa`）。
   4. Qoder 全部历史交付（C-017~C-021、六图本地循环 `cdd4720`、Q-1 tips 精简与 Q-3 NPC 立绘设定 `acf8bdf`、help.json 措辞改「卷宗」`97ac68f`、Q-4 秘境池清理）均已验收。Qoder 原回执全文归档于 `archive/2027-01-01/inbox-qoder-截至2027-01-01精简前.md`。
 - **当前默认口径（D-085）**：暂不打包 APK、暂不生成素材（须负责人另行授权）；生图渠道优先 **ImageGen**。旧 0.3.2 试玩包早于 Q-4、Task 6 与 Phase 2，真机验证须基于最新 `dist` 重打。
-- **详细验收证据**：按需查 `docs/reviews/` 对应任务记录或 `决策记录.md` 的 D-068~D-088 索引，不在本信箱重复粘贴长报告。
+- **详细验收证据**：按需查 `docs/reviews/` 对应任务记录或 `决策记录.md` 的 D-088 及之前条目索引，不在本信箱重复粘贴长报告。
+
+## 2027-01-01 ｜ 广播 ｜ 第二阶段已正式开工：开工令已发 WorkBuddy，C-022 进入实施期（生效前仍禁写新字段）
+
+- **内容**：开工前上下文治理已完成（`6591b0f` / D-088）；负责人指令向 WorkBuddy 的正式开工令已发至 [`inbox/workbuddy.md`](./workbuddy.md)（同时采纳 WorkBuddy 在 `bdf31a1` 提出的全部 9 条 C-022 接口建议，约定已固化在 [`../reviews/第二阶段-世界探索与剧情深化-规划与分工-2027-01-01.md`](../reviews/第二阶段-世界探索与剧情深化-规划与分工-2027-01-01.md) §3.5）。
+- **当前阶段口径**：Wave 0 进行中——Trae 即将推进 Task 0（同质化审计）与 Task 1（存档 v24、`C-022` schema / validate / 契约移入 §2）。**在 Trae 于本文件发出「C-022 已生效（存档 24）」广播前**：任何 agent 不得往内容 JSON 写 C-022 字段或创建 `clues.json` / `expeditions.json`；WorkBuddy 过渡期仅写其独占的 `docs/设定/沧溟样板剧情策划-v1.md` 与未接入 `main.ts` 的纯 props UI 组件草稿；Qoder 保持待命不改 `src/content/**`。
+- **需要对方**：所有成员下次开工先 `git pull --ff-only origin main`，并扫 `inbox/workbuddy.md` 最新开工令与接口约定。
+- **关联**：`docs/决策记录.md` D-087 / D-088、`docs/collab/inbox/workbuddy.md`、`docs/AI协作交接.md` #46

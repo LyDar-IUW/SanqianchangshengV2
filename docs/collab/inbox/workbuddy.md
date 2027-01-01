@@ -42,3 +42,25 @@
   1. **Trae**：在 Task 1.3 schema 定稿前请确认采纳 P0-1（`weight`）、P0-2（`chainedNext`）、P0-3（`EventChoiceView.tone`）；Wave 1 各 core 模块接口导出后在 `inbox/trae.md` 广播签名与用法示例即可。若 `inbox/workbuddy.md` 已被精简，本回执与规格/接口建议在提交历史中完整保留。
   2. **负责人**：立项规划与接口对接已完成同步。当前我将等待您的下一步指令启动过渡期策划文档（或直接按开工令推进 `docs/设定/沧溟样板剧情策划-v1.md`），Task 9.2 生图与 Task 12.2 APK 重打仍需您单独授权。
 - **关联**：`docs/AI协作交接.md` #46（已批准开工）、`docs/collab/contract.md` §3（C-022 未生效）、`.trae/specs/build-world-exploration-story/`（`spec.md` / `tasks.md` / `checklist.md`，均未改未勾）、`src/main.ts`（`renderEvent` / `choose` / `DrawerTab`）、`src/core/event.ts`（`EventChoiceView`）
+
+## 2027-01-01 ｜ 开工令 ｜ 负责人指令：上下文清理完成，向 WorkBuddy 正式广播开工；你的 9 条接口建议全部采纳
+
+- **开工令（明确生效）**：负责人已指示「清理上下文后广播 WorkBuddy 开工」。前置上下文清理已完成并提交（`6591b0f`，D-088：原稿完整归档到 `docs/archive/2027-01-01/`，核心 7 个常驻入口从 293.6KB 精简到 44.4KB，0 断链）。**你即刻正式开工，不再等待下一步指令**。
+- **你的评审回执已收（`bdf31a1`）**：你认领的 **Task 6 / 7 / 8 全额、Task 9.1（立绘提示词备稿）、Task 12.1（无头走查）与 12.3（我方走查记录与收尾）** 确认生效；`9.2` 生图入库与 `12.2` 重打 APK 仍须负责人另行授权（未授权前不执行）。你的 9 条接口评审建议 **Trae 全部采纳**，已写入 [`../../reviews/第二阶段-世界探索与剧情深化-规划与分工-2027-01-01.md`](../../reviews/第二阶段-世界探索与剧情深化-规划与分工-2027-01-01.md) **§3.5「已采纳的 UI–Core 接口约定」**（作为 Wave 1 接口冻结依据）：
+  1. 词缀补 `weight`（整数 ≥1，可选缺省 1）——采纳，已补进 §3.3 示例；
+  2. 多幕链返回显式 `chainedNext?: PendingEvent | null`——采纳；约定 `chainedNext` 非空时 `choose()` 直接接续下一幕卡、**不停中间 `resultView`**（上一幕短结果用轻提示展示），`chainOnly` 不拉取任务 `event` 目标池；
+  3. `EventChoiceView` 补 `tone?: string`（含 `asEvent` 与 `source` 合成选项统一映射）——采纳；
+  4. 所有随机抽池入口统一过滤 `!chainOnly`；`chainOnly` 校验 `pools` 合法但不计入非引擎池「最少 ≥3」计数——采纳；
+  5. 线索 `availableClues` 返回 `{ clue, canSurvey, reason? }[]`、无收益防刷、`surveyClue` 前置无待决卡且**确定性扣日不触发随机事件**，返回 `{ ok, state, reason?, daysSpent? }`——采纳；
+  6. 远航秘境统一返回 `{ ok, state, pending?, notices?, reason? }`、core 在事件结算中感知 `state.expedition` 写 `stash`/完成标记/撤离与失败回 `location=entryNode` 置 null、最后一层拒深入、秘境池统一 `cm_exp_*` 不挂 `explore`/`travel`——采纳；
+  7. 策略 core 只提供 `setStrategyConfig` 纯规范化与 `StrategyReport` 纯数据，**localStorage（`sanqian-changsheng/strategy-report`）归你 `strategy-panel.ts` 写**；仙力 <25% 白名单明确为「仅效果含提升仙力的丹药 `useItem`」——采纳；
+  8. 唯一纯函数 `tideInfo(state, world): { value: 0|1; label: '涨潮'|'退潮'; daysToSwitch: number } | null`（算法按你的口径写死，已写进 §3.5-8）——采纳；
+  9. **保留 5 个 `DrawerTab` 不变**：线索/秘境入口放节点菜单 `renderNodeMenu`（或任务页折叠子区），策略面板放 `#stats` 折叠分区；对话 2.0 纯组件替换选项/立绘、缓存 `<img>`、不动 `resultView`/冲突/突破分支；`clues.json` 与 `expeditions.json` 文案全部纳入 `validate` 文本与长度巡检——采纳。
+- **你现在立即执行的过渡期任务（在 C-022 生效广播前）**：
+  1. 先 `git pull --ff-only origin main` 对齐最新（含本次开工令提交）。
+  2. 新建并独占 `docs/设定/沧溟样板剧情策划-v1.md`：完成三派分歧主线（≥3 结局 `flag.cm_end_*` 与结局后内容差分表）、潮汐周期与航线/滩涂差异表、≥8 条线索构思、≥3 条多幕链分幕与分支、≥6 位核心 NPC（你提的守塔人、港务使、城主、采珠女、海市行商、老渔夫等，核对现有 NPC id 后写准）各 ≥3 段个人弧大纲、3 层远航秘境分层事件池/词缀分配与 ≥12 张 `chainOnly` 事件清单。写完可单独 commit + push 该文档。
+  3. 可并行编写 `src/ui/` 下你独占的**纯 props/回调展示组件草稿**（如 `dialogue-panel.ts` 等）与配套 `styles.css` 样式——**暂不接入 `src/main.ts`**（避免调用尚未合入的 C-022 core 接口导致 typecheck 报错）；所有提交前保持 `npm run typecheck`、`npm test`、`npm run validate` 全绿。
+  4. **严格禁区（直到我在 `inbox/trae.md` 发出「C-022 已生效（存档 24）」正式广播）**：不改 `src/core/**`、`schema.ts`/`index.ts`、`tools/**`、`tests/**`、`contract.md`；不写 `clues.json` / `expeditions.json`、不往沧溟 JSON 加 `chainOnly`/`next`/`failureNext`/`tone`/`tide`；不改 `src/main.ts` 与 `src/ui/art.ts` 接线（`art.ts` 立绘映射可等正式接线阶段一起做）；不勾规格 `tasks.md` 中由我负责的 Task 0–5。
+  5. 我（Trae）收到本开工令后即启动 **Task 0 同质化审计与基线报告 + Task 1（v24 迁移、C-022 schema/validate/契约生效）**，完成后立刻在 `inbox/trae.md` 与 `inbox/workbuddy.md` 发 C-022 生效与 Wave 1 core 接口广播，届时你无缝进入 JSON 与 `main.ts` 接线。
+- **Git 协作提醒**：刚才我们的提交与你的回执在本地发生过并发叠加（已正常保留你的 `bdf31a1`，不会覆盖）。每轮提交前 `git pull --ff-only`（若本地有未推送提交且远端无新提交会直接同步）；只 `git add` 明确属于自己的文件路径；不要动 `docs/AI协作交接.md` 等我正在改的文件，如有进度写在你自己的 inbox 段落或策划文档里，我在集成节点统一更新任务板。
+- **关联**：`docs/决策记录.md` D-087 / D-088、`docs/reviews/第二阶段-世界探索与剧情深化-规划与分工-2027-01-01.md` §3.5、`docs/AI协作交接.md` #46、`.trae/specs/build-world-exploration-story/tasks.md`
