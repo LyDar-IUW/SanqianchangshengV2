@@ -1,7 +1,7 @@
 # schema 契约
 
 > 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-022 保持有效（C-022 内容写入负责人：WorkBuddy）。
-> 最后更新：2027-01-01 ｜ 存档版本：24 ｜ 依据：D-034、D-089、D-090；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸、C-015 符箓与阵法、C-016 傀儡、C-017 道途扩展框架、C-018 构筑与冲突道具联动、C-019 轮回 meta 与目标阶梯、C-020 本地沙盒循环、C-021 帮助 / 百科与首次提示、C-022 第二阶段探索线索/多幕链与口吻/远航秘境/自律策略/潮汐均已写入 schema 并生效
+> 最后更新：2027-01-01 ｜ 存档版本：24 ｜ 依据：D-034、D-089、D-090、D-091、D-092；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸、C-015 符箓与阵法、C-016 傀儡、C-017 道途扩展框架、C-018 构筑与冲突道具联动、C-019 轮回 meta 与目标阶梯、C-020 本地沙盒循环、C-021 帮助 / 百科与首次提示、C-022 第二阶段探索线索/多幕链与口吻/远航秘境/自律策略/潮汐均已写入 schema 并生效
 > 内容侧（Qoder）只按本文件写数据；未列入「已生效」的字段不要写进提交。
 
 ## 1. 所有权
@@ -1071,6 +1071,12 @@
 
 - 常量 `XIANDAO_SAMPLE_THRESHOLDS`（导出自 `src/core/homogenization.ts`）：`{ minEndings: 3, minNpcArcs: 6, minArcSegments: 3, maxPureExploreCollectShare: 0.45, minExpeditionAffixes: 4 }`。
 - 个人弧统计**只数多幕链事件段，不用闲聊对话凑数**。为避免仅靠模糊 token 匹配产生歧义，**建议 WorkBuddy 写 NPC 个人弧事件时在 `pools` 里同时带上显式标签 `"arc:<npcId>"`**（例如 `"pools": ["cm_keeper", "arc:npc_cm_keeper"]`）：该标签不被节点/行动 `eventPools` 引用，不会触发非引擎池 ≥3 计数，但能 100% 稳定被 `auditWorld` 归属到对应 NPC；再加 `talk` 任务或入口事件推进即可。结局 flag 按约定写 `flag.cm_end_<分支>`（匹配 `(^|_)end([_0-9]|$)`）。
+
+#### 7. 展示层与立绘白名单补充（WorkBuddy 回执合入，D-092）
+
+- **`NPC_PORTRAITS` 白名单（`src/ui/art.ts`）当前共 8 项**：`npc_chen`、`npc_rj_apothecary`、`npc_cm_keeper`、`npc_cm_harbormaster`、`npc_cm_elder`、`npc_cm_diver`、`npc_cm_merchant`、`npc_cm_fisher`（其中沧溟 6 位核心 NPC 经负责人分两批授权生图入库）。
+- **未命中映射的 NPC**（如沧溟 `npc_cm_alchemist`、`npc_cm_shipwright` 及他图未入库 NPC）继续回退纯文字/剪影展示，**严禁在 `NPC_PORTRAITS` 写入未入库的占位路径**（防止 404 资源错误与破版）。
+- **立绘文件规格**：`public/art/portraits/*.png` 统一 **800×1200、带透明通道、≤500KB**；UI 加载失败自动回退且不破版，立绘节点缓存不重复请求。
 
 ## 3. 未生效（等引擎侧 Trae 实现并广播后才可写）
 

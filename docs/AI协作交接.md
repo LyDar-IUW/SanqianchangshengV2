@@ -64,14 +64,14 @@ npm run typecheck; npm test; npm run validate; npm run build
 ### 当前活跃任务
 | # | 任务 | 负责 | 状态 | 子任务映射与出口 |
 |---|---|---|---|---|
-| 46 | **第二阶段：世界探索与剧情深化 · 沧溟样板** | **Trae + WorkBuddy** | **进行中：Wave 0/1、Wave 2 主体（Task 7/8、6.1–6.4）与 Task 10/11 已完成（D-089~D-091），剩余授权项与 Task 12 收尾**（规格任务项进度在 `.trae/specs/build-world-exploration-story/tasks.md` 勾选） | **已完成**：Wave 0（`bd1a962`）+ Wave 1 Task 2–5 core（`1b836ca`）+ Wave 2 WorkBuddy Task 6.1–6.4 UI 接线与 Task 7/8 沧溟 JSON（`9590f8f`）+ **Wave 3 Task 10/11（D-091）**：三派真实主链通关、结局后差分、v23 旧档兼容测试全过，balance 沧溟 `lianqi` 2,016,420 日/392 行动零漂移，同质化硬门禁断言全过（结局 3、个人弧 6×≥3、chainOnly 33、词缀 4、全任务签名重复 66.7%）。**剩余**：6.5/`Task 9.2` 立绘生图（须授权）、`Task 12` 无头收口与真机验证（重打 APK 须授权）、`Task 12.3` 收尾文档（届时任务板同步）：**Wave 1**（Trae）：Task 2 线索堪舆、Task 3 多幕链与潮汐、Task 4 远航秘境、Task 5 自律策略（均带 core 单测）；**Wave 2**（WorkBuddy 为主）：Task 6 独立 UI 模块与 `main.ts` 接线、Task 7 潮汐与分支主线/结局、Task 8 NPC 个人弧/对话/秘境 JSON、Task 9 立绘（需授权才生图）；**Wave 3**：Task 10 主链与平衡（Trae）、Task 11 同质化门禁与全量门禁（Trae）、Task 12 无头走查与真机验收（WorkBuddy 主、Trae 协助，重打 APK 需授权）。亘古墓人为后续独立专项，不在 #46 内 |
+| 46 | **第二阶段：世界探索与剧情深化 · 沧溟样板** | **Trae + WorkBuddy** | **Task 0–11 全部完成（D-089~D-092，含 6 位核心立绘授权入库与映射）；仅剩 Task 12 验收收尾**（规格任务项进度在 `.trae/specs/build-world-exploration-story/tasks.md` 勾选） | **已完成**：Wave 0/1（Trae core）+ Wave 2 内容与 UI（`9590f8f`）+ Task 10/11 验收门禁与 balance 零漂移（D-091，`9e0bdf8`）+ **沧溟 6 位核心立绘授权入库与 6.5 映射、手机特大字号顶栏收敛**（D-092，`0add42e`/`d985130`，Task 6/9 全勾）。**剩余**：WorkBuddy 补跑确认后勾 `Task 12.1` 无头总走查、`Task 12.2`（须负责人授权重打 APK 真机复测）、`Task 12.3` 文档收尾与归档：**Wave 1**（Trae）：Task 2 线索堪舆、Task 3 多幕链与潮汐、Task 4 远航秘境、Task 5 自律策略（均带 core 单测）；**Wave 2**（WorkBuddy 为主）：Task 6 独立 UI 模块与 `main.ts` 接线、Task 7 潮汐与分支主线/结局、Task 8 NPC 个人弧/对话/秘境 JSON、Task 9 立绘（需授权才生图）；**Wave 3**：Task 10 主链与平衡（Trae）、Task 11 同质化门禁与全量门禁（Trae）、Task 12 无头走查与真机验收（WorkBuddy 主、Trae 协助，重打 APK 需授权）。亘古墓人为后续独立专项，不在 #46 内 |
 
 ## 6. 当前基线
 
 - **代码基线**：以 `git log` / `git status` 为准（本次治理前最新业务代码为 `55dc9fa`，文档规划提交在其后）。
 - **测试与门禁**：`npm test` **654 项 / 71 文件全过**；`typecheck` / `validate`（零错误零警告）/ `build` 通过；沧溟 `lianqi` balance 与原基线一致（2,016,420 日 / 392 行动），其余五图未动。
-- **版本与契约**：存档 **v24**（迁移链 1…24 全测）；已生效契约 **C-001 ~ C-022**（C-022 全链路含验收落地）；现行决策至 **D-091**。
-- **默认外部资源口径**：暂不生成素材、暂不打包 APK（D-085）；生图渠道优先 **ImageGen**，须负责人授权；重打 APK 基于最新 `dist` 并须授权。
+- **版本与契约**：存档 **v24**（迁移链 1…24 全测）；已生效契约 **C-001 ~ C-022**（C-022 含立绘白名单 §7 补充）；现行决策至 **D-092**。
+- **素材与打包口径**：沧溟 6 位核心 NPC 立绘已获授权入库（D-092，`NPC_PORTRAITS` 共 8 键，其余回退无 404）；其余新批次素材仍默认暂不生成；**重打 APK 与真机验证仍须负责人单独授权**（基于最新 `dist`）。
 
 ## 7. 常见坑（精简版）
 
