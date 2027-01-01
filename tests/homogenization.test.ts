@@ -4,8 +4,10 @@ import {
   XIANDAO_SAMPLE_THRESHOLDS,
   auditWorld,
   computeCrossMapSignatures,
+  renderAcceptanceMarkdown,
   taskTypeSignature,
 } from '../src/core/homogenization';
+import { questTasks } from '../src/core/quest';
 import { EventDefSchema, type EventDef } from '../src/core/event';
 import type { World } from '../src/core/world';
 
@@ -184,11 +186,68 @@ describe('同质化审计纯函数（Task 0）', () => {
     expect(cross.mainlineOverallRepeatRate).toBeCloseTo(2 / 3);
   });
 
-  it('基线实跑可返回六图指标，但本轮不断言沧溟已达标', () => {
+  it('六图审计均可返回指标，且验收报告渲染包含六图与门禁结论', () => {
     const worlds = (['sect', 'shijia', 'yinshi', 'sanxiu', 'xiandao', 'xingmo'] as const).map(loadWorld);
     const cross = computeCrossMapSignatures(worlds);
     const rows = worlds.map((w) => auditWorld(w, cross));
     expect(rows).toHaveLength(6);
     expect(rows.every((r) => r.mainlineQuestCount > 0 && r.eventCount > 0)).toBe(true);
+    const md = renderAcceptanceMarkdown(rows, cross);
+    expect(md).toContain('同质化验收对比报告');
+    expect(md).toContain('门禁总评');
+  });
+});
+
+describe('第二阶段 Task 11.1：同质化验收门禁（沧溟样板硬阈值）', () => {
+  const pathIds = ['sect', 'shijia', 'yinshi', 'sanxiu', 'xiandao', 'xingmo'] as const;
+  const worlds = pathIds.map((id) => loadWorld(id));
+  const cross = computeCrossMapSignatures(worlds);
+  const rows = worlds.map((w) => auditWorld(w, cross));
+  const sample = rows.find((r) => r.pathId === 'xiandao')!;
+  const sampleWorld = worlds.find((w) => w.pathId === 'xiandao')!;
+  const t = XIANDAO_SAMPLE_THRESHOLDS;
+
+  it('结局 flag 数 ≥3 且对应三派独立 flag', () => {
+    expect(sample.endingFlagCount).toBeGreaterThanOrEqual(t.minEndings);
+    expect(sample.endingFlags).toEqual(expect.arrayContaining(['cm_end_guard', 'cm_end_sail', 'cm_end_abyss']));
+  });
+
+  it('核心 NPC 个人弧 ≥6 位且每位 ≥3 段', () => {
+    expect(sample.qualifiedNpcArcCount).toBeGreaterThanOrEqual(t.minNpcArcs);
+    const perNpc = sample.npcArcs.filter((arc) => arc.arcSegments >= t.minArcSegments);
+    expect(perNpc.length).toBeGreaterThanOrEqual(t.minNpcArcs);
+  });
+
+  it('纯探索/采集步骤占比 ≤45%（主线、全任务与新增任务步骤三重核对）', () => {
+    expect(sample.mainlineReachCollectShare).toBeLessThanOrEqual(t.maxPureExploreCollectShare);
+    expect(sample.allQuestReachCollectShare).toBeLessThanOrEqual(t.maxPureExploreCollectShare);
+
+    const addedTasks = sampleWorld.quests
+      .filter((q) => q.id.startsWith('q_cm2_'))
+      .flatMap((q) => questTasks(q));
+    expect(addedTasks.length).toBeGreaterThan(0);
+    const addedPure = addedTasks.filter((task) => task.type === 'reach' || task.type === 'collect').length;
+    expect(addedPure / addedTasks.length).toBeLessThanOrEqual(t.maxPureExploreCollectShare);
+  });
+
+  it('远航秘境词缀 ≥4 种且 chainOnly / 线索规模达标', () => {
+    expect(sample.expeditionAffixCount).toBeGreaterThanOrEqual(t.minExpeditionAffixes);
+    expect(sample.chainOnlyCount).toBeGreaterThanOrEqual(12);
+    expect((sampleWorld.clues ?? []).length).toBeGreaterThanOrEqual(8);
+  });
+
+  it('无跨图模板签名超标：沧溟全任务跨图签名重复率显著低于旧模板与其余五图', () => {
+    const others = rows.filter((r) => r.pathId !== 'xiandao');
+    const minOther = Math.min(...others.map((r) => r.allQuestSignatureRepeatRate));
+    // 基线时沧溟全任务签名重复率为 100%，样板新增分支后应降到 0.75 以下且严格低于其余未改图最低值
+    expect(sample.allQuestSignatureRepeatRate).toBeLessThan(0.75);
+    expect(sample.allQuestSignatureRepeatRate).toBeLessThan(minOther);
+  });
+
+  it('其余五图不设新门槛但保持完整可审计', () => {
+    for (const row of rows.filter((r) => r.pathId !== 'xiandao')) {
+      expect(row.eventCount).toBeGreaterThan(0);
+      expect(row.mainlineQuestCount).toBeGreaterThan(0);
+    }
   });
 });

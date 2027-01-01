@@ -63,3 +63,20 @@
      - 护栏数值口径：仙力 `<25%` 仅放行 `useEffects` 含提升仙力的丹药；策略 `useItem` 只允许 `pill`；每次日评估只执行首条可执行规则（每天最多 1 次）；不自动大境突破/答事件卡/开冲突；策略关闭时 `advanceBackground` 走原路径，balance 零漂移。
 - **已看到并兼容你进行中的沧溟内容**：工作树中 `clues.json`（13 条）、`expeditions.json`（1 个秘境）、`events/quests/dialogues/maps/cangming.json` 的未提交新增均通过 `validate`（零错误零警告）。`tests/cangming-mainline.test.ts` 旧「对话 =19」「`q_cm_` 任务 =3」硬编码已由我放宽为 `>= 19` / `>= 3`（脆性计数由引擎侧适配，你不用改 `tests/**`）。内容 JSON 我全部留在你的工作树里由你自行 stage 提交。
 - **关联**：`docs/collab/contract.md` §2 C-022、`docs/决策记录.md` D-090、`src/core/{clues,expedition,strategy,sim,tide}.ts`
+
+## 2027-01-01 ｜ 验收广播 ｜ Wave 3 Task 10/11 完成：三派主链/结局/旧档全过、balance 零漂移、同质化硬门禁全过（D-091）
+
+- **前提确认**：WorkBuddy Wave 2 提交 `9590f8f` 已在本地与 `origin/main` 同步、工作树干净后启动 Task 10/11。全量门禁实测：`typecheck` 通过、`validate` **零错误零警告**、`npm test` **654 项 / 71 文件全过**（含 save 迁移链 1…24 与新增 16 项验收断言）、`build` 通过。决策 **D-091**，规格 `tasks.md` Task 10/11 与 `checklist.md` 对应 3 项已勾选。
+- **Task 10 结果**：
+  - **旧主链**：2 个种子真实操作走完 15 环并筑基（`cangming-mainline.test.ts` 原有 2 测试保持通过）。
+  - **新三派分支**：`q_cm2_guard_*` / `q_cm2_sail_*` / `q_cm2_abyss_*` 各自 5 环全部用真实旅行/对话/目标池抽事件/`resolvePending` 多幕链（含第 4 环 `rite_done` 仪式链）通关，分别写唯一结局 flag `cm_end_guard`/`cm_end_sail`/`cm_end_abyss`（其余两结局 flag 不写）。
+  - **结局后差分**：每个分支均验证① 专属 15 日冷却世界事件结局前不可触发、结局后可触发可结算；② 专属结局后线索在 `availableClues` 浮现且 `surveyClue` 成功；③ `localRenown.cm_sea` 结局奖励正确增加。
+  - **旧档兼容**：v23（第 11 环 done、第 12 环 active）迁移至 v24 不丢旧进度、补齐三默认字段，且可直接抽 `ev_cm_branch_choice` 开启新分支。
+  - **真实内容断言**（新增 `tests/cangming-content.test.ts` 6 项）：潮汐 cond 生效；线索 ≥8（实测 13）且 known/deep 可堪舆闭环；`chainOnly` 33（≥12）含检定失败真实跳 `failureNext`；`exp_cm_guixu_far` 3 层 4 词缀与 `cm_exp_*` 池隔离、Boss 合规，并真实跑通「清第 1 层 → 深入第 2 层 → 收帆撤离 stash 逐件入包回入口」；6 位个人弧均有 ≥2 chainOnly 与 ≥3 段连通路径。
+  - **balance 对比**：`npm run balance -- 2 2000000 20000 xiandao lianqi` 实测闭关优先 / 闭关游历交替均为 **2,016,420 日 / 392 行动**（346 事件、7/22、0 死、1 坐化），与原阶段基线**完全一致零漂移**；其余五图内容 JSON 零改动，**未变更任何 balance 基线，无需基线变更审批**。详见 [`../../reviews/第二阶段-Task10主链与平衡验收记录-2027-01-01.md`](../../reviews/第二阶段-Task10主链与平衡验收记录-2027-01-01.md)。
+- **Task 11 结果**：
+  - `tests/homogenization.test.ts` 硬门禁断言全部通过：结局 `3`（≥3）、个人弧 `6` 位 × ≥3 段（达标 6 位）、主线 `40%` / 全任务 `11.1%` / 新增 `q_cm2_` 步骤 `0%`（均 ≤45%）、词缀 `4`（≥4）、跨图签名检查——沧溟全任务签名重复率 **`66.7%`**（基线 `100%`），低于 `<0.75` 阈值且低于其余五图最低值（灵山 `85.7%`，其余五图 `100%`）。其余五图不设新门槛。
+  - 新增六图对比报告（不覆盖 Wave 0 基线报告）：[`../../reviews/第二阶段-同质化验收对比报告-2027-01-01.md`](../../reviews/第二阶段-同质化验收对比报告-2027-01-01.md)，复现命令 `npx vite-node tools/homogenization.ts --acceptance`。
+- **观察项（非阻塞，不设门禁）**：沧溟「≤2 选项事件占比（非 chainOnly）」由基线 68.1% 变为 **83.8%**（因新增了大量 1–2 选项的秘境专属池短事件与非链支线事件，稀释了占比口径，但其承载的秘境池探索与分支选择已与旧同质单幕不同；`tone` 事件选项占比已从 0% 提升到 **61.1%**）。如后续想压短选项观感，可在后续阶段专项优化，本期不阻塞收口。
+- **阶段剩余项（不在 Task 10/11 内）**：Task 9.2 立绘生图与 Task 12.2 重打 APK 真机仍须负责人明确授权解除 D-085；Task 12.1 无头走查与 12.3 文档收尾归 WorkBuddy 主导（详见 `inbox/workbuddy.md` 同步）。
+- **关联**：`docs/reviews/第二阶段-Task10主链与平衡验收记录-2027-01-01.md`、`docs/reviews/第二阶段-同质化验收对比报告-2027-01-01.md`、`docs/决策记录.md` D-091

@@ -479,3 +479,86 @@ export function renderBaselineMarkdown(
   lines.push('');
   return lines.join('\n');
 }
+
+/** Wave 0 基线快照中沧溟关键指标（来自 docs/reviews/第二阶段-同质化基线报告-2027-01-01.md，固定留存） */
+export const WAVE0_CANGMING_SNAPSHOT = {
+  mainlineReachCollectShare: 0.4,
+  le2ChoiceShare: 0.681,
+  endingFlagCount: 0,
+  qualifiedNpcArcCount: 0,
+  chainOnlyCount: 0,
+  allQuestSignatureRepeatRate: 1,
+  expeditionAffixCount: 0,
+} as const;
+
+/** Task 11 六图验收对比报告（保留 Wave 0 基线快照对照，不覆盖原基线报告） */
+export function renderAcceptanceMarkdown(
+  rows: readonly MapHomogenization[],
+  cross: CrossMapSignatureSummary,
+): string {
+  const sample = rows.find((row) => row.pathId === 'xiandao');
+  if (!sample) throw new Error('缺少沧溟（xiandao）审计数据');
+  const t = XIANDAO_SAMPLE_THRESHOLDS;
+  const others = rows.filter((row) => row.pathId !== 'xiandao');
+  const minOtherSigRepeat = Math.min(...others.map((row) => row.allQuestSignatureRepeatRate));
+  const checks: [string, boolean][] = [
+    [`结局 flag ≥ ${t.minEndings}`, sample.endingFlagCount >= t.minEndings],
+    [`达标 NPC 个人弧 ≥ ${t.minNpcArcs}（每位 ≥${t.minArcSegments} 段）`, sample.qualifiedNpcArcCount >= t.minNpcArcs],
+    [`主线纯 reach+collect ≤ ${pct(t.maxPureExploreCollectShare)}`, sample.mainlineReachCollectShare <= t.maxPureExploreCollectShare],
+    [`全任务纯 reach+collect ≤ ${pct(t.maxPureExploreCollectShare)}`, sample.allQuestReachCollectShare <= t.maxPureExploreCollectShare],
+    [`远航秘境词缀 ≥ ${t.minExpeditionAffixes}`, sample.expeditionAffixCount >= t.minExpeditionAffixes],
+    [`跨图任务签名重复率低于旧模板（< 0.75 且低于其余五图最低 ${pct(minOtherSigRepeat)}）`, sample.allQuestSignatureRepeatRate < 0.75 && sample.allQuestSignatureRepeatRate < minOtherSigRepeat],
+  ];
+
+  const lines: string[] = [];
+  lines.push('# 第二阶段 Task 11：六图同质化验收对比报告（2027-01-01）');
+  lines.push('');
+  lines.push('> 验收时点：WorkBuddy Wave 2 沧溟内容与 UI 接线提交（`9590f8f`）+ Trae Wave 1 core（`1b836ca`）之后。Wave 0 基线报告保留于 `第二阶段-同质化基线报告-2027-01-01.md` 不覆盖。');
+  lines.push('> 复现：`npx vite-node tools/homogenization.ts --acceptance`；门禁断言位于 `tests/homogenization.test.ts`。');
+  lines.push('');
+  lines.push('## 1. 沧溟样板：Wave 0 基线 vs Wave 3 验收');
+  lines.push('');
+  lines.push('| 指标 | Wave 0 基线 | 本次实测 | 验收门槛 | 结果 |');
+  lines.push('|---|---:|---:|---:|:---:|');
+  const b = WAVE0_CANGMING_SNAPSHOT;
+  lines.push(`| 结局 flag 标记数 | ${b.endingFlagCount} | ${sample.endingFlagCount}（${sample.endingFlags.map((f) => `\`${f}\``).join('、')}） | ≥ ${t.minEndings} | ${sample.endingFlagCount >= t.minEndings ? '✅' : '❌'} |`);
+  lines.push(`| 达标 NPC 个人弧（≥3 段） | ${b.qualifiedNpcArcCount} | ${sample.qualifiedNpcArcCount} | ≥ ${t.minNpcArcs} | ${sample.qualifiedNpcArcCount >= t.minNpcArcs ? '✅' : '❌'} |`);
+  lines.push(`| chainOnly 链事件数 | ${b.chainOnlyCount} | ${sample.chainOnlyCount} | Task 7.3 ≥ 12 | ${sample.chainOnlyCount >= 12 ? '✅' : '❌'} |`);
+  lines.push(`| 主线纯 reach+collect 占比 | ${pct(b.mainlineReachCollectShare)} | ${pct(sample.mainlineReachCollectShare)} | ≤ ${pct(t.maxPureExploreCollectShare)} | ${sample.mainlineReachCollectShare <= t.maxPureExploreCollectShare ? '✅' : '❌'} |`);
+  lines.push(`| 全任务纯 reach+collect 占比 | 33.3% | ${pct(sample.allQuestReachCollectShare)} | ≤ ${pct(t.maxPureExploreCollectShare)} | ${sample.allQuestReachCollectShare <= t.maxPureExploreCollectShare ? '✅' : '❌'} |`);
+  lines.push(`| ≤2 选项事件占比（非 chainOnly） | ${pct(b.le2ChoiceShare)} | ${pct(sample.le2ChoiceShare)} | 观察项（不设硬门槛） | 观察（含新增专属池短卡） |`);
+  lines.push(`| 远航秘境词缀去重数 | ${b.expeditionAffixCount} | ${sample.expeditionAffixCount} | ≥ ${t.minExpeditionAffixes} | ${sample.expeditionAffixCount >= t.minExpeditionAffixes ? '✅' : '❌'} |`);
+  lines.push(`| 全任务跨图签名重复率 | ${pct(b.allQuestSignatureRepeatRate)} | ${pct(sample.allQuestSignatureRepeatRate)} | < 0.75 且低于其余五图最低值 | ${sample.allQuestSignatureRepeatRate < 0.75 && sample.allQuestSignatureRepeatRate < minOtherSigRepeat ? '✅' : '❌'} |`);
+  lines.push('');
+  lines.push('## 2. 六图当前指标横向对比');
+  lines.push('');
+  lines.push('| 指标 | ' + rows.map((r) => `${r.mapName}（${r.pathId}）`).join(' | ') + ' |');
+  lines.push('|---|' + rows.map(() => '---:').join('|') + '|');
+  const line = (label: string, pick: (r: MapHomogenization) => string | number) =>
+    lines.push(`| ${label} | ` + rows.map((r) => String(pick(r))).join(' | ') + ' |');
+  line('任务数（主线/支线口径 chapter）', (r) => `${r.mainlineQuestCount}/${r.sideQuestCount}（共${r.mainlineQuestCount + r.sideQuestCount}）`);
+  line('主线纯 reach+collect 占比', (r) => pct(r.mainlineReachCollectShare));
+  line('全任务纯 reach+collect 占比', (r) => pct(r.allQuestReachCollectShare));
+  line('事件总数 / chainOnly 数', (r) => `${r.eventCount} / ${r.chainOnlyCount}`);
+  line('≤2 选项事件占比（非 chainOnly）', (r) => pct(r.le2ChoiceShare));
+  line('事件带 tone 选项占比', (r) => `${pct(r.eventToneChoiceShare)}（${r.eventToneChoiceCount}/${r.eventChoiceTotal}）`);
+  line('结局 flag 数', (r) => r.endingFlagCount);
+  line('达标个人弧 NPC 数（≥3 段）', (r) => r.qualifiedNpcArcCount);
+  line('主线签名跨图重复率', (r) => pct(r.mainlineSignatureRepeatRate));
+  line('全任务签名跨图重复率', (r) => pct(r.allQuestSignatureRepeatRate));
+  line('远航秘境词缀数', (r) => r.expeditionAffixCount);
+  lines.push('');
+  lines.push(`六图整体跨图签名重复率：主线 ${pct(cross.mainlineOverallRepeatRate)}，全部任务 ${pct(cross.allOverallRepeatRate)}。`);
+  lines.push('');
+  lines.push('## 3. 沧溟达标个人弧明细');
+  lines.push('');
+  for (const arc of sample.npcArcs.filter((a) => a.arcSegments > 0)) {
+    lines.push(`- ${arc.npcName}（\`${arc.npcId}\`）：${arc.arcSegments} 段${arc.arcSegments >= t.minArcSegments ? '（达标）' : ''}`);
+  }
+  lines.push('');
+  lines.push(`**门禁总评**：${checks.every(([, ok]) => ok) ? '全部通过 ✅' : '存在未达标项 ❌'}（${checks.filter(([, ok]) => ok).length}/${checks.length}）。`);
+  lines.push('');
+  lines.push('说明：本报告仅对沧溟样板设新门槛，其余五图保持原阶段基线不做改动（spec §3.3 口径）。');
+  lines.push('');
+  return lines.join('\n');
+}
