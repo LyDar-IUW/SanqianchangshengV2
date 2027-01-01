@@ -11,16 +11,37 @@
         {
           "label": "垂首听训",
           "effects": [
-            { "target": "flag.cm_elder_first", "op": "set", "value": 1 },
-            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
-          ]
+            {
+              "target": "flag.cm_elder_first",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ],
+          "tone": "恭谨"
         },
         {
           "label": "问何为往下看",
           "effects": [
-            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } },
-            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
-          ]
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 20
+              }
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ],
+          "tone": "请教"
         }
       ]
     },
@@ -34,11 +55,28 @@
       "choices": [
         {
           "label": "记下教诲",
-          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            }
+          ],
+          "tone": "恭谨"
         },
         {
           "label": "问潮声何来",
-          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }]
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 15,
+                "max": 25
+              }
+            }
+          ],
+          "tone": "追问"
         }
       ]
     },
@@ -52,14 +90,33 @@
       "choices": [
         {
           "label": "应下",
-          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ],
+          "tone": "领命"
         },
         {
           "label": "问塔下是什么",
           "effects": [
-            { "target": "flag.cm_elder_tower", "op": "set", "value": 1 },
-            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
-          ]
+            {
+              "target": "flag.cm_elder_tower",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 20
+              }
+            }
+          ],
+          "tone": "追问"
         }
       ]
     },
@@ -74,16 +131,37 @@
         {
           "label": "收下玉牌",
           "effects": [
-            { "target": "flag.cm_elder_tide", "op": "set", "value": 1 },
-            { "target": "g.attrs.xinjing", "op": "add", "value": 2 }
-          ]
+            {
+              "target": "flag.cm_elder_tide",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            }
+          ],
+          "tone": "领命"
         },
         {
           "label": "问归墟旧事",
           "effects": [
-            { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
-            { "target": "g.xiuwei", "op": "add", "value": { "min": 20, "max": 40 } }
-          ]
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 20,
+                "max": 40
+              }
+            }
+          ],
+          "tone": "探源"
         }
       ]
     },
@@ -98,13 +176,32 @@
         {
           "label": "应一声是",
           "effects": [
-            { "target": "flag.cm_harbor_first", "op": "set", "value": 1 },
-            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
-          ]
+            {
+              "target": "flag.cm_harbor_first",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ],
+          "tone": "领命"
         },
         {
           "label": "问潮期",
-          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 20
+              }
+            }
+          ],
+          "tone": "问潮"
         }
       ]
     },
@@ -118,11 +215,28 @@
       "choices": [
         {
           "label": "记下这话",
-          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 20
+              }
+            }
+          ],
+          "tone": "记下"
         },
         {
           "label": "问暗礁湾深浅",
-          "effects": [{ "target": "flag.cm_harbor_reef", "op": "set", "value": 1 }]
+          "effects": [
+            {
+              "target": "flag.cm_harbor_reef",
+              "op": "set",
+              "value": 1
+            }
+          ],
+          "tone": "探路"
         }
       ]
     },
@@ -136,11 +250,28 @@
       "choices": [
         {
           "label": "应下此事",
-          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ],
+          "tone": "应下"
         },
         {
           "label": "问潮蛇来历",
-          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }]
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 15,
+                "max": 25
+              }
+            }
+          ],
+          "tone": "追问"
         }
       ]
     },
@@ -155,13 +286,35 @@
         {
           "label": "捡起珠贝",
           "effects": [
-            { "target": "flag.cm_diver_first", "op": "set", "value": 1 },
-            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 4, "max": 8 } }
-          ]
+            {
+              "target": "flag.cm_diver_first",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 4,
+                "max": 8
+              }
+            }
+          ],
+          "tone": "拾贝"
         },
         {
           "label": "问她水下有什么",
-          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 20
+              }
+            }
+          ],
+          "tone": "探问"
         }
       ]
     },
@@ -175,11 +328,28 @@
       "choices": [
         {
           "label": "点头记住",
-          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 20
+              }
+            }
+          ],
+          "tone": "点头"
         },
         {
           "label": "问她怕不怕",
-          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ],
+          "tone": "关切"
         }
       ]
     },
@@ -194,13 +364,32 @@
         {
           "label": "收下珠子",
           "effects": [
-            { "target": "g.attrs.lingshi", "op": "add", "value": { "min": 6, "max": 12 } },
-            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
-          ]
+            {
+              "target": "g.attrs.lingshi",
+              "op": "add",
+              "value": {
+                "min": 6,
+                "max": 12
+              }
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ],
+          "tone": "收下"
         },
         {
           "label": "让她留着",
-          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            }
+          ],
+          "tone": "推让"
         }
       ]
     },
@@ -215,13 +404,32 @@
         {
           "label": "说想看看",
           "effects": [
-            { "target": "flag.cm_merchant_first", "op": "set", "value": 1 },
-            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
-          ]
+            {
+              "target": "flag.cm_merchant_first",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ],
+          "tone": "直言"
         },
         {
           "label": "问有什么好货",
-          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 20
+              }
+            }
+          ],
+          "tone": "询价"
         }
       ]
     },
@@ -235,14 +443,33 @@
       "choices": [
         {
           "label": "谢他指点",
-          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ],
+          "tone": "道谢"
         },
         {
           "label": "问丹炉的来历",
           "effects": [
-            { "target": "flag.cm_merchant_stove", "op": "set", "value": 1 },
-            { "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }
-          ]
+            {
+              "target": "flag.cm_merchant_stove",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 20
+              }
+            }
+          ],
+          "tone": "探价"
         }
       ]
     },
@@ -256,11 +483,28 @@
       "choices": [
         {
           "label": "记在心里",
-          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ],
+          "tone": "记下"
         },
         {
           "label": "问船从哪来",
-          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }]
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 15,
+                "max": 25
+              }
+            }
+          ],
+          "tone": "探问"
         }
       ]
     },
@@ -275,13 +519,32 @@
         {
           "label": "帮他扶梯",
           "effects": [
-            { "target": "flag.cm_keeper_first", "op": "set", "value": 1 },
-            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
-          ]
+            {
+              "target": "flag.cm_keeper_first",
+              "op": "set",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ],
+          "tone": "帮手"
         },
         {
           "label": "问描了多少年",
-          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 20
+              }
+            }
+          ],
+          "tone": "请教"
         }
       ]
     },
@@ -295,11 +558,28 @@
       "choices": [
         {
           "label": "细看符咒",
-          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 15, "max": 25 } }]
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 15,
+                "max": 25
+              }
+            }
+          ],
+          "tone": "细看"
         },
         {
           "label": "问海何时会忘",
-          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ],
+          "tone": "探问"
         }
       ]
     },
@@ -313,11 +593,28 @@
       "choices": [
         {
           "label": "望着塔灯",
-          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 2 }]
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 2
+            }
+          ],
+          "tone": "望灯"
         },
         {
           "label": "问偷油的人图什么",
-          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 20
+              }
+            }
+          ],
+          "tone": "探问"
         }
       ]
     },
@@ -330,11 +627,28 @@
       "choices": [
         {
           "label": "坐下看他补网",
-          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ],
+          "tone": "闲坐"
         },
         {
           "label": "问他海眼的事",
-          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 5, "max": 10 } }]
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 5,
+                "max": 10
+              }
+            }
+          ],
+          "tone": "问海"
         }
       ]
     },
@@ -347,14 +661,33 @@
       "choices": [
         {
           "label": "讨教火候",
-          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 20
+              }
+            }
+          ],
+          "tone": "讨教"
         },
         {
           "label": "帮着添炭",
           "effects": [
-            { "target": "g.attrs.qili", "op": "sub", "value": 1 },
-            { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
-          ]
+            {
+              "target": "g.attrs.qili",
+              "op": "sub",
+              "value": 1
+            },
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ],
+          "tone": "帮手"
         }
       ]
     },
@@ -367,11 +700,286 @@
       "choices": [
         {
           "label": "看他敲完最后一锤",
-          "effects": [{ "target": "g.attrs.xinjing", "op": "add", "value": 1 }]
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            }
+          ],
+          "tone": "旁观"
         },
         {
           "label": "借他的锤子试试",
-          "effects": [{ "target": "g.xiuwei", "op": "add", "value": { "min": 10, "max": 20 } }]
+          "effects": [
+            {
+              "target": "g.xiuwei",
+              "op": "add",
+              "value": {
+                "min": 10,
+                "max": 20
+              }
+            }
+          ],
+          "tone": "试锤"
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_keeper_arc_post",
+      "npc": "npc_cm_keeper",
+      "title": "灯下余话",
+      "weight": 8,
+      "once": true,
+      "cond": "flag.cm_arc_keeper_done == 1",
+      "text": "塔灯今夜亮得安稳。守塔人把扫帚靠在墙根，从怀里摸出两枚晒干的灯花籽给你看，说他描字描了大半辈子，如今终于有人愿意和他一起记这些小事。",
+      "choices": [
+        {
+          "label": "替他添一回灯油",
+          "tone": "添灯",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "flag.cm_keeper_warm",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "请他把新记的潮簿借我看看",
+          "tone": "借阅",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "flag.cm_keeper_warm",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_harbormaster_arc_post",
+      "npc": "npc_cm_harbormaster",
+      "title": "船簿新页",
+      "weight": 8,
+      "once": true,
+      "cond": "flag.cm_arc_harbor_done == 1",
+      "text": "港务使新泡了一碗茶放在桌角，把厚船簿翻开推到你面前。新写的那几页墨迹已干，港口进出的船只时辰排得整整齐齐，末尾还有他添的一句注解。",
+      "choices": [
+        {
+          "label": "夸他新章法管用",
+          "tone": "称赞",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "flag.cm_harbormaster_warm",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "帮他核对一页新船籍",
+          "tone": "帮手",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "flag.cm_harbormaster_warm",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_elder_arc_post",
+      "npc": "npc_cm_elder",
+      "title": "石前再逢",
+      "weight": 8,
+      "once": true,
+      "cond": "flag.cm_arc_elder_done == 1",
+      "text": "律令石旁的海风拂过衣角，城主难得没有立刻走开。他看着石背那行被擦净的旧令，只说了一句潮声年年相似，守石的人却换了一茬又一茬。",
+      "choices": [
+        {
+          "label": "静静陪他站一会儿",
+          "tone": "陪伴",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "flag.cm_elder_warm",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "问他石头上的旧字还能留多久",
+          "tone": "请教",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "flag.cm_elder_warm",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_diver_arc_post",
+      "npc": "npc_cm_diver",
+      "title": "潮间小歇",
+      "weight": 8,
+      "once": true,
+      "cond": "flag.cm_arc_diver_done == 1",
+      "text": "采珠女坐在礁石上晒着湿漉漉的缆绳，见你来了往旁边挪了挪。她从竹篓里倒出一把圆润的小石子，挑了一颗蓝纹最亮的放在你掌心。",
+      "choices": [
+        {
+          "label": "收下这颗蓝石子",
+          "tone": "收下",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "flag.cm_diver_warm",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "约她下次水暖时再去礁边",
+          "tone": "相约",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "flag.cm_diver_warm",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_merchant_arc_post",
+      "npc": "npc_cm_merchant",
+      "title": "灯下谢茶",
+      "weight": 8,
+      "once": true,
+      "cond": "flag.cm_arc_merchant_done == 1",
+      "text": "海市收摊前，行商把一只干净茶盏推到你面前。他说那几块旧陶片他已经拼出了半面船旗，等余下的找齐，要拿框裱起来挂在船篷底下。",
+      "choices": [
+        {
+          "label": "预祝船旗早日拼全",
+          "tone": "道贺",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "flag.cm_merchant_warm",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "问他要不要顺手捎几味灵草",
+          "tone": "谈货",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "flag.cm_merchant_warm",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg_cm_fisher_arc_post",
+      "npc": "npc_cm_fisher",
+      "title": "渔火相留",
+      "weight": 8,
+      "once": true,
+      "cond": "flag.cm_arc_fisher_done == 1",
+      "text": "渔村傍晚点起了灯，老渔夫在门槛边给你留了个小板凳。灶上煨着鱼汤，热气顺着旧锅盖缝往外冒，满屋都是暖融融的鲜味。",
+      "choices": [
+        {
+          "label": "坐下来喝一碗鱼汤",
+          "tone": "同餐",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "flag.cm_fisher_warm",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "label": "把外头新听来的潮讯讲给他",
+          "tone": "讲潮",
+          "effects": [
+            {
+              "target": "g.attrs.xinjing",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "target": "flag.cm_fisher_warm",
+              "op": "add",
+              "value": 1
+            }
+          ]
         }
       ]
     }

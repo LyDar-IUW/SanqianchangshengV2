@@ -64,6 +64,8 @@ export interface StrategyPanelProps {
   actionOptions: readonly StrategyActionOption[];
   report?: StrategyReportData | undefined;
   safetyNote?: string | undefined;
+  /** 嵌入带标题的折叠容器时可隐藏内部重复标题，只保留启停开关 */
+  hideHeaderTitle?: boolean | undefined;
   onToggleAll: (enabled: boolean) => void;
   onToggleRule: (ruleId: string, enabled: boolean) => void;
   onMoveRule: (ruleId: string, direction: -1 | 1) => void;
@@ -80,6 +82,32 @@ export interface StrategyPanelHandle {
 export interface StrategyStorageLike {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
+}
+
+/** core StrategyReport → 面板 StrategyReportData 纯映射（规则显示名由 labelOf 提供） */
+export function toStrategyReportData(
+  report: {
+    days: number;
+    totalTriggered: number;
+    items: readonly { ruleId: string; count: number; lastReason: string | null }[];
+  },
+  labelOf: (ruleId: string) => string,
+): StrategyReportData {
+  return {
+    summary: `近 ${report.days} 日执行 ${report.totalTriggered} 次`,
+    items: report.items.map((item) => ({
+      ruleId: item.ruleId,
+      label: labelOf(item.ruleId),
+      count: item.count,
+      ...(item.lastReason ? { lastReason: item.lastReason } : {}),
+    })),
+  };
+}
+
+/** 面板规则的简短中文标签（供报告条目与确认提示复用） */
+export function describeStrategyRuleView(rule: StrategyRuleView): string {
+  const action = rule.actionType === 'useItem' ? `服${rule.actionLabel}` : `切${rule.actionLabel}`;
+  return `${rule.metricLabel}${rule.opLabel}${rule.value}→${action}`;
 }
 
 function defaultStorage(): StrategyStorageLike | undefined {
@@ -194,6 +222,7 @@ export function createStrategyPanel(doc: Document = document): StrategyPanelHand
     element: root,
     update(props: StrategyPanelProps): void {
       currentProps = props;
+      headTitle.hidden = Boolean(props.hideHeaderTitle);
       masterInput.checked = props.enabled;
       safetyEl.textContent =
         props.safetyNote ?? '安全护栏：每日每条规则最多一次；仙力偏低时不做非恢复动作；不自动突破或代替抉择。';

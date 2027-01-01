@@ -16,6 +16,8 @@ export interface DialogueToneChoice {
   /** 检定/风险/说明等附加说明，由接线层格式化后传入 */
   details?: readonly string[] | undefined;
   disabled?: boolean | undefined;
+  /** 接线层指定按钮样式类（默认 choice；冲突/联动选项可传 choice-danger 等保持原样式） */
+  variantClass?: string | undefined;
 }
 
 export interface DialoguePanelProps {
@@ -52,7 +54,8 @@ export function buildDialogueChoiceButton(
   onChoose: (index: number) => void,
   doc: Document = document,
 ): HTMLButtonElement {
-  const button = makeEl(doc, 'button', choice.disabled ? 'choice choice-disabled' : 'choice', undefined);
+  const baseClass = choice.variantClass ?? 'choice';
+  const button = makeEl(doc, 'button', choice.disabled ? `${baseClass} choice-disabled` : baseClass, undefined);
   button.type = 'button';
   button.disabled = Boolean(choice.disabled);
   if (choice.source) button.append(makeEl(doc, 'small', 'choice-source', `【${choice.source}】`));
@@ -68,6 +71,19 @@ export function buildDialogueChoiceButton(
     if (!button.disabled) onChoose(choice.index);
   });
   return button;
+}
+
+/** 直接渲染一组带口吻标签的选项按钮到指定容器（供 main.ts 事件卡/对话卡内嵌复用） */
+export function renderDialogueChoices(
+  container: HTMLElement,
+  choices: readonly DialogueToneChoice[],
+  onChoose: (index: number) => void,
+  doc: Document = document,
+): void {
+  container.replaceChildren();
+  for (const choice of choices) {
+    container.append(buildDialogueChoiceButton(choice, onChoose, doc));
+  }
 }
 
 export function createDialoguePanel(doc: Document = document): DialoguePanelHandle {

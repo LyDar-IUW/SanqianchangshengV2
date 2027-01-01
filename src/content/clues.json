@@ -1,0 +1,160 @@
+{
+  "clues": [
+    {
+      "id": "clue_cm_reed_mark",
+      "pathId": "xiandao",
+      "title": "潮簿暗礁记号",
+      "text": "老船工指着潮簿边角说，暗礁湾背面还有一处退潮时才露的潮刻，旁边画着旧船锚。",
+      "cond": "quest.q_main_cm_03 == 1",
+      "targetNode": "node_cm_anjao",
+      "costDays": 2,
+      "costQili": 2,
+      "grantExplore": "known",
+      "setFlag": "cm_found_reef_mark"
+    },
+    {
+      "id": "clue_cm_sunk_bell",
+      "pathId": "xiandao",
+      "title": "沉船铜钟声",
+      "text": "海市有人收过小铜钟，说是沉船遗迹外舱捞出的，每逢涨潮还会轻轻碰响。",
+      "cond": "quest.q_main_cm_06 == 1",
+      "targetNode": "node_cm_wreck",
+      "costDays": 3,
+      "costQili": 2,
+      "grantExplore": "known",
+      "setFlag": "cm_found_sunk_bell"
+    },
+    {
+      "id": "clue_cm_tide_herb",
+      "pathId": "xiandao",
+      "title": "背潮灵草畦",
+      "text": "丹楼杂役说灵田岛背潮的一畦灵草长势反常，叶片像是沾了外海的潮气。",
+      "cond": "quest.q_main_cm_03 == 1",
+      "targetNode": "node_cm_terrace",
+      "costDays": 2,
+      "costQili": 1,
+      "grantExplore": "known",
+      "setFlag": "cm_found_tide_herb"
+    },
+    {
+      "id": "clue_cm_harbor_ledge",
+      "pathId": "xiandao",
+      "title": "港外暗水道",
+      "text": "修船坞的裴船匠提过一条老船工才敢走的港外道，退潮时能从侧湾绕过暗礁。",
+      "cond": "quest.q_main_cm_03 == 1",
+      "targetNode": "node_cm_harbor",
+      "costDays": 2,
+      "costQili": 1,
+      "grantExplore": "deep",
+      "setFlag": "cm_found_harbor_ledge"
+    },
+    {
+      "id": "clue_cm_old_pier",
+      "pathId": "xiandao",
+      "title": "汐渡旧栈桥",
+      "text": "退潮后的泥滩露出半截旧栈桥，木桩上的刻字与镇海塔的旧碑像是同一笔迹。",
+      "cond": "quest.q_main_cm_06 == 1",
+      "targetNode": "node_cm_chaoxidu",
+      "costDays": 3,
+      "costQili": 2,
+      "grantExplore": "deep",
+      "setFlag": "cm_found_old_pier"
+    },
+    {
+      "id": "clue_cm_salt_vein",
+      "pathId": "xiandao",
+      "title": "盐田白膏线",
+      "text": "晒盐场的盐花下有一道白线顺着海眼方向延伸，老盐工说那是古海脉走向。",
+      "cond": "quest.q_main_cm_06 == 1",
+      "targetNode": "node_cm_shaiyanchang",
+      "costDays": 2,
+      "costQili": 2,
+      "grantExplore": "deep",
+      "setFlag": "cm_found_salt_vein"
+    },
+    {
+      "id": "clue_cm_reef_blue",
+      "pathId": "xiandao",
+      "title": "蓝纹珊瑚根",
+      "text": "采珠女在水下见过带蓝纹的老珊瑚，说那片礁盘下面是空的，听得到闷水声。",
+      "cond": "quest.q_main_cm_09 == 1",
+      "targetNode": "node_cm_reef",
+      "costDays": 3,
+      "costQili": 3,
+      "grantExplore": "deep",
+      "setFlag": "cm_found_reef_blue"
+    },
+    {
+      "id": "clue_cm_cliff_gauge",
+      "pathId": "xiandao",
+      "title": "潮眼崖水尺",
+      "text": "潮眼崖背阴处刻着一排旧水尺，守塔人年轻时曾拿它校过百年潮位。",
+      "cond": "quest.q_main_cm_09 == 1",
+      "targetNode": "node_cm_chaoyangya",
+      "costDays": 3,
+      "costQili": 2,
+      "grantExplore": "deep",
+      "setFlag": "cm_found_cliff_gauge"
+    },
+    {
+      "id": "clue_cm_array_step",
+      "pathId": "xiandao",
+      "title": "阵台下的空阶",
+      "text": "镇海阵台西侧有九级石阶，涨潮时被水没过，退潮时却会露出往下门环。",
+      "cond": "quest.q_main_cm_09 == 1",
+      "targetNode": "node_cm_zhenhaizhentai",
+      "costDays": 4,
+      "costQili": 3,
+      "grantExplore": "deep",
+      "setFlag": "cm_found_array_step"
+    },
+    {
+      "id": "clue_cm_fair_shell",
+      "pathId": "xiandao",
+      "title": "海市旧贝币",
+      "text": "海市行商账簿里夹着一枚旧贝币，背面刻的记号竟与渔村鱼篓花纹相同。",
+      "cond": "quest.q_main_cm_06 == 1",
+      "targetNode": "node_cm_fair",
+      "costDays": 2,
+      "costQili": 1,
+      "grantExplore": "deep",
+      "setFlag": "cm_found_fair_shell"
+    },
+    {
+      "id": "clue_cm_post_guard_bell",
+      "pathId": "xiandao",
+      "title": "镇台新铭文",
+      "text": "潮钟重鸣后，镇海阵台底部多了一行新刻小字，记着后世遇大潮的应对法子。",
+      "cond": "flag.cm_end_guard == 1",
+      "targetNode": "node_cm_zhenhaizhentai",
+      "costDays": 2,
+      "costQili": 2,
+      "grantExplore": "deep",
+      "setFlag": "cm_guard_deep_found"
+    },
+    {
+      "id": "clue_cm_post_sail_route",
+      "pathId": "xiandao",
+      "title": "新航深槽图",
+      "text": "商船贯通后，船工在沉船外海试出了三处新深槽，比旧图上的航道稳当许多。",
+      "cond": "flag.cm_end_sail == 1",
+      "targetNode": "node_cm_wreck",
+      "costDays": 2,
+      "costQili": 2,
+      "grantExplore": "deep",
+      "setFlag": "cm_sail_deep_found"
+    },
+    {
+      "id": "clue_cm_post_abyss_gate",
+      "pathId": "xiandao",
+      "title": "潮崖匀水声",
+      "text": "深镇海眼之后，潮眼崖的水声变得匀净温润，守塔人说潮生苔都绿了些。",
+      "cond": "flag.cm_end_abyss == 1",
+      "targetNode": "node_cm_chaoyangya",
+      "costDays": 2,
+      "costQili": 2,
+      "grantExplore": "deep",
+      "setFlag": "cm_abyss_deep_found"
+    }
+  ]
+}

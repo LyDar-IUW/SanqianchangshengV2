@@ -11,12 +11,24 @@
           "id": "o1",
           "title": "认门",
           "tasks": [
-            { "id": "reach_jiangjing", "type": "reach", "node": "node_cm_jiangjing", "count": 1, "label": "到讲经台认门" }
+            {
+              "id": "reach_jiangjing",
+              "type": "reach",
+              "node": "node_cm_jiangjing",
+              "count": 1,
+              "label": "到讲经台认门"
+            }
           ]
         }
       ],
       "next": "q_main_cm_02",
-      "rewards": [{ "target": "flag.cm_hall_seen", "op": "set", "value": 1 }]
+      "rewards": [
+        {
+          "target": "flag.cm_hall_seen",
+          "op": "set",
+          "value": 1
+        }
+      ]
     },
     {
       "id": "q_main_cm_02",
@@ -29,15 +41,33 @@
           "id": "o1",
           "title": "见人",
           "tasks": [
-            { "id": "talk_keeper", "type": "talk", "npc": "npc_cm_keeper", "count": 1, "label": "到镇海塔见守塔人" }
+            {
+              "id": "talk_keeper",
+              "type": "talk",
+              "npc": "npc_cm_keeper",
+              "count": 1,
+              "label": "到镇海塔见守塔人"
+            }
           ]
         }
       ],
       "next": "q_main_cm_03",
       "rewards": [
-        { "target": "flag.cm_met_keeper", "op": "set", "value": 1 },
-        { "target": "flag.cm_ready_lecture", "op": "set", "value": 1 },
-        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+        {
+          "target": "flag.cm_met_keeper",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "flag.cm_ready_lecture",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "g.attrs.xinjing",
+          "op": "add",
+          "value": 1
+        }
       ]
     },
     {
@@ -52,15 +82,33 @@
           "id": "o1",
           "title": "听课",
           "tasks": [
-            { "id": "tide_class", "type": "event", "event": "ev_cm_tide_class", "count": 1, "label": "到讲经台听潮课抄录" }
+            {
+              "id": "tide_class",
+              "type": "event",
+              "event": "ev_cm_tide_class",
+              "count": 1,
+              "label": "到讲经台听潮课抄录"
+            }
           ]
         }
       ],
       "next": "q_main_cm_04",
       "rewards": [
-        { "target": "g.attrs.lingshi", "op": "add", "value": 50 },
-        { "target": "flag.cm_lecture_done", "op": "set", "value": 1 },
-        { "target": "g.xiuwei", "op": "add", "value": 30 }
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 50
+        },
+        {
+          "target": "flag.cm_lecture_done",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 30
+        }
       ]
     },
     {
@@ -74,12 +122,24 @@
           "id": "o1",
           "title": "当值",
           "tasks": [
-            { "id": "reach_terrace", "type": "reach", "node": "node_cm_terrace", "count": 1, "label": "到灵田岛看田" }
+            {
+              "id": "reach_terrace",
+              "type": "reach",
+              "node": "node_cm_terrace",
+              "count": 1,
+              "label": "到灵田岛看田"
+            }
           ]
         }
       ],
       "next": "q_main_cm_05",
-      "rewards": [{ "target": "flag.cm_terrace_seen", "op": "set", "value": 1 }]
+      "rewards": [
+        {
+          "target": "flag.cm_terrace_seen",
+          "op": "set",
+          "value": 1
+        }
+      ]
     },
     {
       "id": "q_main_cm_05",
@@ -92,14 +152,28 @@
           "id": "o1",
           "title": "见人",
           "tasks": [
-            { "id": "talk_diver", "type": "talk", "npc": "npc_cm_diver", "count": 1, "label": "到珊瑚礁见采珠女" }
+            {
+              "id": "talk_diver",
+              "type": "talk",
+              "npc": "npc_cm_diver",
+              "count": 1,
+              "label": "到珊瑚礁见采珠女"
+            }
           ]
         }
       ],
       "next": "q_main_cm_06",
       "rewards": [
-        { "target": "flag.cm_met_diver", "op": "set", "value": 1 },
-        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+        {
+          "target": "flag.cm_met_diver",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "g.attrs.xinjing",
+          "op": "add",
+          "value": 1
+        }
       ]
     },
     {
@@ -114,15 +188,33 @@
           "id": "o1",
           "title": "炼丹",
           "tasks": [
-            { "id": "craft_qi_pill", "type": "craft", "item": "item_qi_pill", "count": 1, "label": "到丹楼炼一炉聚气丹交差" }
+            {
+              "id": "craft_qi_pill",
+              "type": "craft",
+              "item": "item_qi_pill",
+              "count": 1,
+              "label": "到丹楼炼一炉聚气丹交差"
+            }
           ]
         }
       ],
       "next": "q_main_cm_07",
       "rewards": [
-        { "target": "g.attrs.lingshi", "op": "add", "value": 55 },
-        { "target": "flag.cm_first_pill", "op": "set", "value": 1 },
-        { "target": "g.xiuwei", "op": "add", "value": 40 }
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 55
+        },
+        {
+          "target": "flag.cm_first_pill",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 40
+        }
       ]
     },
     {
@@ -136,12 +228,24 @@
           "id": "o1",
           "title": "看行情",
           "tasks": [
-            { "id": "reach_fair", "type": "reach", "node": "node_cm_fair", "count": 1, "label": "到海市看行情" }
+            {
+              "id": "reach_fair",
+              "type": "reach",
+              "node": "node_cm_fair",
+              "count": 1,
+              "label": "到海市看行情"
+            }
           ]
         }
       ],
       "next": "q_main_cm_08",
-      "rewards": [{ "target": "flag.cm_market_seen", "op": "set", "value": 1 }]
+      "rewards": [
+        {
+          "target": "flag.cm_market_seen",
+          "op": "set",
+          "value": 1
+        }
+      ]
     },
     {
       "id": "q_main_cm_08",
@@ -154,14 +258,28 @@
           "id": "o1",
           "title": "见人",
           "tasks": [
-            { "id": "talk_merchant", "type": "talk", "npc": "npc_cm_merchant", "count": 1, "label": "到海市见海市行商" }
+            {
+              "id": "talk_merchant",
+              "type": "talk",
+              "npc": "npc_cm_merchant",
+              "count": 1,
+              "label": "到海市见海市行商"
+            }
           ]
         }
       ],
       "next": "q_main_cm_09",
       "rewards": [
-        { "target": "g.attrs.lingshi", "op": "add", "value": 90 },
-        { "target": "flag.cm_met_merchant", "op": "set", "value": 1 }
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 90
+        },
+        {
+          "target": "flag.cm_met_merchant",
+          "op": "set",
+          "value": 1
+        }
       ]
     },
     {
@@ -176,12 +294,24 @@
           "id": "o1",
           "title": "换炉",
           "tasks": [
-            { "id": "buy_furnace", "type": "collect", "item": "item_alchemy_furnace", "count": 1, "label": "到海市买下青铜丹炉" }
+            {
+              "id": "buy_furnace",
+              "type": "collect",
+              "item": "item_alchemy_furnace",
+              "count": 1,
+              "label": "到海市买下青铜丹炉"
+            }
           ]
         }
       ],
       "next": "q_main_cm_10",
-      "rewards": [{ "target": "flag.cm_furnace_bought", "op": "set", "value": 1 }]
+      "rewards": [
+        {
+          "target": "flag.cm_furnace_bought",
+          "op": "set",
+          "value": 1
+        }
+      ]
     },
     {
       "id": "q_main_cm_10",
@@ -194,12 +324,24 @@
           "id": "o1",
           "title": "探路",
           "tasks": [
-            { "id": "reach_anjao", "type": "reach", "node": "node_cm_anjao", "count": 1, "label": "到暗礁湾探路" }
+            {
+              "id": "reach_anjao",
+              "type": "reach",
+              "node": "node_cm_anjao",
+              "count": 1,
+              "label": "到暗礁湾探路"
+            }
           ]
         }
       ],
       "next": "q_main_cm_11",
-      "rewards": [{ "target": "flag.cm_anjao_seen", "op": "set", "value": 1 }]
+      "rewards": [
+        {
+          "target": "flag.cm_anjao_seen",
+          "op": "set",
+          "value": 1
+        }
+      ]
     },
     {
       "id": "q_main_cm_11",
@@ -212,15 +354,33 @@
           "id": "o1",
           "title": "见人",
           "tasks": [
-            { "id": "talk_harbormaster", "type": "talk", "npc": "npc_cm_harbormaster", "count": 1, "label": "到渡海港见港务使" }
+            {
+              "id": "talk_harbormaster",
+              "type": "talk",
+              "npc": "npc_cm_harbormaster",
+              "count": 1,
+              "label": "到渡海港见港务使"
+            }
           ]
         }
       ],
       "next": "q_main_cm_12",
       "rewards": [
-        { "target": "flag.cm_met_harbormaster", "op": "set", "value": 1 },
-        { "target": "flag.cm_ready_serpent", "op": "set", "value": 1 },
-        { "target": "g.attrs.xinjing", "op": "add", "value": 1 }
+        {
+          "target": "flag.cm_met_harbormaster",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "flag.cm_ready_serpent",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "g.attrs.xinjing",
+          "op": "add",
+          "value": 1
+        }
       ]
     },
     {
@@ -235,14 +395,28 @@
           "id": "o1",
           "title": "斩蛇",
           "tasks": [
-            { "id": "kill_serpent", "type": "event", "event": "cf_cm_serpent", "count": 1, "label": "到暗礁湾斩潮蛇" }
+            {
+              "id": "kill_serpent",
+              "type": "event",
+              "event": "cf_cm_serpent",
+              "count": 1,
+              "label": "到暗礁湾斩潮蛇"
+            }
           ]
         }
       ],
       "next": "q_main_cm_13",
       "rewards": [
-        { "target": "flag.cm_serpent_slain", "op": "set", "value": 1 },
-        { "target": "g.xiuwei", "op": "add", "value": 80 }
+        {
+          "target": "flag.cm_serpent_slain",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 80
+        }
       ]
     },
     {
@@ -256,14 +430,28 @@
           "id": "o1",
           "title": "入归墟",
           "tasks": [
-            { "id": "reach_tidgate", "type": "reach", "node": "node_cm_tidgate", "count": 1, "label": "入归墟海眼到潮门" }
+            {
+              "id": "reach_tidgate",
+              "type": "reach",
+              "node": "node_cm_tidgate",
+              "count": 1,
+              "label": "入归墟海眼到潮门"
+            }
           ]
         }
       ],
       "next": "q_main_cm_14",
       "rewards": [
-        { "target": "flag.cm_guixu_entered", "op": "set", "value": 1 },
-        { "target": "g.xiuwei", "op": "add", "value": 30 }
+        {
+          "target": "flag.cm_guixu_entered",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 30
+        }
       ]
     },
     {
@@ -277,14 +465,28 @@
           "id": "o1",
           "title": "取珠",
           "tasks": [
-            { "id": "take_tidepearl", "type": "event", "event": "ev_cm_tidepearl", "count": 1, "label": "到潮祭坛取潮珠" }
+            {
+              "id": "take_tidepearl",
+              "type": "event",
+              "event": "ev_cm_tidepearl",
+              "count": 1,
+              "label": "到潮祭坛取潮珠"
+            }
           ]
         }
       ],
       "next": "q_main_cm_15",
       "rewards": [
-        { "target": "flag.cm_tidepearl_taken", "op": "set", "value": 1 },
-        { "target": "g.xiuwei", "op": "add", "value": 50 }
+        {
+          "target": "flag.cm_tidepearl_taken",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 50
+        }
       ]
     },
     {
@@ -299,13 +501,27 @@
           "id": "o1",
           "title": "突破",
           "tasks": [
-            { "id": "breakthrough", "type": "realm", "realm": 4, "count": 1, "label": "闭关突破至筑基" }
+            {
+              "id": "breakthrough",
+              "type": "realm",
+              "realm": 4,
+              "count": 1,
+              "label": "闭关突破至筑基"
+            }
           ]
         }
       ],
       "rewards": [
-        { "target": "flag.cm_foundation", "op": "set", "value": 1 },
-        { "target": "g.xiuwei", "op": "add", "value": 120 }
+        {
+          "target": "flag.cm_foundation",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 120
+        }
       ]
     },
     {
@@ -318,14 +534,32 @@
           "id": "o1",
           "title": "寻珠",
           "tasks": [
-            { "id": "pearl_lost", "type": "event", "event": "ev_cm_pearl_lost", "count": 1, "label": "到珊瑚礁查失珠" }
+            {
+              "id": "pearl_lost",
+              "type": "event",
+              "event": "ev_cm_pearl_lost",
+              "count": 1,
+              "label": "到珊瑚礁查失珠"
+            }
           ]
         }
       ],
       "rewards": [
-        { "target": "g.attrs.lingshi", "op": "add", "value": 10 },
-        { "target": "g.xiuwei", "op": "add", "value": 25 },
-        { "target": "flag.cm_pearl_done", "op": "set", "value": 1 }
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 10
+        },
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 25
+        },
+        {
+          "target": "flag.cm_pearl_done",
+          "op": "set",
+          "value": 1
+        }
       ]
     },
     {
@@ -338,14 +572,32 @@
           "id": "o1",
           "title": "寻船",
           "tasks": [
-            { "id": "boat_missing", "type": "event", "event": "ev_cm_boat_missing", "count": 1, "label": "到渔村问小船未归" }
+            {
+              "id": "boat_missing",
+              "type": "event",
+              "event": "ev_cm_boat_missing",
+              "count": 1,
+              "label": "到渔村问小船未归"
+            }
           ]
         }
       ],
       "rewards": [
-        { "target": "g.attrs.lingshi", "op": "add", "value": 15 },
-        { "target": "g.xiuwei", "op": "add", "value": 20 },
-        { "target": "flag.cm_boat_done", "op": "set", "value": 1 }
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 15
+        },
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 20
+        },
+        {
+          "target": "flag.cm_boat_done",
+          "op": "set",
+          "value": 1
+        }
       ]
     },
     {
@@ -358,14 +610,629 @@
           "id": "o1",
           "title": "查账",
           "tasks": [
-            { "id": "keeper_oil", "type": "event", "event": "ev_cm_keeper_oil", "count": 1, "label": "到镇海塔查灯油账" }
+            {
+              "id": "keeper_oil",
+              "type": "event",
+              "event": "ev_cm_keeper_oil",
+              "count": 1,
+              "label": "到镇海塔查灯油账"
+            }
           ]
         }
       ],
       "rewards": [
-        { "target": "g.xiuwei", "op": "add", "value": 25 },
-        { "target": "g.attrs.xinjing", "op": "add", "value": 1 },
-        { "target": "flag.cm_oil_done", "op": "set", "value": 1 }
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 25
+        },
+        {
+          "target": "g.attrs.xinjing",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "target": "flag.cm_oil_done",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "q_cm2_guard_01",
+      "title": "灯下重校",
+      "summary": "选定守潮自守之后，先去镇海塔见守塔人，把受潮的潮图重新校一遍。",
+      "cond": "quest.q_main_cm_11 == 1 && flag.cm_route == 1",
+      "tasks": [
+        {
+          "id": "t_g1_talk",
+          "type": "talk",
+          "npc": "npc_cm_keeper",
+          "count": 1,
+          "label": "到镇海塔与守塔人商议"
+        },
+        {
+          "id": "t_g1_ev",
+          "type": "event",
+          "event": "ev_cm_g_tide_chart",
+          "node": "node_cm_pagoda",
+          "count": 1,
+          "label": "在镇海塔核校潮图"
+        }
+      ],
+      "next": "q_cm2_guard_02",
+      "rewards": [
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 20
+        }
+      ]
+    },
+    {
+      "id": "q_cm2_guard_02",
+      "title": "汐渡问潮",
+      "summary": "潮簿里记的旧水线对不上如今，去潮汐渡听老渔夫讲讲泥滩退了多少。",
+      "tasks": [
+        {
+          "id": "t_g2_talk",
+          "type": "talk",
+          "npc": "npc_cm_fisher",
+          "count": 1,
+          "label": "与渔村老渔夫谈潮线"
+        },
+        {
+          "id": "t_g2_ev",
+          "type": "event",
+          "event": "ev_cm_g_xidu_check",
+          "node": "node_cm_chaoxidu",
+          "count": 1,
+          "label": "到潮汐渡查验旧水桩"
+        }
+      ],
+      "next": "q_cm2_guard_03",
+      "rewards": [
+        {
+          "target": "item.item_qi_grass",
+          "op": "add",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "q_cm2_guard_03",
+      "title": "石印旧约",
+      "summary": "守潮不能只靠一座塔，回蓬莱仙城问城主旧约里的规矩与分寸。",
+      "tasks": [
+        {
+          "id": "t_g3_talk",
+          "type": "talk",
+          "npc": "npc_cm_elder",
+          "count": 1,
+          "label": "向城主请教旧约"
+        },
+        {
+          "id": "t_g3_ev",
+          "type": "event",
+          "event": "ev_cm_g_stone_seal",
+          "node": "node_cm_city",
+          "count": 1,
+          "label": "在仙城细读旧约石印"
+        }
+      ],
+      "next": "q_cm2_guard_04",
+      "rewards": [
+        {
+          "target": "g.attrs.xinjing",
+          "op": "add",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "q_cm2_guard_04",
+      "title": "塔前立约",
+      "summary": "在镇海塔前完成立约多幕（去镇海塔行动可遇到守潮立约），再与守塔人知会一声。",
+      "tasks": [
+        {
+          "id": "t_g4_talk",
+          "type": "talk",
+          "npc": "npc_cm_keeper",
+          "count": 1,
+          "label": "再与守塔人确认礼程"
+        },
+        {
+          "id": "t_g4_flag",
+          "type": "flag",
+          "flag": "cm_guard_rite_done",
+          "count": 1,
+          "label": "完成镇海塔立约"
+        }
+      ],
+      "next": "q_cm2_guard_05",
+      "rewards": [
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": "q_cm2_guard_05",
+      "title": "安澜守潮",
+      "summary": "去镇海塔撞响重校的潮钟，再把守潮的定约回报城主。",
+      "tasks": [
+        {
+          "id": "t_g5_ev",
+          "type": "event",
+          "event": "ev_cm_g_final_bell",
+          "node": "node_cm_pagoda",
+          "count": 1,
+          "label": "在镇海塔重鸣潮钟"
+        },
+        {
+          "id": "t_g5_talk",
+          "type": "talk",
+          "npc": "npc_cm_elder",
+          "count": 1,
+          "label": "向城主复命安澜之约"
+        }
+      ],
+      "rewards": [
+        {
+          "target": "flag.cm_end_guard",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "renown.cm_sea",
+          "op": "add",
+          "value": 8
+        },
+        {
+          "target": "item.item_calm_pill",
+          "op": "add",
+          "value": 2
+        },
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 80
+        }
+      ]
+    },
+    {
+      "id": "q_cm2_sail_01",
+      "title": "港务新簿",
+      "summary": "选定扬帆通海，去渡海港找港务使核清可出海船籍。",
+      "cond": "quest.q_main_cm_11 == 1 && flag.cm_route == 2",
+      "tasks": [
+        {
+          "id": "t_s1_talk",
+          "type": "talk",
+          "npc": "npc_cm_harbormaster",
+          "count": 1,
+          "label": "与港务使商议首航船簿"
+        },
+        {
+          "id": "t_s1_ev",
+          "type": "event",
+          "event": "ev_cm_s_ship_roster",
+          "node": "node_cm_harbor",
+          "count": 1,
+          "label": "在渡海港核点船籍"
+        }
+      ],
+      "next": "q_cm2_sail_02",
+      "rewards": [
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 20
+        }
+      ]
+    },
+    {
+      "id": "q_cm2_sail_02",
+      "title": "修坞赶工",
+      "summary": "船身还需要紧一紧缝，去修船坞给裴船匠搭把手。",
+      "tasks": [
+        {
+          "id": "t_s2_talk",
+          "type": "talk",
+          "npc": "npc_cm_shipwright",
+          "count": 1,
+          "label": "向裴船匠请教修船"
+        },
+        {
+          "id": "t_s2_ev",
+          "type": "event",
+          "event": "ev_cm_s_dock_work",
+          "node": "node_cm_xiuchuanwu",
+          "count": 1,
+          "label": "在修船坞协力嵌缝"
+        }
+      ],
+      "next": "q_cm2_sail_03",
+      "rewards": [
+        {
+          "target": "g.attrs.qili",
+          "op": "add",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "q_cm2_sail_03",
+      "title": "海市订舱",
+      "summary": "船要出海也得有货装，去海市与行商谈妥首批舱位。",
+      "tasks": [
+        {
+          "id": "t_s3_talk",
+          "type": "talk",
+          "npc": "npc_cm_merchant",
+          "count": 1,
+          "label": "与海市行商谈生意"
+        },
+        {
+          "id": "t_s3_ev",
+          "type": "event",
+          "event": "ev_cm_s_fair_pact",
+          "node": "node_cm_fair",
+          "count": 1,
+          "label": "在海市商定舱位货单"
+        }
+      ],
+      "next": "q_cm2_sail_04",
+      "rewards": [
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": "q_cm2_sail_04",
+      "title": "潮口试航",
+      "summary": "正式首航前先在港外走一趟试航（去渡海港行动可遇到潮口试航多幕），再向港务使回报。",
+      "tasks": [
+        {
+          "id": "t_s4_talk",
+          "type": "talk",
+          "npc": "npc_cm_harbormaster",
+          "count": 1,
+          "label": "听港务使交代试航规矩"
+        },
+        {
+          "id": "t_s4_flag",
+          "type": "flag",
+          "flag": "cm_sail_rite_done",
+          "count": 1,
+          "label": "完成港外潮口试航"
+        }
+      ],
+      "next": "q_cm2_sail_05",
+      "rewards": [
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "q_cm2_sail_05",
+      "title": "扬帆通海",
+      "summary": "带着修好的船队出海走一趟新航道，回来把路上的见闻讲给老渔夫听。",
+      "tasks": [
+        {
+          "id": "t_s5_ev",
+          "type": "event",
+          "event": "ev_cm_s_first_voyage",
+          "node": "node_cm_harbor",
+          "count": 1,
+          "label": "从渡海港启程首航"
+        },
+        {
+          "id": "t_s5_talk",
+          "type": "talk",
+          "npc": "npc_cm_fisher",
+          "count": 1,
+          "label": "向老渔夫讲新航道水色"
+        }
+      ],
+      "rewards": [
+        {
+          "target": "flag.cm_end_sail",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "renown.cm_sea",
+          "op": "add",
+          "value": 8
+        },
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 120
+        }
+      ]
+    },
+    {
+      "id": "q_cm2_abyss_01",
+      "title": "丹楼问因",
+      "summary": "选定深镇海眼，先去丹楼找顾丹师辨一辨旧丹上的潮息。",
+      "cond": "quest.q_main_cm_11 == 1 && flag.cm_route == 3",
+      "tasks": [
+        {
+          "id": "t_d1_talk",
+          "type": "talk",
+          "npc": "npc_cm_alchemist",
+          "count": 1,
+          "label": "向顾丹师询问潮息"
+        },
+        {
+          "id": "t_d1_ev",
+          "type": "event",
+          "event": "ev_cm_d_residue",
+          "node": "node_cm_danlou",
+          "count": 1,
+          "label": "在丹楼查验潮息残丹"
+        }
+      ],
+      "next": "q_cm2_abyss_02",
+      "rewards": [
+        {
+          "target": "item.item_qi_pill",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "q_cm2_abyss_02",
+      "title": "海眼回响",
+      "summary": "去海眼边亲身探一探潮声震动的节拍，再听城主说古时的记载。",
+      "tasks": [
+        {
+          "id": "t_d2_ev",
+          "type": "event",
+          "event": "ev_cm_d_eye_echo",
+          "node": "node_cm_eye",
+          "count": 1,
+          "label": "在海眼畔听潮辨位"
+        },
+        {
+          "id": "t_d2_talk",
+          "type": "talk",
+          "npc": "npc_cm_elder",
+          "count": 1,
+          "label": "回仙城问城主海眼古录"
+        }
+      ],
+      "next": "q_cm2_abyss_03",
+      "rewards": [
+        {
+          "target": "g.attrs.xinjing",
+          "op": "add",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "q_cm2_abyss_03",
+      "title": "礁底暗流",
+      "summary": "采珠女熟悉水下暗流，去珊瑚礁请她带你看那股反常水流。",
+      "tasks": [
+        {
+          "id": "t_d3_talk",
+          "type": "talk",
+          "npc": "npc_cm_diver",
+          "count": 1,
+          "label": "请采珠女带看暗流"
+        },
+        {
+          "id": "t_d3_ev",
+          "type": "event",
+          "event": "ev_cm_d_reef_current",
+          "node": "node_cm_reef",
+          "count": 1,
+          "label": "在珊瑚礁探看暗流石缝"
+        }
+      ],
+      "next": "q_cm2_abyss_04",
+      "rewards": [
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 35
+        }
+      ]
+    },
+    {
+      "id": "q_cm2_abyss_04",
+      "title": "阵台定渊",
+      "summary": "去海眼阵台完成定渊多幕（去海眼行动可遇到海眼定渊），再与守塔人核对阵纹。",
+      "tasks": [
+        {
+          "id": "t_d4_talk",
+          "type": "talk",
+          "npc": "npc_cm_keeper",
+          "count": 1,
+          "label": "与守塔人核对镇海阵纹"
+        },
+        {
+          "id": "t_d4_flag",
+          "type": "flag",
+          "flag": "cm_abyss_rite_done",
+          "count": 1,
+          "label": "完成海眼定渊"
+        }
+      ],
+      "next": "q_cm2_abyss_05",
+      "rewards": [
+        {
+          "target": "g.attrs.xinjing",
+          "op": "add",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "q_cm2_abyss_05",
+      "title": "深镇海眼",
+      "summary": "在镇海阵台落下最后一枚镇石，再回城向城主复命。",
+      "tasks": [
+        {
+          "id": "t_d5_ev",
+          "type": "event",
+          "event": "ev_cm_d_seal_source",
+          "node": "node_cm_zhenhaizhentai",
+          "count": 1,
+          "label": "在镇海阵台封住潮源"
+        },
+        {
+          "id": "t_d5_talk",
+          "type": "talk",
+          "npc": "npc_cm_elder",
+          "count": 1,
+          "label": "向城主复命深镇之果"
+        }
+      ],
+      "rewards": [
+        {
+          "target": "flag.cm_end_abyss",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "target": "renown.cm_sea",
+          "op": "add",
+          "value": 8
+        },
+        {
+          "target": "item.item_heal_pill",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "target": "g.xiuwei",
+          "op": "add",
+          "value": 60
+        }
+      ]
+    },
+    {
+      "id": "q_cm2_sub_ebb_salt",
+      "title": "退潮盐花",
+      "summary": "盐农发现盐田下有一道反常白线，顺着潮水退去的方向帮他验一验卤。",
+      "cond": "flag.cm_found_salt_vein == 1",
+      "tasks": [
+        {
+          "id": "t_sub_salt_talk",
+          "type": "talk",
+          "npc": "npc_cm_fisher",
+          "count": 1,
+          "label": "向老渔夫打听盐田卤色"
+        },
+        {
+          "id": "t_sub_salt_ev",
+          "type": "event",
+          "event": "ev_cm_sub_salt_test",
+          "node": "node_cm_village",
+          "count": 1,
+          "label": "在渔村与盐农验卤"
+        }
+      ],
+      "rewards": [
+        {
+          "target": "renown.cm_sea",
+          "op": "add",
+          "value": 2
+        },
+        {
+          "target": "item.item_qi_pill",
+          "op": "add",
+          "value": 2
+        },
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 35
+        }
+      ]
+    },
+    {
+      "id": "q_cm2_sub_wreck_lamp",
+      "title": "沉船残灯",
+      "summary": "线索指向沉船外舱的一口旧钟，顺着钟声去把那只旧铜灯找回来。",
+      "cond": "flag.cm_found_sunk_bell == 1",
+      "tasks": [
+        {
+          "id": "t_sub_lamp_ev",
+          "type": "event",
+          "event": "ev_cm_sub_wreck_lamp",
+          "node": "node_cm_wreck",
+          "count": 1,
+          "label": "在沉船遗迹寻找铜壳灯"
+        },
+        {
+          "id": "t_sub_lamp_talk",
+          "type": "talk",
+          "npc": "npc_cm_merchant",
+          "count": 1,
+          "label": "请海市行商辨认灯上船号"
+        }
+      ],
+      "rewards": [
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 45
+        },
+        {
+          "target": "renown.cm_sea",
+          "op": "add",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "q_cm2_sub_tide_bridge",
+      "title": "汐渡旧栈",
+      "summary": "堪舆发现汐渡旧栈桥，告诉港务使，再去看看旧木桩还能不能用。",
+      "cond": "flag.cm_found_old_pier == 1",
+      "tasks": [
+        {
+          "id": "t_sub_pier_talk",
+          "type": "talk",
+          "npc": "npc_cm_harbormaster",
+          "count": 1,
+          "label": "向港务使禀报旧栈桥"
+        },
+        {
+          "id": "t_sub_pier_ev",
+          "type": "event",
+          "event": "ev_cm_sub_pier_post",
+          "node": "node_cm_chaoxidu",
+          "count": 1,
+          "label": "在潮汐渡验看旧木桩"
+        }
+      ],
+      "rewards": [
+        {
+          "target": "renown.cm_sea",
+          "op": "add",
+          "value": 3
+        },
+        {
+          "target": "g.attrs.lingshi",
+          "op": "add",
+          "value": 40
+        }
       ]
     }
   ]

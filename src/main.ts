@@ -109,6 +109,36 @@ import type { MapScene } from './ui/map-render/render';
 import { styleFor } from './ui/map-render/styles';
 import { SceneAnimator } from './ui/anim';
 import { applySceneBackdrop, decorativeImage, eventArtFor, installArtDecor, itemIconSrc, portraitSrcForNpc, PROTAGONIST_PORTRAIT, sceneSrcFor } from './ui/art';
+import { availableClues, surveyClue } from './core/clues';
+import { tideInfo } from './core/tide';
+import {
+  challengeExpeditionBoss,
+  descendExpedition,
+  enterExpedition,
+  expeditionView,
+  exploreExpeditionNode,
+  extractExpedition,
+  type ExpeditionActionResult,
+} from './core/expedition';
+import {
+  MAX_STRATEGY_RULES,
+  STRATEGY_METRIC_OPTIONS,
+  STRATEGY_OP_OPTIONS,
+  setStrategyConfig,
+  strategyActionOptions,
+  type StrategyReport,
+} from './core/strategy';
+import { renderDialogueChoices } from './ui/dialogue-panel';
+import { createCluePanel } from './ui/clue-panel';
+import { createExpeditionPanel } from './ui/expedition-panel';
+import {
+  createStrategyPanel,
+  readCachedStrategyReport,
+  toStrategyReportData,
+  writeCachedStrategyReport,
+  type StrategyRulePatch,
+  type StrategyRuleView,
+} from './ui/strategy-panel';
 import { sceneBackdropDebug } from './ui/map-render/scene-backdrop';
 import { audio } from './ui/audio';
 import {
@@ -933,6 +963,7 @@ function progressChip(label: string, value: number, max: number, className = '')
 
 function renderTopBar(): void {
   const attrs = state.attrs;
+  const tide = tideInfo(state, world);
   topBarEl.replaceChildren(
     pathChip(),
     chip('境界', realmName(state.realm), 'chip-realm'),
@@ -941,6 +972,7 @@ function renderTopBar(): void {
     chip('气力', `${fmt(attrs.qili)}/${fmt(attrs.qiliMax)}`, 'chip-qili'),
     chip('灵石', fmt(attrs.lingshi), 'chip-lingshi'),
     chip('岁月', `第${state.day}日`, 'chip-day'),
+    ...(tide ? [tideChip(tide)] : []),
     speedChip(),
     soundChip(),
     drawerChip(),
@@ -957,6 +989,12 @@ function renderTopBar(): void {
     });
     topBarEl.append(button);
   }
+}
+
+function tideChip(tide: { value: 0 | 1; label: string; daysToSwitch: number }): HTMLElement {
+  const node = chip('潮位', tide.label, 'chip-tide');
+  node.title = `当前${tide.label}，距下次转潮还有 ${tide.daysToSwitch} 日（手机端在角色面板与地点面板查看）`;
+  return node;
 }
 
 function pathChip(): HTMLElement {
@@ -1057,6 +1095,11 @@ function renderStats(): void {
     }
     statsEl.append(daotuRow);
     statsEl.append(el('div', 'quest-task', '改修：仅大境初期，每个大境一次；修为清零，仙力与心境受损'));
+  }
+
+  const tideStatus = tideInfo(state, world);
+  if (tideStatus) {
+    statsEl.append(row('潮位', `${tideStatus.label} · ${tideStatus.daysToSwitch} 日后转潮`));
   }
 
   statsEl.append(sectionTitle('百艺'));
@@ -1197,6 +1240,16 @@ function renderStats(): void {
       ),
     );
   }
+
+  const strategyDetails = el('details', 'strategy-details') as HTMLDetailsElement;
+  strategyDetails.id = 'stats-strategy-details';
+  strategyDetails.open = strategySectionOpen;
+  strategyDetails.addEventListener('toggle', () => {
+    strategySectionOpen = strategyDetails.open;
+  });
+  strategyDetails.append(el('summary', 'strategy-summary', '自律策略'), strategyPanel.element);
+  statsEl.append(strategyDetails);
+  refreshStrategyPanel();
 
   statsEl.append(sectionTitle('行囊'));
   if (state.inventory.length === 0) {
@@ -1430,7 +1483,7 @@ function openDialogue(npcId: string): void {
   const placeName = activeMap(world, state).graph.nodes[state.location]?.name ?? state.location;
   const dialogue: PendingEvent = {
     def: asEvent(card),
-    view: presentDialogue(state, card, def.name, placeName),
+    view: presentDialogue(state, card, def.name, placeName, activeWorld(world, state)),
     remainingDays: 0,
     pools: [],
     cultivation: 0,
@@ -2948,6 +3001,35 @@ function renderNodeMenu(): void {
   header.append(close);
   menuEl.append(header);
 
+  /** 第二阶段 C-022 节点入口：潮位提示、传闻堪舆与远航秘境（仅主图，不占卷宗五主页签） */
+  if (!state.submapId) {
+    const nodeTide = tideInfo(state, world);
+    if (nodeTide) {
+      menuEl.append(el('div', 'quest-task node-tide-hint', `潮位 ${nodeTide.label} · 距转潮 ${nodeTide.daysToSwitch} 日`));
+    }
+    const clueCount = availableClues(state, world).filter((item) => item.canSurvey).length;
+    if ((world.clues?.length ?? 0) > 0) {
+      const clueBtn = el('button', 'go clue-open-btn', `传闻与堪舆${clueCount > 0 ? `（${clueCount}）` : ''}`);
+      clueBtn.type = 'button';
+      clueBtn.addEventListener('click', openClueOverlay);
+      menuEl.append(clueBtn);
+    }
+    if (state.expedition) {
+      const backBtn = el('button', 'go expedition-open-btn', '查看当前远航秘境');
+      backBtn.type = 'button';
+      backBtn.addEventListener('click', () => openExpeditionOverlay());
+      menuEl.append(backBtn);
+    } else {
+      for (const exp of world.expeditions ?? []) {
+        if (exp.entryNode !== state.location) continue;
+        const openBtn = el('button', 'go expedition-open-btn', `远航秘境：${exp.name}`);
+        openBtn.type = 'button';
+        openBtn.addEventListener('click', () => openExpeditionOverlay(exp.id));
+        menuEl.append(openBtn);
+      }
+    }
+  }
+
   /** 秘境：进入 / 离开。离开回到进入前的地点 */
   if (state.submapId) {
     const exit = el('button', 'go', '离开秘境');
@@ -3459,6 +3541,373 @@ function syncAudioScene(): void {
  * 事件卡顶部插画/立绘：多回合冲突用妖兽拦路、指定灵山事件用山门晨雾、对话卡用 NPC 立绘；
  * 无图、坏图或结算态隐藏容器，回到纯文字卡。
  */
+/* ===== 第二阶段 C-022 接线区：线索堪舆 / 远航秘境 / 自律策略（WorkBuddy 独占 main.ts） ===== */
+
+const cluePanel = createCluePanel();
+const expeditionPanel = createExpeditionPanel();
+const strategyPanel = createStrategyPanel();
+let strategySectionOpen = false;
+let clueOverlayOpen = false;
+let expeditionOverlayOpen = false;
+let expeditionOverlayTargetId: string | null = null;
+let reopenExpeditionAfterEvent = false;
+
+function createAuxOverlay(
+  id: string,
+  headingText: string,
+  onClose: () => void,
+): { root: HTMLElement; body: HTMLElement } {
+  const root = el('div', 'event aux-overlay');
+  root.id = id;
+  root.style.zIndex = '12';
+  root.hidden = true;
+  const card = el('div', 'event-card drawer-card aux-card');
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-modal', 'true');
+  const head = el('div', 'menu-head');
+  const heading = el('h2', 'menu-heading', headingText);
+  const closeBtn = el('button', 'mini menu-close aux-close-btn', '关闭');
+  closeBtn.type = 'button';
+  closeBtn.addEventListener('click', onClose);
+  head.append(heading, closeBtn);
+  const body = el('div', 'aux-overlay-body');
+  card.append(head, body);
+  root.append(card);
+  root.addEventListener('click', (event) => {
+    if (event.target === root) onClose();
+  });
+  document.body.append(root);
+  return { root, body };
+}
+
+const clueOverlay = createAuxOverlay('clue-overlay', '传闻与堪舆', closeClueOverlay);
+clueOverlay.body.append(cluePanel.element);
+const expeditionOverlay = createAuxOverlay('expedition-overlay', '远航秘境', closeExpeditionOverlay);
+expeditionOverlay.body.append(expeditionPanel.element);
+
+function closeClueOverlay(): void {
+  clueOverlayOpen = false;
+  clueOverlay.root.hidden = true;
+}
+
+function closeExpeditionOverlay(): void {
+  expeditionOverlayOpen = false;
+  expeditionOverlay.root.hidden = true;
+}
+
+function closeAuxOverlays(): void {
+  closeClueOverlay();
+  closeExpeditionOverlay();
+}
+
+function refreshCluePanel(): void {
+  const items = availableClues(state, world).map((item) => ({
+    id: item.clue.id,
+    title: item.clue.title,
+    text: item.clue.text,
+    targetLabel: world.map.nodes[item.clue.targetNode]?.name ?? item.clue.targetNode,
+    costDays: item.clue.costDays,
+    costQili: item.clue.costQili,
+    grantLabel: item.clue.grantExplore === 'deep' ? '深度探查' : '揭开迷雾',
+    canSurvey: item.canSurvey,
+    ...(item.reason !== undefined ? { reason: item.reason } : {}),
+  }));
+  cluePanel.update({
+    items,
+    onSurvey: (clueId) => {
+      const res = surveyClue(state, world, clueId);
+      if (!res.ok) {
+        pushBubble(res.reason ?? '当前还不宜循线外出', 'notice');
+        refreshCluePanel();
+        return;
+      }
+      const synced = syncQuestsNow(res.state, { kind: 'none' });
+      resultView = null;
+      commit(synced.state, null, { chapter: false });
+      pushBubble(`循线归来，历时 ${res.daysSpent ?? 0} 日`, 'notice');
+      refreshCluePanel();
+    },
+  });
+}
+
+function openClueOverlay(): void {
+  if (pending || resultView) return;
+  closeExpeditionOverlay();
+  clueOverlayOpen = true;
+  clueOverlay.root.hidden = false;
+  refreshCluePanel();
+}
+
+function applyExpeditionAction(res: ExpeditionActionResult, opensEvent: boolean): void {
+  if (!res.ok) {
+    pushBubble('当前还无法满足启程或深入的条件', 'notice');
+    refreshExpeditionPanel();
+    return;
+  }
+  if (res.notices && res.notices.length > 0) pushNotices(res.notices);
+
+  if (opensEvent && res.pending) {
+    if (res.state.expedition) reopenExpeditionAfterEvent = true;
+    const synced = syncQuestsNow(res.state, { kind: 'none' });
+    resultView = null;
+    closeExpeditionOverlay();
+    commit(synced.state, res.pending, { chapter: false });
+    return;
+  }
+
+  const synced = syncQuestsNow(res.state, { kind: 'none' });
+  resultView = null;
+  commit(synced.state, null, { chapter: false });
+  if (!state.expedition) {
+    closeExpeditionOverlay();
+  } else if (expeditionOverlayOpen) {
+    refreshExpeditionPanel();
+  }
+}
+
+function refreshExpeditionPanel(): void {
+  const activeId = state.expedition?.id ?? expeditionOverlayTargetId;
+  const viewModel = expeditionView(state, world, state.expedition ? undefined : (activeId ?? undefined));
+  if (!viewModel) {
+    closeExpeditionOverlay();
+    return;
+  }
+  const def = (world.expeditions ?? []).find((candidate) => candidate.id === (state.expedition?.id ?? activeId));
+  const entryCostText = def
+    ? `启程代价：耗时 ${def.entryCost.days} 日 · 耗气力 ${def.entryCost.qili}。每层结束可选收帆撤离或深入下一层，未落袋收获在遇险时会部分损失。`
+    : undefined;
+  expeditionPanel.update({
+    name: viewModel.name,
+    desc: viewModel.desc,
+    active: viewModel.active,
+    layer: viewModel.layer,
+    maxLayers: viewModel.maxLayers,
+    affixName: viewModel.affixName ?? undefined,
+    affixText: viewModel.affixText ?? undefined,
+    nodes: viewModel.nodes.map((node) => ({
+      index: node.index,
+      label: `第 ${node.index + 1} 处岔路`,
+      hint: '探查本层水势，战利品先存收获袋',
+      done: node.done,
+      enabled: node.enabled,
+      ...(node.reason !== undefined ? { reason: node.reason } : {}),
+    })),
+    stash: viewModel.stash.map((item) => ({ label: item.name, count: item.count })),
+    canEnter: viewModel.canEnter,
+    entryCostText,
+    enterReason: viewModel.enterReason,
+    canExtract: viewModel.canExtract,
+    canDescend: viewModel.canDescend,
+    bossAvailable: viewModel.bossAvailable,
+    onEnter: () => {
+      const id = expeditionOverlayTargetId;
+      if (!id) return;
+      openConfirm({
+        message: `确定启程前往「${viewModel.name}」吗？秘境中未落袋的收获在遇险时会部分损失，可随时选择收帆撤离。`,
+        confirmLabel: '启程',
+        run: () => applyExpeditionAction(enterExpedition(state, world, id), false),
+      });
+    },
+    onExploreNode: (index) => {
+      applyExpeditionAction(exploreExpeditionNode(state, world, index), true);
+    },
+    onExtract: () => {
+      openConfirm({
+        message: '确定收帆撤离吗？收获袋中的物品将收入行囊，并安全返回入口地点。',
+        confirmLabel: '收帆撤离',
+        run: () => applyExpeditionAction(extractExpedition(state, world), false),
+      });
+    },
+    onDescend: () => {
+      openConfirm({
+        message: '确定深入下一层吗？下一层会重抽环境词缀，掉落更好但风险更高。',
+        confirmLabel: '深入下一层',
+        run: () => applyExpeditionAction(descendExpedition(state, world), false),
+      });
+    },
+    onChallengeBoss: () => {
+      openConfirm({
+        message: '守关妖兽挡在前方。挑战失利将护命撤回入口并损失半数未落袋收获，要现在挑战吗？',
+        confirmLabel: '挑战守关',
+        run: () => applyExpeditionAction(challengeExpeditionBoss(state, world), true),
+      });
+    },
+  });
+}
+
+function openExpeditionOverlay(expeditionId?: string): void {
+  if (pending || resultView) return;
+  closeClueOverlay();
+  if (!state.expedition && expeditionId) expeditionOverlayTargetId = expeditionId;
+  expeditionOverlayOpen = true;
+  expeditionOverlay.root.hidden = false;
+  refreshExpeditionPanel();
+}
+
+function strategyRuleViews(): {
+  views: StrategyRuleView[];
+  labelOf: (ruleId: string) => string;
+} {
+  const actionOptions = strategyActionOptions(state, world);
+  const views: StrategyRuleView[] = state.strategy.rules.map((rule) => {
+    const metricLabel =
+      STRATEGY_METRIC_OPTIONS.find((opt) => opt.value === rule.when.metric)?.label ?? rule.when.metric;
+    const opLabel =
+      STRATEGY_OP_OPTIONS.find((opt) => opt.value === rule.when.op)?.label ?? rule.when.op;
+    const actionValue =
+      rule.action.type === 'useItem' ? rule.action.defId : rule.action.actionId;
+    const option = actionOptions.find(
+      (opt) => opt.type === rule.action.type && opt.value === actionValue,
+    );
+    const fallbackLabel =
+      rule.action.type === 'useItem'
+        ? (world.items[rule.action.defId]?.name ?? rule.action.defId)
+        : (world.actions[rule.action.actionId]?.name ?? rule.action.actionId);
+    return {
+      id: rule.id,
+      enabled: rule.enabled,
+      metric: rule.when.metric,
+      metricLabel,
+      op: rule.when.op,
+      opLabel,
+      value: rule.when.value,
+      actionType: rule.action.type,
+      actionValue,
+      actionLabel: option?.label ?? fallbackLabel,
+    };
+  });
+  return {
+    views,
+    labelOf: (ruleId) => views.find((view) => view.id === ruleId)?.actionLabel ?? ruleId,
+  };
+}
+
+function viewRuleToCore(rule: StrategyRuleView): Record<string, unknown> {
+  return {
+    id: rule.id,
+    enabled: rule.enabled,
+    when: { metric: rule.metric, op: rule.op, value: rule.value },
+    action:
+      rule.actionType === 'useItem'
+        ? { type: 'useItem', defId: rule.actionValue }
+        : { type: 'setPersistent', actionId: rule.actionValue },
+  };
+}
+
+function applyStrategyDraft(views: readonly StrategyRuleView[], enabled: boolean): void {
+  const next = setStrategyConfig(state, { enabled, rules: views.map(viewRuleToCore) });
+  state = next;
+  persist();
+  renderTopBar();
+  refreshStrategyPanel();
+}
+
+function refreshStrategyPanel(): void {
+  const { views, labelOf } = strategyRuleViews();
+  const reportCache = readCachedStrategyReport();
+  const actionOptions = strategyActionOptions(state, world);
+  strategyPanel.update({
+    enabled: state.strategy.enabled,
+    maxRules: MAX_STRATEGY_RULES,
+    hideHeaderTitle: true,
+    rules: views,
+    metricOptions: STRATEGY_METRIC_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label })),
+    opOptions: STRATEGY_OP_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label })),
+    actionOptions,
+    ...(reportCache ? { report: reportCache } : {}),
+    onToggleAll: (enabled) => {
+      state = setStrategyConfig(state, { enabled, rules: state.strategy.rules });
+      persist();
+      renderTopBar();
+      refreshStrategyPanel();
+    },
+    onToggleRule: (ruleId, enabled) =>
+      applyStrategyDraft(
+        views.map((rule) => (rule.id === ruleId ? { ...rule, enabled } : rule)),
+        state.strategy.enabled,
+      ),
+    onMoveRule: (ruleId, direction) => {
+      const index = views.findIndex((rule) => rule.id === ruleId);
+      const target = index + direction;
+      if (index < 0 || target < 0 || target >= views.length) return;
+      const next = [...views];
+      const [moved] = next.splice(index, 1);
+      if (!moved) return;
+      next.splice(target, 0, moved);
+      applyStrategyDraft(next, state.strategy.enabled);
+    },
+    onRemoveRule: (ruleId) =>
+      applyStrategyDraft(
+        views.filter((rule) => rule.id !== ruleId),
+        state.strategy.enabled,
+      ),
+    onEditRule: (ruleId: string, patch: StrategyRulePatch) => {
+      applyStrategyDraft(
+        views.map((rule) => {
+          if (rule.id !== ruleId) return rule;
+          const next: StrategyRuleView = {
+            id: rule.id,
+            enabled: patch.enabled ?? rule.enabled,
+            metric: patch.metric ?? rule.metric,
+            metricLabel: rule.metricLabel,
+            op: patch.op ?? rule.op,
+            opLabel: rule.opLabel,
+            value: patch.value ?? rule.value,
+            actionType: patch.actionType ?? rule.actionType,
+            actionValue: patch.actionValue ?? rule.actionValue,
+            actionLabel: rule.actionLabel,
+          };
+          return next;
+        }),
+        state.strategy.enabled,
+      );
+    },
+    onAddRule: () => {
+      if (state.strategy.rules.length >= MAX_STRATEGY_RULES) return;
+      let seq = state.strategy.rules.length + 1;
+      while (state.strategy.rules.some((rule) => rule.id === `sr_${seq}`)) seq += 1;
+      const firstOption = actionOptions[0];
+      const defaultType: string = firstOption ? firstOption.type : 'useItem';
+      const defaultValue: string = firstOption ? firstOption.value : 'item_calm_pill';
+      const defaultLabel: string = firstOption ? firstOption.label : '静心丹';
+      applyStrategyDraft(
+        [...views, {
+          id: `sr_${seq}`,
+          enabled: true,
+          metric: 'dandu',
+          metricLabel: '丹毒',
+          op: 'gte',
+          opLabel: '≥',
+          value: 50,
+          actionType: defaultType,
+          actionValue: defaultValue,
+          actionLabel: defaultLabel,
+        }],
+        state.strategy.enabled,
+      );
+    },
+  });
+}
+
+function cacheStrategyReport(report: StrategyReport): void {
+  const { labelOf } = strategyRuleViews();
+  writeCachedStrategyReport(toStrategyReportData(report, (ruleId) => {
+    const found = state.strategy.rules.find((rule) => rule.id === ruleId);
+    if (!found) return ruleId;
+    return strategyLabelFor(found.id, labelOf) ?? ruleId;
+  }));
+}
+
+function strategyLabelFor(ruleId: string, fallbackOf: (id: string) => string): string {
+  const { views } = strategyRuleViews();
+  const view = views.find((item) => item.id === ruleId);
+  if (view) {
+    const action = view.actionType === 'useItem' ? `服${view.actionLabel}` : `切${view.actionLabel}`;
+    return `${view.metricLabel}${view.opLabel}${view.value}→${action}`;
+  }
+  return fallbackOf(ruleId);
+}
+
 function renderEventArt(): void {
   eventArtEl.replaceChildren();
   if (!pending || resultView || breakthroughDialog) {
@@ -3539,41 +3988,43 @@ function renderEvent(): void {
     eventTextEl.textContent = pending.view.text;
     eventChoicesEl.replaceChildren();
 
-    for (const choice of pending.view.choices) {
-      const dangerous = choice.risk === 'high' || choice.lethal !== 'none';
-      const button = el(
-        'button',
-        choice.source
-          ? `choice choice-kit${dangerous ? ' choice-danger' : ''}`
-          : dangerous
-            ? 'choice choice-danger'
-            : 'choice',
-      );
-      if (choice.source) button.append(el('small', 'choice-source', `【${choice.source}】`));
-      button.append(el('span', 'choice-label', choice.label));
-
-      const details: string[] = [];
-      if (choice.check) {
-        details.push(
-          `${CHECK_ATTR_LABEL[choice.check.attr] ?? ''}检定 · 难度 ${choice.check.dc} · 成功率 ${(choice.check.chance * 100).toFixed(0)}%`,
-        );
-      }
-      if (choice.risk) details.push(`风险：${THREAT_LABEL[choice.risk]}`);
-      if (choice.enemyDamage && (choice.enemyDamage.success > 0 || choice.enemyDamage.failure > 0)) {
-        details.push(
-          choice.enemyDamage.failure > 0
-            ? `伤敌 ${choice.enemyDamage.success}/${choice.enemyDamage.failure}`
-            : `伤敌 ${choice.enemyDamage.success}`,
-        );
-      }
-      if (choice.retreat) details.push('撤退 · 结束冲突');
-      if (choice.lethal !== 'none') details.push(LETHAL_LABEL[choice.lethal]);
-      if (choice.hint) details.push(choice.hint);
-      if (details.length > 0) button.append(el('small', 'choice-check', details.join(' · ')));
-
-      button.addEventListener('click', () => choose(choice.index));
-      eventChoicesEl.append(button);
-    }
+    /** 对话窗口 2.0 统一走 dialogue-panel 渲染（带 tone 标签，无 tone 时样式与旧卡一致） */
+    renderDialogueChoices(
+      eventChoicesEl,
+      pending.view.choices.map((choice) => {
+        const dangerous = choice.risk === 'high' || choice.lethal !== 'none';
+        const details: string[] = [];
+        if (choice.check) {
+          details.push(
+            `${CHECK_ATTR_LABEL[choice.check.attr] ?? ''}检定 · 难度 ${choice.check.dc} · 成功率 ${(choice.check.chance * 100).toFixed(0)}%`,
+          );
+        }
+        if (choice.risk) details.push(`风险：${THREAT_LABEL[choice.risk]}`);
+        if (choice.enemyDamage && (choice.enemyDamage.success > 0 || choice.enemyDamage.failure > 0)) {
+          details.push(
+            choice.enemyDamage.failure > 0
+              ? `伤敌 ${choice.enemyDamage.success}/${choice.enemyDamage.failure}`
+              : `伤敌 ${choice.enemyDamage.success}`,
+          );
+        }
+        if (choice.retreat) details.push('撤退 · 结束冲突');
+        if (choice.lethal !== 'none') details.push(LETHAL_LABEL[choice.lethal]);
+        if (choice.hint) details.push(choice.hint);
+        return {
+          index: choice.index,
+          label: choice.label,
+          ...(choice.tone !== undefined ? { tone: choice.tone } : {}),
+          ...(choice.source !== undefined ? { source: choice.source } : {}),
+          details,
+          variantClass: choice.source
+            ? `choice choice-kit${dangerous ? ' choice-danger' : ''}`
+            : dangerous
+              ? 'choice choice-danger'
+              : 'choice',
+        };
+      }),
+      (index) => choose(index),
+    );
 
     /** 章末钩子这类无选项卡片：只给一个「继续」关掉 */
     if (pending.view.choices.length === 0) {
@@ -3726,6 +4177,7 @@ function commit(
   queueHooks(before, settled);
   state = withPending(settled, nextPending);
   pending = nextPending;
+  if (nextPending) closeAuxOverlays();
   if (nextPending) audio.play('event');
   persist();
   view.setScene(scene());
@@ -3800,6 +4252,19 @@ function choose(choiceIndex: number): void {
         : ({ kind: 'event', eventId: pending.def.id } as const);
   const synced = syncQuestsNow(result.state, signal);
 
+  /** C-022 多幕链：有接续幕时直接展示下一幕，不停中间 resultView，只以轻提示展示本幕变化 */
+  if (result.chainedNext) {
+    resultView = null;
+    pushBubbles(result.deltas);
+    pushNotices([
+      ...(result.notices ?? []),
+      ...synced.completed.map((def) => `任务完成：${def.title}`),
+      ...deathNotices(before, synced.state),
+    ]);
+    commit(synced.state, result.chainedNext, { chapter: false });
+    return;
+  }
+
   const conflictNotices: string[] = [];
   if (conflict) {
     if (conflict.damage > 0) conflictNotices.push(`伤敌 ${conflict.damage}`);
@@ -3820,6 +4285,7 @@ function choose(choiceIndex: number): void {
       ...conflictNotices,
       ...synced.completed.map((def) => `任务完成：${def.title}`),
       ...deathNotices(before, synced.state),
+      ...(result.notices ?? []),
     ],
     check: result.check,
   };
@@ -3859,6 +4325,11 @@ function choose(choiceIndex: number): void {
 function continueEvent(): void {
   resultView = null;
   flushHooks();
+  if (reopenExpeditionAfterEvent) {
+    const shouldReopen = Boolean(state.expedition) && !pending && !resultView;
+    reopenExpeditionAfterEvent = false;
+    if (shouldReopen) openExpeditionOverlay();
+  }
   renderEvent();
 }
 
@@ -4344,6 +4815,10 @@ function applyBackground(days: number, allowEvents: boolean): void {
   const result = advanceBackground(state, activeWorld(world, state), days, allowEvents);
   state = result.state;
   pending = result.pending;
+  if (result.strategyReport) {
+    cacheStrategyReport(result.strategyReport);
+    if (!statsEl.hidden) refreshStrategyPanel();
+  }
 
   if (result.pending) {
     state = settleAchievements(state);
@@ -4441,6 +4916,29 @@ if (import.meta.env.DEV) {
       audio,
       quality: () => ({ id: qualityTier().id, maxDpr: qualityTier().maxDpr }),
       sceneBackdrop: () => sceneBackdropDebug(scene().sceneBackdrop),
+      tide: () => tideInfo(state, world),
+      clues: () =>
+        availableClues(state, world).map((item) => ({
+          id: item.clue.id,
+          canSurvey: item.canSurvey,
+          reason: item.reason ?? null,
+        })),
+      expedition: () =>
+        state.expedition
+          ? {
+              id: state.expedition.id,
+              layer: state.expedition.layer,
+              maxLayers: state.expedition.maxLayers,
+              nodesDone: state.expedition.nodes.filter((node) => node.done).length,
+              nodesTotal: state.expedition.nodes.length,
+              stashCount: state.expedition.stash.reduce((sum, item) => sum + item.count, 0),
+            }
+          : null,
+      strategy: () => ({
+        enabled: state.strategy.enabled,
+        ruleCount: state.strategy.rules.length,
+        rules: state.strategy.rules.map((rule) => ({ id: rule.id, enabled: rule.enabled })),
+      }),
       goals: () => goalStatuses(state, world),
       steps: () => nextSteps(state, world),
       legacyGain: () => legacyGain(state),

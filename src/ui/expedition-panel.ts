@@ -37,11 +37,13 @@ export interface ExpeditionPanelProps {
   /** 进行模式用（由 core 结果传入，UI 不自行判定） */
   canExtract?: boolean | undefined;
   canDescend?: boolean | undefined;
+  bossAvailable?: boolean | undefined;
   busy?: boolean | undefined;
   onEnter?: (() => void) | undefined;
   onExploreNode?: ((index: number) => void) | undefined;
   onExtract?: (() => void) | undefined;
   onDescend?: (() => void) | undefined;
+  onChallengeBoss?: (() => void) | undefined;
 }
 
 export interface ExpeditionPanelHandle {
@@ -159,6 +161,16 @@ export function createExpeditionPanel(doc: Document = document): ExpeditionPanel
         if (!extractBtn.disabled) props.onExtract?.();
       });
       actions.append(extractBtn);
+
+      if (props.bossAvailable && props.onChallengeBoss) {
+        const bossBtn = makeEl(doc, 'button', 'choice choice-danger expedition-boss-btn', '挑战守关');
+        bossBtn.type = 'button';
+        bossBtn.disabled = busy;
+        bossBtn.addEventListener('click', () => {
+          if (!bossBtn.disabled) props.onChallengeBoss?.();
+        });
+        actions.append(bossBtn);
+      }
 
       if (props.canDescend && props.layer < props.maxLayers) {
         const descendBtn = makeEl(doc, 'button', 'choice choice-danger expedition-descend-btn', '深入下一层');

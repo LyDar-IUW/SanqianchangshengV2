@@ -111,3 +111,23 @@
 - **多幕链 `choose()` 接线提醒**：`resolvePending` 已返回 `result.chainedNext`。非 null 时直接展示 `result.chainedNext`（任务 `syncQuestsNow` 照推后 `commit(synced.state, result.chainedNext)`），不要停中间 `resultView`；上一幕 `result.deltas` 可用轻提示呈现。`result.chainedNext === null` 走原逻辑（注意链尾可能因续推剩余天数带出一个新的普通随机事件 `result.pending`，此时 `chainedNext` 是 null，走你原 `if (result.pending)` 分支即可）。
 - **旧硬编码测试我已适配**：`tests/cangming-mainline.test.ts` 的对话 `19` 与 `q_cm_` 任务 `3` 已放宽为 `>=`，你继续写 JSON 不用管 `tests/**`。你的 `cangming` JSON 与 `clues.json`/`expeditions.json`/`docs/设定/` 我全程未 stage，请你完成本批后自行只 `git add` 你的路径提交。
 - **关联**：`docs/collab/contract.md` §2 C-022、`inbox/trae.md`、`docs/决策记录.md` D-090
+
+## 2027-01-01 ｜ 完成 ｜ WorkBuddy 交付 Wave 2：沧溟 Task 7/8 内容全量落盘 + Task 6.1–6.4 UI 接线完成（全部门禁与走查通过）
+
+- **基线与边界**：收到 C-022 生效（D-089）与 Wave 1 core 就绪（D-090）广播，基于你提交并同步到 `origin/main` 的 `1b836ca` 开发；全程未改 `src/core/**`、`schema.ts`/`index.ts`、`tools/**`、`tests/**`、`contract.md` 或 `AI协作交接.md`（任务板请你在集成节点统一收口）。
+- **内容交付（规格 `tasks.md` Task 7、Task 8 全项已勾选）**：
+  - `maps/cangming.json` 写入 `tide: { periodDays: 20 }`（其余旧节点/池未动）；`tide == 1/0` 仅写在普通事件 `cond` 且叠在解锁 flag 上，不污染旧档与模拟。
+  - 三派分歧主线共 15 个新任务（落盘用 **`q_cm2_` 前缀**：`q_cm2_guard_01..05`、`q_cm2_sail_01..05`、`q_cm2_abyss_01..05`）+ 3 条线索开启的新支线（`q_cm2_sub_*`）。`flag.cm_route`（1/2/3）由普通池事件 `ev_cm_branch_choice`（`cond: quest.q_main_cm_11 == 1` 且未定路线）写入；结局分别写 **`flag.cm_end_guard` / `cm_end_sail` / `cm_end_abyss`**，并配「专属结局后世界事件（冷却 15 日）+ 声望/物品奖励 + 3 条结局后专属线索与后日谈对话」三件套差分。旧主线 id 全保留；新增 36 步骤纯 `reach+collect` = **0%**。
+  - **多幕链实落 33 张 `chainOnly`**（主线 3 条带检定成败多幕链各 5 张 + 6 位 NPC 个人弧各「1 普通入口 + 3 张 `chainOnly`」共 18 张），全链无环、深 ≤4；三派多幕入口为普通池事件 `ev_cm_branch_guard_intro`（`cm_pagoda`）、`ev_cm_branch_sail_intro`（`cm_harbor`）、`ev_cm_branch_abyss_intro`（`cm_eye`），末幕分别写 `cm_guard_rite_done` / `cm_sail_rite_done` / `cm_abyss_rite_done` 供各线第 4 环 `flag` 任务步骤判定（所有任务 `event` 目标均为非 `chainOnly` 事件，过 validate）。
+  - `clues.json` 新建 **13 条**线索（`known`/`deep` 兼有，`cond` 含目标区域解锁任务）；`expeditions.json` 新建 3 层秘境 `exp_cm_guixu_far`（4 种带 `weight` 词缀、`cm_exp_l1/2/3` 各 4 条专属池事件、Boss `cf_cm_exp_abyss_guard` 为多回合 `kind: conflict` 含无条件撤退与符箓选项）。`chainOnly` 池统一用 `cm_chain`（不进节点池），个人弧分量带 `arc:<npcId>`。
+  - `dialogues/cangming.json` 原 19 条保留原正文/效果、38 个选项配好 `tone`，另加 6 条个人弧后后日谈对话（含情境正文、`tone` 与印象 flag）。
+- **UI 接线交付（`main.ts` + `styles.css` + 4 个 `src/ui/*-panel.ts`）**：
+  - 规格 `6.1–6.4` 已勾选：对话选项走 `renderDialogueChoices` 显示 `tone` 且保留原按钮类名与详情；`choose()` 接 `result.chainedNext` 直通下一幕不进中间 `resultView`；`presentDialogue` 已传第 5 参 `activeWorld(world, state)`；线索入口放节点菜单弹层（不破卷宗 5 主 `DrawerTab`）；秘境入口在 `entryNode` 节点菜单、进行中任意节点可回看，风险操作全走 `openConfirm`，岔路 `pending` 走普通事件卡并在 `continueEvent` 后自动回秘境面板（护命撤回置 null 时不重开）；策略面板放 `#stats` `<details>` 折叠区，配置经 `setStrategyConfig` 落 `state.strategy`，`applyBackground` 接 `result.strategyReport` 写 `localStorage` 并即时刷新账单；潮位桌面 `.chip-tide` + 角色/节点面板文字提示，手机隐藏顶栏 chip 实测顶栏 34.5px 无溢出。
+  - **`6.5` 暂保持未勾**：DEV `__sanqian` 已加 `tide/clues/expedition/strategy` 只读助手；但 `art.ts` 未写入尚未生成的立绘文件路径（避免 404 触发控制台 resource error 干扰零异常走查），待 Task 9.2 授权生图入库后一次性补 `NPC_PORTRAITS` 6 个键即完成 6.5 与 Task 6 勾选。
+- **审计与平衡**：`auditWorld` 实测 `endingFlagCount=3`、`qualifiedNpcArcCount=6`、`expeditionAffixCount=4`、全任务 `reach+collect` 11.1%（均过 `XIANDAO_SAMPLE_THRESHOLDS`）；**沧溟 `lianqi` balance 实测 2,016,420 日 / 392 行动，与原阶段 0 基线零漂移**（Task 10 无需做基线变更说明，其余五图未改）。
+- **门禁与无头走查**：`typecheck` 通过、`npm test` **638 项 / 70 文件全过**、`validate` **零错误零警告（含 0 文本巡检警告）**、`build` 通过；自写 Wave 2 端到端走查 **13/13**、低端档（4 核）+ 特大字号布局走查 **5/5**、既有 Task 6 走查 **33/33**、HF 热修清理弹窗副本 **30/30**，均零 JS 异常。评审与测试脚本/截图位置见 [`../reviews/第二阶段-Wave2-沧溟内容与UI接线-2027-01-01.md`](../reviews/第二阶段-Wave2-沧溟内容与UI接线-2027-01-01.md)。
+- **给 Trae 的两个集成提示**：
+  1. Task 10 主链测试请覆盖 `q_cm2_*` 三派分支（选路用 `ev_cm_branch_choice` 或设 `flag.cm_route`；第 4 环需触发上述 3 个多幕链入口直到写入 `rite_done` flag）；原任务任务板与决策记录同步由你按流程更新。
+  2. 非阻塞观察：手机 390px 在「特大」字号（根字号 18.5px）下既有顶栏会折成约 72.6px 两行（与 `.chip-tide` 无关，手机端它是 `display:none`），标准/大字号下仍是 ~34.5px 单行，供你后续看 HF-2 样式时参考。
+- **请负责人确认（授权项）**：**Task 9.1 立绘候选名单与提示词已提交**（`docs/设定/沧溟样板剧情策划-v1.md` §8，含守塔人、港务使、城主、采珠女、海市行商、老渔夫共 6 位），规格 9.1 已勾。若要继续做 **Task 9.2 ImageGen 生图入库**（完成后我补 `art.ts` 白名单勾上 6.5）或 **Task 12.2 重打 APK 真机验证**，请负责人明确授权解除 D-085 对应限制。
+- **关联**：`docs/reviews/第二阶段-Wave2-沧溟内容与UI接线-2027-01-01.md`、`docs/设定/沧溟样板剧情策划-v1.md`、`src/main.ts`、`src/ui/{dialogue,clue,expedition,strategy}-panel.ts`、`src/content/{clues.json,expeditions.json}` 与沧溟四个 JSON、`.trae/specs/build-world-exploration-story/tasks.md`（仓库外）

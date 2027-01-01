@@ -1,0 +1,82 @@
+{
+  "expeditions": [
+    {
+      "id": "exp_cm_guixu_far",
+      "pathId": "xiandao",
+      "name": "归墟外潮",
+      "desc": "顺着退潮外沿驶入外海浅渊，潮汐之外另有一片沉礁与暗流。",
+      "entryNode": "node_cm_eye",
+      "cond": "quest.q_main_cm_09 == 1",
+      "entryCost": {
+        "days": 1,
+        "qili": 2
+      },
+      "maxLayers": 3,
+      "layers": [
+        {
+          "layer": 1,
+          "nodeCount": 3,
+          "pools": [
+            "cm_exp_l1"
+          ],
+          "rewardPool": [
+            "item_qi_grass",
+            "item_iron_ore",
+            "item_qi_pill"
+          ]
+        },
+        {
+          "layer": 2,
+          "nodeCount": 3,
+          "pools": [
+            "cm_exp_l2"
+          ],
+          "rewardPool": [
+            "item_qi_pill",
+            "item_calm_pill",
+            "item_clearmind_talisman"
+          ]
+        },
+        {
+          "layer": 3,
+          "nodeCount": 3,
+          "pools": [
+            "cm_exp_l3"
+          ],
+          "rewardPool": [
+            "item_heal_pill",
+            "item_calm_pill",
+            "item_iron_ore"
+          ]
+        }
+      ],
+      "affixes": [
+        {
+          "id": "lowQi",
+          "name": "灵气逆流",
+          "text": "灵气倒灌如逆潮，调息稍滞而参悟清明。",
+          "weight": 3
+        },
+        {
+          "id": "yinSha",
+          "name": "阴煞侵神",
+          "text": "渊底阴气蚀心，久留易生烦念，丹火却纯。",
+          "weight": 2
+        },
+        {
+          "id": "beastTide",
+          "name": "海兽逐潮",
+          "text": "暗流送来海兽气息，冲突风险随潮势增。",
+          "weight": 2
+        },
+        {
+          "id": "richTide",
+          "name": "灵潮涨涌",
+          "text": "灵潮过礁，残存灵物随水汇聚，收获颇丰。",
+          "weight": 3
+        }
+      ],
+      "bossEventId": "cf_cm_exp_abyss_guard"
+    }
+  ]
+}
