@@ -619,6 +619,6 @@
     }
   ],
   "tide": {
-    "periodDays": 20
+    "periodDays": 60
   }
 }

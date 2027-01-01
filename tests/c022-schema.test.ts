@@ -18,7 +18,7 @@ import { Rng } from '../src/core/rng';
 import { advance } from '../src/core/sim';
 import { createInitialState } from '../src/core/state';
 import { checkDensityRules } from '../src/core/text-rules';
-import { tideInfo } from '../src/core/tide';
+import { tideDayNumber, tideInfo } from '../src/core/tide';
 
 const baseWorld = loadWorld();
 
@@ -280,6 +280,18 @@ describe('C-022 潮汐纯函数与表达式 / 占位符', () => {
     expect(tideInfo({ day: 19 }, world)).toEqual({ value: 0, label: '退潮', daysToSwitch: 1 });
     expect(tideInfo({ day: 20 }, world)).toEqual({ value: 1, label: '涨潮', daysToSwitch: 10 });
     expect(tideInfo({ day: 3 }, {})).toBeNull();
+  });
+
+  it('tideInfo 与 tideDayNumber（界面「第 N 日」）严格一致：第 10 日剩 1 天、第 11 日转退潮', () => {
+    const world = { tide: { periodDays: 20 } };
+    expect(tideDayNumber({ day: 0 })).toBe(1);
+    expect(tideDayNumber({ day: 9 })).toBe(10);
+    expect(tideDayNumber({ day: 10 })).toBe(11);
+    expect(tideInfo({ day: 0 }, world)).toEqual({ value: 1, label: '涨潮', daysToSwitch: 10 }); // 第 1 日，10 天后转
+    expect(tideInfo({ day: 9 }, world)).toEqual({ value: 1, label: '涨潮', daysToSwitch: 1 }); // 第 10 日，1 天后转
+    expect(tideInfo({ day: 10 }, world)).toEqual({ value: 0, label: '退潮', daysToSwitch: 10 }); // 第 11 日退潮
+    expect(tideInfo({ day: 19 }, world)).toEqual({ value: 0, label: '退潮', daysToSwitch: 1 }); // 第 20 日，1 天后转
+    expect(tideInfo({ day: 20 }, world)).toEqual({ value: 1, label: '涨潮', daysToSwitch: 10 }); // 第 21 日回涨潮
   });
 
   it('表达式 tide 与文本 {tide} 占位（未配置地图 tide=0 / 退潮）', () => {

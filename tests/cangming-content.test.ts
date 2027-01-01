@@ -52,9 +52,12 @@ function settleChain(state: GameState, worldArg: World, first: PendingEvent): { 
 
 describe('第二阶段 Task 10.2：沧溟样板真实内容断言（潮汐 / 线索 / 链 / 秘境 / 个人弧）', () => {
   it('潮汐与航线：地图 tide 周期 20 且存在受潮位影响的事件内容', () => {
-    expect(world.tide?.periodDays).toBe(20);
-    expect(tideInfo({ day: 0 }, world)).toEqual({ value: 1, label: '涨潮', daysToSwitch: 10 });
-    expect(tideInfo({ day: 10 }, world)).toEqual({ value: 0, label: '退潮', daysToSwitch: 10 });
+    expect(world.tide?.periodDays).toBe(60);
+    // 按界面「第 N 日」（day+1）：第 1–30 日涨潮（day 0..29）、第 31–60 日退潮（day 30..59）
+    expect(tideInfo({ day: 0 }, world)).toEqual({ value: 1, label: '涨潮', daysToSwitch: 30 });
+    expect(tideInfo({ day: 29 }, world)).toEqual({ value: 1, label: '涨潮', daysToSwitch: 1 });
+    expect(tideInfo({ day: 30 }, world)).toEqual({ value: 0, label: '退潮', daysToSwitch: 30 });
+    expect(tideInfo({ day: 59 }, world)).toEqual({ value: 0, label: '退潮', daysToSwitch: 1 });
 
     const TIDE_VAR = /(?:^|[^\w.])tide\s*[=!<>]/;
     const tideEvents = world.events.filter(
@@ -69,9 +72,9 @@ describe('第二阶段 Task 10.2：沧溟样板真实内容断言（潮汐 / 线
       for (const m of (condTideEvent.cond ?? '').matchAll(/flag\.([A-Za-z0-9_]+)\s*==\s*1/g)) {
         flags[m[1]!] = 1;
       }
-      const base: GameState = { ...freshState(), day: 0, flags };
-      const flood = isEventAvailable(base, condTideEvent, 20);
-      const ebb = isEventAvailable({ ...base, day: 12 }, condTideEvent, 20);
+      const base: GameState = { ...freshState(), day: 5, flags };
+      const flood = isEventAvailable(base, condTideEvent, 60);
+      const ebb = isEventAvailable({ ...base, day: 35 }, condTideEvent, 60);
       expect(flood).not.toBe(ebb);
     }
   });

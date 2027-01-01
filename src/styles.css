@@ -2821,3 +2821,138 @@ button.quest-guide:hover {
     width: 1.4rem;
   }
 }
+
+/* ================= HF-8 真机热修：顶栏与画面衔接、数字防挤、行囊合并与数量弹窗 ================= */
+.qty-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+
+.qty-input {
+  width: 4.5rem;
+  padding: 0.35rem 0.4rem;
+  border: 1px solid rgba(176, 138, 79, 0.5);
+  border-radius: 4px;
+  background: rgba(8, 18, 17, 0.95);
+  color: var(--white);
+  font: inherit;
+  font-size: 1rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.qty-card .confirm-yes {
+  border-color: rgba(176, 138, 79, 0.65);
+  color: var(--gold-light);
+}
+
+.stats .item-count {
+  flex-shrink: 0;
+  color: var(--gold-light);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+}
+
+.stats .item .mini:last-child {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* 角色/行囊面板改为高不透明度实底，避免地图节点与地名透出造成文字重叠 */
+.talisman.stats {
+  background-color: rgba(9, 18, 17, 0.98);
+  background-image: linear-gradient(165deg, rgba(15, 30, 28, 0.98), rgba(7, 15, 14, 0.98));
+}
+
+@media (max-width: 720px), (orientation: portrait) {
+  /* 顶栏与任务简略视窗统一完整墨青底条，消除顶部浅蓝缝隙与按钮悬浮断层 */
+  html body .hud-top {
+    background: rgba(11, 22, 21, 0.97);
+    border-bottom: 1px solid rgba(176, 138, 79, 0.32);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    padding-bottom: 0.32rem;
+  }
+
+  html body .hud-top .top-bar {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.24rem;
+    padding: 0.26rem 0.4rem 0.2rem;
+    background: transparent;
+  }
+
+  html body .hud-top .top-bar .chip {
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+    letter-spacing: 0;
+  }
+
+  html body .hud-top .top-bar .chip-realm,
+  html body .hud-top .top-bar .chip-day,
+  html body .hud-top .top-bar .chip-drawer,
+  html body .hud-top .top-bar .chip-menu,
+  html body .hud-top .top-bar .chip-ready {
+    flex: 0 0 auto;
+  }
+
+  html body .hud-top .top-bar .chip-progress {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  html body .hud-top .top-bar .chip-progress .bar {
+    width: 1.4rem;
+    min-width: 0.5rem;
+    flex-shrink: 1;
+  }
+
+  html body .hud-top .top-bar .chip-progress .chip-value {
+    font-size: 0.64rem;
+  }
+
+  html body .hud-top .top-bar .chip-day {
+    font-size: 0.66rem;
+  }
+
+  html body .hud-top .top-bar .chip-drawer {
+    margin-left: auto;
+  }
+
+  /* 手机上可突破按钮只显示「突破」二字（保留金色高亮框），为数值与按钮留足宽度 */
+  html body .hud-top .top-bar .chip-ready .chip-value {
+    display: none;
+  }
+
+  html body .hud-top .quest-brief {
+    width: calc(100% - 0.8rem);
+    margin: 0.18rem 0.4rem 0.04rem;
+  }
+
+  html[data-font-scale='xlarge'] .hud-top .top-bar {
+    gap: 0.18rem;
+    padding: 0.2rem 0.3rem 0.16rem;
+  }
+
+  html[data-font-scale='xlarge'] .hud-top .top-bar .chip {
+    padding: 0.1rem 0.24rem;
+    font-size: 0.6rem;
+  }
+
+  html[data-font-scale='xlarge'] .hud-top .top-bar .chip-progress .chip-value,
+  html[data-font-scale='xlarge'] .hud-top .top-bar .chip-day {
+    font-size: 0.6rem;
+  }
+
+  html[data-font-scale='xlarge'] .hud-top .top-bar .chip-progress .bar {
+    width: 1.1rem;
+    min-width: 0.4rem;
+  }
+}

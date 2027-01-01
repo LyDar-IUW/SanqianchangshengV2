@@ -26,8 +26,11 @@ import {
   AFFIX_SLOTS,
   QUALITY_LABEL,
   equipItem,
+  groupInventory,
   ownedFacilities,
   useItem,
+  useItemsBatch,
+  type InventoryGroup,
   type ItemDef,
   type ItemFailure,
 } from './core/item';
@@ -110,7 +113,7 @@ import { styleFor } from './ui/map-render/styles';
 import { SceneAnimator } from './ui/anim';
 import { applySceneBackdrop, decorativeImage, eventArtFor, installArtDecor, itemIconSrc, portraitSrcForNpc, PROTAGONIST_PORTRAIT, sceneSrcFor } from './ui/art';
 import { availableClues, surveyClue } from './core/clues';
-import { tideInfo } from './core/tide';
+import { tideDayNumber, tideInfo } from './core/tide';
 import {
   challengeExpeditionBoss,
   descendExpedition,
@@ -666,6 +669,22 @@ app.innerHTML = `
       </div>
     </div>
   </div>
+  <div class="event confirm-overlay" id="qty-overlay" hidden>
+    <div class="event-card confirm-card qty-card" role="dialog" aria-modal="true" aria-labelledby="qty-title">
+      <h2 class="event-title" id="qty-title"></h2>
+      <p class="confirm-text" id="qty-desc"></p>
+      <div class="qty-controls">
+        <button class="mini" id="qty-minus" type="button" aria-label="减少数量">−</button>
+        <input class="qty-input" id="qty-input" type="number" min="1" step="1" value="1" aria-label="使用数量" />
+        <button class="mini" id="qty-plus" type="button" aria-label="增加数量">＋</button>
+        <button class="mini" id="qty-max" type="button">全部</button>
+      </div>
+      <div class="confirm-actions">
+        <button class="choice confirm-yes" id="qty-yes" type="button">确认使用</button>
+        <button class="choice confirm-no" id="qty-no" type="button">取消</button>
+      </div>
+    </div>
+  </div>
   <div class="event menu-overlay" id="main-menu" hidden>
     <div class="event-card menu-card" role="dialog" aria-modal="true" aria-labelledby="main-menu-title">
       <div id="main-menu-content"></div>
@@ -747,6 +766,15 @@ const confirmOverlayEl = requireElement<HTMLElement>('#confirm-overlay');
 const confirmTextEl = requireElement<HTMLElement>('#confirm-text');
 const confirmYesButton = requireElement<HTMLButtonElement>('#confirm-yes');
 const confirmNoButton = requireElement<HTMLButtonElement>('#confirm-no');
+const qtyOverlayEl = requireElement<HTMLElement>('#qty-overlay');
+const qtyTitleEl = requireElement<HTMLElement>('#qty-title');
+const qtyDescEl = requireElement<HTMLElement>('#qty-desc');
+const qtyMinusButton = requireElement<HTMLButtonElement>('#qty-minus');
+const qtyPlusButton = requireElement<HTMLButtonElement>('#qty-plus');
+const qtyMaxButton = requireElement<HTMLButtonElement>('#qty-max');
+const qtyInputEl = requireElement<HTMLInputElement>('#qty-input');
+const qtyYesButton = requireElement<HTMLButtonElement>('#qty-yes');
+const qtyNoButton = requireElement<HTMLButtonElement>('#qty-no');
 const mainMenuEl = requireElement<HTMLElement>('#main-menu');
 const mainMenuContentEl = requireElement<HTMLElement>('#main-menu-content');
 const eventArtEl = requireElement<HTMLElement>('#event-art');
@@ -957,7 +985,8 @@ function progressChip(label: string, value: number, max: number, className = '')
   const fill = el('span', 'bar-fill');
   fill.style.width = `${Math.min(100, (value / Math.max(1, max)) * 100).toFixed(1)}%`;
   bar.append(fill);
-  box.append(el('span', 'chip-label', label), bar, el('span', 'chip-value', `${fmt(value)}/${fmt(max)}`));
+  const compact = max >= 100 ? `${Math.floor(value)}/${Math.round(max)}` : `${fmt(value)}/${fmt(max)}`;
+  box.append(el('span', 'chip-label', label), bar, el('span', 'chip-value', compact));
   return box;
 }
 
@@ -971,7 +1000,7 @@ function renderTopBar(): void {
     chip('仙力', `${fmt(attrs.xianli)}/${fmt(attrs.xianliMax)}`, 'chip-xianli'),
     chip('气力', `${fmt(attrs.qili)}/${fmt(attrs.qiliMax)}`, 'chip-qili'),
     chip('灵石', fmt(attrs.lingshi), 'chip-lingshi'),
-    chip('岁月', `第${state.day}日`, 'chip-day'),
+    chip('岁月', `第${tideDayNumber(state)}日`, 'chip-day'),
     ...(tide ? [tideChip(tide)] : []),
     speedChip(),
     soundChip(),
@@ -993,7 +1022,7 @@ function renderTopBar(): void {
 
 function tideChip(tide: { value: 0 | 1; label: string; daysToSwitch: number }): HTMLElement {
   const node = chip('潮位', tide.label, 'chip-tide');
-  node.title = `当前${tide.label}，距下次转潮还有 ${tide.daysToSwitch} 日（手机端在角色面板与地点面板查看）`;
+  node.title = `当前第${tideDayNumber(state)}日，${tide.label}，距下次转潮还有 ${tide.daysToSwitch} 日`;
   return node;
 }
 
@@ -1099,7 +1128,7 @@ function renderStats(): void {
 
   const tideStatus = tideInfo(state, world);
   if (tideStatus) {
-    statsEl.append(row('潮位', `${tideStatus.label} · ${tideStatus.daysToSwitch} 日后转潮`));
+    statsEl.append(row('潮位', `${tideStatus.label} · 第${tideDayNumber(state)}日（${tideStatus.daysToSwitch}日后转潮）`));
   }
 
   statsEl.append(sectionTitle('百艺'));
@@ -1258,21 +1287,27 @@ function renderStats(): void {
     return;
   }
 
-  for (const item of state.inventory) {
-    const def = world.items[item.defId];
+  for (const group of groupInventory(state.inventory, world.items)) {
+    const item = group.items[0]!;
+    const def = world.items[group.defId];
     if (!def) continue;
 
     const line = el('div', 'item');
     const icon = decorativeImage(itemIconSrc(def.id), 'item-icon');
     if (icon) line.append(icon);
-    const name = el('span', 'item-name', `${QUALITY_LABEL[item.quality]}·${def.name}`);
-    const affixes = item.affixes.map((picked) => affixText(picked)).join(' ');
+    const name = el('span', 'item-name', `${QUALITY_LABEL[group.quality]}·${def.name}`);
     line.append(name);
+    line.append(el('span', 'item-count', `×${group.count}`));
+    const affixes = item.affixes.map((picked) => affixText(picked)).join(' ');
     if (affixes) line.append(el('small', 'item-affix', affixes));
 
     if (def.kind === 'pill' || def.kind === 'talisman') {
-      const button = el('button', 'mini', def.kind === 'talisman' ? '使用' : '服用');
-      button.addEventListener('click', () => runUseItem(item.uid));
+      const verb = def.kind === 'talisman' ? '使用' : '服用';
+      const button = el('button', 'mini', verb);
+      button.addEventListener('click', () => {
+        if (group.count > 1) openQuantityDialog(group, def, verb);
+        else runUseItem(item.uid);
+      });
       line.append(button);
     }
 
@@ -3005,7 +3040,7 @@ function renderNodeMenu(): void {
   if (!state.submapId) {
     const nodeTide = tideInfo(state, world);
     if (nodeTide) {
-      menuEl.append(el('div', 'quest-task node-tide-hint', `潮位 ${nodeTide.label} · 距转潮 ${nodeTide.daysToSwitch} 日`));
+      menuEl.append(el('div', 'quest-task node-tide-hint', `潮位 ${nodeTide.label} · 第${tideDayNumber(state)}日（${nodeTide.daysToSwitch}日后转潮）`));
     }
     const clueCount = availableClues(state, world).filter((item) => item.canSurvey).length;
     if ((world.clues?.length ?? 0) > 0) {
@@ -4578,6 +4613,88 @@ function runUseItem(uid: string): void {
   audio.play('harvest');
   commit({ ...result.state, rng: rng.snapshot() }, null);
 }
+
+/* 批量使用数量选择弹窗（合并道具后由用户选择本次服用/使用数量） */
+interface QuantityRequest {
+  group: InventoryGroup;
+  def: ItemDef;
+  verb: string;
+  count: number;
+}
+
+let quantityRequest: QuantityRequest | null = null;
+
+function renderQuantityDialog(): void {
+  const req = quantityRequest;
+  if (!req) return;
+  const max = req.group.count;
+  req.count = Math.max(1, Math.min(max, Math.floor(req.count) || 1));
+  qtyTitleEl.textContent = `${QUALITY_LABEL[req.group.quality]}·${req.def.name}（持有 ${max}）`;
+  qtyDescEl.textContent = `选择本次${req.verb}数量。批量使用将逐份结算药效、丹毒与药性递减。`;
+  qtyInputEl.max = String(max);
+  if (document.activeElement !== qtyInputEl) qtyInputEl.value = String(req.count);
+  qtyMinusButton.disabled = req.count <= 1;
+  qtyPlusButton.disabled = req.count >= max;
+  qtyMaxButton.disabled = req.count >= max;
+  qtyYesButton.textContent = `${req.verb} ×${req.count}`;
+}
+
+function openQuantityDialog(group: InventoryGroup, def: ItemDef, verb: string): void {
+  quantityRequest = { group, def, verb, count: 1 };
+  closeConfirm();
+  qtyOverlayEl.hidden = false;
+  renderQuantityDialog();
+}
+
+function closeQuantityDialog(): void {
+  quantityRequest = null;
+  qtyOverlayEl.hidden = true;
+}
+
+qtyMinusButton.addEventListener('click', () => {
+  if (!quantityRequest) return;
+  quantityRequest.count -= 1;
+  renderQuantityDialog();
+});
+qtyPlusButton.addEventListener('click', () => {
+  if (!quantityRequest) return;
+  quantityRequest.count += 1;
+  renderQuantityDialog();
+});
+qtyMaxButton.addEventListener('click', () => {
+  if (!quantityRequest) return;
+  quantityRequest.count = quantityRequest.group.count;
+  renderQuantityDialog();
+});
+qtyInputEl.addEventListener('input', () => {
+  if (!quantityRequest) return;
+  const parsed = Number(qtyInputEl.value);
+  if (Number.isFinite(parsed)) {
+    quantityRequest.count = parsed;
+    renderQuantityDialog();
+  }
+});
+qtyInputEl.addEventListener('blur', () => renderQuantityDialog());
+qtyYesButton.addEventListener('click', () => {
+  const req = quantityRequest;
+  closeQuantityDialog();
+  if (!req) return;
+  const uids = req.group.items.slice(0, req.count).map((item) => item.uid);
+  const rng = new Rng(state.rng);
+  const result = useItemsBatch(state, world, uids, rng);
+  if (result.usedCount === 0) {
+    pushBubble(ITEM_REASON['not-usable'], 'notice');
+    return;
+  }
+  audio.play('harvest');
+  const label = `${QUALITY_LABEL[req.group.quality]}·${req.def.name}`;
+  pushBubble(`${req.verb} ${label} ×${result.usedCount}`, 'gain');
+  commit({ ...result.state, rng: rng.snapshot() }, null);
+});
+qtyNoButton.addEventListener('click', () => closeQuantityDialog());
+qtyOverlayEl.addEventListener('click', (event) => {
+  if (event.target === qtyOverlayEl) closeQuantityDialog();
+});
 
 function runEquip(uid: string): void {
   const result = equipItem(state, world.items, uid);

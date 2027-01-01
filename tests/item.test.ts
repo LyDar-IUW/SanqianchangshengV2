@@ -8,9 +8,12 @@ import {
   createInstance,
   equipItem,
   findItem,
+  groupInventory,
   qualityCap,
   rollAffixes,
   useItem,
+  useItemsBatch,
+  type ItemInstance,
 } from '../src/core/item';
 import { syncQuests, type QuestDef } from '../src/core/quest';
 import { Rng } from '../src/core/rng';
@@ -181,5 +184,44 @@ describe('物品奖励', () => {
 
     expect(result.completed.map((quest) => quest.id)).toEqual(['q_test_reward']);
     expect(result.state.inventory.some((item) => item.defId === 'item_qi_grass')).toBe(true);
+  });
+});
+
+describe('行囊合并展示与批量使用（真机反馈热修）', () => {
+  const inst = (uid: string, defId: string, quality: ItemInstance['quality'], affixes: ItemInstance['affixes'] = []): ItemInstance => ({
+    uid,
+    defId,
+    quality,
+    affixes,
+  });
+
+  it('同种同品质丹药与材料合并计数，不同品质与带词条装备分开', () => {
+    const items: ItemInstance[] = [
+      inst('a1', 'item_qi_pill', 'lower'),
+      inst('a2', 'item_qi_pill', 'lower'),
+      inst('b1', 'item_qi_pill', 'middle'),
+      inst('c1', 'item_qi_grass', 'lower'),
+      inst('c2', 'item_qi_grass', 'middle'), // 材料不按品质拆行
+      inst('w1', 'item_alchemy_furnace', 'lower'),
+      inst('s1', 'item_qi_sword', 'lower', [{ id: 'af_spirit', tier: 1 }]),
+    ];
+    const groups = groupInventory(items, world.items);
+    const byKey = new Map(groups.map((g) => [g.key, g.count]));
+    expect(byKey.get('use:item_qi_pill:lower')).toBe(2);
+    expect(byKey.get('use:item_qi_pill:middle')).toBe(1);
+    expect(byKey.get('mat:item_qi_grass')).toBe(2);
+    expect(groups.filter((g) => g.key.startsWith('uid:'))).toHaveLength(2);
+  });
+
+  it('useItemsBatch 逐颗走正式 useItem 通道：扣库存、累丹毒、药性递减', () => {
+    const uids = ['p1', 'p2', 'p3'];
+    const state = { ...base(), inventory: uids.map((uid) => inst(uid, 'item_qi_pill', 'lower')) };
+    const result = useItemsBatch(state, world, uids, Rng.create(5));
+    expect(result.usedCount).toBe(3);
+    expect(result.failedCount).toBe(0);
+    expect(result.state.inventory).toHaveLength(0);
+    expect(result.state.dandu).toBeGreaterThan(0);
+    expect(result.state.pillStreak).toEqual({ defId: 'item_qi_pill', count: 3 });
+    expect(state.inventory).toHaveLength(3); // 不改传入 state
   });
 });

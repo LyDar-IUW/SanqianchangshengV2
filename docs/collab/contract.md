@@ -952,7 +952,7 @@
 
 ```jsonc
 // 地图文件 src/content/maps/<map>.json（顶层可选）
-{ "tide": { "periodDays": 20 } } // periodDays 为 ≥4 整数；沧溟配 20。无 tide 地图表达式 tide 恒为 0
+{ "tide": { "periodDays": 60 } } // periodDays 为 ≥4 整数；沧溟配 60（第 1–30 日涨潮、第 31–60 日退潮）。无 tide 地图表达式 tide 恒为 0
 
 // EventDef（src/core/event.ts）新增可选
 { "chainOnly": true } // true：只由选项 next / failureNext 跳转，不进随机池、不被任务目标池拉取；pools 仍需填非空数组（如 ["cm_chain"]）
@@ -968,7 +968,7 @@
 - **`chainOnly` 任务约束**：任务的 `event` 步骤**严禁**指向 `chainOnly` 事件（validate 报错；因为目标拉取已过滤它，会导致刷不出来）。链内任务进度请用 `flag` / `talk` 信号，或挂在非 `chainOnly` 事件上。
 - **池计数口径**：`chainOnly` 计入 `pools` 名称合法性收集，但统计非引擎池「最少 ≥3 事件」时不计入（防止用链中间幕凑池数）；若链事件自带专用 `pools` 且不被节点/行动引用，不会触发非引擎池 ≥3 检查。
 - **`EventChoiceView.tone?: string`（已实现）**：`presentEvent` 在普通事件与 `presentDialogue`（内部 `asEvent`）中统一把 `choice.tone` 写入 `view.choices[].tone`；未写 `tone` 的旧选项 view **不携带 `tone` 键**（值为 undefined）。冲突构筑合成选项（`source` 非空、`ConflictKitOption`）本身无 `tone` 字段，view 中为 undefined，UI 直接读 `choice.tone` 即可，无需反查 `def.choices[index]`。
-- **潮汐算法（`src/core/tide.ts`，已导出）**：`tideInfo(state, world): { value: 0 | 1; label: '涨潮' | '退潮'; daysToSwitch: number } | null`。无 `tide` 返回 `null`；`half = Math.floor(periodDays / 2)`，`pos = Math.floor(day) % periodDays`；`pos < half` 为涨潮 `value=1, label='涨潮', daysToSwitch = half - pos`，否则退潮 `value=0, label='退潮', daysToSwitch = periodDays - pos`。`{tide}` 占位渲染为「涨潮」/「退潮」（无 `tide` 地图渲染为「退潮」，对应 `tide=0`）。
+- **潮汐算法（`src/core/tide.ts`，D-093 日号对齐与周期拉长更新）**：`tideInfo(state, world): { value: 0 | 1; label: '涨潮' | '退潮'; daysToSwitch: number } | null` 与 `tideDayNumber(state): number`（`Math.max(0, Math.floor(state.day)) + 1`，即顶栏显示的「第 N 日」）。无 `tide` 返回 `null`；`half = Math.floor(periodDays / 2)`，`pos = Math.max(0, Math.floor(state.day)) % periodDays`；`pos < half` 为涨潮 `value=1, label='涨潮', daysToSwitch = half - pos`，否则退潮 `value=0, label='退潮', daysToSwitch = periodDays - pos`（`pos` 恰为「日号 − 1」的周期内序号，因此第 1..half 日为涨潮、第 half+1..periodDays 日为退潮，再过 `daysToSwitch` 个修仙日即进入下一潮位）。`{tide}` 占位渲染为「涨潮」/「退潮」（无 `tide` 地图 `tide=0`）。**沧溟 `periodDays` 已由 20 拉长至 60（D-093）**：第 1–30 日涨潮、第 31–60 日退潮。
 - **链静态校验（`src/core/event-chain.ts` 导出纯函数 `checkEventChainRules`，validate 已调用）**：`failureNext` 无 `check` 报错；`next`/`failureNext` 目标不存在、非本图事件或未标 `chainOnly: true` 均报错；`next`/`failureNext` 依赖图有环报「多幕链成环」；最大链深 >12 报错（链深口径：沿 `next`/`failureNext` 最长路径经过的事件数，含入口事件本身；叶子 `chainOnly` 无后继正常收尾）。
 
 #### 2. 探索线索：`src/content/clues.json`（可选文件，六图共享一份，按 `pathId` 分发到各 `world.clues`）

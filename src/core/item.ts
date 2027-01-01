@@ -445,6 +445,74 @@ export function useItem(
   return { ok: true, state: removeItem(next, uid), deltas };
 }
 
+export interface InventoryGroup {
+  key: string;
+  defId: string;
+  quality: QualityId;
+  count: number;
+  items: ItemInstance[];
+}
+
+/**
+ * 行囊合并展示分组（纯函数）：无词条丹药/符箓按「物品+品质」合并（同品质药效一致），
+ * 无词条材料按物品 id 合并；带词条物品与装备/工具/功法等实例各自独立成行，顺序保持首次出现顺序。
+ */
+export function groupInventory(
+  items: readonly ItemInstance[],
+  defs: Record<string, ItemDef>,
+): InventoryGroup[] {
+  const result: InventoryGroup[] = [];
+  const indexByKey = new Map<string, number>();
+  for (const item of items) {
+    const def = defs[item.defId];
+    const stackable = item.affixes.length === 0 && (def?.kind === 'pill' || def?.kind === 'talisman');
+    const material = item.affixes.length === 0 && def?.kind === 'material';
+    const key = stackable
+      ? `use:${item.defId}:${item.quality}`
+      : material
+        ? `mat:${item.defId}`
+        : `uid:${item.uid}`;
+    const existingIndex = indexByKey.get(key);
+    if (existingIndex !== undefined) {
+      const group = result[existingIndex]!;
+      group.items.push(item);
+      group.count += 1;
+    } else {
+      indexByKey.set(key, result.length);
+      result.push({ key, defId: item.defId, quality: item.quality, count: 1, items: [item] });
+    }
+  }
+  return result;
+}
+
+export interface BatchUseResult {
+  state: GameState;
+  usedCount: number;
+  failedCount: number;
+}
+
+/** 批量使用丹药/符箓（纯函数）：按给定实例 uid 逐件走 useItem 正式通道（各自扣库存、算品质、积丹毒与药性递减） */
+export function useItemsBatch(
+  state: GameState,
+  world: World,
+  uids: readonly string[],
+  rng: Rng,
+): BatchUseResult {
+  let current = state;
+  let usedCount = 0;
+  let failedCount = 0;
+  for (const uid of uids) {
+    const result = useItem(current, world, uid, rng);
+    if (result.ok) {
+      current = result.state;
+      usedCount += 1;
+    } else {
+      failedCount += 1;
+    }
+  }
+  return { state: current, usedCount, failedCount };
+}
+
 export function equipItem(state: GameState, items: Record<string, ItemDef>, uid: string): ItemResult {
   const item = findItem(state, uid);
   if (!item) return { ok: false, reason: 'not-found' };
