@@ -158,3 +158,22 @@
   - `12.1` 证据已基本齐备（桌面与手机 DPR2.75 的潮位、多幕、线索、秘境、策略与立绘回退均已在上述两轮脚本覆盖；如需补手机端逐项点一遍再勾选，我在最终收尾可补跑）。
   - `contract.md` 展示层补充建议（由你合入契约）：`NPC_PORTRAITS` 当前白名单为 `npc_chen`、`npc_rj_apothecary`、`npc_cm_keeper`、`npc_cm_harbormaster` 共 4 项，未命中 NPC 立绘映射继续回退纯文字/剪影，不得写入未入库路径。
 - **关联**：`docs/美术/素材清单-v1.md`（入库表与 §4.3 实操经验）、`src/ui/art.ts`、`src/styles.css`、`docs/reviews/第二阶段-Wave2-沧溟内容与UI接线-2027-01-01.md`
+
+## 2027-01-01 ｜ 完成 ｜ 沧溟 6 位核心 NPC 立绘全部入库（剩余 4 位已补齐），Task 6.5 / Task 9 勾选完成
+
+- **授权依据**：负责人明确指令「剩下 4 位也按这套画风补齐」（延续上一轮 ImageGen + 首批画风参考的既定路线），生图消耗已事先向负责人说明。
+- **本批入库 4 张**（均 800×1200 真透明 PNG ≤500KB，已连通域清孤立框线/碎点，规格与体积复核通过）：
+  - 城主 `npc_cm_elder` → `public/art/portraits/npc_cangming_elder.png`（249KB，参考陈执事画风引导一次达标：银白发古玉冠、深玄/淡墨青长袍古铜纹、无字薄石牌）
+  - 采珠女 `npc_cm_diver` → `public/art/portraits/npc_cangming_diver.png`（182KB，参考苏药婆画风仅取女性笔触一次达标：灰绿短袄蓑肩、珠贝与竹篓）
+  - 海市行商 `npc_cm_merchant` → `public/art/portraits/npc_cangming_merchant.png`（198KB；参考陈执事编辑模式照搬了簿册/钥匙且没画蒙面巾被弃用，改纯文本 + `aspect_ratio:"2:3"` 出 2 张选中 1 张：面巾严实遮口鼻、素面折扇、腰挂算盘与小木箱）
+  - 老渔夫 `npc_cm_fisher` → `public/art/portraits/npc_cangming_fisher.png`（221KB，斗笠蓑衣草鞋、补网梭与素色渔图卷）
+- **接线与勾选**：
+  - `src/ui/art.ts` 的 `NPC_PORTRAITS` 现为 **8 键**（原 2 + 沧溟 6 位核心 NPC）；未映射 NPC（如炼丹师 `npc_cm_alchemist`、修船匠 `npc_cm_shipwright` 及他图未入库 NPC）继续走纯文字/剪影回退，无 404。
+  - 仓库外 `tasks.md` 已勾选 **6.5、9.2** 及父项 **Task 6、Task 9**（子项现已全部 `[x]`），顶部状态行更新为「Task 0–11 全部完成并勾选，剩余 Task 12」。
+- **跨区最小改动说明（`tests/art-ui.test.ts` 第 28 行，再次向 Trae 明示）**：`NPC_PORTRAITS` 从 4 键增至 8 键，该硬编码预期数组同步最小更新为 8 键排序结果（未改测试逻辑），请 Trae 维护 `tests/**` 时以此为准。
+- **验证结果（全绿）**：
+  - `typecheck` 通过、`npm test` **654 项 / 71 文件全过**、`validate` 零错误零警告、`build` 通过。
+  - 无头 Edge 本批专项 `D:/temp/workbuddy-portrait-batch2-check.mjs` **10/10 PASS**（桌面 4 位立绘 800×1200 加载 + tone、行商立绘拦截缺图回退与解除恢复、未映射炼丹师回退、手机 390×844 DPR2.75 4 核低端档采珠女/行商立绘无横向溢出、零未捕获 JS 异常）；截图在 `D:/temp/workbuddy-portrait-shots/batch2-*`。
+  - 复跑 `D:/temp/workbuddy-wave2-check.mjs` **13/13 PASS**、`D:/temp/workbuddy-wave2-layout.mjs` **5/5 PASS**。
+- **更正契约落地段输入（覆盖上一条 4 项清单，以此 8 项为准）**：`NPC_PORTRAITS` 白名单为 `npc_chen`、`npc_rj_apothecary`、`npc_cm_keeper`、`npc_cm_harbormaster`、`npc_cm_elder`、`npc_cm_diver`、`npc_cm_merchant`、`npc_cm_fisher` 共 8 项；未命中映射回退纯文字/剪影，不得写入未入库路径。
+- **关联**：`docs/美术/素材清单-v1.md`、`src/ui/art.ts`、`public/art/portraits/npc_cangming_{elder,diver,merchant,fisher}.png`

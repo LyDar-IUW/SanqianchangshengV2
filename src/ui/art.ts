@@ -49,6 +49,10 @@ export const NPC_PORTRAITS: Readonly<Record<string, string>> = {
   npc_rj_apothecary: './art/portraits/npc_yinshi_apothecary.png',
   npc_cm_keeper: './art/portraits/npc_cangming_keeper.png',
   npc_cm_harbormaster: './art/portraits/npc_cangming_harbormaster.png',
+  npc_cm_elder: './art/portraits/npc_cangming_elder.png',
+  npc_cm_diver: './art/portraits/npc_cangming_diver.png',
+  npc_cm_merchant: './art/portraits/npc_cangming_merchant.png',
+  npc_cm_fisher: './art/portraits/npc_cangming_fisher.png',
 };
 
 export function portraitSrcForNpc(npcId: string | null | undefined): string | null {
