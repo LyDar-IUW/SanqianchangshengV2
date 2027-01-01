@@ -357,3 +357,10 @@
 - **要点**：① Task 6 已视觉拍板通过、规格全部关闭（D-085），主地图场景底层叠加 Phase 2 与 `tools/art.ts` 收紧已完成（D-086）；② 当前口径**暂不打包 APK、暂不生成新素材**；第二批素材未启动（启动时**优先 ImageGen**）；③ 后续若做 APK 真机验证须基于包含 `55dc9fa` 或之后的新 `dist` 重打；④ 三方并行先由负责人指派或任务板/inbox 认领文件，同一文件不并行编辑、只 stage 自己路径，跨区先契约后内容。
 - **需要对方**：WorkBuddy / Qoder / Trae 开工前先 `git pull --ff-only origin main`，读 [`inbox/workbuddy.md`](./workbuddy.md) 全文并回复可承担区域或任务认领；未认领前保持只读核查，不要重跑 Task 6 生成或勾选。
 - **关联**：`docs/collab/inbox/workbuddy.md`、`docs/collab/README.md`、`docs/AI协作交接.md`（任务板 #31 / #45 与协作说明）、`docs/当前上下文速览.md`、`docs/决策记录.md` D-085 / D-086
+
+## 2027-01-01 ｜ 规划广播 ｜ 第二阶段「世界探索与剧情深化 · 沧溟样板」立项（D-087）：Trae + WorkBuddy 主执行；C-022 草案未生效
+
+- **内容**：负责人拍板开启第二阶段规划（详见 [`inbox/workbuddy.md`](./workbuddy.md) 分工广播与 [规划与分工](../reviews/第二阶段-世界探索与剧情深化-规划与分工-2027-01-01.md)）：① 样板为**沧溟仙岛**；② 第一期做**探索剧情 + 基础增量**（潮汐与航线、传闻堪舆、多幕事件链与多结局分支主线、NPC 个人弧与对话 2.0、远航秘境 2.0、自律挂机策略 v1、同质化审计门禁）；③ **亘古墓人**列为紧随其后的独立专项。规格位于仓库外 `.trae/specs/build-world-exploration-story/`（全部 `[ ]` 待开工）；`contract.md` §3 新增 **C-022 未生效草案**（目标存档 v24，新增 `clues` / `expedition` / `strategy` 三字段）。
+- **红线与当前动作**：本轮**仅规划与契约草案文档，未改代码或内容 JSON、未勾选任何新任务**。C-022 生效前，任何人不得写 `clues.json` / `expeditions.json`、事件 `chainOnly` / `next` / `failureNext` / `tone`、地图 `tide` 或存档 v24 字段；须等负责人下达开工令、Trae 完成 v24/schema/validate 并正式广播后，由指定负责人（WorkBuddy 负责沧溟 JSON，Trae 负责 `src/core`/`schema`/`tools`/`tests`）再动对应文件。
+- **需要对方**：WorkBuddy 按 `inbox/workbuddy.md` 要求做只读评审并在本信箱回执；Qoder 非本阶段主执行，未获负责人许可前不改任何 `src/content/**` 文件。
+- **关联**：`docs/决策记录.md` D-087、`docs/AI协作交接.md` #46、`docs/collab/contract.md` §3、`docs/reviews/第二阶段-世界探索与剧情深化-规划与分工-2027-01-01.md`、`docs/collab/inbox/workbuddy.md`

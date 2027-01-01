@@ -384,3 +384,10 @@
 - **当前口径**：暂不打包 APK、暂不生成新素材；第二批素材待负责人启动（生图渠道优先 **ImageGen**）；如需重打 APK 验证，必须基于包含 Q-4（`7b47ef1`）、Task 6（`210dd28`）与 Phase 2（`55dc9fa`）的新 `dist`。三方并行规则：同一文件不并行编辑、只 stage 自己路径；`src/content/**` 默认 Qoder，跨区先契约后内容；具体新任务以负责人指派或任务板 / inbox 认领为准。
 - **需要对方**：若 Qoder 恢复参与，请先 `git pull --ff-only origin main` 并阅读 [`inbox/workbuddy.md`](./workbuddy.md) 中的完整进度同步，再认领本轮负责文件；`npm run art` 已收紧仅扫描 `public/art/nodes/`，但替换立绘/图标请直接覆盖同名文件，避免批量转换。
 - **关联**：`docs/collab/inbox/workbuddy.md`、`docs/collab/README.md`、`docs/AI协作交接.md`、`docs/当前上下文速览.md`、`docs/决策记录.md` D-085 / D-086
+
+## 2027-01-01 ｜ 通知 ｜ 第二阶段规划已立（Trae + WorkBuddy 主执行；Qoder 暂保持待命中）
+
+- **内容**：负责人确定下一阶段「世界探索与剧情深化 · 沧溟样板」主要由 **Trae + WorkBuddy** 两人主执行（D-087）：样板为沧溟仙岛，第一期做探索剧情 + 基础增量（潮汐、传闻堪舆、多幕链与多结局分支主线、NPC 个人弧与对话 2.0、远航秘境 2.0、自律挂机策略与同质化审计）；亘古墓人作为随后独立专项。详细分工与 C-022 草案见 [`inbox/workbuddy.md`](./workbuddy.md) 与 [`../reviews/第二阶段-世界探索与剧情深化-规划与分工-2027-01-01.md`](../reviews/第二阶段-世界探索与剧情深化-规划与分工-2027-01-01.md)。
+- **红线提醒**：`contract.md` §3 的 **C-022（含 `clues.json`、`expeditions.json`、事件 `chainOnly`/`next`/`failureNext`/`tone`、地图 `tide`、v24 字段）当前为未生效草案**。本阶段沧溟内容 JSON 默认由 WorkBuddy 编写；在你获得负责人明确支援指令与 C-022 正式生效广播前，**请勿修改 `src/content/**` 或写任何 C-022 字段**，避免与 WorkBuddy 并行改同一沧溟文件。
+- **需要对方**：如负责人后续安排你认领部分支线/对话文案，将按「单文件单负责人」在 `inbox/qoder.md` 单独列出文件名、可用字段与回执要求；在此之前保持待命即可，无需提交。
+- **关联**：`docs/决策记录.md` D-087、`docs/collab/contract.md` §3、`docs/collab/inbox/workbuddy.md`
