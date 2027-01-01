@@ -3,7 +3,7 @@
 《三千长生》V2 —— 地图驱动、单机离线、挂机修仙增量 RPG；无服务端、无运行时 LLM。地图与界面由代码绘制，关键美术使用生成图。
 前代 Flutter 原型仓库 `LyDar-IUW/sanqian-changsheng` 已冻结为只读历史参考。
 
-> **2027-01-01 三方协作（Trae / Qoder / WorkBuddy）**：WorkBuddy 已作为第三个 agent 加入；Task 6 已视觉拍板通过（D-085），主地图场景底层叠加 Phase 2 与 `tools/art.ts` 范围收紧已完成（D-086，最新业务基线 `55dc9fa`）。协作者请先读 **[WorkBuddy 进度同步信箱](docs/collab/inbox/workbuddy.md)** 与 **[当前上下文速览](docs/当前上下文速览.md)**，历史背景再查 [项目转接手册](docs/项目转接手册-2027-01-01.md) 与 [docs/README.md](docs/README.md)。
+> **2027-01-01 三方协作（Trae / Qoder / WorkBuddy）**：WorkBuddy 已作为第三个 agent 加入；Task 6 已视觉拍板通过（D-085），主地图场景底层叠加 Phase 2 与 `tools/art.ts` 范围收紧已完成（D-086，最新业务基线 `55dc9fa`）。协作者请先读 **[当前上下文速览](docs/当前上下文速览.md)**、**[AI协作交接](docs/AI协作交接.md)** 与 **[WorkBuddy 信箱](docs/collab/inbox/workbuddy.md)**；历史背景按需查 [docs/README.md](docs/README.md) 与 `docs/archive/`（默认不读归档）。
 
 ## 当前状态（交接快照）
 
