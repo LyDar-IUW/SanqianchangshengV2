@@ -10,6 +10,8 @@ import type { World } from '../core/world';
 import { HelpFileSchema } from '../core/help';
 import { LocalLoopFileSchema } from '../core/local-loop';
 import { ReincarnationFileSchema } from '../core/meta';
+import type { ClueDef } from '../core/clues';
+import type { ExpeditionDef } from '../core/expedition';
 import actionsFile from './actions.json';
 import affixesFile from './affixes.json';
 import artsFile from './arts.json';
@@ -38,6 +40,8 @@ import {
   TechniquesFileSchema,
   DaotuFileSchema,
   DialoguesFileSchema,
+  CluesFileSchema,
+  ExpeditionsFileSchema,
   type PathDef,
 } from './schema';
 
@@ -75,12 +79,23 @@ const reincarnationFiles = import.meta.glob('./reincarnation.json', { eager: tru
 const loopFiles = import.meta.glob('./loops/*.json', { eager: true, import: 'default' });
 /** 帮助 / 百科与首次提示（C-021）可选：没有 help.json 时三张表为空 */
 const helpFiles = import.meta.glob('./help.json', { eager: true, import: 'default' });
+/** 探索线索（C-022）与远航秘境（C-022）可选：没有对应文件时为空表 */
+const clueFiles = import.meta.glob('./clues.json', { eager: true, import: 'default' });
+const expeditionFiles = import.meta.glob('./expeditions.json', { eager: true, import: 'default' });
 
 function pick(files: Record<string, unknown>, key: string, label: string): unknown {
   const file = files[key];
   if (file === undefined) throw new Error(`缺少${label}：${key}`);
   return file;
 }
+
+/** 全量线索 / 远航秘境定义（跨地图合并，供 validate 做全局 id 唯一与 pathId 合法性校验） */
+export const ALL_CLUES: readonly ClueDef[] = clueFiles['./clues.json']
+  ? CluesFileSchema.parse(clueFiles['./clues.json']).clues
+  : [];
+export const ALL_EXPEDITIONS: readonly ExpeditionDef[] = expeditionFiles['./expeditions.json']
+  ? ExpeditionsFileSchema.parse(expeditionFiles['./expeditions.json']).expeditions
+  : [];
 
 export const DEFAULT_PATH_ID = 'sect';
 
@@ -178,6 +193,9 @@ export function loadWorld(pathId: string = DEFAULT_PATH_ID): World {
     cycleNotes: reincarnation.notes,
     loops,
     help,
+    ...(map.tide ? { tide: { periodDays: map.tide.periodDays } } : {}),
+    clues: ALL_CLUES.filter((clue) => clue.pathId === path.id),
+    expeditions: ALL_EXPEDITIONS.filter((expedition) => expedition.pathId === path.id),
     quests: quests.quests,
     npcs: npcs.npcs,
     arts: ArtsFileSchema.parse(artsFile).arts,

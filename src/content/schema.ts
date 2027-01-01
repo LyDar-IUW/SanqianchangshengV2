@@ -9,6 +9,8 @@ import { TechniqueDefSchema } from '../core/technique';
 import { DaotuDefSchema } from '../core/daotu';
 import { DialogueDefSchema } from '../core/dialogue';
 import { HookDefSchema } from '../core/hook';
+import { ClueDefSchema } from '../core/clues';
+import { ExpeditionDefSchema } from '../core/expedition';
 
 export const ShopEntrySchema = z.object({
   itemId: z.string().min(1),
@@ -58,6 +60,8 @@ export const MapFileSchema = z.object({
   startNode: z.string().min(1),
   regions: z.array(RegionDefSchema).optional(),
   submaps: z.array(SubmapSchema).optional(),
+  /** 潮位周期（修仙日，整数 ≥4；C-022）：day % periodDays < floor(periodDays/2) 为涨潮 */
+  tide: z.object({ periodDays: z.number().int().min(4) }).optional(),
   nodes: z.array(NodeDefSchema).min(1),
 });
 
@@ -150,6 +154,14 @@ export const DaotuFileSchema = z.object({
 
 export const DialoguesFileSchema = z.object({
   dialogues: z.array(DialogueDefSchema).min(1),
+});
+
+export const CluesFileSchema = z.object({
+  clues: z.array(ClueDefSchema),
+});
+
+export const ExpeditionsFileSchema = z.object({
+  expeditions: z.array(ExpeditionDefSchema),
 });
 
 export type MapFile = z.infer<typeof MapFileSchema>;

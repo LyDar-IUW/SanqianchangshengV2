@@ -47,7 +47,7 @@ export interface TextEntry {
 }
 
 /** 正文里的占位符不算拉丁字母 */
-const PLACEHOLDERS = /\{(?:npc|place)\}/g;
+const PLACEHOLDERS = /\{(?:npc|place|tide)\}/g;
 
 /** 引擎自带的行为池：不要求达到样板的池密度 */
 const ENGINE_POOLS = new Set(['travel', 'hongchen', 'hongchen_death', 'seclude', 'study']);
@@ -76,7 +76,10 @@ export function worldTexts(world: World): TextEntry[] {
   for (const event of world.events) {
     add(`事件 ${event.id}`, event.title);
     add(`事件 ${event.id}`, event.text);
-    event.choices.forEach((choice, index) => add(`事件 ${event.id} 选项 ${index}`, choice.label));
+    event.choices.forEach((choice, index) => {
+      add(`事件 ${event.id} 选项 ${index}`, choice.label);
+      add(`事件 ${event.id} 选项 ${index} 口吻`, choice.tone);
+    });
   }
 
   for (const quest of world.quests) {
@@ -138,7 +141,24 @@ export function worldTexts(world: World): TextEntry[] {
   for (const dialogue of world.dialogues) {
     add(`对话 ${dialogue.id}`, dialogue.title);
     add(`对话 ${dialogue.id}`, dialogue.text);
-    dialogue.choices.forEach((choice, index) => add(`对话 ${dialogue.id} 选项 ${index}`, choice.label));
+    dialogue.choices.forEach((choice, index) => {
+      add(`对话 ${dialogue.id} 选项 ${index}`, choice.label);
+      add(`对话 ${dialogue.id} 选项 ${index} 口吻`, choice.tone);
+    });
+  }
+
+  /** 探索线索与远航秘境（C-022） */
+  for (const clue of world.clues ?? []) {
+    add(`线索 ${clue.id}`, clue.title);
+    add(`线索 ${clue.id}`, clue.text);
+  }
+  for (const expedition of world.expeditions ?? []) {
+    add(`秘境 ${expedition.id}`, expedition.name);
+    add(`秘境 ${expedition.id}`, expedition.desc);
+    for (const affix of expedition.affixes) {
+      add(`秘境 ${expedition.id} 词缀 ${affix.id}`, affix.name);
+      add(`秘境 ${expedition.id} 词缀 ${affix.id}`, affix.text);
+    }
   }
   for (const hook of world.hooks) {
     add(`钩子 ${hook.id}`, hook.title);
@@ -244,7 +264,11 @@ export function checkNamingRules(
  * 「样板图」按 lexicon.targets.sampleStage.nodes.min 判定（地点数含子图），旧图不套这条线。
  */
 export function checkDensityRules(
-  events: readonly { pools: readonly string[]; once?: boolean | undefined }[],
+  events: readonly {
+    pools: readonly string[];
+    once?: boolean | undefined;
+    chainOnly?: boolean | undefined;
+  }[],
   poolRefs: readonly string[],
   nodeCount: number,
 ): TextProblem[] {
@@ -253,6 +277,7 @@ export function checkDensityRules(
 
   const counts = new Map<string, number>();
   for (const event of events) {
+    if (event.chainOnly === true) continue;
     for (const pool of event.pools) counts.set(pool, (counts.get(pool) ?? 0) + 1);
   }
 

@@ -12,6 +12,8 @@ import type { HelpFile } from './help';
 import type { HookDef } from './hook';
 import type { GoalDef, LegacyUpgradeDef } from './meta';
 import type { LocalLoopFile } from './local-loop';
+import type { ClueDef } from './clues';
+import type { ExpeditionDef } from './expedition';
 
 export interface World {
   pathId: string;
@@ -52,6 +54,12 @@ export interface World {
   loops: LocalLoopFile;
   /** 帮助 / 百科与首次提示（C-021）：六图共享；无 help.json 时为空表 */
   help: HelpFile;
+  /** 地图潮位配置（C-022，地图顶层可选 tide）；未配置的地图恒按 tide=0 */
+  tide?: { periodDays: number };
+  /** 本图传闻线索（C-022，可选 clues.json 中 pathId 匹配本图的条目；无文件时为空数组） */
+  clues?: ClueDef[];
+  /** 本图远航秘境（C-022，可选 expeditions.json 中 pathId 匹配本图的条目；无文件时为空数组） */
+  expeditions?: ExpeditionDef[];
   recipes: RecipeDef[];
   crops: CropDef[];
   /** 每日触发一次事件检定的概率（主动行动） */

@@ -170,4 +170,39 @@ describe('死亡与转世', () => {
     reincarnate(state, world, '仙力枯竭', 1000);
     expect(JSON.stringify(state)).toBe(before);
   });
+
+  it('转世清空 clues 与 expedition（丢弃 stash），保留 strategy.rules 但 enabled 重置 false（v24）', () => {
+    const rules = [
+      {
+        id: 'sr_dandu',
+        enabled: true,
+        when: { metric: 'dandu' as const, op: 'gte' as const, value: 40 },
+        action: { type: 'useItem' as const, defId: 'item_calm_pill' },
+      },
+    ];
+    const state: GameState = {
+      ...base(),
+      clues: ['clue_cm_a', 'clue_cm_b'],
+      expedition: {
+        id: 'exp_cm_x',
+        entryNode: 'node_cm_harbor',
+        layer: 1,
+        maxLayers: 3,
+        affixId: 'lowQi',
+        nodes: [{ key: 'n0', pool: 'cm_exp_l1', done: false }],
+        stash: [{ defId: 'item_qi_pill', count: 3 }],
+      },
+      strategy: { enabled: true, rules },
+    };
+    const result = reincarnate(state, world, '坐化', 500);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.clues).toEqual([]);
+    expect(result.state.expedition).toBeNull();
+    expect(result.state.strategy.enabled).toBe(false);
+    expect(result.state.strategy.rules).toEqual(rules);
+    // 深拷贝：修改新世规则不影响前世引用
+    result.state.strategy.rules[0]!.enabled = false;
+    expect(state.strategy.rules[0]!.enabled).toBe(true);
+  });
 });

@@ -1,7 +1,7 @@
 # schema 契约
 
-> 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-021 保持有效。
-> 最后更新：2026-12-25 ｜ 存档版本：23 ｜ 依据：D-034、`43079b2`、`909b533`、`93af3e8`；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸、C-015 符箓与阵法、C-016 傀儡、C-017 道途扩展框架、C-018 构筑与冲突道具联动、C-019 轮回 meta 与目标阶梯、C-020 本地沙盒循环、C-021 帮助 / 百科与首次提示均已合入
+> 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-022 保持有效（C-022 内容写入负责人：WorkBuddy）。
+> 最后更新：2027-01-01 ｜ 存档版本：24 ｜ 依据：D-034、D-089；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸、C-015 符箓与阵法、C-016 傀儡、C-017 道途扩展框架、C-018 构筑与冲突道具联动、C-019 轮回 meta 与目标阶梯、C-020 本地沙盒循环、C-021 帮助 / 百科与首次提示、C-022 第二阶段探索线索/多幕链与口吻/远航秘境/自律策略/潮汐均已写入 schema 并生效
 > 内容侧（Qoder）只按本文件写数据；未列入「已生效」的字段不要写进提交。
 
 ## 1. 所有权
@@ -911,13 +911,145 @@
 - **校验**：categories id 固定为 `basics / daotu / build / reincarnation / local / arts` 且六类齐全；entry id 以 `help_` 开头、tip id 以 `tip_` 开头且各自唯一；`category` / `related` 引用存在；`summary` ≤40 字；`body` 1–5 段；`cond` 可解析；文本巡检纳入帮助标题 / 摘要 / 正文与提示标题 / 正文；文案遵循 `lexicon.json`（无感叹号 / 省略号连用 / 拉丁字母）。
 - **内容侧落地清单（Qoder，Task 13）**：新建 `src/content/help.json`，按上述结构提供 `categories`（六类齐备，名称可自定、`order` 建议 1–6）、`entries` 16–20 条（按上述覆盖清单，`id` 用 `help_*`、`summary` ≤40 字、`body` 1–5 段、`related` 只连相关条目）与 `tips` 8–12 条（`id` 用 `tip_*`、`cond` 用世界无关条件如 `g.realm >= 1` / `g.day >= 30` / `g.dandu >= 10` / `g.attrs.xianli <= ...`，避免具体地图条件）；不改地图 / 节点 / 事件 / 任务 / 物品 / 道途 / 测试；落盘后跑 `npm run typecheck` / `npm test` / `npm run validate`（零错误零警告）并在 `inbox/qoder.md` 回执。
 
+### C-022 探索线索 / 多幕事件链与口吻 / 远航秘境 2.0 / 自律策略 / 潮汐（**已生效**，存档 24）
+
+**生效状态与运行时边界（重要，先读再写代码/内容）**
+- **Wave 0（已落地）**：全部 JSON schema 与 Zod 类型、存档 v24 三字段及 23→24 迁移与跨世规则、`validate` 全量校验（含文本巡检）、`EventChoiceView.tone` 视图映射、随机抽池 `selectEvent` 与任务目标拉取 `questEventTarget` 过滤 `chainOnly`、非引擎池密度计数排除 `chainOnly`、潮汐纯函数 `tideInfo` 与事件/选项 cond `tide` 和事件文本 `{tide}` 占位。
+- **Wave 1（schema 已就绪，core 运行时随 Task 2–5 逐个交付并再广播；联调前不要提前调用）**：
+  - **Task 2**：`src/core/clues.ts` 的 `availableClues(state, world)` / `surveyClue(state, world, clueId)`（当前该文件只导出 `ClueDefSchema` 与 `ClueDef` 类型）。
+  - **Task 3**：`resolvePending` 显式返回 `chainedNext?: PendingEvent | null` 的多幕接续运行时（`main.ts` 的 `choose()` 在 Task 3 广播前**不要**提前读 `chainedNext` 接线，否则编译报错；非空直接展示下一幕不进中间 `resultView`、无后继为 `null` 的口径不变）。同时 Task 3 统一补齐对话/多回合冲突选项 cond 与 `quest.cond` / `region.unlock` / `node.unlock` / `tip.cond` 的 `tide` 上下文（**当前 `tide` 仅在事件自身 `cond`、普通事件选项 `cond`、事件 `text` 的 `{tide}` 与 `tideInfo` 中可靠；冲突选项 cond、任务/区域/节点/提示 cond 里 `tide` 暂为 0，请勿提前在这些位置写 `tide`**）。
+  - **Task 4**：`src/core/expedition.ts` 的 `enterExpedition` / 层内探索 / 撤离 / 深入等运行函数与词缀数值规则（当前该文件只导出 schema、`ExpeditionRun` 类型与 `EXPEDITION_AFFIX_IDS` 枚举）。
+  - **Task 5**：`src/core/strategy.ts` 的 `setStrategyConfig` 纯规范化、`StrategyReport` 与在线/离线策略评估（当前 `StrategyConfigSchema` 等在 `src/core/state.ts`）。
+
+#### 1. 既有结构新增可选字段（不填时与 v23 行为完全一致）
+
+```jsonc
+// 地图文件 src/content/maps/<map>.json（顶层可选）
+{ "tide": { "periodDays": 20 } } // periodDays 为 ≥4 整数；沧溟配 20。无 tide 地图表达式 tide 恒为 0
+
+// EventDef（src/core/event.ts）新增可选
+{ "chainOnly": true } // true：只由选项 next / failureNext 跳转，不进随机池、不被任务目标池拉取；pools 仍需填非空数组（如 ["cm_chain"]）
+
+// EventChoice（普通事件与对话共用 EventChoiceSchema）新增可选
+{
+  "tone": "试探",                   // 1–6 字；UI 显示在选项按钮旁；已纳入禁词/拉丁字母/感叹号/省略号文本巡检
+  "next": "ev_cm_chain_02",        // 结算后衔接的事件 id（须存在于本图 world.events 且 chainOnly === true；对话 id 不可作为目标）
+  "failureNext": "ev_cm_chain_bad" // 仅检定失败时优先跳，缺省回退 next；写了 failureNext 必须带 check 检定，否则 validate 报错
+}
+```
+
+- **`chainOnly` 任务约束**：任务的 `event` 步骤**严禁**指向 `chainOnly` 事件（validate 报错；因为目标拉取已过滤它，会导致刷不出来）。链内任务进度请用 `flag` / `talk` 信号，或挂在非 `chainOnly` 事件上。
+- **池计数口径**：`chainOnly` 计入 `pools` 名称合法性收集，但统计非引擎池「最少 ≥3 事件」时不计入（防止用链中间幕凑池数）；若链事件自带专用 `pools` 且不被节点/行动引用，不会触发非引擎池 ≥3 检查。
+- **`EventChoiceView.tone?: string`（已实现）**：`presentEvent` 在普通事件与 `presentDialogue`（内部 `asEvent`）中统一把 `choice.tone` 写入 `view.choices[].tone`；未写 `tone` 的旧选项 view **不携带 `tone` 键**（值为 undefined）。冲突构筑合成选项（`source` 非空、`ConflictKitOption`）本身无 `tone` 字段，view 中为 undefined，UI 直接读 `choice.tone` 即可，无需反查 `def.choices[index]`。
+- **潮汐算法（`src/core/tide.ts`，已导出）**：`tideInfo(state, world): { value: 0 | 1; label: '涨潮' | '退潮'; daysToSwitch: number } | null`。无 `tide` 返回 `null`；`half = Math.floor(periodDays / 2)`，`pos = Math.floor(day) % periodDays`；`pos < half` 为涨潮 `value=1, label='涨潮', daysToSwitch = half - pos`，否则退潮 `value=0, label='退潮', daysToSwitch = periodDays - pos`。`{tide}` 占位渲染为「涨潮」/「退潮」（无 `tide` 地图渲染为「退潮」，对应 `tide=0`）。
+- **链静态校验（`src/core/event-chain.ts` 导出纯函数 `checkEventChainRules`，validate 已调用）**：`failureNext` 无 `check` 报错；`next`/`failureNext` 目标不存在、非本图事件或未标 `chainOnly: true` 均报错；`next`/`failureNext` 依赖图有环报「多幕链成环」；最大链深 >12 报错（链深口径：沿 `next`/`failureNext` 最长路径经过的事件数，含入口事件本身；叶子 `chainOnly` 无后继正常收尾）。
+
+#### 2. 探索线索：`src/content/clues.json`（可选文件，六图共享一份，按 `pathId` 分发到各 `world.clues`）
+
+文件结构 `{ "clues": [ ClueDef, ... ] }`（允许空数组；无文件时 `world.clues` 为 `[]`）：
+
+```jsonc
+{
+  "id": "clue_cm_mist_reef",     // 必须 ^clue_ 前缀且全局唯一；validate 另查全局重复
+  "pathId": "xiandao",           // 必须是 paths.json 已声明仙途；loadWorld 只把 pathId 匹配的线索放进对应 world.clues
+  "title": "雾外礁影",            // 1–12 字
+  "text": "老船工说退潮时雾外有礁影。", // 1–60 字，纳入文本巡检
+  "cond": "quest.q_cm_01 == 1",  // 可选：浮现条件表达式，缺省恒真
+  "targetNode": "node_cm_...",   // 必须存在于本图（主图或子图节点）
+  "costDays": 2,                 // 整数 1–10
+  "costQili": 2,                 // 整数 0–10
+  "grantExplore": "deep",        // 'known' | 'deep'；探索度只升不降 unknown(0)<known(1)<explored(2)<deep(3)
+  "setFlag": "cm_found_reef"     // 可选：完成后写 state.flags[setFlag] = 1
+}
+```
+
+- 存档记录：`state.clues: string[]` 存已完成堪舆的线索 id（跨世清零）。
+- Wave 1 接口约定（Task 2 交付）：`availableClues(state, world)` 返回 `{ clue, canSurvey, reason? }[]`（列表展示为 `pathId` 匹配、`cond` 成立、未包含在 `state.clues` 中；当目标已达 `grantExplore` 等级且 `setFlag`（若有）已设置时 `canSurvey=false` 防刷）；`surveyClue` 前置要求 `!state.pendingEvent`（无待决事件卡），**确定性扣日**推进 `costDays`（不触发中途随机事件覆盖事件卡）并扣 `costQili`，返回 `{ ok, state, reason?, daysSpent? }`。
+
+#### 3. 远航秘境 2.0：`src/content/expeditions.json`（可选文件，六图共享一份，按 `pathId` 分发到各 `world.expeditions`）
+
+文件结构 `{ "expeditions": [ ExpeditionDef, ... ] }`（允许空数组；无文件时 `world.expeditions` 为 `[]`）：
+
+```jsonc
+{
+  "id": "exp_cm_...",
+  "pathId": "xiandao",
+  "name": "秘境名称",
+  "desc": "一句背景说明，1–50 字。",
+  "entryNode": "node_cm_...",     // 必须是本图【主图】存在的节点（world.map.nodes）
+  "cond": "flag.cm_exp_open == 1", // 可选，可解析表达式
+  "entryCost": { "days": 1, "qili": 2 }, // days 整数 ≥0，qili ≥0
+  "maxLayers": 3,                  // 整数 1–3，且必须 === layers.length
+  "layers": [                      // 层序号 layer 必须严格按 1..maxLayers 顺序
+    { "layer": 1, "nodeCount": 3, "pools": ["cm_exp_l1"], "rewardPool": ["item_..."] } // nodeCount 3–4；pools/rewardPool 非空
+  ],
+  "affixes": [                     // 至少 1 个；单秘境 id 不重复；id 必须属于 EXPEDITION_AFFIX_IDS
+    { "id": "lowQi", "name": "灵气逆流", "text": "灵气倒灌，闭关受阻而参悟通明。", "weight": 10 } // weight 可选整数 ≥1，缺省按 1
+  ],
+  "bossEventId": "cf_cm_..."       // 可选：须指向本图 kind === 'conflict' 的事件
+}
+```
+
+- **`EXPEDITION_AFFIX_IDS`**（导出自 `src/core/expedition.ts`）：`['lowQi', 'yinSha', 'beastTide', 'richTide'] as const`（灵气逆流 / 阴煞侵神 / 兽潮 / 灵潮；词缀机制规则由 Task 4 core 按 id 实现，内容只写 `name`/`text`/`weight`）。
+- **池约束**：`layers[].pools` 必须在本图有事件存在，且**不得写 `'explore'` 或 `'travel'`**（秘境统一用 `cm_exp_*` 专属池，也不挂节点 `eventPools` / `travel`）；`rewardPool` 物品 id 必须存在于 `world.items`。秘境文案（`name`/`desc`/词缀 `name`/`text`）全部纳入文本巡检。
+
+#### 4. 存档 v24（`SCHEMA_VERSION = 24`，23→24 迁移补齐，仅新增 3 个顶层字段）
+
+```jsonc
+{
+  "clues": [],                              // string[]：已堪舆线索 id；23→24 补 []；转世清零 []
+  "expedition": null,                       // ExpeditionRun | null；23→24 补 null；转世置 null 并丢弃 stash
+  "strategy": { "enabled": false, "rules": [] } // StrategyConfig；23→24 补默认；转世保留 rules（深拷贝）但 enabled=false
+}
+```
+
+- **`ExpeditionRun`（`src/core/expedition.ts` 导出 `ExpeditionRunSchema` / 类型 `ExpeditionRun`）**：
+  ```ts
+  interface ExpeditionRun {
+    id: string;            // ExpeditionDef.id
+    entryNode: string;     // 撤离/失败返回的主图节点
+    layer: number;         // 当前层 1..maxLayers
+    maxLayers: number;     // 1–3
+    affixId: 'lowQi' | 'yinSha' | 'beastTide' | 'richTide'; // 当前层生效词缀
+    nodes: { key: string; pool: string; done: boolean }[]; // 本层岔路（3–4 个，schema 允许 1–4 以兼容生成过程）：key 本层唯一标识，pool 该岔路抽取池，done 完成标记
+    stash: { defId: string; count: number }[]; // 收获袋（count 整数 ≥1），撤离时入背包，未撤离转世丢弃
+  }
+  ```
+- **`StrategyConfig` / `StrategyRule`（`src/core/state.ts` 导出 `StrategyConfigSchema` 等）**：
+  ```jsonc
+  {
+    "enabled": false,
+    "rules": [ // 数组最多 8 条（schema max(8) 强制）；自上而下首条可执行命中
+      {
+        "id": "sr_1",
+        "enabled": true,
+        "when": { "metric": "dandu", "op": "gte", "value": 50 }, // metric: dandu / lingshi / xiuweiRatio / qiliRatio / xianliRatio（比例 0–1）；op: gte / lte；value: number ≥0
+        "action": { "type": "useItem", "defId": "item_calm_pill" } // 或 { "type": "setPersistent", "actionId": "alchemy" }
+      }
+    ]
+  }
+  ```
+- **策略护栏与账单（Wave 1 Task 5 运行时，冻结约定）**：每日每规则最多触发一次；**仙力比例 `< 0.25` 护栏白名单仅允许效果含提升仙力的丹药 `useItem`**（其余 `setPersistent` 与非仙力恢复丹药一律跳过）；不自动大境突破、不自动答事件卡、不自动开启主动冲突；`setPersistent` 只接受当前节点 `actions` 中存在且安全的常驻行动 id。core 提供纯函数 `setStrategyConfig` 与结构化 `StrategyReport`；`localStorage`（键 `sanqian-changsheng/strategy-report`）持久化由 WorkBuddy `strategy-panel.ts` 负责，不进存档。
+- **轮回综合口径**：`tipsSeen`、功法跨世规则、轮回 meta 等照旧；C-022 三字段严格按上表「clues 清零 / expedition 清空丢 stash / strategy.rules 保留且 enabled=false」执行（`src/core/reincarnate.ts` 已实现并测试）。
+
+#### 5. `validate` 已接入的 C-022 校验汇总
+
+- 链：目标存在（本图事件，非对话）且 `chainOnly === true`、`failureNext` 须配 `check`、无环、最大链深 ≤12；任务 `event` 步骤不得指向 `chainOnly`；非引擎引用池密度计数排除 `chainOnly`。
+- `tone`：1–6 字，并连同 `label`/正文一起过 `lexicon.json` 禁词（warning）、感叹号/连续省略号/拉丁字母（error）巡检；`{tide}` 加入占位符白名单。
+- 线索：id `clue_` 前缀且全局唯一、`pathId` 为已声明仙途、本图内唯一、标题 1–12 / 正文 1–60 字、`targetNode` 在本图、`costDays` 1–10、`costQili` 0–10、`cond` 可解析；标题/正文纳入 `worldTexts`。
+- 秘境：id 全局唯一、`pathId` 合法、`desc` ≤50 字、`entryNode` 为本图主图节点、`cond` 可解析、`maxLayers === layers.length` 且层序号 1..maxLayers、`nodeCount` 3–4、`pools`/`rewardPool` 非空且引用存在（不含 `explore`/`travel`）、词缀在枚举内且 id 不重复、`weight` ≥1 整数、`bossEventId` 存在且 `kind === 'conflict'`；名称/说明/词缀文案纳入 `worldTexts`。
+
+#### 6. 审计门禁常量与 NPC 个人弧归属约定（供 Wave 3 Task 11）
+
+- 常量 `XIANDAO_SAMPLE_THRESHOLDS`（导出自 `src/core/homogenization.ts`）：`{ minEndings: 3, minNpcArcs: 6, minArcSegments: 3, maxPureExploreCollectShare: 0.45, minExpeditionAffixes: 4 }`。
+- 个人弧统计**只数多幕链事件段，不用闲聊对话凑数**。为避免仅靠模糊 token 匹配产生歧义，**建议 WorkBuddy 写 NPC 个人弧事件时在 `pools` 里同时带上显式标签 `"arc:<npcId>"`**（例如 `"pools": ["cm_keeper", "arc:npc_cm_keeper"]`）：该标签不被节点/行动 `eventPools` 引用，不会触发非引擎池 ≥3 计数，但能 100% 稳定被 `auditWorld` 归属到对应 NPC；再加 `talk` 任务或入口事件推进即可。结局 flag 按约定写 `flag.cm_end_<分支>`（匹配 `(^|_)end([_0-9]|$)`）。
+
 ## 3. 未生效（等引擎侧 Trae 实现并广播后才可写）
 
 | 字段 / 能力 | 状态 | 内容侧动作 |
 |---|---|---|
 | 跨界域传送阵 / 渡口 | 未实现 | 不写跨图节点 |
 | 区域「传闻态」 | 未实现 | 只写开放 / 未开放 |
-| **C-022 探索线索 / 多幕事件链与口吻标签 / 远航秘境 / 自律策略 / 潮汐（第二阶段）** | **规划中（未生效草案）**：详见 `docs/reviews/第二阶段-世界探索与剧情深化-规划与分工-2027-01-01.md`；目标存档 **v24** | **严禁提前写入** `clues.json` / `expeditions.json`、事件 `chainOnly`/`next`/`failureNext`/`tone`、地图 `tide` 或新存档字段；须等 Trae 完成 schema/迁移/校验并移入 §2 广播后由指定负责人写沧溟样板 JSON |
 
 ## 4. 变更流程
 

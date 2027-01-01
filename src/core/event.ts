@@ -13,6 +13,7 @@ import { evaluate, type ExprContext } from './expr';
 import { grantItems } from './item';
 import type { Rng } from './rng';
 import type { GameState } from './state';
+import { tideInfo } from './tide';
 import type { World } from './world';
 
 export const CheckSchema = z.object({
@@ -72,6 +73,12 @@ export const EventChoiceSchema = z.object({
   enemyDamage: EnemyDamageSchema.optional(),
   /** 多回合冲突：使用后 N 回合内不可再选（0–5；缺省无冷却）（C-018） */
   cooldown: z.number().int().min(0).max(5).optional(),
+  /** 选项口吻标签（1–6 字，UI 显示在选项旁；C-022） */
+  tone: z.string().min(1).max(6).optional(),
+  /** 多幕链：结算后衔接的事件 id（目标须 chainOnly: true；C-022，运行时随 Task 3 交付） */
+  next: z.string().min(1).optional(),
+  /** 多幕链：仅检定失败时优先跳转的事件 id（缺省回退 next；须配 check；C-022） */
+  failureNext: z.string().min(1).optional(),
 });
 
 export const EventDefSchema = z.object({
@@ -93,6 +100,8 @@ export const EventDefSchema = z.object({
   victory: z.array(EffectSchema).optional(),
   /** 回合用尽且未分胜负时结算的效果 */
   timeout: z.array(EffectSchema).optional(),
+  /** 多幕链中间幕标记：true 时只由选项 next / failureNext 跳转，不进随机池、不被任务目标拉取（C-022） */
+  chainOnly: z.boolean().optional(),
 });
 
 export type EventChoice = z.infer<typeof EventChoiceSchema>;
@@ -185,9 +194,11 @@ function choiceLethal(state: GameState, choice: LethalBranch): LethalLevel {
 const ATTR_KEYS = ['xianli', 'fali', 'qili', 'lingshi', 'xinjing', 'xinmo'] as const;
 type AttrKey = (typeof ATTR_KEYS)[number];
 
-export function stateContext(state: GameState): ExprContext {
+export function stateContext(state: GameState, tidePeriodDays?: number): ExprContext {
+  const tideValue = tideInfo(state, { tide: tidePeriodDays !== undefined ? { periodDays: tidePeriodDays } : undefined })?.value ?? 0;
   return {
     get(path) {
+      if (path === 'tide') return tideValue;
       if (path === 'g.day') return state.day;
       if (path === 'g.realm') return state.realm;
       if (path === 'g.xiuwei') return state.xiuwei;
@@ -213,23 +224,27 @@ export function stateContext(state: GameState): ExprContext {
   };
 }
 
-export function isEventAvailable(state: GameState, def: EventDef): boolean {
+export function isEventAvailable(state: GameState, def: EventDef, tidePeriodDays?: number): boolean {
   const last = state.eventLog[def.id];
   if (def.once && last !== undefined) return false;
   if (def.cooldown !== undefined && last !== undefined && state.day - last < def.cooldown) return false;
-  if (def.cond && !evaluate(def.cond, stateContext(state))) return false;
+  if (def.cond && !evaluate(def.cond, stateContext(state, tidePeriodDays))) return false;
   return true;
 }
 
-/** 从事件池中按权重抽取一个当前可用的事件；没有可用事件时返回 null */
+/** 从事件池中按权重抽取一个当前可用的事件；排除 chainOnly 事件；没有可用事件时返回 null */
 export function selectEvent(
   state: GameState,
   events: readonly EventDef[],
   pools: readonly string[],
   rng: Rng,
+  tidePeriodDays?: number,
 ): EventDef | null {
   const candidates = events.filter(
-    (def) => def.pools.some((pool) => pools.includes(pool)) && isEventAvailable(state, def),
+    (def) =>
+      def.chainOnly !== true &&
+      def.pools.some((pool) => pools.includes(pool)) &&
+      isEventAvailable(state, def, tidePeriodDays),
   );
   if (candidates.length === 0) return null;
 
@@ -279,6 +294,8 @@ export interface ConflictView {
 export interface EventChoiceView {
   index: number;
   label: string;
+  /** 选项口吻标签（1–6 字；C-022，普通事件与 asEvent 对话统一由 view 带出） */
+  tone?: string;
   check: { attr: Check['attr']; dc: number; modifier: number; chance: number } | null;
   risk: Threat | null;
   retreat: boolean;
@@ -347,7 +364,8 @@ export function presentEvent(
   conflict: ConflictState | null = null,
   world?: World,
 ): EventView {
-  const context = stateContext(state);
+  const context = stateContext(state, world?.tide?.periodDays);
+  const tideLabel = tideInfo(state, { tide: world?.tide })?.label ?? '退潮';
   const conflictActive = Boolean(def.enemy && conflict);
   const round = conflict?.round ?? 1;
 
@@ -364,6 +382,7 @@ export function presentEvent(
       return {
         index,
         label: choice.label,
+        ...(choice.tone !== undefined ? { tone: choice.tone } : {}),
         enabled,
         check: choice.check
           ? {
@@ -422,7 +441,10 @@ export function presentEvent(
     id: def.id,
     kind: def.kind,
     title: def.title,
-    text: def.text.replaceAll('{place}', placeName).replaceAll('{npc}', npcName ?? '故人'),
+    text: def.text
+      .replaceAll('{place}', placeName)
+      .replaceAll('{npc}', npcName ?? '故人')
+      .replaceAll('{tide}', tideLabel),
     choices,
     conflict: conflictViewOf(state, def, conflict),
   };
@@ -451,7 +473,7 @@ export function resolveChoice(
 ): EventResolution {
   const choice = def.choices[choiceIndex];
   if (!choice) throw new Error(`事件 ${def.id} 不存在选项 ${choiceIndex}`);
-  if (choice.cond && !evaluate(choice.cond, stateContext(state))) {
+  if (choice.cond && !evaluate(choice.cond, stateContext(state, world?.tide?.periodDays))) {
     throw new Error(`事件 ${def.id} 的选项 ${choiceIndex} 当前不可选`);
   }
 

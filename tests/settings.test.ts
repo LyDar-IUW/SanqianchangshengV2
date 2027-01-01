@@ -7,6 +7,7 @@ import {
   importSave,
 } from '../src/core/save';
 import { createInitialState } from '../src/core/state';
+import { SCHEMA_VERSION } from '../src/core/version';
 import {
   ANIM_INTENSITY_KEY,
   ANIM_SETTING_KEY,
@@ -154,15 +155,21 @@ describe('Task 14 存档导出 / 导入', () => {
     expect(importSave(JSON.stringify(tampered))).toEqual({ ok: false, reason: 'checksum-mismatch' });
   });
 
-  it('导入旧版本存档会自动走迁移链（v22 → v23）', () => {
+  it('导入旧版本存档会自动走迁移链（v22 → 当前版本）', () => {
     const legacy = state() as unknown as Record<string, unknown>;
     delete legacy.tipsSeen;
+    delete legacy.clues;
+    delete legacy.expedition;
+    delete legacy.strategy;
     legacy.version = 22;
     const imported = importSave(envelopeOf(22, legacy));
     expect(imported.ok).toBe(true);
     if (!imported.ok) return;
-    expect(imported.state.version).toBe(23);
+    expect(imported.state.version).toBe(SCHEMA_VERSION);
     expect(imported.state.tipsSeen).toEqual([]);
+    expect(imported.state.clues).toEqual([]);
+    expect(imported.state.expedition).toBeNull();
+    expect(imported.state.strategy).toEqual({ enabled: false, rules: [] });
   });
 
   it('校验失败时返回结果不包含可写入的状态（调用方不会触碰现有存档）', () => {

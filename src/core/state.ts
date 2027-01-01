@@ -10,6 +10,7 @@ import {
 } from './balance';
 import { SPEED_TIERS, type SpeedTier } from './clock';
 import { ItemInstanceSchema, QUALITY_IDS } from './item';
+import { ExpeditionRunSchema } from './expedition';
 import type { NodeProgress } from './map';
 import { SCHEMA_VERSION } from './version';
 
@@ -152,6 +153,35 @@ export const SpeedTierSchema = z.custom<SpeedTier>(
   { message: '倍速档必须是 1 / 4 / 16' },
 );
 
+/** 自律挂机策略规则（C-022，存档 v24）：最多 8 条，自上而下首条可执行命中 */
+export const StrategyConditionSchema = z.object({
+  metric: z.enum(['dandu', 'lingshi', 'xiuweiRatio', 'qiliRatio', 'xianliRatio']),
+  op: z.enum(['gte', 'lte']),
+  value: z.number().min(0),
+});
+
+export const StrategyActionSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('useItem'), defId: z.string().min(1) }),
+  z.object({ type: z.literal('setPersistent'), actionId: z.string().min(1) }),
+]);
+
+export const StrategyRuleSchema = z.object({
+  id: z.string().min(1),
+  enabled: z.boolean(),
+  when: StrategyConditionSchema,
+  action: StrategyActionSchema,
+});
+
+export const StrategyConfigSchema = z.object({
+  enabled: z.boolean(),
+  rules: z.array(StrategyRuleSchema).max(8),
+});
+
+export type StrategyCondition = z.infer<typeof StrategyConditionSchema>;
+export type StrategyAction = z.infer<typeof StrategyActionSchema>;
+export type StrategyRule = z.infer<typeof StrategyRuleSchema>;
+export type StrategyConfig = z.infer<typeof StrategyConfigSchema>;
+
 export const GameStateSchema = z.object({
   version: z.number().int().min(1),
   seed: z.number().int().min(0),
@@ -217,6 +247,12 @@ export const GameStateSchema = z.object({
   localIncidents: z.record(z.string(), z.number().int().min(0)),
   /** 已读的首次提示 id（C-021，存档 v23；跨世保留，避免重复打扰） */
   tipsSeen: z.array(z.string()),
+  /** 已堪舆完成的线索 id（C-022，存档 v24；随新世清零） */
+  clues: z.array(z.string()),
+  /** 进行中的远航秘境 2.0（C-022，存档 v24；null 表示不在秘境中，轮回清空） */
+  expedition: ExpeditionRunSchema.nullable(),
+  /** 自律挂机策略（C-022，存档 v24；轮回保留 rules 但 enabled 重置为 false） */
+  strategy: StrategyConfigSchema,
   /** 背景时钟累积的不足一日的余数 */
   timeCarry: z.number().min(0),
   rng: RngStateSchema,
@@ -308,6 +344,9 @@ export function createInitialState(params: NewGameParams): GameState {
     commissions: {},
     localIncidents: {},
     tipsSeen: [],
+    clues: [],
+    expedition: null,
+    strategy: { enabled: false, rules: [] },
     timeCarry: 0,
     rng: { seed, streams: {} },
   };

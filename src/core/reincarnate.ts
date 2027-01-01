@@ -36,7 +36,8 @@ export type ReincarnateResult =
  * 转世：消耗一点仙道本源，从头开始。
  * 保留：本源（减一）、前世录、图鉴、印记、随机种子、仙途道途、轮回道韵 / 传承 / 已达成目标（C-019）。
  * 获得：道韵 `legacyGain`；传承 `startLingshi` 叠加到新世初始灵石。
- * 清除：境界、修为、属性、灵石、行囊、装备、百艺、灵田、任务、事件记录、地图探索、故人录。
+ * 清除：境界、修为、属性、灵石、行囊、装备、百艺、灵田、任务、事件记录、地图探索、故人录、
+ * 已堪舆线索 clues 与进行中的远航秘境 expedition（丢弃 stash）；自律策略 rules 保留但 enabled 重置为 false。
  * 本源耗尽时死亡即轮回中断，由调用方决定如何收场。
  */
 export function reincarnate(
@@ -80,6 +81,9 @@ export function reincarnate(
       legacyRanks: state.legacyRanks,
       achievements: state.achievements,
       tipsSeen: state.tipsSeen,
+      clues: [],
+      expedition: null,
+      strategy: { enabled: false, rules: state.strategy.rules.map((rule) => ({ ...rule })) },
       rng: state.rng,
     },
   };

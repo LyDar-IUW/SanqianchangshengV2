@@ -1,4 +1,6 @@
-import { PATHS, hasWorldContent, loadWorld } from '../src/content';
+import { ALL_CLUES, ALL_EXPEDITIONS, PATHS, hasWorldContent, loadWorld } from '../src/content';
+import { EXPEDITION_AFFIX_IDS } from '../src/core/expedition';
+import { checkEventChainRules } from '../src/core/event-chain';
 import { DEFAULT_DAOTU_ID } from '../src/core/daotu';
 import { STYLES } from '../src/ui/map-render/styles';
 import { validateExpression } from '../src/core/expr';
@@ -296,6 +298,20 @@ function validateWorld(pathId: string): WorldReport {
     });
   }
 
+  // 多幕链（C-022）：目标存在且 chainOnly、failureNext 须配 check、无环且链深 ≤12
+  if (world.tide) {
+    check(
+      Number.isInteger(world.tide.periodDays) && world.tide.periodDays >= 4,
+      `地图 ${world.realmId} 的 tide.periodDays 须为 ≥4 的整数`,
+    );
+  }
+  for (const message of checkEventChainRules({
+    events: world.events,
+    dialogues: world.dialogues,
+  })) {
+    problems.push(message);
+  }
+
   // 对话卡：人物必须存在，id 不得与事件重复，条件与效果按事件规则校验
   const dialogueIds = new Set<string>();
   for (const dialogue of world.dialogues) {
@@ -541,9 +557,14 @@ function validateWorld(pathId: string): WorldReport {
           );
         }
         if (task.type === 'event') {
+          const targetEvent = world.events.find((event) => event.id === task.event);
           check(
-            world.events.some((event) => event.id === task.event),
+            Boolean(targetEvent),
             `任务 ${quest.id} 引用了不存在的事件 ${task.event ?? ''}`,
+          );
+          check(
+            targetEvent?.chainOnly !== true,
+            `任务 ${quest.id} 的 event 步骤指向 chainOnly 事件 ${task.event ?? ''}（目标池不会拉取 chainOnly 事件，请改用 flag / talk 信号或非 chainOnly 事件）`,
           );
         }
         if (task.type === 'craft' || task.type === 'collect') {
@@ -769,6 +790,98 @@ function validateWorld(pathId: string): WorldReport {
     }
   }
 
+  // 探索线索与远航秘境（C-022）：文件级 id 唯一与 pathId 归属在文件尾部全局检查，此处校验本图引用与数值
+  const localClueIds = new Set<string>();
+  for (const clue of world.clues ?? []) {
+    check(clue.id.startsWith('clue_'), `线索 id 需以 clue_ 开头：${clue.id}`);
+    check(!localClueIds.has(clue.id), `线索 id 重复：${clue.id}`);
+    localClueIds.add(clue.id);
+    check(clue.pathId === world.pathId, `线索 ${clue.id} 的 pathId（${clue.pathId}）与本图不符`);
+    check(clue.title.length >= 1 && clue.title.length <= 12, `线索 ${clue.id} 标题须为 1–12 字`);
+    check(clue.text.length >= 1 && clue.text.length <= 60, `线索 ${clue.id} 正文须为 1–60 字`);
+    check(
+      seenNodeIds.has(clue.targetNode),
+      `线索 ${clue.id} 的堪舆目标地点 ${clue.targetNode} 不在本图`,
+    );
+    check(
+      Number.isInteger(clue.costDays) && clue.costDays >= 1 && clue.costDays <= 10,
+      `线索 ${clue.id} 的 costDays 须为 1–10 的整数`,
+    );
+    check(
+      Number.isInteger(clue.costQili) && clue.costQili >= 0 && clue.costQili <= 10,
+      `线索 ${clue.id} 的 costQili 须为 0–10 的整数`,
+    );
+    if (clue.cond) {
+      const error = validateExpression(clue.cond);
+      check(error === null, `线索 ${clue.id} 的条件无法解析：${error ?? ''}`);
+    }
+  }
+
+  const localExpIds = new Set<string>();
+  for (const expedition of world.expeditions ?? []) {
+    check(!localExpIds.has(expedition.id), `秘境 id 重复：${expedition.id}`);
+    localExpIds.add(expedition.id);
+    check(expedition.pathId === world.pathId, `秘境 ${expedition.id} 的 pathId（${expedition.pathId}）与本图不符`);
+    check(expedition.desc.length >= 1 && expedition.desc.length <= 50, `秘境 ${expedition.id} 的 desc 须为 1–50 字`);
+    check(
+      Boolean(world.map.nodes[expedition.entryNode]),
+      `秘境 ${expedition.id} 的入口 entryNode 须为本图主图存在的地点：${expedition.entryNode}`,
+    );
+    if (expedition.cond) {
+      const error = validateExpression(expedition.cond);
+      check(error === null, `秘境 ${expedition.id} 的条件无法解析：${error ?? ''}`);
+    }
+    check(
+      Number.isInteger(expedition.maxLayers) &&
+        expedition.maxLayers >= 1 &&
+        expedition.maxLayers <= 3 &&
+        expedition.layers.length === expedition.maxLayers,
+      `秘境 ${expedition.id} 的 maxLayers（1–3）须等于 layers.length`,
+    );
+    expedition.layers.forEach((layer, index) => {
+      check(layer.layer === index + 1, `秘境 ${expedition.id} 第 ${index + 1} 层序号须为 ${index + 1}`);
+      check(
+        layer.nodeCount >= 3 && layer.nodeCount <= 4,
+        `秘境 ${expedition.id} 第 ${layer.layer} 层 nodeCount 须为 3–4`,
+      );
+      check(layer.pools.length > 0, `秘境 ${expedition.id} 第 ${layer.layer} 层 pools 不能为空`);
+      for (const pool of layer.pools) {
+        check(eventPools.has(pool), `秘境 ${expedition.id} 第 ${layer.layer} 层引用了没有事件的事件池 ${pool}`);
+        check(
+          pool !== 'explore' && pool !== 'travel',
+          `秘境 ${expedition.id} 第 ${layer.layer} 层不应挂公共池 ${pool}（请用专属秘境池）`,
+        );
+      }
+      check(layer.rewardPool.length > 0, `秘境 ${expedition.id} 第 ${layer.layer} 层 rewardPool 不能为空`);
+      for (const itemId of layer.rewardPool) {
+        check(Boolean(world.items[itemId]), `秘境 ${expedition.id} 奖励池引用了不存在的物品 ${itemId}`);
+      }
+    });
+    check(expedition.affixes.length > 0, `秘境 ${expedition.id} 至少配置一个环境词缀`);
+    const affixIds = new Set<string>();
+    for (const affix of expedition.affixes) {
+      check(
+        (EXPEDITION_AFFIX_IDS as readonly string[]).includes(affix.id),
+        `秘境 ${expedition.id} 词缀 id 不在 core 枚举内：${affix.id}`,
+      );
+      check(!affixIds.has(affix.id), `秘境 ${expedition.id} 词缀 id 重复：${affix.id}`);
+      affixIds.add(affix.id);
+      if (affix.weight !== undefined) {
+        check(
+          Number.isInteger(affix.weight) && affix.weight >= 1,
+          `秘境 ${expedition.id} 词缀 ${affix.id} 的 weight 须为 ≥1 的整数`,
+        );
+      }
+    }
+    if (expedition.bossEventId) {
+      const boss = world.events.find((event) => event.id === expedition.bossEventId);
+      check(Boolean(boss), `秘境 ${expedition.id} 的 bossEventId 不存在：${expedition.bossEventId}`);
+      if (boss) {
+        check(boss.kind === 'conflict', `秘境 ${expedition.id} 的 bossEventId 须指向 conflict 事件：${expedition.bossEventId}`);
+      }
+    }
+  }
+
   // 丹方与作物
   for (const recipe of world.recipes) {
     check(Boolean(world.items[recipe.output]), `丹方 ${recipe.id} 的产出物品不存在：${recipe.output}`);
@@ -835,6 +948,8 @@ function validateWorld(pathId: string): WorldReport {
       地方事件: world.loops.incidents.length,
       百科条目: world.help.entries.length,
       首次提示: world.help.tips.length,
+      线索: (world.clues ?? []).length,
+      远航秘境: (world.expeditions ?? []).length,
       百艺: world.arts.length,
       物品: Object.keys(world.items).length,
       词条: world.affixes.length,
@@ -856,9 +971,29 @@ const ready = selected.filter((path) => hasWorldContent(path.id));
 const pending = selected.filter((path) => !hasWorldContent(path.id)).map((path) => path.name);
 const reports = ready.map((path) => validateWorld(path.id));
 
+/** C-022 全局文件检查：clues.json / expeditions.json 跨地图合并加载，pathId 拼错会导致任何图都不显示 */
+const declaredPathIds = new Set(PATHS.map((path) => path.id));
+const globalIds = { clues: new Set<string>(), expeditions: new Set<string>() };
+const globalProblems: string[] = [];
+for (const clue of ALL_CLUES) {
+  if (globalIds.clues.has(clue.id)) globalProblems.push(`线索 id 跨文件/跨图重复：${clue.id}`);
+  globalIds.clues.add(clue.id);
+  if (!declaredPathIds.has(clue.pathId)) {
+    globalProblems.push(`线索 ${clue.id} 的 pathId 不是已声明仙途：${clue.pathId}`);
+  }
+}
+for (const expedition of ALL_EXPEDITIONS) {
+  if (globalIds.expeditions.has(expedition.id)) globalProblems.push(`秘境 id 重复：${expedition.id}`);
+  globalIds.expeditions.add(expedition.id);
+  if (!declaredPathIds.has(expedition.pathId)) {
+    globalProblems.push(`秘境 ${expedition.id} 的 pathId 不是已声明仙途：${expedition.pathId}`);
+  }
+}
+
 const problems = [
   ...(onlyPath && selected.length === 0 ? [`未知的仙途：${onlyPath}`] : []),
   ...duplicates.map((id) => `仙途 id 重复：${id}`),
+  ...globalProblems,
   ...reports.flatMap((report) =>
     report.problems.map((problem) => `[${report.pathName}] ${problem}`),
   ),

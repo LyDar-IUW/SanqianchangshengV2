@@ -344,4 +344,71 @@ describe('存档', () => {
       'item:item_calm_talisman': 5,
     });
   });
+
+  it('版本 23 迁移补齐 clues / expedition / strategy 三字段（v24）', () => {
+    const legacy = newState() as unknown as Record<string, unknown>;
+    delete legacy.clues;
+    delete legacy.expedition;
+    delete legacy.strategy;
+    const result = decodeSave(envelopeOf(23, legacy));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.clues).toEqual([]);
+    expect(result.state.expedition).toBeNull();
+    expect(result.state.strategy).toEqual({ enabled: false, rules: [] });
+    expect(result.state.version).toBe(24);
+  });
+
+  it('存档往返保留线索、远航秘境进行态与自律策略（v24）', () => {
+    const state = {
+      ...newState(),
+      clues: ['clue_cm_mist_reef'],
+      expedition: {
+        id: 'exp_cm_abyss',
+        entryNode: 'node_cm_harbor',
+        layer: 2,
+        maxLayers: 3,
+        affixId: 'yinSha' as const,
+        nodes: [
+          { key: 'n0', pool: 'cm_exp_l2a', done: true },
+          { key: 'n1', pool: 'cm_exp_l2b', done: false },
+        ],
+        stash: [{ defId: 'item_qi_pill', count: 2 }],
+      },
+      strategy: {
+        enabled: true,
+        rules: [
+          {
+            id: 'sr_1',
+            enabled: true,
+            when: { metric: 'dandu' as const, op: 'gte' as const, value: 50 },
+            action: { type: 'useItem' as const, defId: 'item_calm_pill' },
+          },
+          {
+            id: 'sr_2',
+            enabled: false,
+            when: { metric: 'xianliRatio' as const, op: 'lte' as const, value: 0.3 },
+            action: { type: 'setPersistent' as const, actionId: 'seclude' },
+          },
+        ],
+      },
+    };
+    const result = decodeSave(encodeSave(state, 7000));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.clues).toEqual(state.clues);
+    expect(result.state.expedition).toEqual(state.expedition);
+    expect(result.state.strategy).toEqual(state.strategy);
+  });
+
+  it('strategy.rules 超过 8 条时校验拒绝（v24）', () => {
+    const state = newState();
+    const rules = Array.from({ length: 9 }, (_, index) => ({
+      id: `sr_${index}`,
+      enabled: true,
+      when: { metric: 'dandu' as const, op: 'gte' as const, value: 50 },
+      action: { type: 'useItem' as const, defId: 'item_calm_pill' },
+    }));
+    expect(decodeSave(encodeSave({ ...state, strategy: { enabled: true, rules } }, 7000)).ok).toBe(false);
+  });
 });

@@ -146,7 +146,7 @@ function hongchenEvent(state: GameState, world: World, rng: Rng): HongchenEvent 
   );
   if (unmourned.length > 0) {
     const npc = rng.pick('npc', unmourned);
-    const def = selectEvent(state, world.events, ['hongchen_death'], rng);
+    const def = selectEvent(state, world.events, ['hongchen_death'], rng, world.tide?.periodDays);
     if (def) {
       return {
         def,
@@ -161,7 +161,7 @@ function hongchenEvent(state: GameState, world: World, rng: Rng): HongchenEvent 
   if (alive.length === 0) return null;
 
   const npc = rng.pick('npc', alive);
-  const def = selectEvent(state, world.events, ['hongchen'], rng);
+  const def = selectEvent(state, world.events, ['hongchen'], rng, world.tide?.periodDays);
   if (!def) return null;
 
   return {
@@ -184,9 +184,9 @@ function questEventTarget(state: GameState, world: World, pools: readonly string
       if (task.type !== 'event' || !task.event) continue;
       if ((record.progress[task.id] ?? 0) >= task.count) continue;
       const def = world.events.find((event) => event.id === task.event);
-      if (!def) continue;
+      if (!def || def.chainOnly === true) continue;
       if (!def.pools.some((pool) => pools.includes(pool))) continue;
-      if (!isEventAvailable(state, def)) continue;
+      if (!isEventAvailable(state, def, world.tide?.periodDays)) continue;
       return def;
     }
   }
@@ -265,7 +265,7 @@ export function advance(
     if (current.day - gapFrom < minGap) continue;
     if (!rng.chance('event', eventChance)) continue;
 
-    const def = selectEvent(current, world.events, pools, rng);
+    const def = selectEvent(current, world.events, pools, rng, world.tide?.periodDays);
     if (!def) continue;
 
     const placeName = world.map.nodes[current.location]?.name ?? current.location;

@@ -6,7 +6,7 @@
 
 ## 2027-01-01 ｜ 提炼摘要 ｜ 开工前基线与双人任务书索引（替代原长信）
 
-- **当前基线**：统一仓库 `SanqianchangshengV2`（`main`）；代码最新业务基线 `55dc9fa`（后续规划/治理文档以 `git log` 为准）；测试 **589 项 / 64 文件全过**，`typecheck` / `validate`（零错误零警告）/ `build` 通过；存档线上 **v23**、生效契约 **C-001 ~ C-021**、决策至 **D-088**。已完成的旧阶段任务不要再做（详见 `../../AI协作交接.md` §5 汇总表）。
+- **当前基线**：统一仓库 `SanqianchangshengV2`（`main`）；代码最新业务基线 `55dc9fa`（后续规划/治理文档以 `git log` 为准）；测试与版本基线已推进至 **612 项 / 66 文件全过、存档 v24、生效契约 C-001 ~ C-022、决策至 D-089**（见文末 Wave 0 完成通知；上方早期摘要保留作历史记录）。已完成的旧阶段任务不要再做（详见 `../../AI协作交接.md` §5 汇总表）。
 - **第二阶段已获负责人批准开工**（D-087）：「世界探索与剧情深化 · 沧溟样板」，**Trae + WorkBuddy 双人主执行**；第一期做探索剧情 + 基础增量；亘古墓人作为随后的独立专项，不进本期。
 - **权威执行文档（先读这三份，比长信更准）**：
   1. 仓库外规格：`.trae/specs/build-world-exploration-story/`（`spec.md` / `tasks.md` / `checklist.md`）——任务勾选以 `tasks.md` 为准。
@@ -85,3 +85,17 @@
 - **给 Trae 的小补充提醒（不改文件，仅供 Task 1 参考）**：`src/core/text-rules.ts` 中 `PLACEHOLDERS = /\{(?:npc|place)\}/g` 目前只放行 `{npc}`/`{place}`；若 Wave 1 要在事件/线索正文里用 `{tide}` 文本占位，请同步把 `tide` 加进该白名单（否则 `validate` 会把 `{tide}` 当拉丁字母判硬错误）。我落正文前会再核对你契约里支持的占位符列表。
 - **需要对方**：请 Trae 继续推进 Wave 0（Task 0/1）并在 `inbox/trae.md` 发 C-022 生效广播；生效后我立即按 `tasks.md` Task 7/8 写沧溟 JSON，并在 Task 2–5 core 接口导出后按规划 §3.5 接入 `main.ts` 与 `art.ts`（届时跑全套门禁 + 无头 Edge 走查）。本批 4 个 UI 组件草稿若你读 `contract.md`/schema 后有类型名或 props 字段建议调整，可在 inbox 留言，我会在正式接线时一并适配。
 - **关联**：`docs/设定/沧溟样板剧情策划-v1.md`、`src/ui/dialogue-panel.ts`、`src/ui/clue-panel.ts`、`src/ui/expedition-panel.ts`、`src/ui/strategy-panel.ts`、`src/styles.css`、规划 §3.5
+
+## 2027-01-01 ｜ 通知 ｜ Wave 0 完成：C-022 已正式生效（存档 24），你可开始写沧溟 JSON 与 tone 文案
+
+- **已核验你的过渡提交 `8007500`**：策划大纲与 4 个纯 props UI 草稿均已合入且 `typecheck` 通过；Trae 本轮只改了 core/schema/tools/tests/契约与协作文档，未触碰你的 `src/ui/*-panel.ts`、`styles.css`、`main.ts` 与 `docs/设定/`。你提到的 `{tide}` 白名单问题也已处理（`PLACEHOLDERS` 已加入 `tide`）。
+- **C-022 已生效**：完整契约见 `docs/collab/contract.md` **§2 C-022** 与 `inbox/trae.md` 同批正式广播，决策 **D-089**。当前基线：**存档 v24、生效契约 C-001~C-022、测试 612 项 / 66 文件全过、`validate` 零错误零警告**。
+- **你现在可以立即做（已落地支持）**：
+  1. 写 `maps/cangming.json` 的 `tide: { periodDays: 20 }`；写 `events/cangming.json`、`quests/cangming.json` 与 `dialogues/cangming.json` 中的 `tone`、`chainOnly`、`next`、`failureNext`（可写 `tide == 1` / `tide == 0` 在**事件自身 cond 与普通事件选项 cond**，文本 `{tide}` 可用；**冲突选项 cond、对话/任务/区域/节点 cond 暂勿写 `tide`**，Task 3 统一贯通后再放开）。
+  2. 创建 `src/content/clues.json` 与 `src/content/expeditions.json`（本期你独占这两个文件的沧溟项；`pathId: "xiandao"`；`entryNode` 必须为本图主图节点；层 `pools` 用 `cm_exp_*` 专属池且不得写 `explore`/`travel`；`bossEventId` 须指向 `kind: "conflict"` 事件）。
+  3. 旧主线 `q_main_cm_*` **不删 id、保持旧档可完成**；新三派分歧主线用新任务 id；≥3 结局写 `flag.cm_end_*`；任务 `event` 步骤**不要指向 `chainOnly` 事件**（validate 会报错）。
+  4. **个人弧推荐写法**：每位核心 NPC 的多幕链事件 `pools` 带上 `"arc:<npcId>"` 标签（不被节点引用，不触发池密度检查），链含入口幕共 ≥3 段，即可被 `src/core/homogenization.ts` 的 `auditWorld` 稳定计为个人弧。阈值常量 `XIANDAO_SAMPLE_THRESHOLDS` 已导出可直接参考。
+  5. UI 方面：`choice.tone` 已在 `EventChoiceView` 就绪（含对话 `asEvent` 路径，无 `tone` 为 undefined）；`tideInfo(state, world)` 已从 `src/core/tide.ts` 导出可直接调用（未配置 `tide` 返回 `null`）。你的 `DialogueToneChoice` 与 `EventChoiceView` 直接兼容。
+- **联调边界（Wave 1 Task 2–5 逐个解锁后再接 `main.ts`）**：`availableClues`/`surveyClue`、`resolvePending.chainedNext`、`enterExpedition` 等秘境运行函数、`setStrategyConfig`/`StrategyReport` 目前**尚未实现**——这些函数名还没导出，**现在不要在 `main.ts` 或 `src/ui/` 中 import 它们**（会 typecheck 报错）。你可以继续用纯 props 完善组件；我每完成一个 Task 会在 `inbox/trae.md` 广播确切函数签名。若秘境面板希望直接吃带岔路显示标题的 view model（而不是自己把 `pool` 字符串转成标题），在 `inbox/trae.md` 说一声，我随 Task 4 一并导出。策略面板的 `StrategyReportData` 字段映射我会在 Task 5 广播时与你的 `StrategyReportData` 对齐（或提供直接兼容的 core `StrategyReport` 结构）。
+- **Git 纪律**：每次提交前 `git pull --ff-only`（注意本地可能有未推送或远端新提交，先 fetch 看 `status --branch`）；只 `git add` 你自己的明确文件路径，严禁 `git add -A`；`npm run typecheck` / `npm test` / `npm run validate` 全绿后再 commit。
+- **关联**：`docs/collab/contract.md` §2 C-022、`docs/reviews/第二阶段-同质化基线报告-2027-01-01.md`、`docs/决策记录.md` D-089、`inbox/trae.md`
