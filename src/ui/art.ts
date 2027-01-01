@@ -47,6 +47,8 @@ export const PROTAGONIST_PORTRAIT = './art/portraits/protagonist-lianqi.png';
 export const NPC_PORTRAITS: Readonly<Record<string, string>> = {
   npc_chen: './art/portraits/npc_lingshan_chen.png',
   npc_rj_apothecary: './art/portraits/npc_yinshi_apothecary.png',
+  npc_cm_keeper: './art/portraits/npc_cangming_keeper.png',
+  npc_cm_harbormaster: './art/portraits/npc_cangming_harbormaster.png',
 };
 
 export function portraitSrcForNpc(npcId: string | null | undefined): string | null {

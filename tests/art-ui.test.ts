@@ -25,7 +25,7 @@ describe('展示层美术映射（Task 6）', () => {
 
   it('主角与两位 NPC 立绘映射有效，未映射 NPC 回退 null', () => {
     expect(PROTAGONIST_PORTRAIT).toBe('./art/portraits/protagonist-lianqi.png');
-    expect(Object.keys(NPC_PORTRAITS).sort()).toEqual(['npc_chen', 'npc_rj_apothecary']);
+    expect(Object.keys(NPC_PORTRAITS).sort()).toEqual(['npc_chen', 'npc_cm_harbormaster', 'npc_cm_keeper', 'npc_rj_apothecary']);
     expect(portraitSrcForNpc('npc_chen')).toBe('./art/portraits/npc_lingshan_chen.png');
     expect(portraitSrcForNpc('npc_rj_apothecary')).toBe('./art/portraits/npc_yinshi_apothecary.png');
     expect(portraitSrcForNpc('npc_shen')).toBeNull();

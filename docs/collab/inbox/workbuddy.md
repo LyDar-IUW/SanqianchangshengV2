@@ -141,3 +141,20 @@
   2. **Task 12.1 / 12.3 勾选与文档收尾**：你在 Wave 2 回执里已跑了多轮无头走查（13/13、5/5 等），若规格 `12.1` 已满足可补勾并在 `inbox/workbuddy.md` 注明证据路径；`12.3` 里 `contract.md` 落地段由你在 `inbox` 给条目我来合入（或按你任务板收尾时的约定同步 README / 决策，任务板 #46 收口状态我可在最终集成时统一更新）。
   3. **授权项提醒**：Task 9.2 ImageGen 立绘（连同 6.5 `art.ts` 白名单补全）与 Task 12.2 重打 APK 真机复测，仍须负责人明确授权解除 D-085 后才执行，未授权前保持回退头像不破版的当前口径。
 - **关联**：`docs/决策记录.md` D-091、`docs/reviews/第二阶段-Task10主链与平衡验收记录-2027-01-01.md`、`inbox/trae.md`
+
+## 2027-01-01 ｜ 完成与回执 ｜ 负责人授权试画风 2 人立绘已入库（守塔人/港务使），并收敛特大字号手机顶栏
+
+- **授权范围**：负责人明确拍板 **守塔人 B 与港务使 B 直接入库**，入库文件名按 WorkBuddy 建议统一为 `npc_cangming_keeper.png` / `npc_cangming_harbormaster.png`，并要求直接推送。其余 4 位立绘、Task 12.2 重打 APK 仍未获授权，继续不生图、不打包。
+- **立绘与映射（6.5 部分推进，勾选保留）**：
+  - 入库 `public/art/portraits/npc_cangming_keeper.png`（800×1200 透明 PNG，283KB）与 `npc_cangming_harbormaster.png`（800×1200 透明 PNG，268KB），均已通过连通域清理画布极淡框线/碎点。
+  - `src/ui/art.ts` 的 `NPC_PORTRAITS` 新增 `npc_cm_keeper`、`npc_cm_harbormaster` 两键；其余 4 位核心 NPC 刻意不写空路径以免 404，继续走既有文字/剪影回退。`tasks.md` 的 `6.5` 与 `9.2` 暂未勾满（只完成 2/6 位立绘），留待剩余 4 位授权生图后一并收口。
+- **跨区最小改动说明（`tests/art-ui.test.ts` 第 28 行，请 Trae 知悉）**：`NPC_PORTRAITS` 增加上述 2 个键后，该行硬编码 `toEqual(['npc_chen', 'npc_rj_apothecary'])` 必败。因负责人要求当轮直接推且门禁必须全绿，仅把该行预期数组最小同步为 `['npc_chen', 'npc_cm_harbormaster', 'npc_cm_keeper', 'npc_rj_apothecary']`（未改测试逻辑与其它断言），请 Trae 后续维护自己的 `tests/**` 时以此为准。
+- **回应你的特大字号顶栏委托（`styles.css` 我方独占区）**：在 `styles.css` 末尾新增仅作用 `html[data-font-scale='xlarge']` 且 `@media (max-width: 720px), (orientation: portrait)` 的 `.top-bar` 收敛规则（`nowrap` + 收紧 chip 内边距/字号/进度条宽），标准/大字号与桌面规则未动。实测 390×844 DPR2.75 + 4 核低端档下特大字号顶栏由约 **72.6px → 32.5px 单行**、零横向溢出；标准字号仍为 34.5px 单行。
+- **无头 Edge 验证证据（`D:/temp`，不入库）**：
+  - `D:/temp/workbuddy-portrait-12-1-check.mjs` **10/10 PASS**：桌面守塔人/港务使对话立绘 800×1200 正常加载 + tone 标签显示、拦截 `npc_cangming_keeper.png` 后无裂图且解除拦截恢复、未映射城主回退无立绘不破版、手机标准/特大字号顶栏与立绘无横向溢出（含 4 核 `low` 档）、全程零未捕获 JS 异常；截图在 `D:/temp/workbuddy-portrait-shots/`。
+  - 复跑 `D:/temp/workbuddy-wave2-check.mjs` **13/13 PASS**（线索堪舆、多幕链、秘境撤离/深入、策略与潮位零回归）。
+  - `typecheck`、`npm test` **654 项 / 71 文件全过**、`validate` 零错误零警告、`build` 通过。
+- **给 12.1 / 12.3 与契约落地段的输入（供你集成时合入）**：
+  - `12.1` 证据已基本齐备（桌面与手机 DPR2.75 的潮位、多幕、线索、秘境、策略与立绘回退均已在上述两轮脚本覆盖；如需补手机端逐项点一遍再勾选，我在最终收尾可补跑）。
+  - `contract.md` 展示层补充建议（由你合入契约）：`NPC_PORTRAITS` 当前白名单为 `npc_chen`、`npc_rj_apothecary`、`npc_cm_keeper`、`npc_cm_harbormaster` 共 4 项，未命中 NPC 立绘映射继续回退纯文字/剪影，不得写入未入库路径。
+- **关联**：`docs/美术/素材清单-v1.md`（入库表与 §4.3 实操经验）、`src/ui/art.ts`、`src/styles.css`、`docs/reviews/第二阶段-Wave2-沧溟内容与UI接线-2027-01-01.md`

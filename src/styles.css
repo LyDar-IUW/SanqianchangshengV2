@@ -2798,3 +2798,26 @@ button.quest-guide:hover {
     padding: 0.85rem;
   }
 }
+
+/* HF-2 特大字号手机顶栏单行收敛（仅作用 xlarge 档，标准/大字号与桌面保持原样） */
+@media (max-width: 720px), (orientation: portrait) {
+  html[data-font-scale='xlarge'] .top-bar {
+    flex-wrap: nowrap;
+    gap: 0.2rem;
+    padding: 0.2rem 0.3rem 0.26rem;
+  }
+
+  html[data-font-scale='xlarge'] .top-bar .chip {
+    padding: 0.1rem 0.26rem;
+    font-size: 0.6rem;
+    white-space: nowrap;
+  }
+
+  html[data-font-scale='xlarge'] .hud-top .chip-value {
+    font-size: 0.62rem;
+  }
+
+  html[data-font-scale='xlarge'] .top-bar .bar {
+    width: 1.4rem;
+  }
+}
