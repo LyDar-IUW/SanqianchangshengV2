@@ -231,7 +231,7 @@ export function resolveConflictChoice(
 ): ConflictRoundResult {
   const choice = def.choices[choiceIndex];
   if (!choice) throw new Error(`事件 ${def.id} 不存在选项 ${choiceIndex}`);
-  if (choice.cond && !evaluate(choice.cond, stateContext(state))) {
+  if (choice.cond && !evaluate(choice.cond, stateContext(state, world?.tide?.periodDays))) {
     throw new Error(`事件 ${def.id} 的选项 ${choiceIndex} 当前不可选`);
   }
   if (choice.once && conflict.used.includes(choiceIndex)) {

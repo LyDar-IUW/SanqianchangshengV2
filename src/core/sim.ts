@@ -17,6 +17,13 @@ import {
   type EventView,
 } from './event';
 import { collectModifiers } from './item';
+import { settleExpeditionEvent } from './expedition';
+import {
+  accumulateStrategyStep,
+  createStrategyReport,
+  evaluateStrategyStep,
+  type StrategyReport,
+} from './strategy';
 import { matchIncident, startIncident } from './local-loop';
 import { ageNpcs, meetNpcs } from './npc';
 import { settlePuppetsDay } from './puppets';
@@ -292,6 +299,8 @@ export type ActionFailure = 'unknown-action' | 'not-available-here' | 'not-enoug
 export interface BackgroundResult {
   state: GameState;
   pending: PendingEvent | null;
+  /** 自律策略本段执行账单（C-022）：纯数据，localStorage 持久化由 UI 负责 */
+  strategyReport?: StrategyReport;
 }
 
 /**
@@ -310,22 +319,73 @@ export function advanceBackground(
   if (wholeDays <= 0) return { state: base, pending: null };
 
   const rng = new Rng(state.rng);
-  const node = world.map.nodes[base.location];
-  const persistent = state.persistentAction ? world.actions[state.persistentAction] : undefined;
-  const available = persistent && node?.actions.includes(persistent.id) ? persistent : undefined;
+  const strategyActive =
+    base.strategy.enabled && base.strategy.rules.some((rule) => rule.enabled);
 
-  const modifiers = collectModifiers(base, world);
-  const cultivation = available ? available.cultivation * (1 + modifiers.cultivation) : 0;
-  const pools = allowEvents
-    ? [...(node?.eventPools ?? []), ...(available?.eventPools ?? [])]
-    : [];
+  /** 策略关闭时走原单次 advance 路径，逐日结果与旧版本 100% 一致（balance 基线零漂移） */
+  if (!strategyActive) {
+    const node = world.map.nodes[base.location];
+    const persistent = state.persistentAction ? world.actions[state.persistentAction] : undefined;
+    const available = persistent && node?.actions.includes(persistent.id) ? persistent : undefined;
 
-  const result = advance(base, world, wholeDays, pools, cultivation, rng, {
-    eventChance: allowEvents ? world.backgroundEventChancePerDay : 0,
-    minGap: world.backgroundEventGapDays * state.speed,
-  });
+    const modifiers = collectModifiers(base, world);
+    const cultivation = available ? available.cultivation * (1 + modifiers.cultivation) : 0;
+    const pools = allowEvents
+      ? [...(node?.eventPools ?? []), ...(available?.eventPools ?? [])]
+      : [];
 
-  return { state: { ...result.state, rng: rng.snapshot() }, pending: result.pending };
+    const result = advance(base, world, wholeDays, pools, cultivation, rng, {
+      eventChance: allowEvents ? world.backgroundEventChancePerDay : 0,
+      minGap: world.backgroundEventGapDays * state.speed,
+    });
+
+    return {
+      state: { ...result.state, rng: rng.snapshot() },
+      pending: result.pending,
+      strategyReport: createStrategyReport(base.day),
+    };
+  }
+
+  /** 策略开启：逐日「先评估策略（共用纯函数）→ 推 1 修仙日」，在线 tick 与离线补算同一评估入口 */
+  let current = base;
+  let nextPending: PendingEvent | null = null;
+  let report = createStrategyReport(base.day);
+  const minGap = world.backgroundEventGapDays * state.speed;
+  const eventChance = allowEvents ? world.backgroundEventChancePerDay : 0;
+
+  for (let i = 0; i < wholeDays; i += 1) {
+    if (current.attrs.xianli <= 0) break;
+
+    const step = evaluateStrategyStep(current, world, rng);
+    current = step.state;
+    report = accumulateStrategyStep(report, current.day, step);
+
+    const node = world.map.nodes[current.location];
+    const persistent = current.persistentAction ? world.actions[current.persistentAction] : undefined;
+    const available = persistent && node?.actions.includes(persistent.id) ? persistent : undefined;
+    const modifiers = collectModifiers(current, world);
+    const cultivation = available ? available.cultivation * (1 + modifiers.cultivation) : 0;
+    const pools = allowEvents
+      ? [...(node?.eventPools ?? []), ...(available?.eventPools ?? [])]
+      : [];
+
+    const one = advance(current, world, 1, pools, cultivation, rng, { eventChance, minGap });
+    current = one.state;
+    if (one.pending) {
+      const remaining = wholeDays - i - 1;
+      const patched: PendingEvent = { ...one.pending, remainingDays: remaining };
+      current = withPending(current, patched);
+      nextPending = patched;
+      break;
+    }
+    report = { ...report, toDay: current.day, days: Math.max(0, current.day - report.fromDay) };
+  }
+
+  return {
+    state: { ...current, rng: rng.snapshot() },
+    pending: nextPending,
+    strategyReport: report,
+  };
 }
 
 export type PerformResult =
@@ -395,10 +455,17 @@ export function performAction(state: GameState, world: World, actionId: string):
 export interface ResolveResult {
   state: GameState;
   pending: PendingEvent | null;
+  /**
+   * 多幕链显式接续标记（C-022）：当本选项结算后需立即衔接下一张 chainOnly 事件卡时非 null；
+   * UI（choose）据此跳过中间 resultView 直接展示下一幕。正常结束或非链式新事件恒为 null。
+   */
+  chainedNext?: PendingEvent | null;
   deltas: EffectDelta[];
   check: CheckOutcome | null;
   /** 多回合冲突本回合的结果摘要；普通事件为 null */
   conflict: ConflictResolution | null;
+  /** 秘境岔路 / 词缀等系统附加提示（可选展示为气泡） */
+  notices?: string[];
 }
 
 /** 结算事件选项，并在必要时继续推进剩余天数（可能再次触发事件） */
@@ -445,6 +512,7 @@ export function resolvePending(
       return {
         state: withPending({ ...current, rng: rng.snapshot() }, continuing),
         pending: continuing,
+        chainedNext: null,
         deltas,
         check,
         conflict: conflictResolution,
@@ -457,21 +525,73 @@ export function resolvePending(
     check = resolved.check;
   }
 
-  if (pending.remainingDays > 0) {
-    const result = advance(current, world, pending.remainingDays, pending.pools, pending.cultivation, rng, {
-      eventChance: pending.eventChance,
-      minGap: pending.minGap,
-    });
-    current = result.state;
-    nextPending = result.pending;
+  /** C-022 多幕链：按检定成败解析 next / failureNext（缺省回退 next），只跳 chainOnly 目标且不额外推进修仙日 */
+  let chainedPending: PendingEvent | null = null;
+  const choice = choiceIndex < CONFLICT_KIT_BASE ? pending.def.choices[choiceIndex] : undefined;
+  if (choice) {
+    const checkFailed = choice.check !== undefined && check !== null && !check.success;
+    const targetId = checkFailed ? (choice.failureNext ?? choice.next) : choice.next;
+    if (targetId) {
+      const target = world.events.find(
+        (event) => event.id === targetId && event.chainOnly === true,
+      );
+      if (target) {
+        const placeName = world.map.nodes[current.location]?.name ?? current.location;
+        const conflict = initialConflict(target);
+        chainedPending = {
+          def: target,
+          view: presentEvent(current, target, placeName, pending.npcName, conflict, world),
+          remainingDays: pending.remainingDays,
+          pools: [...pending.pools],
+          cultivation: pending.cultivation,
+          eventChance: pending.eventChance,
+          minGap: pending.minGap,
+          npcName: pending.npcName,
+          conflict,
+        };
+      }
+    }
+  }
+
+  let notices: string[] | undefined;
+  let nextChained: PendingEvent | null = chainedPending;
+
+  if (chainedPending) {
+    /** 链中接续：剩余天数暂存于 chainedPending，链尾结算后再推进；state.pendingEvent 同步记录便于读档恢复 */
+    nextPending = chainedPending;
+  } else {
+    if (pending.remainingDays > 0) {
+      const result = advance(current, world, pending.remainingDays, pending.pools, pending.cultivation, rng, {
+        eventChance: pending.eventChance,
+        minGap: pending.minGap,
+      });
+      current = result.state;
+      nextPending = result.pending;
+    }
+
+    /** C-022 远航秘境：事件流程收尾时感知岔路完成 / stash 入袋 / 失败护命撤回 */
+    if (current.expedition?.activeNode) {
+      const settled = settleExpeditionEvent(current, world, {
+        conflictOutcome: conflictResolution?.outcome ?? null,
+        checkSuccess: check ? check.success : null,
+      });
+      current = settled.state;
+      if (settled.notices.length > 0) notices = settled.notices;
+      if (settled.failed) {
+        nextPending = null;
+        nextChained = null;
+      }
+    }
   }
 
   return {
     state: withPending({ ...current, rng: rng.snapshot() }, nextPending),
     pending: nextPending,
+    chainedNext: nextChained,
     deltas,
     check,
     conflict: conflictResolution,
+    ...(notices ? { notices } : {}),
   };
 }
 

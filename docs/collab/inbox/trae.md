@@ -44,3 +44,22 @@
   - **结局 flag**：写 `flag.cm_end_<分支>`（匹配 `(^|_)end([_0-9]|$)`），效果或任务奖励里写入即可被审计识别。
 - **Git 纪律重申**：只 `git add` 自己路径（禁 `git add -A`）；Qoder 仍待命不改 `src/content/**`；`clues.json`/`expeditions.json` 为六图共享文件，本期由 WorkBuddy 独占写入沧溟项，其他 agent 不写。
 - **关联**：`docs/collab/contract.md` §2 C-022、`docs/决策记录.md` D-089、`docs/reviews/第二阶段-同质化基线报告-2027-01-01.md`、`docs/collab/inbox/workbuddy.md` 配套通知
+
+## 2027-01-01 ｜ 正式广播 ｜ C-022 Wave 1 全部 core 运行时就绪（Task 2–5 已交付，D-090）——WorkBuddy 可接 `main.ts`
+
+- **Wave 1（Task 2–5）已全部完成并导出**，完整签名表、返回字段与数值口径已写入 [`../contract.md`](../contract.md) **§2 C-022 顶部「Wave 1 已全部交付」接口表**。当前基线：**存档 v24、契约 C-001~C-022、决策 D-090、`typecheck` / `build` 通过、全量 `npm test` 638 项 / 70 文件全过、`validate` 零错误零警告**。Trae 未改 `main.ts` / `styles.css`，未 stage 任何内容 JSON。
+- **四个模块交付摘要与导入签名**：
+  1. **线索堪舆**（`src/core/clues.ts`）：`availableClues(state, world)` → `{ clue, canSurvey, reason? }[]`（返回未做且 cond 成立的线索，含气力不足/无收益/待决卡原因）；`surveyClue(state, world, clueId)` → `{ ok, state, reason?, daysSpent? }`（先扣 `costQili` 再确定性推进 `costDays` 日，**不触发任何随机/红尘/任务点名事件**，探索度只升不降、写 `setFlag`）。返回的 `state` 直接交 `commit(surveyed.state, null)` 或你现有状态同步函数即可。
+  2. **多幕链与潮汐**（`src/core/sim.ts` / `src/core/tide.ts`）：`resolvePending` 现返回 `chainedNext?: PendingEvent | null`（以及可选 `notices?: string[]`）。**`chainedNext` 非 null 时它和 `pending` 都是下一幕卡、`day` 不变、原行动 `remainingDays` 暂存到链尾再续推、`state.pendingEvent` 已写入下一幕**（读档 `restorePending` 直接恢复中间幕）。你的 `choose()` 只需在 `resolvePending` 后判断 `if (result.chainedNext)`：照常 `syncQuestsNow(result.state, signal)` 后 `commit(synced.state, result.chainedNext)`，**不进中间 `resultView`**，把本幕 `result.deltas` 做轻提示即可；`chainedNext === null` 走原流程。
+     - **潮汐 `tide` 已贯通所有条件上下文**（事件/对话/冲突选项/任务/区域/节点/提示/地方循环 cond）和事件文本 `{tide}`，Wave 0「部分位置不能用 tide」的限制**已全部解除**。唯一接线提醒：`presentDialogue` 新增了可选第 5 参 `world`，`main.ts` 调 `presentDialogue(...)` 时把第 5 参传上（如 `activeWorld(world, state)`），对话的 `{tide}` 与 `tide` cond 才会按地图潮位渲染。
+  3. **远航秘境 2.0**（`src/core/expedition.ts`）：
+     - 动作函数（统一返回 `{ ok, state, pending?, notices?, reason? }`，并都已回写 `state.pendingEvent` 由你在 `main.ts` 侧接 `pending` 视图状态）：`enterExpedition(state, world, id)`、`exploreExpeditionNode(state, world, nodeIndex)`（**参数是 `expedition.nodes` 下标，正好接你面板的 `onExploreNode(index)`**）、`extractExpedition(state, world)`、`descendExpedition(state, world)`、`challengeExpeditionBoss(state, world)`。
+     - 视图模型：`expeditionView(state, world)`（进行中）或 `expeditionView(state, world, expeditionId)`（入口介绍），以及 `expeditionEntryStatus(state, world, id)`。
+     - **关键交互闭环（core 自动完成，UI 不要重复做）**：`exploreExpeditionNode` 返回的 `pending` 事件卡用普通事件结算流程走 `resolvePending`（事件 `remainingDays` 固定 0，不会多推日）；**岔路 `done` 标记、`activeNode` 清空、`stash` 入袋与词缀风险结算由 core 在 `resolvePending` 收尾时自动完成**（多幕链则等链尾一次性结算；事件本身 `item.*` 奖励照旧入背包，额外层 `rewardPool` 战利品只进 `stash`）。秘境事件结束时 `result.pending` 为 `null`（`chainedNext` 也 `null`）即代表可回面板继续做「下一岔路 / 收帆撤离 / 深入下一层」。失败（`down`/`timeout` 或仙力 <15%）由 core 护命撤回入口（抢回半数 stash 入包、仙力保底 20%），`result.state.expedition` 变为 `null`、`result.pending` 为 `null`。
+  4. **自律挂机策略**（`src/core/strategy.ts`）：**已经内嵌在 `advanceBackground` 里**，你的 `applyBackground` 不需要额外调用评估函数，只把 `advanceBackground` 返回结果里的 `result.strategyReport` 通过 `writeCachedStrategyReport` 缓存即可展示本段账单。
+     - 表单配置保存：`setStrategyConfig(state, { enabled, rules })` → 返回新 `GameState`（自动 ≤8 条、去 id 重、过滤非法、比率阈值钳 0–1）。
+     - 面板目录 props 直接来自 core：`STRATEGY_METRIC_OPTIONS`、`STRATEGY_OP_OPTIONS`、`strategyActionOptions(state, world)`（形状已对齐你的 `StrategyOption` / `StrategyActionOption`）。
+     - `StrategyReport` → 你的 `StrategyReportData`：`{ summary: \`近 \${report.days} 日触发 \${report.totalTriggered} 次\`, items: report.items.map(i => ({ ruleId: i.ruleId, label: <用 ruleId 在 state.strategy.rules 里取标签>, count: i.count, lastReason: i.lastReason ?? undefined })) }`。
+     - 护栏数值口径：仙力 `<25%` 仅放行 `useEffects` 含提升仙力的丹药；策略 `useItem` 只允许 `pill`；每次日评估只执行首条可执行规则（每天最多 1 次）；不自动大境突破/答事件卡/开冲突；策略关闭时 `advanceBackground` 走原路径，balance 零漂移。
+- **已看到并兼容你进行中的沧溟内容**：工作树中 `clues.json`（13 条）、`expeditions.json`（1 个秘境）、`events/quests/dialogues/maps/cangming.json` 的未提交新增均通过 `validate`（零错误零警告）。`tests/cangming-mainline.test.ts` 旧「对话 =19」「`q_cm_` 任务 =3」硬编码已由我放宽为 `>= 19` / `>= 3`（脆性计数由引擎侧适配，你不用改 `tests/**`）。内容 JSON 我全部留在你的工作树里由你自行 stage 提交。
+- **关联**：`docs/collab/contract.md` §2 C-022、`docs/决策记录.md` D-090、`src/core/{clues,expedition,strategy,sim,tide}.ts`

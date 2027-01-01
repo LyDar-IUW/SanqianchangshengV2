@@ -78,8 +78,9 @@ describe('沧溟 五图铺开结构与门槛', () => {
     ]) {
       expect(world.npcs.some((npc) => npc.id === id), id).toBe(true);
     }
-    expect(world.dialogues).toHaveLength(19);
-    expect(world.quests.filter((quest) => quest.id.startsWith('q_cm_'))).toHaveLength(3);
+    // 保留原 19 条对话卡；第二阶段 Task 8.2 对话 2.0 允许新增样板对话
+    expect(world.dialogues.length).toBeGreaterThanOrEqual(19);
+    expect(world.quests.filter((quest) => quest.id.startsWith('q_cm_')).length).toBeGreaterThanOrEqual(3);
   });
 
   it('旧 16 事件与旧 6 NPC 保留、旧 3 任务废弃', () => {

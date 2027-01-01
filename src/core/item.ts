@@ -324,6 +324,25 @@ export function collectModifiers(state: GameState, world: World): Modifiers {
     }
   }
 
+  /** 远航秘境当前层环境词缀修正（C-022）：数值规则只由 core 枚举决定，见 EXPEDITION_AFFIX_RULES */
+  if (state.expedition) {
+    switch (state.expedition.affixId) {
+      case 'lowQi':
+        total.cultivation -= 0.25;
+        total.breakthrough += 0.08;
+        break;
+      case 'yinSha':
+        total.recovery -= 0.2;
+        break;
+      case 'beastTide':
+        total.cultivation -= 0.1;
+        break;
+      case 'richTide':
+        total.yield += 0.25;
+        break;
+    }
+  }
+
   return total;
 }
 

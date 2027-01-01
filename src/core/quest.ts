@@ -138,7 +138,7 @@ export function syncQuests(
     if (quests[def.id]) continue;
     const prevs = predecessors.get(def.id);
     if (prevs?.some((id) => quests[id]?.status !== 'done')) continue;
-    if (def.cond && !evaluate(def.cond, stateContext(state))) continue;
+    if (def.cond && !evaluate(def.cond, stateContext(state, world?.tide?.periodDays))) continue;
     quests[def.id] = { status: 'active', progress: {} };
   }
 

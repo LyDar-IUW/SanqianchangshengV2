@@ -64,13 +64,13 @@ npm run typecheck; npm test; npm run validate; npm run build
 ### 当前活跃任务
 | # | 任务 | 负责 | 状态 | 子任务映射与出口 |
 |---|---|---|---|---|
-| 46 | **第二阶段：世界探索与剧情深化 · 沧溟样板** | **Trae + WorkBuddy** | **进行中：Wave 0 已完成（D-089，C-022 已生效存档 v24）**（规格任务项进度在 `.trae/specs/build-world-exploration-story/tasks.md` 勾选） | **Wave 0 ✅**（Trae）：Task 0 审计工具与六图基线报告（`reviews/第二阶段-同质化基线报告-2027-01-01.md`）+ Task 1 v24 迁移/schema/validate + **C-022 生效广播已完成**（WorkBuddy 过渡期策划大纲与 4 个纯 UI 草稿已提交 `8007500`）；**Wave 1**（Trae）：Task 2 线索堪舆、Task 3 多幕链与潮汐、Task 4 远航秘境、Task 5 自律策略（均带 core 单测）；**Wave 2**（WorkBuddy 为主）：Task 6 独立 UI 模块与 `main.ts` 接线、Task 7 潮汐与分支主线/结局、Task 8 NPC 个人弧/对话/秘境 JSON、Task 9 立绘（需授权才生图）；**Wave 3**：Task 10 主链与平衡（Trae）、Task 11 同质化门禁与全量门禁（Trae）、Task 12 无头走查与真机验收（WorkBuddy 主、Trae 协助，重打 APK 需授权）。亘古墓人为后续独立专项，不在 #46 内 |
+| 46 | **第二阶段：世界探索与剧情深化 · 沧溟样板** | **Trae + WorkBuddy** | **进行中：Wave 0 与 Wave 1 均已完成（D-089 / D-090，C-022 core 运行时全量就绪），当前进入 Wave 2**（规格任务项进度在 `.trae/specs/build-world-exploration-story/tasks.md` 勾选） | **Wave 0 ✅**（Trae）：审计基线报告 + v24 迁移/schema/validate + C-022 生效广播（`bd1a962`）；**Wave 1 ✅**（Trae）：Task 2 线索堪舆、Task 3 多幕链 `chainedNext` 与潮汐全 cond 贯通、Task 4 远航秘境 2.0（岔路/stash/撤离深入/护命失败/词缀）、Task 5 自律策略（接入 `advanceBackground` 在线离线一致）全部交付并广播接口（详见 `contract.md` §2 C-022 接口表）；**当前 Wave 2**：**Wave 1**（Trae）：Task 2 线索堪舆、Task 3 多幕链与潮汐、Task 4 远航秘境、Task 5 自律策略（均带 core 单测）；**Wave 2**（WorkBuddy 为主）：Task 6 独立 UI 模块与 `main.ts` 接线、Task 7 潮汐与分支主线/结局、Task 8 NPC 个人弧/对话/秘境 JSON、Task 9 立绘（需授权才生图）；**Wave 3**：Task 10 主链与平衡（Trae）、Task 11 同质化门禁与全量门禁（Trae）、Task 12 无头走查与真机验收（WorkBuddy 主、Trae 协助，重打 APK 需授权）。亘古墓人为后续独立专项，不在 #46 内 |
 
 ## 6. 当前基线
 
 - **代码基线**：以 `git log` / `git status` 为准（本次治理前最新业务代码为 `55dc9fa`，文档规划提交在其后）。
-- **测试与门禁**：`npm test` **612 项 / 66 文件全过**；`typecheck` / `validate`（零错误零警告）/ `build` 通过；六图旧 balance 基线一致（D-078）。
-- **版本与契约**：存档 **v24**（迁移链 1…24 全测）；已生效契约 **C-001 ~ C-022**（C-022 于 Wave 0 正式生效）；现行决策至 **D-089**。
+- **测试与门禁**：`npm test` **638 项 / 70 文件全过**；`typecheck` / `validate`（零错误零警告）/ `build` 通过；策略关闭时六图旧 balance 路径零改动。
+- **版本与契约**：存档 **v24**（迁移链 1…24 全测）；已生效契约 **C-001 ~ C-022**（C-022 Wave 0+1 全部落地）；现行决策至 **D-090**。
 - **默认外部资源口径**：暂不生成素材、暂不打包 APK（D-085）；生图渠道优先 **ImageGen**，须负责人授权；重打 APK 基于最新 `dist` 并须授权。
 
 ## 7. 常见坑（精简版）

@@ -85,8 +85,8 @@ export function searchHelpEntries(
 }
 
 /** 单条提示条件是否满足（缺省 cond 视为恒真） */
-export function tipVisible(tip: HelpTip, state: GameState): boolean {
-  return !tip.cond || evaluate(tip.cond, stateContext(state));
+export function tipVisible(tip: HelpTip, state: GameState, tidePeriodDays?: number): boolean {
+  return !tip.cond || evaluate(tip.cond, stateContext(state, tidePeriodDays));
 }
 
 /** 当前应展示的首条未读提示；没有则 null */
@@ -96,7 +96,7 @@ export function activeTip(state: GameState, world: World): HelpTip | null {
   const seen = new Set(state.tipsSeen);
   for (const tip of tips) {
     if (seen.has(tip.id)) continue;
-    if (tipVisible(tip, state)) return tip;
+    if (tipVisible(tip, state, world.tide?.periodDays)) return tip;
   }
   return null;
 }

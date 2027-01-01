@@ -1,7 +1,7 @@
 # schema 契约
 
 > 维护人：**Trae**（引擎侧）。2026-12-13 曾由“当前引擎负责人”临时承接，同日该模型参与结束，维护权归还 Trae。改 schema 必须先更新契约，再通过 `inbox/trae.md` 广播。现有 C-001～C-022 保持有效（C-022 内容写入负责人：WorkBuddy）。
-> 最后更新：2027-01-01 ｜ 存档版本：24 ｜ 依据：D-034、D-089；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸、C-015 符箓与阵法、C-016 傀儡、C-017 道途扩展框架、C-018 构筑与冲突道具联动、C-019 轮回 meta 与目标阶梯、C-020 本地沙盒循环、C-021 帮助 / 百科与首次提示、C-022 第二阶段探索线索/多幕链与口吻/远航秘境/自律策略/潮汐均已写入 schema 并生效
+> 最后更新：2027-01-01 ｜ 存档版本：24 ｜ 依据：D-034、D-089、D-090；C-006 对话、C-007 任务链、C-009 内容载体、C-010 道途规则、C-011 百艺门槛、C-012 多回合冲突策略、C-013 炼器/通用工艺、C-014 词条构筑与重铸、C-015 符箓与阵法、C-016 傀儡、C-017 道途扩展框架、C-018 构筑与冲突道具联动、C-019 轮回 meta 与目标阶梯、C-020 本地沙盒循环、C-021 帮助 / 百科与首次提示、C-022 第二阶段探索线索/多幕链与口吻/远航秘境/自律策略/潮汐均已写入 schema 并生效
 > 内容侧（Qoder）只按本文件写数据；未列入「已生效」的字段不要写进提交。
 
 ## 1. 所有权
@@ -914,12 +914,39 @@
 ### C-022 探索线索 / 多幕事件链与口吻 / 远航秘境 2.0 / 自律策略 / 潮汐（**已生效**，存档 24）
 
 **生效状态与运行时边界（重要，先读再写代码/内容）**
-- **Wave 0（已落地）**：全部 JSON schema 与 Zod 类型、存档 v24 三字段及 23→24 迁移与跨世规则、`validate` 全量校验（含文本巡检）、`EventChoiceView.tone` 视图映射、随机抽池 `selectEvent` 与任务目标拉取 `questEventTarget` 过滤 `chainOnly`、非引擎池密度计数排除 `chainOnly`、潮汐纯函数 `tideInfo` 与事件/选项 cond `tide` 和事件文本 `{tide}` 占位。
-- **Wave 1（schema 已就绪，core 运行时随 Task 2–5 逐个交付并再广播；联调前不要提前调用）**：
-  - **Task 2**：`src/core/clues.ts` 的 `availableClues(state, world)` / `surveyClue(state, world, clueId)`（当前该文件只导出 `ClueDefSchema` 与 `ClueDef` 类型）。
-  - **Task 3**：`resolvePending` 显式返回 `chainedNext?: PendingEvent | null` 的多幕接续运行时（`main.ts` 的 `choose()` 在 Task 3 广播前**不要**提前读 `chainedNext` 接线，否则编译报错；非空直接展示下一幕不进中间 `resultView`、无后继为 `null` 的口径不变）。同时 Task 3 统一补齐对话/多回合冲突选项 cond 与 `quest.cond` / `region.unlock` / `node.unlock` / `tip.cond` 的 `tide` 上下文（**当前 `tide` 仅在事件自身 `cond`、普通事件选项 `cond`、事件 `text` 的 `{tide}` 与 `tideInfo` 中可靠；冲突选项 cond、任务/区域/节点/提示 cond 里 `tide` 暂为 0，请勿提前在这些位置写 `tide`**）。
-  - **Task 4**：`src/core/expedition.ts` 的 `enterExpedition` / 层内探索 / 撤离 / 深入等运行函数与词缀数值规则（当前该文件只导出 schema、`ExpeditionRun` 类型与 `EXPEDITION_AFFIX_IDS` 枚举）。
-  - **Task 5**：`src/core/strategy.ts` 的 `setStrategyConfig` 纯规范化、`StrategyReport` 与在线/离线策略评估（当前 `StrategyConfigSchema` 等在 `src/core/state.ts`）。
+- **Wave 0 已落地**：全部 JSON schema 与 Zod 类型、存档 v24 三字段及 23→24 迁移与跨世规则、`validate` 全量校验（含文本巡检）、`EventChoiceView.tone` 视图映射、随机抽池 `selectEvent` 与任务目标拉取 `questEventTarget` 过滤 `chainOnly`、非引擎池密度计数排除 `chainOnly`、潮汐纯函数 `tideInfo`。
+- **Wave 1 已全部交付（D-090，Task 2–5 core 运行时就绪，UI 可直接 import 调用）**：
+
+| 模块 | 导入路径 | 导出签名（全部为纯函数，core 不碰 localStorage/DOM） | 关键语义 |
+|---|---|---|---|
+| 线索堪舆 | `src/core/clues.ts` | `availableClues(state, world): { clue: ClueDef; canSurvey: boolean; reason?: string }[]` | 返回未做且 `cond` 成立的线索（含不可执行项与原因：待决卡 / 无收益 / 气力不足） |
+| 线索堪舆 | `src/core/clues.ts` | `surveyClue(state, world, clueId): { ok: boolean; state: GameState; reason?: string; daysSpent?: number }` | 前置无 `state.pendingEvent`；先扣 `costQili` 再确定性推进 `costDays` 日（**不触发随机/红尘/任务点名事件**，自然恢复照常）；探索度只升不降、`clues` 记 id、写 `setFlag=1` |
+| 多幕链 | `src/core/sim.ts` | `resolvePending(state, world, pending, choiceIndex): ResolveResult & { chainedNext?: PendingEvent \| null; notices?: string[] }` | 有链后继时 **`chainedNext` 与 `pending` 都是下一幕卡、`day` 不变、`remainingDays` 暂存待链尾再推**，且 `state.pendingEvent` 已同步为下一幕（读档 `restorePending` 直接恢复中间幕）；无后继时 `chainedNext === null` |
+| 潮汐 | `src/core/tide.ts` | `tideInfo(state, world): { value: 0\|1; label: '涨潮'\|'退潮'; daysToSwitch: number } \| null` | 所有条件表达式上下文（事件/对话/冲突选项/任务/区域/节点/提示/地方循环 cond）与事件 `{tide}` 均已贯通；**UI 调 `presentDialogue(state, def, npcName, placeName, world)` 时把第 5 参 `world` 传上**，对话的 `tide` cond / `{tide}` 才会按地图潮位计算 |
+| 远航秘境 | `src/core/expedition.ts` | `enterExpedition(state, world, expeditionId): ExpeditionActionResult` | 前置：在主图且身处 `entryNode`、`!pendingEvent`、不在秘境中、`cond` 满足、`qili` 够；扣 `entryCost.qili` 并直接推进 `entryCost.days` 日（不触发随机事件），抽第 1 层词缀与 3–4 岔路；返回 `{ ok, state, pending?, notices?, reason? }`（下同） |
+| 远航秘境 | `src/core/expedition.ts` | `exploreExpeditionNode(state, world, nodeIndex): ExpeditionActionResult` | `nodeIndex` 为 `expedition.nodes` 下标（对应 UI `onExploreNode(index)`）；前置 `!pendingEvent && !activeNode`；只从该岔路 `pool` 抽事件弹入 `pending`（`remainingDays=0`），返回的 `pending` 需赋给 `main.ts` 的事件卡状态展示；`resolvePending` 在链尾自动标 `done`、清 `activeNode` 并把奖励入 `stash`（不进背包） |
+| 远航秘境 | `src/core/expedition.ts` | `extractExpedition(state, world): ExpeditionActionResult` | 收帆撤离：要求无待决卡且 `activeNode` 为空；`stash` 逐项经 `grantItems` 生成品质/词条并登记图鉴入背包，`location = entryNode`，`expedition = null` |
+| 远航秘境 | `src/core/expedition.ts` | `descendExpedition(state, world): ExpeditionActionResult` | 深入下一层：要求无待决卡且 `activeNode` 为空、未到最后一层（否则 `{ ok:false, reason:'last-layer' }`）；保留 `stash`、`layer+1`、重抽词缀、重生成岔路、`day+1` |
+| 远航秘境 | `src/core/expedition.ts` | `challengeExpeditionBoss(state, world): ExpeditionActionResult` | 可选：配置了 `bossEventId` 且身处最后一层时开启守关冲突卡；建议 `bossEventId` 对应事件设 `once: true`（`expeditionView.bossAvailable` 会自动按 `isEventAvailable` 收敛防重复刷） |
+| 远航秘境 | `src/core/expedition.ts` | `expeditionView(state, world, expeditionId?): ExpeditionView \| null` / `expeditionEntryStatus(state, world, id)` | 纯函数面板视图模型：`{ active, name, desc, layer, maxLayers, affixId, affixName, affixText, nodes: { index, key, pool, done, enabled, reason? }[], stash: { defId, name, count }[], canEnter, enterReason?, canExtract, canDescend, bossAvailable }`；进行态不传 id，入口介绍态传 `expeditionId` |
+| 自律策略 | `src/core/strategy.ts` | `setStrategyConfig(state, next: { enabled: boolean; rules: readonly unknown[] }): GameState` | 表单保存规范化：过滤非法规则、最多 8 条、`id` 去重、比率阈值钳制到 `[0,1]`；返回新 `GameState`（UI 再 `commit`） |
+| 自律策略 | `src/core/strategy.ts` | `STRATEGY_METRIC_OPTIONS` / `STRATEGY_OP_OPTIONS` / `strategyActionOptions(state, world)` | 直接对齐面板 `metricOptions` / `opOptions` / `actionOptions` props（形状 `{ value, label }` 与 `{ type, value, label, groupLabel }`） |
+| 自律策略 | `src/core/strategy.ts` / `src/core/sim.ts` | `evaluateStrategyStep(state, world, rng)` / `advanceBackground(...): BackgroundResult & { strategyReport?: StrategyReport }` | **已内嵌进 `advanceBackground` 逐日循环**（在线 tick 与离线补算自动共用同一评估函数，UI 无需在 tick 里重复调用）；`advanceBackground` 返回 `strategyReport` |
+
+- **`ResolveResult.chainedNext` 的 `choose()` 接线口径**：`result.chainedNext` 非 null 时，UI 直接 `commit(syncedState, result.chainedNext)`（`syncedState` 为任务 `syncQuestsNow` 同步后状态；`result.state.pendingEvent` 已指向该下一幕）并展示下一幕事件卡，**不进中间 `resultView`**；上一幕短结果用 `result.deltas` / `result.notices` 做轻提示。`chainedNext` 为 `null`（包括链尾与剩余天数推进新触发的普通随机事件）时走原有结算/事件展示流程。
+- **策略运行细则（冻结数值口径）**：
+  - 触发位置：`advanceBackground`（在线 tick 与离线补算都走它）。**策略关闭时走原单次 `advance` 路径，数值与旧版 100% 一致**。策略开启时逐日先评估再推 1 日，遇到待决事件卡即暂停后续推进（不自动答事件卡，剩余天数回填 `remainingDays` 保留给玩家处理完事件后续推）。
+  - 命中规则：每天评估最多执行 **1 条**——自上而下取第一条「`enabled` 且条件满足且动作当前可执行且过护栏」的规则；条件满足但被跳过的规则记入 `skipped` 与原因。故 `totalTriggered ≤ 实际推进天数`（天然满足每日每规则最多一次，无需额外存档字段）。「已是当前常驻行动」不重复触发（记跳过原因）。
+  - 动作安全集：`useItem` **仅限 `kind === 'pill'` 的丹药**且背包有库存（走 `useItem` 正式通道，含药性递减与丹毒规则）；`setPersistent` 仅限当前地图节点 `actions` 中存在的行动。无自动大境突破动作、不自动答卡、不开主动冲突。
+  - 仙力 `<25%` 护栏：仅放行 `useEffects` 含提升仙力效果的丹药（`add` 正值 / `mul>1` / `set` 正值），其余一律跳过。
+  - `StrategyReport` 结构：`{ fromDay, toDay, days, totalTriggered, items: { ruleId, count, skipped, lastReason: string \| null }[], reasons: string[] }`；UI 映射 `StrategyReportData` 时用 `report.items.map(i => ({ ruleId: i.ruleId, label: <规则标签>, count: i.count, lastReason: i.lastReason ?? undefined }))` 即可。localStorage（键 `sanqian-changsheng/strategy-report`）读写由 WorkBuddy `strategy-panel.ts` 负责。
+- **秘境词缀数值与失败口径（core 枚举，内容不改）**：
+  - `lowQi` 灵气逆流：`cultivation -0.25`、`breakthrough +0.08`；
+  - `yinSha` 阴煞侵神：`recovery -0.2`，正常完成岔路心魔 `+2`；
+  - `beastTide` 兽潮：`cultivation -0.1`，正常完成岔路额外 `+1` 掉落但损失仙力 `max(1, round(xianliMax*0.04))`（损失前保底不扣到低于 1）；
+  - `richTide` 灵潮：`yield +0.25`，基础掉落由 1 件变 2 件；
+  - **岔路结算**：`activeNode` 在整个多幕链收尾时统一结算——普通检定失败（`check.success === false`）只标岔路 `done` 不发额外 stash（事件自身效果照常），其余正常按词缀份数发 stash；池内事件全部耗尽时该岔路直接探明给 1 件保底不掉卡。
+  - **失败与护命撤回**：冲突结局为 `down`/`timeout` 或结算后仙力低于上限 **15%** → 判定秘境失败：立即清空 `pending`/`chainedNext` 与 `pendingEvent`，`location = entryNode`、`expedition = null`；`stash` 每项保留 `floor(count/2)` 通过 `grantItems` 抢回背包、其余遗失；仙力若低于上限 **20%** 抬至 20%（护命不死）。转世清空 `expedition` 并丢弃全部未落袋 `stash`（不返还）。
 
 #### 1. 既有结构新增可选字段（不填时与 v23 行为完全一致）
 
@@ -1012,6 +1039,7 @@
     maxLayers: number;     // 1–3
     affixId: 'lowQi' | 'yinSha' | 'beastTide' | 'richTide'; // 当前层生效词缀
     nodes: { key: string; pool: string; done: boolean }[]; // 本层岔路（3–4 个，schema 允许 1–4 以兼容生成过程）：key 本层唯一标识，pool 该岔路抽取池，done 完成标记
+    activeNode?: string | null; // 正在探索中的岔路 key（无则 null/缺省）；内部守关 Boss 用 '__boss__'；UI 有 activeNode 时应视为正在战斗/结算中
     stash: { defId: string; count: number }[]; // 收获袋（count 整数 ≥1），撤离时入背包，未撤离转世丢弃
   }
   ```

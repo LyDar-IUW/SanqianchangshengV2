@@ -134,7 +134,7 @@ export function commissionView(state: GameState, world: World, def: CommissionDe
     };
   }
 
-  if (def.cond && !evaluate(def.cond, stateContext(state))) {
+  if (def.cond && !evaluate(def.cond, stateContext(state, world.tide?.periodDays))) {
     return { def, status: 'locked', block: 'cond', progress: {}, readyDay: null, completedCount };
   }
   const renown = state.localRenown[def.faction] ?? 0;
@@ -266,7 +266,7 @@ export function incidentView(state: GameState, world: World, def: LoopIncidentDe
 
   const renown = state.localRenown[def.faction] ?? 0;
   if (renown < (def.minRenown ?? 0)) return { def, status: 'locked', block: 'renown', remainingDays: 0 };
-  if (def.cond && !evaluate(def.cond, stateContext(state))) {
+  if (def.cond && !evaluate(def.cond, stateContext(state, world.tide?.periodDays))) {
     return { def, status: 'locked', block: 'cond', remainingDays: 0 };
   }
 
@@ -278,7 +278,7 @@ export function incidentView(state: GameState, world: World, def: LoopIncidentDe
   }
 
   const eventDef = world.events.find((event) => event.id === def.eventId);
-  if (!eventDef || !isEventAvailable(state, eventDef)) {
+  if (!eventDef || !isEventAvailable(state, eventDef, world.tide?.periodDays)) {
     return { def, status: 'locked', block: 'cond', remainingDays: 0 };
   }
   return { def, status: 'ready', block: null, remainingDays: 0 };

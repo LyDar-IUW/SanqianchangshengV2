@@ -24,9 +24,9 @@ export function activeMap(world: World, state: GameState): ActiveMap {
 }
 
 /** 区域是否已开放；未写 unlock 的区域视为始终开放 */
-export function isRegionUnlocked(state: GameState, region: RegionDef | undefined): boolean {
+export function isRegionUnlocked(state: GameState, region: RegionDef | undefined, tidePeriodDays?: number): boolean {
   if (!region || !region.unlock) return true;
-  return evaluate(region.unlock, stateContext(state));
+  return evaluate(region.unlock, stateContext(state, tidePeriodDays));
 }
 
 /** 当前地图里可见的节点：所属区域已开放，且节点自身的显隐条件成立 */
@@ -42,6 +42,7 @@ export function visibleNodes(world: World, state: GameState): Set<string> {
         open = isRegionUnlocked(
           state,
           world.regions.find((region) => region.id === node.region),
+          world.tide?.periodDays,
         );
         unlocked.set(node.region, open);
       }
@@ -49,7 +50,7 @@ export function visibleNodes(world: World, state: GameState): Set<string> {
     }
 
     /** 节点级显隐：鬼市这类"按 flag 出现"的地点 */
-    if (node.unlock && !evaluate(node.unlock, stateContext(state))) continue;
+    if (node.unlock && !evaluate(node.unlock, stateContext(state, world.tide?.periodDays))) continue;
 
     allowed.add(node.id);
   }
@@ -70,7 +71,7 @@ export function canEnterSubmap(world: World, state: GameState, nodeId: string): 
   const node = world.map.nodes[nodeId];
   if (!node?.submap) return false;
   if (!node.submapCond) return true;
-  return evaluate(node.submapCond, stateContext(state));
+  return evaluate(node.submapCond, stateContext(state, world.tide?.periodDays));
 }
 
 /** 进入秘境：回到上一层时用 submapReturn 记住原地点 */

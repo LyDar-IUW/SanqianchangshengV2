@@ -39,7 +39,7 @@ export function asEvent(def: DialogueDef): EventDef {
 /** 该 NPC 当前可说的对话（条件满足且未被 once 用掉） */
 export function availableDialogues(state: GameState, world: World, npcId: string): DialogueDef[] {
   return world.dialogues.filter(
-    (def) => def.npc === npcId && isEventAvailable(state, asEvent(def)),
+    (def) => def.npc === npcId && isEventAvailable(state, asEvent(def), world.tide?.periodDays),
   );
 }
 
@@ -76,8 +76,9 @@ export function presentDialogue(
   def: DialogueDef,
   npcName: string,
   placeName: string,
+  world?: World,
 ): EventView {
-  return presentEvent(state, asEvent(def), placeName, npcName);
+  return presentEvent(state, asEvent(def), placeName, npcName, null, world);
 }
 
 export function resolveDialogue(
