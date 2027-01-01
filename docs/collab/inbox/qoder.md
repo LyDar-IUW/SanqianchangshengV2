@@ -367,3 +367,13 @@
   3. **`tools/art.ts`（`npm run art`）会批量转换 `public/art` 下全部 PNG**（原用于节点立绘源图）；新立绘/图标为直接入库 PNG，请勿直接运行，建议后续限定只处理 `public/art/nodes/` 或排除 `portraits/`、`items/`。
   4. 提交以 `git log` 为准：本次入库/接入/文档为同一提交（D-084）；评审记录与素材清单迭代表已同步更新。
 - **关联**：`public/art/{scenes,portraits,items,events,ui}/**`、`src/ui/art.ts`、`src/main.ts`、`src/styles.css`、`tests/art-ui.test.ts`、`docs/reviews/新阶段-Task6-首批AI素材生成与接入-2026-12-26.md`、`docs/美术/素材清单-v1.md` §4.1、`docs/美术/Task6-首批AI素材执行规划-v1.md`、`docs/决策记录.md` D-084、`docs/AI协作交接.md` 任务板 #44
+
+## 2027-01-01 ｜ 通知 ｜ 开发暂停，项目转接文档已整合（交接快照）
+
+- **状态**：开发暂停于 `210dd28`（Task 6 素材/接入/文档，`main` 与 `origin/main` 同步，工作区干净）；计划 Task 0–15 全部完成。本次仅整理交接文档，未改任何代码、内容与素材。
+- **新增/更新**：
+  1. 新增 [`docs/项目转接手册-2027-01-01.md`](../项目转接手册-2027-01-01.md)：转接第一入口——冻结基线与门禁、本机 Node/Electron-as-Node 两种跑法、仓库地图、Task 6 交付摘要、26 项素材清单与生成管线/额度快照、规则红线、待办优先级、推荐开场动作、阅读顺序、常见坑。
+  2. 重写仓库根 `README.md`（原内容停留在 M0/M1，已更新为当前状态 + 转接入口 + 快速开始 + 现行文档链接）。
+  3. 修正现行入口文档中的过期内容：`docs/README.md`（Task 6 完成、585 项/63 文件、D-068~D-084、任务板 #31~#44、待办）；`docs/当前上下文速览.md`（日期/基线测试数/art.ts/public/art/下一步）；`docs/AI协作交接.md`（转接快照横幅、分工现状、存档 v23、#35 状态、基线提交）；`docs/collab/README.md`（契约 C-001~C-021/v23、角色现状、当前状态）；`docs/决策记录.md`（六图地方循环口径修正、D-084 转接备注）。
+- **下一步（负责人 / 新 Agent）**：先读转接手册 §8 并确认 ① Task 6 视觉拍板与是否换图；② 是否重打 APK 做真机回归；③ 新 Agent 负责区域；④ 第二批素材是否补额度。`tools/art.ts` 勿直接运行；候选图在 `D:\temp\art-candidates\`。
+- **关联**：`docs/项目转接手册-2027-01-01.md`、`README.md`、`docs/README.md`、`docs/当前上下文速览.md`、`docs/AI协作交接.md`、`docs/collab/README.md`、`docs/决策记录.md`、提交 `210dd28`
