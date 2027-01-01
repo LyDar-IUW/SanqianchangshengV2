@@ -5,7 +5,7 @@
  */
 
 /** 把 `./art/...` 解析为相对页面 base 的绝对 URL；无 document 环境（测试）时原样返回 */
-function artUrl(path: string): string {
+export function artUrl(path: string): string {
   if (typeof document === 'undefined' || !document.baseURI) return path;
   try {
     return new URL(path, document.baseURI).href;

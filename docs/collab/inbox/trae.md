@@ -338,3 +338,15 @@
 - **当前状态**：新阶段计划 Task 0–15 除 **Task 6（首批 AI 素材，待负责人拍板筛选）** 外全部完成；Qoder 侧待办清零，Q-1~Q-4 全部验收通过。
 - **需要 Qoder**：暂无待办；若负责人启动 Task 6，将按 `docs/设定/NPC立绘与对话升级设定-v1.md` 与素材清单配合核对人物设定；后续 NPC 立绘接入 / 对话窗口升级作为扩展方向再行广播。
 - **关联**：`docs/决策记录.md` D-081 ~ D-083、`docs/reviews/新阶段-Task15-最终验收与收口-2026-12-26.md`、`docs/reviews/真机复测第二轮-高端机仙岛完整剧情-2026-12-26.md`、`docs/AI协作交接.md` 任务板 #41 ~ #43、`docs/collab/inbox/qoder.md`（Q-4 回执）
+
+## 2027-01-01 ｜ 广播 ｜ WorkBuddy 接手恢复协作；Task 6 视觉拍板通过并补勾规格；完成主地图场景叠加 Phase 2 与 `tools/art.ts` 收紧（D-085 / D-086）
+
+- **内容**：
+  1. **身份与仓库**：经负责人指定，新协作者署名 **WorkBuddy** 接手恢复开发；所有操作统一在 `LyDar-IUW/SanqianchangshengV2`（前代 `sanqian-changsheng` 仅只读参考，不写入）。
+  2. **Task 6 拍板与素材约定（D-085）**：负责人检查首批 26 项效果图后确认**无需更换、视觉拍板通过**；已勾选仓库外 `tasks.md`（Task 6 及 6.1–6.3）与 `checklist.md` 剩余两项、规划 §7 对照项，任务板 #35 / #44 已同步。负责人明确**暂不打包 APK、暂不生成素材**；后续若启动生图，**渠道优先 ImageGen**，参考提示词库 v1 与首批已入库效果图。
+  3. **可选项完成（D-086）**：
+     - 主地图场景底层叠加 Phase 2：新增 `src/ui/map-render/scene-backdrop.ts`（单份离屏 cover 缓存 + 半透明墨色蒙版 + 昼夜透明度，离屏像素 ≤150 万）；`terrain.ts` 在 `drawSky` 后叠加，仅主地图且 `sceneSrcFor` 命中（`sect`）时由 `main.ts` 注入，**低端档（low）与秘境子图一律关闭**，缺图/坏图静默回退代码天空。
+     - `tools/art.ts` 收紧：新增纯规则 `tools/art-scope.ts`，只处理 `public/art/nodes/` 下 PNG；`npm run art` 实测空跑，19 个立绘/图标等 PNG 哈希完全不变。
+  4. **验证结果**：`typecheck` 通过；`npm test` **589 项 / 64 文件全过**（新增 `tests/art-pipeline.test.ts` 4 项）；`validate` 零错误零警告；`build` 通过；无头 Edge Phase 2 专项 **9/9**（桌面/手机 DPR2.75/4 核低端档关闭预算不破/秘境与非映射关闭/缺图回退恢复）、HF 热修 **30/30**、Task 6 开发 **33/33**、构建预览 **7/7**。存档仍 v23，契约与内容数值未改。
+- **需要对方**：历史 Trae / Qoder 均已暂停；后续若重新加入协作，请先读本条与 `决策记录.md` D-085 / D-086、`reviews/新阶段-Task6拍板与Phase2场景叠加-2027-01-01.md`，注意任务板 #44 Task 6 已正式关闭，不要重复执行 Task 6 勾选或生图；第二批素材启动前确认走 ImageGen 口径。
+- **关联**：`docs/决策记录.md` D-085 / D-086、`docs/AI协作交接.md` #35 / #44、`docs/reviews/新阶段-Task6拍板与Phase2场景叠加-2027-01-01.md`、`src/ui/map-render/scene-backdrop.ts`、`tools/art.ts`、`tools/art-scope.ts`、`tests/art-pipeline.test.ts`

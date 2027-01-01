@@ -3,14 +3,15 @@
 《三千长生》V2 —— 地图驱动、单机离线、挂机修仙增量 RPG；无服务端、无运行时 LLM。地图与界面由代码绘制，关键美术使用生成图。
 前代 Flutter 原型仓库 `LyDar-IUW/sanqian-changsheng` 已冻结为只读历史参考。
 
-> **开发暂停于 2027-01-01（`210dd28`）**。新 Agent / 协作者请先读 **[项目转接手册](docs/项目转接手册-2027-01-01.md)**，再按 [docs/README.md](docs/README.md) 的阅读顺序进入细节。
+> **2027-01-01 恢复开发协作**：由 WorkBuddy 按负责人指定接手；Task 6 已视觉拍板通过（D-085），并追加主地图场景底层叠加 Phase 2 与 `tools/art.ts` 范围收紧（D-086）。接手请先读 **[项目转接手册](docs/项目转接手册-2027-01-01.md)**，再按 [docs/README.md](docs/README.md) 的阅读顺序进入细节。
 
 ## 当前状态（交接快照）
 
 - **代码/内容**：六图（灵山、灵山·世家、人间、荒原、沧溟、星墟）均已按灵山样板铺开；新阶段计划 Task 0–15 全部完成（国风 UI、动画、音频层次、道途扩展、器魂/仙法、构筑与冲突联动、轮回 meta、六图本地循环、百科/首次提示、存档导入导出与设置、Task 15 最终验收收口）。
-- **Task 6 首批 AI 素材**：26 项已入库 `public/art/**`（主场景 1、立绘 3、物品图标 16、事件/冲突插画 2、手写矢量 UI 装饰 4）并接入展示层（`src/ui/art.ts`、`src/main.ts`、`src/styles.css`），含全量缺图/坏图回退；待负责人最终视觉拍板。
-- **质量门禁（`210dd28`）**：`typecheck` 通过、`npm test` **585 项 / 63 文件全过**、`npm run validate` 零错误零警告、`npm run build` 通过；存档 **v23**；契约 **C-001 ~ C-021**。
-- **待办**：负责人 Task 6 视觉拍板与规格勾选；需补额度后做第二批素材；需验证时重打 APK 做真机回归。详见转接手册 §7。
+- **Task 6 首批 AI 素材**：26 项已入库 `public/art/**` 并接入展示层（`src/ui/art.ts`、`src/main.ts`、`src/styles.css`），含全量缺图/坏图回退；2027-01-01 经负责人视觉拍板通过、无需换图，规格 Task 6 已全部勾选（D-085）。
+- **表现与工具补充（D-086）**：主地图场景底层叠加 Phase 2（`src/ui/map-render/scene-backdrop.ts`：离屏缓存 + 半透明墨色蒙版，标准档开启、低端档与秘境关闭、缺图回退）；`tools/art.ts` 仅处理 `public/art/nodes/` 下 PNG。
+- **质量门禁**：`typecheck` 通过、`npm test` **589 项 / 64 文件全过**、`npm run validate` 零错误零警告、`npm run build` 通过；存档 **v23**；契约 **C-001 ~ C-021**；决策至 **D-086**。
+- **待办**：暂不打包 APK、暂不生成素材（负责人 2027-01-01 口径）；后续第二批素材优先生图渠道 ImageGen，参考提示词库 v1 与首批效果图；需验证时再在新 `dist` 上重打 APK 做真机回归。
 
 ## 快速开始
 
@@ -18,7 +19,7 @@
 
 ```bash
 PATH="/c/Users/Administrator/Desktop/AI工作区/.toolchain/node:$PATH" npm run typecheck
-PATH="/c/Users/Administrator/Desktop/AI工作区/.toolchain/node:$PATH" npm test         # 585 项 / 63 文件
+PATH="/c/Users/Administrator/Desktop/AI工作区/.toolchain/node:$PATH" npm test         # 589 项 / 64 文件
 PATH="/c/Users/Administrator/Desktop/AI工作区/.toolchain/node:$PATH" npm run validate # 六图内容校验
 PATH="/c/Users/Administrator/Desktop/AI工作区/.toolchain/node:$PATH" npm run build
 ```

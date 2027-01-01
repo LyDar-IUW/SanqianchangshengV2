@@ -27,6 +27,8 @@ export interface MapScene {
   terrainSeed: number;
   ambience: Ambience;
   style: MapStyle;
+  /** 主地图场景底层图路径（仅主图传入；秘境或非映射仙途为 null/缺省） */
+  sceneBackdrop?: string | null | undefined;
 }
 
 export function project(point: Point, camera: Camera, viewWidth: number, viewHeight: number): Point {
@@ -219,6 +221,7 @@ export function drawMap(
     camera,
     viewWidth,
     viewHeight,
+    sceneBackdrop: scene.sceneBackdrop ?? null,
   });
 
   ctx.lineCap = 'round';

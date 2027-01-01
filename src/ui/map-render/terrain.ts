@@ -5,12 +5,14 @@ import { drawCloud } from './clouds';
 import type { LayoutResult } from './layout';
 import { hash01 } from './noise';
 import type { Camera } from './render';
+import { drawSceneBackdrop } from './scene-backdrop';
 import type { MapStyle } from './style';
 import { worldLayer } from './world-layer';
 
 /**
  * 世界底图：天空与星辰在屏幕空间绘制，地貌与云海在世界空间绘制。
- * 昼夜只改变色调与星辰，不改变画面内容；底图全部由代码绘制，不使用任何位图。
+ * 昼夜只改变色调与星辰，不改变画面内容；默认全由代码绘制，
+ * 仅当传入 sceneBackdrop（主图且有映射）且处于标准渲染档时叠加离屏场景底层。
  */
 
 const TAU = Math.PI * 2;
@@ -28,6 +30,8 @@ export interface TerrainOptions {
   camera: Camera;
   viewWidth: number;
   viewHeight: number;
+  /** 主地图场景底层图路径（可选）；秘境/非映射仙途/低端档不叠 */
+  sceneBackdrop?: string | null | undefined;
 }
 
 /** 天色：白昼为参考图里的深蓝过渡到天青，入夜压成墨蓝，晨昏在海平线染一层暖色 */
@@ -312,6 +316,7 @@ export function drawTerrain(ctx: CanvasRenderingContext2D, options: TerrainOptio
   const layer = worldLayer(style, map, layout, progress, seed);
 
   drawSky(ctx, viewWidth, viewHeight, style, ambience);
+  drawSceneBackdrop(ctx, options.sceneBackdrop, ambience, viewWidth, viewHeight);
   if (style.moon) drawMoon(ctx, viewWidth, viewHeight, ambience);
   if (style.stars) drawStars(ctx, seed, viewWidth, viewHeight, ambience);
 

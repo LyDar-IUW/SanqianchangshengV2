@@ -108,7 +108,8 @@ import { layoutMap } from './ui/map-render/layout';
 import type { MapScene } from './ui/map-render/render';
 import { styleFor } from './ui/map-render/styles';
 import { SceneAnimator } from './ui/anim';
-import { applySceneBackdrop, decorativeImage, eventArtFor, installArtDecor, itemIconSrc, portraitSrcForNpc, PROTAGONIST_PORTRAIT } from './ui/art';
+import { applySceneBackdrop, decorativeImage, eventArtFor, installArtDecor, itemIconSrc, portraitSrcForNpc, PROTAGONIST_PORTRAIT, sceneSrcFor } from './ui/art';
+import { sceneBackdropDebug } from './ui/map-render/scene-backdrop';
 import { audio } from './ui/audio';
 import {
   AUDIO_GROUPS,
@@ -799,6 +800,8 @@ function scene(): MapScene {
     terrainSeed: TERRAIN_SEED,
     ambience: ambienceAt(performance.now() / 1000),
     style,
+    /** Phase 2：仅主地图叠场景底层（灵山有映射），秘境与其他仙途回退代码天空 */
+    sceneBackdrop: state.submapId ? null : sceneSrcFor(world.pathId),
   };
 }
 
@@ -4437,6 +4440,7 @@ if (import.meta.env.DEV) {
       anim: animator,
       audio,
       quality: () => ({ id: qualityTier().id, maxDpr: qualityTier().maxDpr }),
+      sceneBackdrop: () => sceneBackdropDebug(scene().sceneBackdrop),
       goals: () => goalStatuses(state, world),
       steps: () => nextSteps(state, world),
       legacyGain: () => legacyGain(state),
