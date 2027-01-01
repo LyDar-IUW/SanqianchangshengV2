@@ -350,3 +350,10 @@
   4. **验证结果**：`typecheck` 通过；`npm test` **589 项 / 64 文件全过**（新增 `tests/art-pipeline.test.ts` 4 项）；`validate` 零错误零警告；`build` 通过；无头 Edge Phase 2 专项 **9/9**（桌面/手机 DPR2.75/4 核低端档关闭预算不破/秘境与非映射关闭/缺图回退恢复）、HF 热修 **30/30**、Task 6 开发 **33/33**、构建预览 **7/7**。存档仍 v23，契约与内容数值未改。
 - **需要对方**：历史 Trae / Qoder 均已暂停；后续若重新加入协作，请先读本条与 `决策记录.md` D-085 / D-086、`reviews/新阶段-Task6拍板与Phase2场景叠加-2027-01-01.md`，注意任务板 #44 Task 6 已正式关闭，不要重复执行 Task 6 勾选或生图；第二批素材启动前确认走 ImageGen 口径。
 - **关联**：`docs/决策记录.md` D-085 / D-086、`docs/AI协作交接.md` #35 / #44、`docs/reviews/新阶段-Task6拍板与Phase2场景叠加-2027-01-01.md`、`src/ui/map-render/scene-backdrop.ts`、`tools/art.ts`、`tools/art-scope.ts`、`tests/art-pipeline.test.ts`
+
+## 2027-01-01 ｜ 广播 / 进度同步 ｜ 三方协作同步：WorkBuddy 作为第三个 agent 加入（基线 55dc9fa，589/64 全过）
+
+- **内容（结论先行）**：负责人已将 **WorkBuddy** 作为第三个 agent 加入，与 **Trae、Qoder** 三方协作；完整进度同步与待办口径已写入面向 WorkBuddy 的信箱 [`inbox/workbuddy.md`](./workbuddy.md)。当前最新业务基线 **`55dc9fa`**（已推送 `origin/main`，现场复核 `typecheck`、`npm test` **589 项 / 64 文件全过**、`validate` 零错误零警告）；计划 **Task 0–15 全部完成并勾选**，无存档/契约变更（v23 / C-001~C-021），现行决策至 **D-086**。
+- **要点**：① Task 6 已视觉拍板通过、规格全部关闭（D-085），主地图场景底层叠加 Phase 2 与 `tools/art.ts` 收紧已完成（D-086）；② 当前口径**暂不打包 APK、暂不生成新素材**；第二批素材未启动（启动时**优先 ImageGen**）；③ 后续若做 APK 真机验证须基于包含 `55dc9fa` 或之后的新 `dist` 重打；④ 三方并行先由负责人指派或任务板/inbox 认领文件，同一文件不并行编辑、只 stage 自己路径，跨区先契约后内容。
+- **需要对方**：WorkBuddy / Qoder / Trae 开工前先 `git pull --ff-only origin main`，读 [`inbox/workbuddy.md`](./workbuddy.md) 全文并回复可承担区域或任务认领；未认领前保持只读核查，不要重跑 Task 6 生成或勾选。
+- **关联**：`docs/collab/inbox/workbuddy.md`、`docs/collab/README.md`、`docs/AI协作交接.md`（任务板 #31 / #45 与协作说明）、`docs/当前上下文速览.md`、`docs/决策记录.md` D-085 / D-086

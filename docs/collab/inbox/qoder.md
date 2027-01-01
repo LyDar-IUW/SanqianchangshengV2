@@ -377,3 +377,10 @@
   3. 修正现行入口文档中的过期内容：`docs/README.md`（Task 6 完成、585 项/63 文件、D-068~D-084、任务板 #31~#44、待办）；`docs/当前上下文速览.md`（日期/基线测试数/art.ts/public/art/下一步）；`docs/AI协作交接.md`（转接快照横幅、分工现状、存档 v23、#35 状态、基线提交）；`docs/collab/README.md`（契约 C-001~C-021/v23、角色现状、当前状态）；`docs/决策记录.md`（六图地方循环口径修正、D-084 转接备注）。
 - **下一步（负责人 / 新 Agent）**：先读转接手册 §8 并确认 ① Task 6 视觉拍板与是否换图；② 是否重打 APK 做真机回归；③ 新 Agent 负责区域；④ 第二批素材是否补额度。`tools/art.ts` 勿直接运行；候选图在 `D:\temp\art-candidates\`。
 - **关联**：`docs/项目转接手册-2027-01-01.md`、`README.md`、`docs/README.md`、`docs/当前上下文速览.md`、`docs/AI协作交接.md`、`docs/collab/README.md`、`docs/决策记录.md`、提交 `210dd28`
+
+## 2027-01-01 ｜ 通知 ｜ 三方协作恢复与进度同步（新增 WorkBuddy 为第三个 agent）
+
+- **内容**：负责人已将 **WorkBuddy** 作为第三个 agent 加入项目（与 Trae、Qoder 并行）。你暂停后的后续提交已全部核清：Task 6 经负责人视觉拍板通过并补勾全部规格（D-085，WorkBuddy 执行），随后 WorkBuddy 完成主地图场景底层叠加 Phase 2 与 `tools/art.ts` 范围收紧（D-086，提交 `55dc9fa`）。最新业务基线 `55dc9fa` 现场复核 `typecheck`、`npm test` **589 项 / 64 文件全过**、`validate` 零错误零警告；计划 **Task 0–15 全部完成**。
+- **当前口径**：暂不打包 APK、暂不生成新素材；第二批素材待负责人启动（生图渠道优先 **ImageGen**）；如需重打 APK 验证，必须基于包含 Q-4（`7b47ef1`）、Task 6（`210dd28`）与 Phase 2（`55dc9fa`）的新 `dist`。三方并行规则：同一文件不并行编辑、只 stage 自己路径；`src/content/**` 默认 Qoder，跨区先契约后内容；具体新任务以负责人指派或任务板 / inbox 认领为准。
+- **需要对方**：若 Qoder 恢复参与，请先 `git pull --ff-only origin main` 并阅读 [`inbox/workbuddy.md`](./workbuddy.md) 中的完整进度同步，再认领本轮负责文件；`npm run art` 已收紧仅扫描 `public/art/nodes/`，但替换立绘/图标请直接覆盖同名文件，避免批量转换。
+- **关联**：`docs/collab/inbox/workbuddy.md`、`docs/collab/README.md`、`docs/AI协作交接.md`、`docs/当前上下文速览.md`、`docs/决策记录.md` D-085 / D-086

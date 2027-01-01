@@ -1,8 +1,8 @@
 # AI 协作交接与任务板（现行）
 
 > 2026-12-19 精简：长期有效协议、当前基线、活跃任务板与常见坑；历史任务明细与过程记录见 [`docs/archive/2026-12-19/`](./archive/2026-12-19/)。
-> **2027-01-01 开发暂停转接**：新 Agent 先读 [`项目转接手册-2027-01-01.md`](./项目转接手册-2027-01-01.md)；当前 `HEAD = 210dd28`（`main` 与 `origin/main` 同步），工作树干净；计划 Task 0–15 全部完成，待办仅剩负责人 Task 6 视觉拍板 / 重打 APK 真机回归 / 第二批素材（需补额度）。
-> 配套入口：[`当前上下文速览`](./当前上下文速览.md)、[`collab/README.md`](./collab/README.md)、[`collab/contract.md`](./collab/contract.md)、[`决策记录（现行索引）`](./决策记录.md)、活跃信箱 [`inbox/trae.md`](./collab/inbox/trae.md) / [`inbox/qoder.md`](./collab/inbox/qoder.md)。
+> **2027-01-01 三方协作**：负责人新增 **WorkBuddy** 为第三个 agent（与 Trae、Qoder 并行）；最新业务基线 `55dc9fa`（Task 6 已视觉拍板通过 D-085、Phase 2 与 art.ts 收紧 D-086），计划 **Task 0–15 全部完成并勾选**，测试 **589 项 / 64 文件**、存档 v23、契约 C-001~C-021、决策至 D-086。当前口径：**暂不打包 APK、暂不生成素材**；新加入者请先读 [`当前上下文速览`](./当前上下文速览.md) 与 [`collab/inbox/workbuddy.md`](./collab/inbox/workbuddy.md) 进度同步，历史背景见 [`项目转接手册-2027-01-01.md`](./项目转接手册-2027-01-01.md)。
+> 配套入口：[`当前上下文速览`](./当前上下文速览.md)、[`collab/README.md`](./collab/README.md)、[`collab/contract.md`](./collab/contract.md)、[`决策记录（现行索引）`](./决策记录.md)、活跃信箱 [`inbox/trae.md`](./collab/inbox/trae.md)（公共）/ [`inbox/qoder.md`](./collab/inbox/qoder.md) / [`inbox/workbuddy.md`](./collab/inbox/workbuddy.md)。
 
 ## 1. 场地与身份
 
@@ -12,7 +12,7 @@
 | 仓库 | 同目录下 `SanqianchangshengV2`（唯一代码与文档仓库） |
 | 远端 | `https://github.com/LyDar-IUW/SanqianchangshengV2.git`（`main`） |
 | 工具链 | Node：`C:\Users\Administrator\Desktop\AI工作区\.toolchain\node`；Git：`D:\Program Files\Git\cmd`（均未进系统 PATH，命令前自行前置） |
-| 协作者 | **Trae**（引擎侧）、**Qoder**（内容侧）、负责人（拍板 / 真机 / 素材筛选） |
+| 协作者 | **Trae**（引擎侧）、**Qoder**（内容侧）、**WorkBuddy**（第三个 agent）、负责人（拍板 / 真机 / 素材筛选） |
 | 新阶段规格 | 工作区根 `.trae/specs/build-next-stage-sandbox-art/`（spec.md / tasks.md / checklist.md） |
 
 ## 2. 分工（按文件分区，同一文件不并行编辑）
@@ -24,7 +24,7 @@
 | `docs/**` | 各自按任务写 | 同一文件不并行编辑；新决策登记到 `决策记录.md`（简明），过程大记录阶段收尾归档 |
 | `public/art/**`（新阶段） | Task 6 由 Qoder 生成/接入 + 负责人筛选；人物设定文案 Qoder 提供 | AI 统一风格素材管线见 `美术/` 与 `reviews/新阶段-Task6-首批AI素材生成与接入-2026-12-26.md`；26 项已入库并接入（D-084）；第二批需补额度 |
 
-**当前协作状态（2027-01-01）**：Trae 因积分不足已停止参与；Qoder 完成 Task 6 后随开发暂停。**WorkBuddy 经负责人指定署名接手**，恢复开发协作；统一仓库 `SanqianchangshengV2`（前代 `sanqian-changsheng` 只读）；本轮已获授权承担引擎/UI/工具与素材收尾任务，历史分区与「同一文件不并行编辑 / 只 stage 自己路径」规则继续适用。Task 6 已于 2027-01-01 经负责人视觉拍板通过（D-085）。
+**当前协作状态（2027-01-01）**：负责人新增 **WorkBuddy** 作为第三个 agent 参与项目（WorkBuddy 已于此前完成 Task 6 视觉拍板补勾、Phase 2 与 art.ts 收紧，D-085 / D-086）；当前为 **Trae / Qoder / WorkBuddy 三方协作**。统一仓库 `SanqianchangshengV2`（前代 `sanqian-changsheng` 只读）；各成员具体本轮负责文件以负责人指派或任务板 / inbox 认领为准（上表为默认参考分区），「同一文件不并行编辑 / 只 stage 自己路径 / 先契约后内容」规则继续适用。
 
 **交叉区规则**：同时涉及引擎与内容时，Trae 先完成 schema / 校验 / 契约并在 `inbox/trae.md` 广播，Qoder 再按新格式生产；不得一边改 schema 一边产内容。
 
@@ -67,7 +67,7 @@ npm run typecheck; npm test; npm run validate; npm run build
 ### 新阶段（Wave 0 → Wave A ∥ Wave B → Wave C，详见 `.trae/specs/build-next-stage-sandbox-art/tasks.md`）
 | # | 任务 | 负责 | 状态 | 备注 |
 |---|---|---|---|---|
-| 31 | 新阶段 PLAN（规格与任务板） | 负责人 + Trae / Qoder | 进行中 | 方向已批：AI 统一国风素材 / 双线并行 / 存档 v19+ / 先沙盒深度后世界内容量 |
+| 31 | 新阶段 PLAN（规格与任务板） | 负责人 + Trae / Qoder | 已完成（计划已收口；Task 0–15 全部勾选） | 方向已批：AI 统一国风素材 / 双线并行 / 存档 v19+ / 先沙盒深度后世界内容量 |
 | 32 | Wave 0 Task 0：文档提炼清理与索引重建 | Trae | 已完成 | 归档到 `archive/2026-12-19/`（43 文件 / 603KB）；重建 `README` / `当前上下文速览` / 决策索引（149→11KB） / 活跃 inbox（147→5KB）/ 美术规范入口；链接检查 0 断链；已广播 Qoder |
 | 33 | Wave 0 Task 1：美术参考 + 国风风格圣经 + AI 提示词库 + 素材清单 | Trae（Qoder 协助人物设定） | 已完成 | `美术/国风美术风格与提示词库-v1.md`（8 条参考 + 色板 + 5 类提示词模板 + 负面词 + 筛选流程）、`美术/素材清单-v1.md`（目录/命名/规格/回退）、`美术规范.md` 更新 |
 | 34 | Wave 0 Task 2：阶段 0 收尾（基线 / 小调评估 / 真机清单） | Trae + Qoder + 负责人 | 已完成 | `reviews/阶段0收尾与基线-2026-12-19.md`、`reviews/Task14真机复测清单-2026-12-19.md`；星墟节奏保留、旅行日触发规则保持；荒原赠草 Qoder `e0c2f9a` 已落、Trae 复验主链 8/8 + balance 一致 |
@@ -81,13 +81,14 @@ npm run typecheck; npm test; npm run validate; npm run build
 | 42 | 真机复测反馈热修（低端机地图 / 主界面二级界面 / 确认弹窗 / 音量与后台停乐） | Trae + Qoder | 已完成（2026-12-26 高端机完整仙岛复测确认 HF-1~HF-4 已修复；Qoder Q-1/Q-2/Q-3 已交，`help.json` 侧栏措辞 `97ac68f` 已改卷宗；余两项转 #43） | 两机复测 7/10；**HF-1**：新增渲染档位（标准 DPR≤2、低端档 DPR≤1.5；主画布与世界底图/灯火离屏层像素预算；慢帧连续两帧自动降档）、window/orientation/visualViewport 监听与首屏延时校正、`.map` 去 dvh 改 fixed 100%、背景重绘节流且弹窗/卷宗/事件打开时暂停；**HF-2**：主界面仅单行顶栏（34px）+ 任务简略视窗（章环 + 当前步骤 + 定位），五块面板收进顶栏「卷宗」二级界面（任务/故人/地方/目标/图鉴页签 + 计数，按可用性隐藏；手机五页签单行），桌面保留全部信息 chip；**HF-3**：全局居中确认弹窗（读档/删档/覆盖/导入覆盖/另择仙途），移除页内 `.menu-confirm` 与页尾 `#path-confirm`；**HF-4**：音量设置升 v2 默认 0.8/0.75/1.0（旧记忆值按新旧默认比例迁移），曲目 gain ×2、主增益 1.0、环境音基准 ×2，`visibilitychange` hidden / `pagehide` / `beforeunload` 停配乐并 suspend，visible / `pageshow` 恢复；无头 Edge **30/30**、**571 项测试 / 61 文件**、validate/build 全过（D-081）；Qoder：Q-1 精简 4 条 tips、Q-2 短文案已收、Q-3 设定已落盘 `docs/设定/NPC立绘与对话升级设定-v1.md`；`help.json` 措辞已由 Qoder `97ac68f` 改为「卷宗」；详见 [反馈与分工](./reviews/真机复测反馈与热修分工-2026-12-25.md) |
 | 43 | 真机复测第二轮（高端机完整仙岛）：双指松手跳动 / 秘境不合理随机事件 | Trae + Qoder | 已完成（第三轮真机复测通过；Q-4 内容审计 `7b47ef1` 已由 Trae 复验收口；D-083） | **R2-1**：`src/ui/map-view.ts` 双指 → 单指松手改用剩余指针坐标重置拖拽基准（并重置 `cameraX/Y` / `pinchStart` / `zoomStart`），三指 → 两指重算 pinch 基准；无头 Edge 双指回归 **6/6**（393×851 DPR2.75 + 1280×800，松手后 2px 移动相机位移 0.83–2.71 世界单位、不跳、不误触面板）。**R2-2**：`src/core/sim.ts` 新增 `travelEventPools(node, inSubmap)`，秘境节点间旅行不并入界域 `travel` 池（沧溟海眼不再出现渡口拖船 / 远航 / 海盗等），主图保留；新增 `tests/submap-events.test.ts` 9 项（六图秘境 + 沧溟探索 + 主图回归）；**580 项测试 / 62 文件**、typecheck / validate / build 全过（D-082）。**Qoder Q-4**：审计六图 `explore` 池地点性事件与秘境节点 `eventPools`，避免秘境出现地表场景（不改 id / 条件语义 / 奖励 / 数值）；详见 [二轮复测](./reviews/真机复测第二轮-高端机仙岛完整剧情-2026-12-26.md) |
 | 44 | Task 6：首批 AI 素材生成与接入（26 项 + 展示层） | Qoder（负责人视觉拍板） | 已完成（2027-01-01 负责人视觉拍板通过、无需换图并补勾规格，D-084 / D-085） | Tool 链：MeituHub（场景 4 候选+主角 1，额度 0）→ 可灵（首批图标 24 候选 + 主角 3 + 苏药婆 + 妖兽冲突插画，116→0）→ Flova（16 枚图标统一重出 + 陈执事 2 候选，290→200 余量非会员不可用）→ 神火 `cutout`（去背去角标，余 170）→ 本地 sharp 去角标/透明/压缩/WebP/裁边 → 手写矢量 SVG 4 件。入库：`scenes/home-lingshan.webp`（2560×1440 202KB）、`portraits/protagonist-lianqi.png` / `npc_lingshan_chen.png` / `npc_yinshi_apothecary.png`（800×1200 透明 189–210KB）、`items/<defId>.png` ×16（256/512 ≤58KB）、`events/ch1-gate.webp` / `conflict-beast.webp`（1920×1080 98/297KB）、`ui/carrier-scroll.svg` / `carrier-bamboo.svg` / `carrier-note.svg` / `frame-cloud.svg`。新增 `src/ui/art.ts`（映射 + 缺图回退 + `artUrl` 基于 `document.baseURI` 修正构建后 CSS 变量路径）、`tests/art-ui.test.ts` 5 项；改 `src/main.ts`（场景背景图层/主界面对话头像/故人录与节点人物头像/行囊与货架配方图标/事件冲突插画/对话立绘）、`src/styles.css`。验证：**585 项测试 / 63 文件**、typecheck/validate/build 全过；无头 Edge **33/33**（1280×800、390×844 DPR2.75、拦截全部新美术的缺图回退，零 JS 异常）+ 构建预览 **7/7**；详见 [评审](./reviews/新阶段-Task6-首批AI素材生成与接入-2026-12-26.md)。默认口径：场景仅作标题/暂歇/择仙途/结局背景（不改 `terrain.ts`）；备选图在 `D:\temp\art-candidates\` 可原位替换；`npm run art` 勿直接运行（会转换全部 PNG） |
+| 45 | 三方协作接入与进度同步（负责人新增 WorkBuddy 为第三个 agent） | Trae / Qoder / WorkBuddy | 已完成（本轮同步，纯文档） | 以最新业务基线 `55dc9fa` 现场复核 `typecheck`、`npm test` **589 项 / 64 文件**、`validate` 零错误零警告全过，工作树干净；建立面向 WorkBuddy 的进度同步信箱 [`collab/inbox/workbuddy.md`](./collab/inbox/workbuddy.md) 并在 `trae.md` / `qoder.md` 留公共指针；更新 `collab/README.md` 三方角色与信箱目录、本文件协作说明与基线；明确暂不打包 APK / 暂不生成素材（D-085）及第二批素材优先 ImageGen 口径；未改代码、内容与素材 |
 
 ## 6. 当前基线（收尾时更新）
 
 - 里程碑：**五图铺开 5/5 完成**（2026-12-19）；六图均按灵山样板（4 区域 + 1 秘境、22 地点、15 主线 + 3 支线 + 5 钩子、6 once、8 NPC / 19 对话、1 场多回合冲突）；新阶段 Wave 0 全部完成，Wave A Task 3/4/5 完成，**Wave B Task 7–12 全部完成**，**Wave C Task 13（百科 / 首次提示）与 Task 14（存档导入导出 / 设置扩展）完成**，**真机热修 HF-1~HF-4（D-081）、第二轮 R2-1/R2-2（D-082）均已修复并经第三轮真机复测通过；Task 15 最终验收与收口完成（D-083）**；**Task 6 首批 AI 素材 26 项已入库接入并经负责人视觉拍板通过（D-084 / D-085，规格已补勾）**。计划 Task 0–15 全部完成并全部勾选。后续可选项已完成：主地图场景底层叠加 Phase 2 与 `tools/art.ts` 范围收紧（D-086）。
 - 测试：**589 项通过（64 文件）**（含 Task 6 `art-ui.test.ts` 5 项与 D-086 新增 `art-pipeline.test.ts` 4 项）；`typecheck` / `validate`（零错误零警告）/ `build` 全过；balance 基线六图逐项与阶段 0 一致（荒原 `sanxiu` 2,016,510 / 395 / 364 / 7-22 / 0 死亡 / 坐化 2）；`balance audit` 覆盖本地循环上限 / 锻造无套利 / 传承上限。
 - 存档版本：**23**（迁移链 1…23 全测）；契约 C-001 ~ C-021 生效；现行决策至 **D-086**。
-- **接手与最新状态（2027-01-01）**：开发恢复，WorkBuddy 署名协作；统一在 `SanqianchangshengV2` 操作；起点 `ba95227` 与 `origin/main` 同步，本轮成果见最新 `git log`。
+- **接手与最新状态（2027-01-01）**：三方协作（Trae / Qoder / WorkBuddy）；统一在 `SanqianchangshengV2` 操作；最新业务基线 `55dc9fa`（已推送 `origin/main`，本轮同步后最新提交见 `git log`）；三方进度同步与回执入口见 [`collab/inbox/workbuddy.md`](./collab/inbox/workbuddy.md)。
 - 最新业务提交：以 `git log` 为准（Task 13 `b71fd91` + Qoder `2b48087` / `d44b5af`；Task 14 存档导入导出 / 设置；Qoder 六图循环 `cdd4720` + 预审 `b770824`；真机热修 HF-1~HF-4 `ad89b4e`、Qoder Q-1/Q-3 `acf8bdf` / `help.json` 措辞 `97ac68f`；第二轮 R2-1/R2-2 `5203f42` + Qoder Q-4 `7b47ef1`；Task 15 收口 `5e14312`；Task 6 素材/接入 `210dd28`；转接文档 `ba95227`；本轮 D-085/D-086 以 `git log` 为准）。
 - 已完成：M0–M3 全部计划项、Task 14 三轮修复与桌面五章截图、五图铺开内容与逐图验收、新阶段 Task 0–15 全部完成（含 Task 6 视觉拍板通过）、主地图场景底层叠加 Phase 2 与 `tools/art.ts` 范围收紧。
 - 待办 / 待用户：**暂不打包 APK、暂不生成素材**（负责人 2027-01-01 口径）；后续若做**第二批素材**（其余 NPC 立绘/表情差分、青铜剑/玄铁重剑/镇岳钟/其余功法书图标），**生图渠道优先 ImageGen**，参考 `美术/国风美术风格与提示词库-v1.md` 与首批入库效果图（D-085）；重打 APK 与真机回归留待负责人启动（现有 0.3.2 包早于 Q-4 `7b47ef1`、Task 6 `210dd28` 及 Phase 2）。
