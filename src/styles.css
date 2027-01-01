@@ -2325,3 +2325,408 @@ button.quest-guide:hover {
     height: 114px;
   }
 }
+
+/* ===== 第二阶段 WorkBuddy 纯组件草稿样式（未接入 main.ts 前不影响既有界面） ===== */
+.dialogue-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dialogue-panel-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.dialogue-portrait-slot {
+  flex: 0 0 auto;
+  width: 112px;
+  height: 168px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(161, 127, 75, 0.45);
+  background: rgba(13, 26, 25, 0.6);
+}
+
+.dialogue-portrait-slot[hidden] {
+  display: none;
+}
+
+.dialogue-portrait-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.dialogue-panel-headtext {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.dialogue-kind {
+  align-self: flex-start;
+  font-size: 0.75rem;
+  color: var(--gold-light);
+  border: 1px solid rgba(161, 127, 75, 0.4);
+  border-radius: 4px;
+  padding: 0 0.4rem;
+}
+
+.dialogue-title {
+  margin: 0;
+  font-family: var(--font-brush);
+  color: var(--white);
+}
+
+.dialogue-body {
+  margin: 0;
+  line-height: 1.75;
+  color: var(--white);
+  overflow-wrap: break-word;
+}
+
+.dialogue-tone {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0 0.4rem;
+  border-radius: 4px;
+  border: 1px solid rgba(78, 127, 134, 0.65);
+  color: var(--jade);
+  background: rgba(78, 127, 134, 0.14);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.choice-disabled {
+  opacity: 0.65;
+}
+
+.panel-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.panel-section-title {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--gold-light);
+  font-family: var(--font-brush);
+}
+
+.panel-count-badge {
+  font-size: 0.8rem;
+  color: var(--silver);
+}
+
+.panel-empty {
+  margin: 0.25rem 0;
+  color: var(--silver);
+  font-size: 0.88rem;
+}
+
+.clue-panel,
+.expedition-panel,
+.strategy-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.clue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-height: 52vh;
+  overflow-y: auto;
+}
+
+.clue-card {
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid rgba(161, 127, 75, 0.32);
+  background: rgba(13, 26, 25, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.clue-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.clue-title {
+  color: var(--white);
+}
+
+.clue-grant-tag {
+  font-size: 0.74rem;
+  color: var(--jade);
+  border: 1px solid rgba(141, 192, 175, 0.35);
+  border-radius: 4px;
+  padding: 0 0.35rem;
+  white-space: nowrap;
+}
+
+.clue-body {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--white);
+  overflow-wrap: break-word;
+}
+
+.clue-meta {
+  font-size: 0.8rem;
+  color: var(--silver);
+}
+
+.clue-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.clue-reason {
+  color: var(--zhusha-light);
+  font-size: 0.78rem;
+}
+
+.clue-survey-btn {
+  min-width: 7rem;
+  flex: 0 1 auto;
+}
+
+.expedition-layer-badge {
+  font-size: 0.8rem;
+  color: var(--gold-light);
+  border: 1px solid rgba(161, 127, 75, 0.45);
+  border-radius: 4px;
+  padding: 0 0.4rem;
+  white-space: nowrap;
+}
+
+.expedition-title {
+  margin: 0;
+  font-family: var(--font-brush);
+  color: var(--white);
+}
+
+.expedition-desc {
+  margin: 0;
+  color: var(--silver);
+  font-size: 0.9rem;
+}
+
+.expedition-affix {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.5rem 0.65rem;
+  border-left: 3px solid var(--shiqing);
+  background: rgba(78, 127, 134, 0.14);
+  border-radius: 4px;
+}
+
+.expedition-affix[hidden] {
+  display: none;
+}
+
+.expedition-affix-name {
+  color: var(--jade);
+  font-size: 0.9rem;
+}
+
+.expedition-affix-text {
+  color: var(--white);
+  font-size: 0.84rem;
+}
+
+.expedition-nodes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.expedition-nodes[hidden] {
+  display: none;
+}
+
+.expedition-stash {
+  border: 1px dashed rgba(161, 127, 75, 0.4);
+  border-radius: 6px;
+  padding: 0.45rem 0.6rem;
+}
+
+.expedition-stash[hidden] {
+  display: none;
+}
+
+.expedition-stash-title {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--gold-light);
+  margin-bottom: 0.25rem;
+}
+
+.expedition-stash-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.expedition-stash-item {
+  font-size: 0.82rem;
+  color: var(--white);
+  background: rgba(161, 127, 75, 0.14);
+  border-radius: 4px;
+  padding: 0 0.4rem;
+}
+
+.expedition-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--silver);
+}
+
+.expedition-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.strategy-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.strategy-master-toggle,
+.strategy-rule-enable {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.strategy-safety {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--silver);
+  line-height: 1.5;
+}
+
+.strategy-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.strategy-rule-card {
+  border: 1px solid rgba(161, 127, 75, 0.3);
+  border-radius: 6px;
+  padding: 0.5rem;
+  background: rgba(13, 26, 25, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.strategy-rule-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.strategy-rule-controls {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.strategy-rule-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr) minmax(0, 0.7fr);
+  gap: 0.35rem;
+}
+
+.strategy-action {
+  grid-column: 1 / -1;
+}
+
+.strategy-select,
+.strategy-value {
+  width: 100%;
+  min-width: 0;
+  background: var(--abyss);
+  color: var(--white);
+  border: 1px solid rgba(161, 127, 75, 0.4);
+  border-radius: 4px;
+  padding: 0.25rem 0.3rem;
+  font-size: 0.82rem;
+}
+
+.strategy-report {
+  border-top: 1px solid rgba(161, 127, 75, 0.25);
+  padding-top: 0.45rem;
+}
+
+.strategy-report-title {
+  font-size: 0.85rem;
+  color: var(--gold-light);
+}
+
+.strategy-report-summary {
+  margin: 0.2rem 0;
+  font-size: 0.8rem;
+  color: var(--silver);
+}
+
+.strategy-report-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.8rem;
+  color: var(--white);
+  max-height: 20vh;
+  overflow-y: auto;
+}
+
+@media (max-width: 720px), (orientation: portrait) {
+  .dialogue-portrait-slot {
+    width: 72px;
+    height: 108px;
+  }
+
+  .clue-list,
+  .strategy-rules {
+    max-height: 46vh;
+  }
+
+  .clue-foot,
+  .expedition-actions {
+    width: 100%;
+  }
+
+  .clue-survey-btn,
+  .expedition-actions .choice {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
