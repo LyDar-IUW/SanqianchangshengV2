@@ -26,7 +26,7 @@ const GLOW = PALETTE.goldLight;
 const WATER = '#cfe6f5';
 
 const ROCK: RockColors = { body: '#55709a', dark: '#1a2a48', rim: GLOW, top: '#3d6f73' };
-const BUILD: BuildColors = { wall: '#d9d1bf', roof: '#22314f', trim: PALETTE.gold, shadow: '#131e36' };
+const BUILD: BuildColors = { wall: '#d9d1bf', roof: '#22314f', trim: PALETTE.gold, shadow: '#131e36', styleTag: 'classic' };
 const TREE: TreeColors = { leaf: '#1f4a4f', leafLight: '#2f6b68', trunk: '#1b2434' };
 
 /** 后景山体：先画，随后被浮岛压住山脚 */
@@ -73,6 +73,7 @@ export const lingshanTheme: Theme = {
   mist: MIST,
   fog: FOG,
   eerie: PALETTE.jade,
+  surfaceProfile: 'cone',
   drawBack,
   drawGround(ctx, cx, baseY, width, depth, seed, kind, rock) {
     const jagged = kind === 'ruin' || kind === 'wild' ? 1.4 : 1;

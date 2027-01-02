@@ -4,7 +4,7 @@ import type { Ambience } from './ambience';
 import type { LayoutResult, Point } from './layout';
 import type { MapStyle } from './style';
 import { drawTerrain } from './terrain';
-import { drawNameplate } from './nameplate';
+import { drawNameplate, nameplateAnchor, NAMEPLATE_STEM_LENGTH } from './nameplate';
 
 const TAU = Math.PI * 2;
 
@@ -262,21 +262,22 @@ export function drawMap(
   }
 
   // 建筑名称牌统一在标记层之上绘制，位于建筑台地前唇（world.y + 22）正下方，不遮挡屋顶与立面
+  // 锚点公式与 hitTestNode 共享 nameplateAnchor：主图与秘境子图均随地图拖动逐像素同步
   for (const node of visibleNodes) {
     const progress = scene.progress[node.id]!;
     const world = scene.layout.positions[node.id]!;
-    const lip = project({ x: world.x, y: world.y + 22 }, camera, viewWidth, viewHeight);
+    const anchor = nameplateAnchor(world, camera, viewWidth, viewHeight);
     drawNameplate(
       ctx,
       node.name,
-      lip.x,
-      lip.y + 4,
+      anchor.centerX,
+      anchor.topY,
       {
         isHere: node.id === scene.location,
         isSelected: node.id === scene.selected,
         explored: progress.explore !== 'known',
       },
-      4,
+      NAMEPLATE_STEM_LENGTH,
     );
   }
 }

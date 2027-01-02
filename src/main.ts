@@ -509,7 +509,8 @@ function layoutFor(id: string, graph: MapGraph): ReturnType<typeof layoutMap> {
   }
   return cached;
 }
-const style = styleFor(world.realmId);
+/** 地图样式按 map.style（world.styleId）解析：世家图 map.id 为 lingshan_shijia、style 为 shijia，不能误用 realmId 回退成灵山 */
+const style = styleFor(world.styleId);
 
 function newGame(daotuId = resolveDaotuId()): GameState {
   return createInitialState({

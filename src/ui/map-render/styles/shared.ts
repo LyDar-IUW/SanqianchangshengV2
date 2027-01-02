@@ -120,11 +120,19 @@ const WIDTH: Record<LandformKind, number> = {
   ruin: 0.9,
 };
 
-/** 传闻中的地点：整体褪成雾中剪影 */
-function fogged<T extends object>(colors: T, fog: string): T {
-  const result: Record<string, string> = {};
-  for (const [key, value] of Object.entries(colors)) result[key] = mix(value, fog, 0.5);
-  return result as unknown as T;
+/**
+ * 传闻中的地点：整体褪成雾中剪影。
+ * 仅混合颜色字符串（#hex / rgb），非颜色字段（如 styleTag 材质标签）原样保留，
+ * 避免 adobe/crystal/coastal 被混成 rgb 字符串后丢失夯土/晶顶/青瓦特征。
+ */
+export function fogged<T extends object>(colors: T, fog: string): T {
+  const result: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(colors)) {
+    result[key] = typeof value === 'string' && (value.startsWith('#') || value.startsWith('rgb'))
+      ? mix(value, fog, 0.5)
+      : value;
+  }
+  return result as T;
 }
 
 function defaultBuildings(

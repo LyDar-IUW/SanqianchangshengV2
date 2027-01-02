@@ -2,7 +2,8 @@
  * 建筑名称牌：挂在建筑与岛台正下方的独立小牌匾（非屏幕裸文字描边）。
  * - 字体统一楷体栈、统一字号字重与字距（逐字排版保证各浏览器间距一致）；
  * - 深墨青漆面衬底 + 古铜细边 + 内衬细金线 + 左右铜铆钉 + 顶部细挂杆；
- * - 用右上角坐标投影定位，不遮挡屋顶与立面主体；无 shadowBlur 模糊开销。
+ * - 用中心水平坐标与台地前唇投影定位，不遮挡屋顶与立面主体；无 shadowBlur 模糊开销；
+ * - 绘制与点击命中共用同一锚点/尺寸公式，保证点牌匾即选中对应地点且随拖动同步移动。
  */
 
 const KAI_STACK = '"KaiTi", "楷体", "STKaiti", "Kaiti SC", serif';
@@ -10,6 +11,10 @@ const KAI_STACK = '"KaiTi", "楷体", "STKaiti", "Kaiti SC", serif';
 export const NAMEPLATE_FONT_SIZE = 13;
 export const NAMEPLATE_TRACKING = 1.5;
 export const NAMEPLATE_HEIGHT = 23;
+/** 台地草皮前唇相对地点锚点 at.y 的世界坐标偏移：baseY(at.y+6) + 前唇厚 16 = +22 */
+export const NAMEPLATE_WORLD_LIP_OFFSET = 22;
+export const NAMEPLATE_LIP_GAP = 4;
+export const NAMEPLATE_STEM_LENGTH = 4;
 
 export interface NameplateStyle {
   isHere: boolean;
@@ -41,6 +46,36 @@ export function nameplateBoxMetrics(totalCharWidth: number, charCount: number, t
   const textWidth = totalCharWidth + Math.max(0, charCount - 1) * tracking;
   const width = Math.ceil(textWidth + 26);
   return { width, height: NAMEPLATE_HEIGHT, textWidth };
+}
+
+/**
+ * 名称牌统一锚点（纯函数，与 project 同公式）：
+ * render.ts 绘制与 hit.ts 点选命中共同调用，拖动/缩放时牌匾与命中框绝不脱节。
+ */
+export function nameplateAnchor(
+  world: { x: number; y: number },
+  camera: { x: number; y: number; zoom: number },
+  viewWidth: number,
+  viewHeight: number,
+): { centerX: number; topY: number } {
+  return {
+    centerX: (world.x - camera.x) * camera.zoom + viewWidth / 2,
+    topY: (world.y + NAMEPLATE_WORLD_LIP_OFFSET - camera.y) * camera.zoom + viewHeight / 2 + NAMEPLATE_LIP_GAP,
+  };
+}
+
+/** 无 canvas 环境下的字宽估算（楷体汉字全角约等于字号，ASCII 约 0.56 倍），供纯逻辑命中测试使用 */
+export function estimateNameWidth(name: string): number {
+  let sum = 0;
+  for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i) < 128 ? NAMEPLATE_FONT_SIZE * 0.56 : NAMEPLATE_FONT_SIZE;
+  return sum;
+}
+
+export function nameplateHitBox(centerX: number, topY: number, name: string): { left: number; right: number; top: number; bottom: number } {
+  const { width } = nameplateBoxMetrics(estimateNameWidth(name), name.length);
+  const left = Math.round(centerX - width / 2);
+  const top = Math.round(topY);
+  return { left: left - 4, right: left + width + 4, top: top - 2, bottom: top + NAMEPLATE_HEIGHT + 3 };
 }
 
 function measureTracked(ctx: CanvasRenderingContext2D, name: string): number {

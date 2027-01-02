@@ -1,10 +1,11 @@
 /**
  * 地图天气与环境特效画布绘制（纯函数，画在独立透明覆盖画布 #map-weather 上）。
  *
- * 坐标归属原则（本轮重点修复）：
- * 1. 雨、云雾、沙尘、海盐飞沫一律以「世界坐标」描述（固定世界晶格/网格锚点 + 仅依赖 time 的局地漂移），
+ * 坐标归属原则：
+ * 1. 雨、雪、云雾、沙尘、海盐飞沫、灵气/星尘微光一律以「世界坐标」描述（固定世界晶格/网格锚点 + 仅依赖 time 的局地漂移），
  *    投影公式 screen = (world - camera) * zoom + viewport/2 —— 拖动地图时与地貌逐像素同向移动，不贴屏幕玻璃。
- * 2. 雨滴波纹中心固定在地图世界坐标 (wx, wy) 上，只做原地扩散与透明度衰减，拖动零错位。
+ * 2. 降水触地反馈固定在地图世界坐标 (wx, wy) 上原地扩散淡出：仙岛（沧溟）海面画水波同心环，
+ *    人间陆地画细雨溅点；灵山/世家为浮空云海地貌，不画悬空水环。拖动均零错位。
  * 3. 星辰流星、极光与天空闪电属于天穹现象，保留在屏幕天空层（与 drawSky/drawStars 一致）。
  *
  * 性能约束：
@@ -136,7 +137,10 @@ function drawRainWorld(
 }
 
 /* ------------------------------------------------------------------ */
-/* 雨滴波纹：中心严格绑定地图世界坐标，原地扩散淡出                          */
+/* 降水触地反馈：中心严格绑定地图世界坐标，原地扩散淡出                          */
+/* - 仙岛沧溟：整张地图是海，保留原有同心水波纹；                              */
+/* - 人间：俯瞰田块国土，改画地面细雨溅点，不画满地湖面圆圈；                   */
+/* - 灵山 / 世家：浮空云海仙山，不画悬空水环（由雨丝与山岚云雾表现）。          */
 /* ------------------------------------------------------------------ */
 
 export interface RippleSite {
@@ -148,16 +152,14 @@ export interface RippleSite {
 
 const RIPPLE_SPACING = 390; // 世界单位
 
-export function rippleWorldSites(
-  snap: WeatherSnapshot,
+/** 固定世界网格降水锚点（与相机无关，供海面波纹与地面溅点共用同一套确定性网格） */
+function precipitationGridSites(
   camera: WeatherCamera,
   width: number,
   height: number,
   tierId: 'normal' | 'low',
+  salt: number,
 ): RippleSite[] {
-  if (snap.rain < 0.05) return [];
-  if (snap.mapId !== 'cangming' && snap.mapId !== 'renjian' && snap.mapId !== 'lingshan_shijia') return [];
-
   const z = camera.zoom || 0.5;
   const halfW = width / (2 * z);
   const halfH = height / (2 * z);
@@ -171,7 +173,7 @@ export function rippleWorldSites(
   const sites: RippleSite[] = [];
   for (let gy = gy0; gy <= gy1; gy++) {
     for (let gx = gx0; gx <= gx1; gx++) {
-      const key = (gx + 10000) * 100003 + (gy + 10000);
+      const key = (gx + 10000) * 100003 + (gy + 10000) + salt;
       if (hash01(key, 4401) > density) continue;
       const wx = gx * RIPPLE_SPACING + (hash01(key, 4402) - 0.5) * RIPPLE_SPACING * 0.7;
       const wy = gy * RIPPLE_SPACING + (hash01(key, 4403) - 0.5) * RIPPLE_SPACING * 0.7;
@@ -186,6 +188,64 @@ export function rippleWorldSites(
     }
   }
   return sites;
+}
+
+export function rippleWorldSites(
+  snap: WeatherSnapshot,
+  camera: WeatherCamera,
+  width: number,
+  height: number,
+  tierId: 'normal' | 'low',
+): RippleSite[] {
+  if (snap.rain < 0.05 || snap.mapId !== 'cangming') return [];
+  // 仙岛沿用原 salt=0 晶格，锚点位置与节奏完全不变
+  return precipitationGridSites(camera, width, height, tierId, 0);
+}
+
+/** 人间陆地细雨溅点锚点（固定世界坐标；纯函数供拖动跟随校验） */
+export function landSplashSites(
+  snap: WeatherSnapshot,
+  camera: WeatherCamera,
+  width: number,
+  height: number,
+  tierId: 'normal' | 'low',
+): RippleSite[] {
+  if (snap.rain < 0.05 || snap.mapId !== 'renjian') return [];
+  return precipitationGridSites(camera, width, height, tierId, 70001);
+}
+
+function drawLandSplashesWorld(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  snap: WeatherSnapshot,
+  camera: WeatherCamera,
+  tierId: 'normal' | 'low',
+): void {
+  const sites = landSplashSites(snap, camera, width, height, tierId);
+  if (sites.length === 0) return;
+  const [tr, tg, tb] = weatherProfileFor(snap.mapId).rainTint;
+  const scale = Math.max(0.7, Math.min(1.3, camera.zoom || 1));
+
+  // 两笔小 V 形溅冠，按 3 个透明度阶段合并路径（每桶仅 1 次 stroke）
+  for (let bucket = 0; bucket < 3; bucket++) {
+    ctx.beginPath();
+    for (const s of sites) {
+      const p = (snap.time * (s.rate * 1.5) + s.phase) % 1;
+      const b = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
+      if (b !== bucket) continue;
+      const { x: sx, y: sy } = projectWorld(s.wx, s.wy, camera, width, height);
+      const spread = (1.4 + p * 3.8) * scale;
+      const lift = (1.2 + p * 3.2) * scale;
+      ctx.moveTo(sx - spread, sy - lift);
+      ctx.lineTo(sx, sy);
+      ctx.lineTo(sx + spread, sy - lift * 0.85);
+    }
+    const alpha = (bucket === 0 ? 0.4 : bucket === 1 ? 0.24 : 0.09) * snap.rain;
+    ctx.strokeStyle = `rgba(${tr}, ${tg}, ${tb}, ${alpha.toFixed(3)})`;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
 }
 
 function drawRipplesWorld(
@@ -240,6 +300,14 @@ export interface MistCluster {
 
 const MIST_CELL_W = 760;
 const MIST_CELL_H = 540;
+
+/** 各图雾色差异化：星墟紫星云、荒原暖沙尘雾、人间暖田野雾；仙岛/灵山等保留原冷白云雾 */
+export function mistTintFor(mapId: string): readonly [number, number, number] {
+  if (mapId === 'xingxu') return [182, 164, 232];
+  if (mapId === 'huangyuan') return [238, 214, 172];
+  if (mapId === 'renjian') return [236, 230, 210];
+  return [228, 240, 242];
+}
 
 function buildMistCluster(gx: number, gy: number, salt: number, time: number, tierId: 'normal' | 'low'): MistCluster[] {
   const out: MistCluster[] = [];
@@ -362,10 +430,7 @@ function drawMistWorld(
   if (snap.mist < 0.01) return;
   const clusters = mistClustersForView(snap, camera, width, height, tierId);
   if (clusters.length === 0) return;
-  const isStar = snap.mapId === 'xingxu';
-  const r = isStar ? 182 : 228;
-  const g = isStar ? 164 : 240;
-  const b = isStar ? 232 : 242;
+  const [r, g, b] = mistTintFor(snap.mapId);
 
   for (let bucket = 0 as 0 | 1; bucket <= 1; bucket = (bucket + 1) as 0 | 1) {
     ctx.beginPath();
@@ -625,28 +690,88 @@ function drawSeaBreezeWorld(
 }
 
 /* ------------------------------------------------------------------ */
-/* 天穹层（流星、极光、星尘、闪电）：保持在屏幕天空，不随地面拖动                         */
+/* 世界坐标降雪与灵/星微光（拖动随地面地貌逐像素移动）                        */
+/* 天穹层（流星、极光、闪电）见下方，保持在屏幕天空不随地面拖动               */
 /* ------------------------------------------------------------------ */
 
-function drawSnow(
+/** 雪花基准世界坐标（与相机无关；仙岛沧溟 profile 无雪，不会触发） */
+export function snowBasePoints(snap: WeatherSnapshot, tierId: 'normal' | 'low'): { bx: number; by: number; r: number }[] {
+  const count = Math.round((tierId === 'low' ? 24 : 44) * snap.snow);
+  const time = snap.time;
+  const points: { bx: number; by: number; r: number }[] = [];
+  for (let i = 0; i < count; i++) {
+    const speed = (30 + hash01(i * 3 + 2, 811) * 22) * (1 + snap.wind * 0.2);
+    const windX = 12 + snap.wind * 36;
+    const bx = hash01(i * 3 + 1, 811) * 100000 + time * windX + Math.sin(time * 0.85 + i * 1.7) * 16;
+    const by = hash01(i * 3 + 3, 811) * 100000 + time * speed;
+    const r = 1.8 + hash01(i * 5 + 4, 811) * 2.1;
+    points.push({ bx, by, r });
+  }
+  return points;
+}
+
+function drawSnowWorld(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
   snap: WeatherSnapshot,
+  camera: WeatherCamera,
   tierId: 'normal' | 'low',
 ): void {
   if (snap.snow < 0.01) return;
-  const count = Math.round((tierId === 'low' ? 24 : 44) * snap.snow);
-  const time = snap.time;
+  const { px, py } = viewWrapPeriods(camera, width, height);
+  const sizeScale = Math.max(0.85, Math.min(1.2, Math.pow((camera.zoom || 1) / 0.6, 0.15)));
   ctx.beginPath();
-  for (let i = 0; i < count; i++) {
-    const speed = 38 + hash01(i * 3 + 2, 811) * 26;
-    const x = (((hash01(i * 3 + 1, 811) * width + time * 14 + Math.sin(time * 0.9 + i) * 16) % width) + width) % width;
-    const y = (hash01(i * 3 + 3, 811) * height + time * speed) % (height + 16) - 8;
-    const r = 1.8 + hash01(i * 5 + 4, 811) * 2.1;
-    traceDiamond(ctx, x, y, r * 0.85, r * 1.15);
+  for (const p of snowBasePoints(snap, tierId)) {
+    const { x: sx, y: sy } = projectWorld(wrapWorldCoord(p.bx, camera.x, px), wrapWorldCoord(p.by, camera.y, py), camera, width, height);
+    // 包裹边界距屏幕边缘恒有 300*zoom 世界余量（最小缩放 0.18 时约 54px），-12 裁剪恒不触达包裹线
+    if (sx < -12 || sx > width + 12 || sy < -12 || sy > height + 12) continue;
+    traceDiamond(ctx, sx, sy, p.r * 0.85 * sizeScale, p.r * 1.15 * sizeScale);
   }
   ctx.fillStyle = `rgba(242, 249, 255, ${(0.86 * snap.snow).toFixed(3)})`;
+  ctx.fill();
+}
+
+/** 灵气 / 星尘微光基准世界坐标（灵山晴光暖金微光、星墟冷青星尘；仙岛各天气 starDust 均为 0） */
+export function moteBasePoints(snap: WeatherSnapshot, mapId: string, tierId: 'normal' | 'low'): { bx: number; by: number; r: number; amount: number }[] {
+  const clearMote = (1 - snap.storm) * (1 - snap.rain) * (1 - snap.sand) * (1 - snap.snow) * snap.starDust;
+  const amount = mapId === 'xingxu' ? Math.max(clearMote, snap.starDust * 0.8) : clearMote;
+  const count = Math.round((tierId === 'low' ? 12 : 22) * amount);
+  const time = snap.time;
+  const points: { bx: number; by: number; r: number; amount: number }[] = [];
+  for (let i = 0; i < count; i++) {
+    const speedY = mapId === 'xingxu' ? -(14 + hash01(i, 991) * 12) : -(10 + hash01(i, 991) * 10);
+    const bx = hash01(i * 3 + 1, 997) * 100000 + time * 6 + Math.sin(time * 0.8 + i) * 9;
+    const by = hash01(i * 3 + 2, 997) * 100000 + time * speedY;
+    const r = 1.3 + hash01(i * 5 + 3, 997) * 1.8;
+    points.push({ bx, by, r, amount });
+  }
+  return points;
+}
+
+function drawMotesWorld(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  snap: WeatherSnapshot,
+  camera: WeatherCamera,
+  tierId: 'normal' | 'low',
+  mapId: string,
+): void {
+  const points = moteBasePoints(snap, mapId, tierId);
+  if (points.length === 0) return;
+  const amount = points[0]!.amount;
+  if (amount < 0.02) return;
+  const { px, py } = viewWrapPeriods(camera, width, height);
+  ctx.beginPath();
+  for (const p of points) {
+    const { x: sx, y: sy } = projectWorld(wrapWorldCoord(p.bx, camera.x, px), wrapWorldCoord(p.by, camera.y, py), camera, width, height);
+    if (sx < -8 || sx > width + 8 || sy < -8 || sy > height + 8) continue;
+    traceDiamond(ctx, sx, sy, p.r, p.r * 1.2);
+  }
+  ctx.fillStyle = mapId === 'xingxu'
+    ? `rgba(154, 228, 236, ${(0.62 * amount).toFixed(3)})`
+    : `rgba(248, 222, 146, ${(0.52 * amount).toFixed(3)})`;
   ctx.fill();
 }
 
@@ -718,26 +843,6 @@ function drawAurora(ctx: CanvasRenderingContext2D, width: number, height: number
       ctx.stroke();
     }
   }
-}
-
-function drawMotes(ctx: CanvasRenderingContext2D, width: number, height: number, snap: WeatherSnapshot, tierId: 'normal' | 'low', mapId: string): void {
-  const clearMote = (1 - snap.storm) * (1 - snap.rain) * (1 - snap.sand) * (1 - snap.snow) * snap.starDust;
-  const dustAmount = mapId === 'xingxu' ? Math.max(clearMote, snap.starDust * 0.8) : clearMote;
-  if (dustAmount < 0.02) return;
-  const count = Math.round((tierId === 'low' ? 12 : 22) * dustAmount);
-  const time = snap.time;
-  ctx.beginPath();
-  for (let i = 0; i < count; i++) {
-    const speedY = mapId === 'xingxu' ? -12 - hash01(i, 991) * 12 : -8 - hash01(i, 991) * 10;
-    const x = (((hash01(i * 3 + 1, 997) * width + time * 6 + Math.sin(time * 0.8 + i) * 9) % width) + width) % width;
-    const y = ((hash01(i * 3 + 2, 997) * height + time * speedY) % height + height) % height;
-    const r = 1.3 + hash01(i * 5 + 3, 997) * 1.8;
-    traceDiamond(ctx, x, y, r, r * 1.2);
-  }
-  ctx.fillStyle = mapId === 'xingxu'
-    ? `rgba(154, 228, 236, ${(0.62 * dustAmount).toFixed(3)})`
-    : `rgba(248, 222, 146, ${(0.52 * dustAmount).toFixed(3)})`;
-  ctx.fill();
 }
 
 function drawLightning(ctx: CanvasRenderingContext2D, width: number, height: number, snap: WeatherSnapshot): void {
@@ -854,15 +959,16 @@ export function drawMapWeather(
     ctx.fillRect(0, 0, width, height);
   }
 
-  // 顺序：天穹光带 → 世界云雾 → 沙尘云与沙线 → 海风 → 雨与绑定波纹 → 雪与微光 → 流星与闪电
+  // 顺序：天穹光带 → 世界云雾 → 沙尘云与沙线 → 海风 → 雨与绑定水波/溅点 → 世界雪与微光 → 天穹流星与闪电
   drawAurora(ctx, width, height, snap);
   drawMistWorld(ctx, width, height, snap, camera, tierId);
   drawSandWorld(ctx, width, height, snap, camera, tierId);
   drawSeaBreezeWorld(ctx, width, height, snap, camera, tierId);
   drawRainWorld(ctx, width, height, snap, camera, tierId);
   drawRipplesWorld(ctx, width, height, snap, camera, tierId);
-  drawSnow(ctx, width, height, snap, tierId);
-  drawMotes(ctx, width, height, snap, tierId, snap.mapId);
+  drawLandSplashesWorld(ctx, width, height, snap, camera, tierId);
+  drawSnowWorld(ctx, width, height, snap, camera, tierId);
+  drawMotesWorld(ctx, width, height, snap, camera, tierId, snap.mapId);
   drawStarfall(ctx, width, height, snap);
   drawLightning(ctx, width, height, snap);
 }

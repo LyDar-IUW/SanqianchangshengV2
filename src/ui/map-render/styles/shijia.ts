@@ -13,8 +13,9 @@ const MIST = '#e3ebf5';
 
 const theme: Theme = {
   ...lingshanTheme,
+  surfaceProfile: 'cone',
   rock: { body: '#5f7098', dark: '#1c2745', rim: GLOW, top: '#45706b' },
-  build: { wall: '#e6dcc4', roof: '#3a2b3c', trim: '#d9b44a', shadow: '#1a1a2e' },
+  build: { wall: '#e6dcc4', roof: '#3a2b3c', trim: '#d9b44a', shadow: '#1a1a2e', styleTag: 'classic' },
   tree: { leaf: '#22504f', leafLight: '#35736c', trunk: '#1b2434' },
   glow: GLOW,
   mist: MIST,
