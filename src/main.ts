@@ -114,6 +114,7 @@ import { SceneAnimator } from './ui/anim';
 import { applySceneBackdrop, decorativeImage, eventArtFor, installArtDecor, itemIconSrc, portraitSrcForNpc, PROTAGONIST_PORTRAIT, sceneSrcFor } from './ui/art';
 import { availableClues, surveyClue } from './core/clues';
 import { tideDayNumber, tideInfo } from './core/tide';
+import { createHeroPanelView, createHeroTooltip } from './ui/hero-panel';
 import {
   challengeExpeditionBoss,
   descendExpedition,
@@ -555,6 +556,10 @@ let resultView: {
 } | null = null;
 let breakthroughDialog = false;
 let statsPinned = false;
+let heroTooltipVisible = false;
+let heroTooltipHideTimer = 0;
+let heroTooltipRemoveTimer = 0;
+let statsTransitionTimer = 0;
 /** 各百艺当前选择的火候（按 artId 记）；只是界面选择，不入存档 */
 const heats: Partial<Record<string, Heat>> = {};
 function heatFor(artId: string): Heat {
@@ -623,8 +628,9 @@ app.innerHTML = `
   </div>
   <div class="figure">
     <div class="bubble-stack" id="bubbles" aria-live="polite"></div>
+    <div class="hero-tooltip" id="hero-tooltip" role="tooltip" aria-label="主角状态摘要" hidden></div>
     <button class="figure-button" id="figure-button" aria-expanded="false" aria-controls="stats" aria-label="修仙者状态">${FIGURE_SVG}<img class="figure-portrait" id="figure-portrait" src="${PROTAGONIST_PORTRAIT}" alt="" aria-hidden="true" decoding="async"></button>
-    <div class="talisman stats" id="stats" hidden></div>
+    <div class="talisman stats hero-detail" id="stats" hidden aria-hidden="true"></div>
   </div>
   <div class="talisman node-menu" id="node-menu" hidden></div>
   <div class="tip-banner" id="tip-banner" hidden role="status"></div>
@@ -747,6 +753,15 @@ const endingChoicesEl = requireElement<HTMLElement>('#ending-choices');
 const bubblesEl = requireElement<HTMLElement>('#bubbles');
 const figureButton = requireElement<HTMLButtonElement>('#figure-button');
 const statsEl = requireElement<HTMLElement>('#stats');
+const heroTooltipEl = requireElement<HTMLElement>('#hero-tooltip');
+const heroPanelView = createHeroPanelView(document, PROTAGONIST_PORTRAIT);
+const heroTooltipView = createHeroTooltip(document);
+heroTooltipEl.append(heroTooltipView.root);
+const statsLowerEl = el('div', 'hero-detail-scroll');
+const statsCloseBtn = el('button', 'hero-detail-close', '×');
+statsCloseBtn.type = 'button';
+statsCloseBtn.setAttribute('aria-label', '收起主角详情');
+statsEl.append(heroPanelView.root, statsLowerEl, statsCloseBtn);
 const menuEl = requireElement<HTMLElement>('#node-menu');
 const tipBannerEl = requireElement<HTMLElement>('#tip-banner');
 const eventEl = requireElement<HTMLElement>('#event');
@@ -790,6 +805,7 @@ const animator = new SceneAnimator({
   canvas: requireElement<HTMLCanvasElement>('#anim-canvas'),
   hint: requireElement<HTMLElement>('#anim-hint'),
 });
+document.documentElement.classList.toggle('fx-calm', !animator.effectiveEnabled());
 
 interface GuideInfo {
   /** 当前活动地图里第一个可定位的指引地点，地图上用金环标出 */
@@ -1094,61 +1110,88 @@ function cycleSpeed(): void {
 }
 
 function renderStats(): void {
-  const prevScroll = statsEl.scrollTop;
+  const lowerEl = statsLowerEl;
+  const prevScroll = lowerEl.scrollTop;
+  lowerEl.replaceChildren();
   const attrs = state.attrs;
-  statsEl.replaceChildren(
-    row('境界', realmName(state.realm)),
-    row('修为', `${fmt(state.xiuwei)} / ${fmt(xiuweiNeed(state.realm))}`),
-    row('仙力', `${fmt(attrs.xianli)} / ${fmt(attrs.xianliMax)}`),
-    row('法力', `${fmt(attrs.fali)} / ${fmt(attrs.faliMax)}`),
-    row('气力', `${fmt(attrs.qili)} / ${fmt(attrs.qiliMax)}`),
-    row('灵石', fmt(attrs.lingshi)),
-    row('心境', fmt(attrs.xinjing)),
-    row('心魔', fmt(attrs.xinmo)),
-    row('岁月', `第 ${state.day} 日`),
-  );
-
   const daotu = daotuOf(state, world);
-  statsEl.append(
-    row('道途', daotu?.name ?? state.daotuId),
-    row('丹毒', `${fmt(state.dandu)} / 100`),
-  );
-  if (daotu?.description) statsEl.append(el('div', 'quest-task', daotu.description));
+  const xiuweiNeedValue = xiuweiNeed(state.realm);
+  const safeRatio = (part: number, whole: number): number => (whole > 0 ? Math.max(0, Math.min(1, part / whole)) : 0);
+  const tideStatus = tideInfo(state, world);
+  const tideText = tideStatus
+    ? `${tideStatus.label} · 第${tideDayNumber(state)}日（${tideStatus.daysToSwitch}日后转潮）`
+    : "此地无潮汐";
+  heroPanelView.update({
+    pathName: world.pathName,
+    daotuName: daotu?.name ?? state.daotuId,
+    life: state.life,
+    realm: realmName(state.realm),
+    leftStats: [
+      {
+        label: "修为",
+        value: `${fmt(state.xiuwei)} / ${fmt(xiuweiNeedValue)}`,
+        ratio: safeRatio(state.xiuwei, xiuweiNeedValue),
+        accent: "xiuwei",
+      },
+      {
+        label: "气力",
+        value: `${fmt(attrs.qili)} / ${fmt(attrs.qiliMax)}`,
+        ratio: safeRatio(attrs.qili, attrs.qiliMax),
+        accent: "qili",
+      },
+      { label: "心境", value: fmt(attrs.xinjing) },
+    ],
+    rightStats: [
+      {
+        label: "法力",
+        value: `${fmt(attrs.fali)} / ${fmt(attrs.faliMax)}`,
+        ratio: safeRatio(attrs.fali, attrs.faliMax),
+        accent: "fali",
+      },
+      { label: "灵石", value: fmt(attrs.lingshi) },
+      {
+        label: "仙力",
+        value: `${fmt(attrs.xianli)} / ${fmt(attrs.xianliMax)}`,
+        ratio: safeRatio(attrs.xianli, attrs.xianliMax),
+        accent: "xianli",
+      },
+    ],
+    tide: tideText,
+    note: `丹毒 ${fmt(state.dandu)}/100 · 心魔 ${fmt(attrs.xinmo)} · 灵气属性随境界与道途增减`,
+  });
+  if (heroTooltipVisible || heroTooltipEl.classList.contains("is-visible")) updateHeroTooltip();
 
+  if (daotu?.description) lowerEl.append(el("p", "quest-task hero-daotu-desc", daotu.description));
   if (world.daotu.length > 1) {
-    const daotuRow = el('div', 'actions persistent');
+    lowerEl.append(sectionTitle("改修道途"));
+    const daotuRow = el("div", "actions persistent");
     for (const option of world.daotu) {
-      const button = el('button', option.id === state.daotuId ? 'mini active' : 'mini', option.name);
-      button.addEventListener('click', () => switchDaotu(option.id));
+      const button = el("button", option.id === state.daotuId ? "mini active" : "mini", option.name);
+      button.addEventListener("click", () => switchDaotu(option.id));
       daotuRow.append(button);
     }
-    statsEl.append(daotuRow);
-    statsEl.append(el('div', 'quest-task', '改修：仅大境初期，每个大境一次；修为清零，仙力与心境受损'));
+    lowerEl.append(daotuRow);
+    lowerEl.append(el("div", "quest-task", "改修：仅大境初期，每个大境一次；修为清零，仙力与心境受损"));
   }
 
-  const tideStatus = tideInfo(state, world);
-  if (tideStatus) {
-    statsEl.append(row('潮位', `${tideStatus.label} · 第${tideDayNumber(state)}日（${tideStatus.daysToSwitch}日后转潮）`));
-  }
-
-  statsEl.append(sectionTitle('百艺'));
+  lowerEl.append(sectionTitle('百艺'));
   for (const art of world.arts) {
-    statsEl.append(row(art.name, `Lv.${artLevel(state, art.id)}`));
+    lowerEl.append(row(art.name, `Lv.${artLevel(state, art.id)}`));
   }
 
-  statsEl.append(sectionTitle('装备'));
+  lowerEl.append(sectionTitle('装备'));
   for (const [slotLabel, uid] of [
     ['兵器', state.equipment.weapon],
     ['法宝', state.equipment.artifact],
   ] as const) {
     const item = uid ? state.inventory.find((entry) => entry.uid === uid) : undefined;
     const def = item ? world.items[item.defId] : undefined;
-    statsEl.append(row(slotLabel, item && def ? `${QUALITY_LABEL[item.quality]}·${def.name}` : '无'));
+    lowerEl.append(row(slotLabel, item && def ? `${QUALITY_LABEL[item.quality]}·${def.name}` : '无'));
   }
 
-  statsEl.append(sectionTitle('功法'));
+  lowerEl.append(sectionTitle('功法'));
   const techniqueCap = techniqueSlotCap(state, world);
-  statsEl.append(
+  lowerEl.append(
     row(
       '已学',
       `${state.techniques.length} / ${Number.isFinite(techniqueCap) ? techniqueCap : '无上限'}`,
@@ -1157,9 +1200,9 @@ function renderStats(): void {
   for (const techniqueId of state.techniques) {
     const technique = world.techniques.find((candidate) => candidate.id === techniqueId);
     if (!technique) continue;
-    statsEl.append(row(technique.name, technique.active ? '主动' : '被动'));
+    lowerEl.append(row(technique.name, technique.active ? '主动' : '被动'));
     if (technique.active) {
-      statsEl.append(
+      lowerEl.append(
         el(
           'div',
           'quest-task',
@@ -1170,15 +1213,15 @@ function renderStats(): void {
   }
 
   if (state.marks.length > 0) {
-    statsEl.append(sectionTitle('大道印记'));
+    lowerEl.append(sectionTitle('大道印记'));
     for (const markId of state.marks) {
       const mark = world.marks.find((candidate) => candidate.id === markId);
-      if (mark) statsEl.append(row(mark.name, ''));
+      if (mark) lowerEl.append(row(mark.name, ''));
     }
   }
 
-  statsEl.append(sectionTitle('轮回传承'));
-  statsEl.append(row('道韵', String(state.legacy)), row('世数', `第 ${state.life} 世`));
+  lowerEl.append(sectionTitle('轮回传承'));
+  lowerEl.append(row('道韵', String(state.legacy)), row('世数', `第 ${state.life} 世`));
   if (world.legacyUpgrades.length > 0) {
     for (const upgrade of world.legacyUpgrades) {
       const rank = state.legacyRanks[upgrade.id] ?? 0;
@@ -1196,15 +1239,15 @@ function renderStats(): void {
       button.title = maxed ? '已达上限' : `消耗 ${cost} 道韵提升一阶`;
       button.addEventListener('click', () => runBuyLegacy(upgrade.id));
       line.append(button);
-      statsEl.append(line);
+      lowerEl.append(line);
     }
   } else {
-    statsEl.append(el('div', 'quest-task', '转世与达成目标可得道韵，用以兑换传承。'));
+    lowerEl.append(el('div', 'quest-task', '转世与达成目标可得道韵，用以兑换传承。'));
   }
 
   const assignedPuppets = Object.entries(state.puppets);
   if (assignedPuppets.length > 0) {
-    statsEl.append(sectionTitle('傀儡'));
+    lowerEl.append(sectionTitle('傀儡'));
     for (const [nodeId, record] of assignedPuppets) {
       const def = world.items[record.item.defId];
       if (!def?.puppet) continue;
@@ -1227,18 +1270,18 @@ function renderStats(): void {
       button.dataset.recallNode = nodeId;
       button.addEventListener('click', () => runRecallPuppet(nodeId));
       line.append(button);
-      statsEl.append(line);
+      lowerEl.append(line);
     }
   }
 
   const formation = activeFormation(state, world);
   if (formation?.def.formation) {
-    statsEl.append(sectionTitle('阵法'));
-    statsEl.append(row(formation.def.name, `余 ${formation.remainingDays} 日`));
+    lowerEl.append(sectionTitle('阵法'));
+    lowerEl.append(row(formation.def.name, `余 ${formation.remainingDays} 日`));
     const bonuses = formation.def.formation.modifiers
       .map((modifier) => `${MODIFIER_LABEL[modifier.target] ?? modifier.target}${percent(modifier.value)}`)
       .join(' ');
-    statsEl.append(el('div', 'quest-task', `所在之地：${bonuses}`));
+    lowerEl.append(el('div', 'quest-task', `所在之地：${bonuses}`));
   }
 
   const bondedRecord = state.bonded;
@@ -1247,17 +1290,17 @@ function renderStats(): void {
     : undefined;
   const bondedDef = bondedItem ? world.items[bondedItem.defId] : undefined;
   if (bondedRecord && bondedItem && bondedDef) {
-    statsEl.append(sectionTitle('本命法器'));
+    lowerEl.append(sectionTitle('本命法器'));
     const bonus = bondedBonus(bondedRecord.nurture);
     const active = supportsBond(state, world);
-    statsEl.append(
+    lowerEl.append(
       row(
         `${QUALITY_LABEL[bondedItem.quality]}·${bondedDef.name}`,
         `蕴养 ${bondedRecord.nurture} / ${nurtureCap(state.realm)}`,
       ),
     );
     const bonusText = `修为 +${(bonus.cultivation * 100).toFixed(1)}% · 突破 +${(bonus.breakthrough * 100).toFixed(1)}%`;
-    statsEl.append(
+    lowerEl.append(
       el(
         'div',
         'quest-task',
@@ -1277,13 +1320,13 @@ function renderStats(): void {
     strategySectionOpen = strategyDetails.open;
   });
   strategyDetails.append(el('summary', 'strategy-summary', '自律策略'), strategyPanel.element);
-  statsEl.append(strategyDetails);
+  lowerEl.append(strategyDetails);
   refreshStrategyPanel();
 
-  statsEl.append(sectionTitle('行囊'));
+  lowerEl.append(sectionTitle('行囊'));
   if (state.inventory.length === 0) {
-    statsEl.append(el('div', 'row', '空'));
-    statsEl.scrollTop = prevScroll;
+    lowerEl.append(el('div', 'row', '空'));
+    lowerEl.scrollTop = prevScroll;
     return;
   }
 
@@ -1345,9 +1388,9 @@ function renderStats(): void {
       line.append(button);
     }
 
-    statsEl.append(line);
+    lowerEl.append(line);
   }
-  statsEl.scrollTop = prevScroll;
+  lowerEl.scrollTop = prevScroll;
 }
 
 function renderQuests(): void {
@@ -2669,6 +2712,7 @@ function loadSlot(key: string, name: string): void {
 
 function toggleAnimations(): void {
   animator.setEnabled(!animator.isEnabled());
+  document.documentElement.classList.toggle('fx-calm', !animator.effectiveEnabled());
   pushBubble(animator.isEnabled() ? '动效已开启' : '动效已关闭', 'notice');
   if (menuView === 'settings') renderMenu();
 }
@@ -4800,18 +4844,97 @@ function persist(): void {
   savedGame = { ok: true, state: { ...state, savedAt: now } };
 }
 
-function setStatsVisible(visible: boolean): void {
-  statsEl.hidden = !visible;
-  figureButton.setAttribute('aria-expanded', String(visible));
+function updateHeroTooltip(): void {
+  const attrs = state.attrs;
+  const tideStatus = tideInfo(state, world);
+  heroTooltipView.update({
+    realm: realmName(state.realm),
+    xiuwei: `${fmt(state.xiuwei)} / ${fmt(xiuweiNeed(state.realm))}`,
+    qili: `${fmt(attrs.qili)} / ${fmt(attrs.qiliMax)}`,
+    fali: `${fmt(attrs.fali)} / ${fmt(attrs.faliMax)}`,
+    lingshi: fmt(attrs.lingshi),
+    tide: tideStatus ? `${tideStatus.label}（${tideStatus.daysToSwitch}日后转潮）` : "无潮汐",
+  });
 }
 
-figureButton.addEventListener('click', () => {
+function showHeroTooltip(): void {
+  window.clearTimeout(heroTooltipHideTimer);
+  window.clearTimeout(heroTooltipRemoveTimer);
+  if (statsPinned || statsEl.classList.contains("is-open")) return;
+  updateHeroTooltip();
+  heroTooltipEl.hidden = false;
+  void heroTooltipEl.offsetWidth;
+  heroTooltipEl.classList.add("is-visible");
+  heroTooltipVisible = true;
+}
+
+function hideHeroTooltip(delayMs = 100): void {
+  window.clearTimeout(heroTooltipHideTimer);
+  heroTooltipHideTimer = window.setTimeout(() => {
+    heroTooltipVisible = false;
+    heroTooltipEl.classList.remove("is-visible");
+    window.clearTimeout(heroTooltipRemoveTimer);
+    heroTooltipRemoveTimer = window.setTimeout(() => {
+      if (!heroTooltipVisible) heroTooltipEl.hidden = true;
+    }, 200);
+  }, delayMs);
+}
+
+function setStatsVisible(visible: boolean): void {
+  window.clearTimeout(statsTransitionTimer);
+  if (visible) {
+    statsEl.hidden = false;
+    statsEl.setAttribute("aria-hidden", "false");
+    void statsEl.offsetWidth;
+    statsEl.classList.add("is-open");
+  } else {
+    statsEl.classList.remove("is-open");
+    statsEl.setAttribute("aria-hidden", "true");
+    statsTransitionTimer = window.setTimeout(() => {
+      if (!statsEl.classList.contains("is-open")) statsEl.hidden = true;
+    }, 280);
+  }
+  figureButton.setAttribute("aria-expanded", String(visible));
+  figureButton.classList.toggle("is-active", visible);
+}
+
+function closePinnedStats(): void {
+  if (!statsPinned) return;
+  statsPinned = false;
+  setStatsVisible(false);
+}
+
+figureButton.addEventListener("click", () => {
   statsPinned = !statsPinned;
+  if (statsPinned) {
+    window.clearTimeout(heroTooltipHideTimer);
+    heroTooltipVisible = false;
+    heroTooltipEl.classList.remove("is-visible");
+    heroTooltipEl.hidden = true;
+  }
   setStatsVisible(statsPinned);
 });
-figureButton.addEventListener('pointerenter', () => setStatsVisible(true));
-figureButton.addEventListener('pointerleave', () => {
-  if (!statsPinned) setStatsVisible(false);
+figureButton.addEventListener("pointerenter", (event: PointerEvent) => {
+  if (event.pointerType === "touch") return;
+  showHeroTooltip();
+});
+figureButton.addEventListener("pointerleave", () => hideHeroTooltip(90));
+figureButton.addEventListener("focus", () => showHeroTooltip());
+figureButton.addEventListener("blur", () => hideHeroTooltip(60));
+statsCloseBtn.addEventListener("click", (event: MouseEvent) => {
+  event.stopPropagation();
+  closePinnedStats();
+  figureButton.focus({ preventScroll: true });
+});
+document.addEventListener("pointerdown", (event: PointerEvent) => {
+  if (!statsPinned || event.button !== 0) return;
+  const target = event.target;
+  if (!(target instanceof Node)) return;
+  if (statsEl.contains(target) || figureButton.contains(target)) return;
+  closePinnedStats();
+});
+window.addEventListener("keydown", (event: KeyboardEvent) => {
+  if (event.key === "Escape" && statsPinned) closePinnedStats();
 });
 continueButton.addEventListener('click', continueEvent);
 drawerCloseButton.addEventListener('click', closeDrawer);

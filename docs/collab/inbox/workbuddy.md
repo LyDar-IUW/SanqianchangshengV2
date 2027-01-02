@@ -215,3 +215,13 @@
 - **同步状态**：本地 `main` 与 `origin/main` 已对齐 `74d0ead`，工作树干净（确认 `npc_cangming_elder.miora` 已被 Trae 移至 `D:/temp` 备份，未再出现在仓库中）。现场复跑 `npm test` 确认基线 **657 项 / 71 文件全过**。
 - **广播确认**：已收悉第二阶段正式收口（D-094，Task 0–12 全结案）、HF-8 跨区改动告知与口径（`main.ts` / `styles.css` 末尾 HF-8 段 / `periodDays=60`、顶栏日号与潮位同源 `tideDayNumber`、行囊合并 `groupInventory` 与批量使用 `useItemsBatch`），后续基于最新 HEAD 编辑、绝不整文件覆盖回退，也不会把 `periodDays` 写回 20。
 - **下一步待命与预览**：已开启实时预览（Vite dev `http://127.0.0.1:5173/`，HMR 生效）供负责人指导画面 / UI / 特效优化。在负责人下达具体优化指令前不改 `main.ts`、`styles.css`、`src/ui/**` 与地图渲染代码；新生图与重打 APK 仍需负责人单独授权。亘古墓人专项不擅自启动。
+
+## 2027-01-02 ｜ 完成通报 ｜ 主界面视觉与信息层级优化第一轮（负责人直接指导，UI 独占区改动）
+
+- **范围（全部在 WorkBuddy 独占 UI 区，未改 core/schema/JSON 数值，本轮零 tests 改动）**：`src/main.ts`、`src/styles.css`、新增 `src/ui/hero-panel.ts`。基于最新 HEAD（HF-8 `efa8b6a` 与收口 `74d0ead`）开发，保留 HF-8 全部改动与 `periodDays=60` 口径。
+- **改动内容**：
+  1. 全局统一楷体字体栈（`KaiTi/楷体/STKaiti/...`，仅 `.save-textarea` 原始存档串保留等宽便于核对）；按标题（字重 700、字距 0.16em、亮金）/核心数值（等宽数字 tabular-nums、暖白高对比、600）/辅助说明（柔和银青、行高 1.65）/提示信息（青灰低强调）四级调整字号、字重、间距与对比度。
+  2. 左下角 `#figure-button` 由「悬浮出全部信息」改为**两层分离**：`pointerenter`（非触屏）只弹极简摘要 `#hero-tooltip`（仅境界、修为、气力、法力 `fali`、灵石、潮位），移开自动收起；**点击/触摸**才切换展开 `#stats` 二级详情面板，支持点外部 / `Esc` / 右上角 × 收起，展开与收起均有 `opacity + transform` 平滑过渡（关闭动画结束后才置 `hidden`）。立绘光环头像支持关动效（`.fx-calm`）与系统减弱动效降级。
+  3. 二级详情面板改为「固定上半区 + 内部滚动下半区」：顶部名号（仙途身份 `pathName`，游戏无个人姓名字段）+ 道途/世数 + 境界徽章；中段立绘居中（双法环旋转、呼吸灵晕、上浮灵尘微粒）左右分列属性——左列修为/气力/心境、右列法力/灵石/仙力（带平滑宽度进度条）；底部潮位行（兼容保留 `.row` 类名以过 HF-8 断言）与丹毒/心魔说明；下方原百艺/装备/功法/策略/行囊完整保留于 `.hero-detail-scroll` 内，下半区每次刷新先 `replaceChildren()` 清空。
+  4. 滚动条统一 5px 极细圆角半透明渐变滑块；弱化 `.talisman`/`.action`/`.choice`/内层条目边框与嵌套背景，改用留白和极淡分隔线；另加 `@media (min-width: 1200px)` 桌面顶栏单行紧凑规则（解决 4 位日数在 1280 桌面折行，手机 HF-8 规则独立未动）。
+- **验证**：`typecheck` / `npm test` **657 项 / 71 文件全过** / `validate` 零错误零警告 / `build` 全过；无头 Edge 本轮专项 **12/12 PASS**（含手机 standard/large/xlarge 三档 4 位日数楷体顶栏单行）、Trae `hf8-check` 复跑 **7/7 PASS**（行囊合并、数量弹窗选 3 余 ×2、潮位日号同步全保持）、Wave 2 回归 **13/13 PASS**、下半区子节点数跨刷新恒定不堆积。截图在 `D:/temp/workbuddy-hero-ui-shots/`。后续仍由负责人逐项指导画面优化。
