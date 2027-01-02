@@ -1,6 +1,6 @@
 /**
  * 主角头像悬浮极简摘要与全屏玩家面板（纯展示组件，不读写 core / localStorage）。
- * 全屏页采用持久节点 + textContent 局部更新：立绘不套边框/卡片/裁剪框，不含发光条或高亮光效。
+ * 节点持久化复用：立绘裸图居中放大、改修紧邻立绘、下方横向滑动模块分区 + 细短低对比指示条、潮位置于底部低优先级区。
  */
 
 export interface HeroSummaryInput {
@@ -36,10 +36,12 @@ export interface HeroTooltipHandle {
 
 export interface HeroPanelViewHandle {
   readonly root: HTMLElement;
-  /** 全屏页主滚动区（承载立绘主视觉与下方模块网格） */
   readonly scrollEl: HTMLElement;
-  /** 下方模块网格容器（道途/百艺/装备/功法/传承/策略/行囊按模块挂载） */
+  /** 横向滑动模块轨道 */
   readonly modulesEl: HTMLElement;
+  /** 立绘旁的改修道途/道途说明挂载容器 */
+  readonly portraitActionsEl: HTMLElement;
+  syncRailIndicator(): void;
   update(input: HeroPanelInput): void;
 }
 
@@ -56,7 +58,6 @@ function makeEl<K extends keyof HTMLElementTagNameMap>(
 }
 
 const CORNER_SVG_NS = 'http://www.w3.org/2000/svg';
-/** 国风古铜细线云纹角花（纯线稿、无发光滤镜） */
 function createCornerOrnament(doc: Document, pos: 'tl' | 'tr' | 'br' | 'bl'): SVGSVGElement {
   const svg = doc.createElementNS(CORNER_SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 64 64');
@@ -138,6 +139,14 @@ function applySlot(slot: StatSlot, item: HeroStatItem | undefined): void {
   slot.value.textContent = item.value;
 }
 
+function prefersReducedMotion(doc: Document): boolean {
+  try {
+    return doc.documentElement.classList.contains('fx-calm') || Boolean(doc.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  } catch {
+    return false;
+  }
+}
+
 export function createHeroPanelView(
   doc: Document = document,
   portraitSrc: string,
@@ -151,19 +160,28 @@ export function createHeroPanelView(
     createCornerOrnament(doc, 'bl'),
   );
 
-  // 顶部整页工具栏（非悬浮弹窗头部）：返回 + 栏目标题 + 岁月日号
+  const scrollEl = makeEl(doc, 'div', 'hero-page-scroll');
+
+  // 顶部集中排列：返回 + 快捷定位按钮组 + 岁月日号
   const bar = makeEl(doc, 'div', 'hero-page-bar');
   const backBtn = makeEl(doc, 'button', 'hero-page-back', '返回');
   backBtn.type = 'button';
   backBtn.setAttribute('aria-label', '返回主界面');
   backBtn.addEventListener('click', () => options.onClose?.());
-  const barTitle = makeEl(doc, 'span', 'hero-page-bar-title', '修行详情');
+
+  const quickGroup = makeEl(doc, 'div', 'hero-quick-actions');
+  quickGroup.setAttribute('role', 'group');
+  quickGroup.setAttribute('aria-label', '面板快捷定位');
+  const quickButtons: ReadonlyArray<readonly [string, string]> = [
+    ['bag', '行囊'],
+    ['strategy', '策略'],
+    ['tech', '功法'],
+    ['legacy', '传承'],
+  ];
   const dayEl = makeEl(doc, 'span', 'hero-page-day');
-  bar.append(backBtn, barTitle, dayEl);
+  bar.append(backBtn, quickGroup, dayEl);
 
-  const scrollEl = makeEl(doc, 'div', 'hero-page-scroll');
-
-  // 顶部核心标识（纯字体层级，无发光徽章底框）
+  // 顶部核心标识（紧凑纯排版）
   const head = makeEl(doc, 'div', 'hero-head');
   const name = makeEl(doc, 'h1', 'hero-name');
   const sub = makeEl(doc, 'div', 'hero-sub');
@@ -173,7 +191,7 @@ export function createHeroPanelView(
   realmLine.append(realmLabel, realmValue);
   head.append(name, sub, realmLine);
 
-  // 中段：左右纯文字属性栏 + 居中裸立绘（无框、无卡片、无固定裁剪框）
+  // 中段：左属性 + 放大居中裸立绘 + 右属性
   const stage = makeEl(doc, 'div', 'hero-stage');
   const leftCol = makeEl(doc, 'div', 'hero-col hero-col-left');
   const stageCenter = makeEl(doc, 'div', 'hero-portrait-stage');
@@ -191,7 +209,29 @@ export function createHeroPanelView(
   const rightCol = makeEl(doc, 'div', 'hero-col hero-col-right');
   stage.append(leftCol, stageCenter, rightCol);
 
-  // 底部：潮位与属性说明（保留 .row 兼容类名）
+  // 立绘旁紧邻区：道途简介与「改修道途」按钮
+  const portraitActionsEl = makeEl(doc, 'div', 'hero-portrait-actions');
+
+  // 横向滑动模块轨道 + 细短低对比自定义指示条与小箭头
+  const modulesEl = makeEl(doc, 'div', 'hero-modules hero-rail');
+  const railControls = makeEl(doc, 'div', 'hero-rail-controls');
+  const prevBtn = makeEl(doc, 'button', 'hero-rail-arrow', '‹');
+  prevBtn.type = 'button';
+  prevBtn.setAttribute('aria-label', '向左滑动分区');
+  const track = makeEl(doc, 'button', 'hero-rail-track');
+  track.type = 'button';
+  track.setAttribute('aria-label', '横向分区滚动位置');
+  const thumb = makeEl(doc, 'i', 'hero-rail-thumb');
+  track.append(thumb);
+  const nextBtn = makeEl(doc, 'button', 'hero-rail-arrow', '›');
+  nextBtn.type = 'button';
+  nextBtn.setAttribute('aria-label', '向右滑动分区');
+  railControls.append(prevBtn, track, nextBtn);
+
+  const railBlock = makeEl(doc, 'div', 'hero-rail-block');
+  railBlock.append(modulesEl, railControls);
+
+  // 底部低优先级信息区：潮位 + 丹毒心魔说明（位于属性横滑区之下）
   const foot = makeEl(doc, 'div', 'hero-foot');
   const tideRow = makeEl(doc, 'div', 'row hero-tide-row');
   const tideValue = makeEl(doc, 'span', 'hero-tide-value');
@@ -199,9 +239,7 @@ export function createHeroPanelView(
   const note = makeEl(doc, 'p', 'hero-attr-note');
   foot.append(tideRow, note);
 
-  const modulesEl = makeEl(doc, 'div', 'hero-modules');
-
-  scrollEl.append(head, stage, foot, modulesEl);
+  scrollEl.append(head, stage, portraitActionsEl, railBlock, foot);
   root.append(bar, scrollEl);
 
   const slotsPerSide = 3;
@@ -216,10 +254,78 @@ export function createHeroPanelView(
     return s;
   });
 
+  function smoothScrollLeft(left: number): void {
+    const maxLeft = Math.max(0, modulesEl.scrollWidth - modulesEl.clientWidth);
+    const clamped = Math.max(0, Math.min(maxLeft, left));
+    modulesEl.scrollTo({ left: clamped, behavior: prefersReducedMotion(doc) ? 'auto' : 'smooth' });
+    // 立即同步一次（平滑滚动中 scroll 事件会持续驱动）
+    syncRailIndicator();
+  }
+
+  function syncRailIndicator(): void {
+    const maxLeft = Math.max(0, modulesEl.scrollWidth - modulesEl.clientWidth);
+    if (maxLeft <= 2 || modulesEl.clientWidth <= 0) {
+      railControls.hidden = true;
+      return;
+    }
+    railControls.hidden = false;
+    const ratio = Math.max(0.2, Math.min(0.36, modulesEl.clientWidth / modulesEl.scrollWidth));
+    const thumbPct = ratio * 100;
+    const posPct = (modulesEl.scrollLeft / maxLeft) * (100 - thumbPct);
+    thumb.style.width = `${thumbPct.toFixed(1)}%`;
+    thumb.style.left = `${posPct.toFixed(2)}%`;
+    prevBtn.disabled = modulesEl.scrollLeft <= 2;
+    nextBtn.disabled = modulesEl.scrollLeft >= maxLeft - 2;
+  }
+
+  prevBtn.addEventListener('click', () => smoothScrollLeft(modulesEl.scrollLeft - modulesEl.clientWidth * 0.62));
+  nextBtn.addEventListener('click', () => smoothScrollLeft(modulesEl.scrollLeft + modulesEl.clientWidth * 0.62));
+  track.addEventListener('click', (event: MouseEvent) => {
+    const rect = track.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const ratio = (event.clientX - rect.left) / rect.width;
+    smoothScrollLeft(ratio * Math.max(0, modulesEl.scrollWidth - modulesEl.clientWidth));
+  });
+  modulesEl.addEventListener('scroll', () => syncRailIndicator(), { passive: true });
+  // 鼠标悬停横滑区时滚轮直接左右滑动，减少纵向大幅拖动
+  modulesEl.addEventListener(
+    'wheel',
+    (event: WheelEvent) => {
+      if (modulesEl.scrollWidth <= modulesEl.clientWidth + 2) return;
+      const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+      if (delta === 0) return;
+      modulesEl.scrollLeft += delta;
+      event.preventDefault();
+      syncRailIndicator();
+    },
+    { passive: false },
+  );
+
+  for (const [key, label] of quickButtons) {
+    const btn = makeEl(doc, 'button', 'hero-quick-btn', label);
+    btn.type = 'button';
+    btn.dataset.quickModule = key;
+    btn.addEventListener('click', () => {
+      const target = modulesEl.querySelector<HTMLElement>(`[data-module-key="${key}"]`);
+      if (!target) return;
+      if (key === 'strategy') {
+        const details = target.querySelector<HTMLDetailsElement>('#stats-strategy-details');
+        if (details) details.open = true;
+      }
+      const offset = target.offsetLeft - modulesEl.offsetLeft - 2;
+      const run = () => smoothScrollLeft(offset);
+      if (key === 'strategy') doc.defaultView?.requestAnimationFrame(run);
+      else run();
+    });
+    quickGroup.append(btn);
+  }
+
   return {
     root,
     scrollEl,
     modulesEl,
+    portraitActionsEl,
+    syncRailIndicator,
     update(input: HeroPanelInput): void {
       if (name.textContent !== input.pathName) name.textContent = input.pathName;
       const subText = `${input.daotuName}道途 · 第 ${input.life} 世`;

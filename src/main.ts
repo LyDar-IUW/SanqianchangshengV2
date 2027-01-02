@@ -1111,7 +1111,16 @@ function renderStats(): void {
   const modulesEl = heroPanelView.modulesEl;
   const scrollEl = heroPanelView.scrollEl;
   const prevScroll = scrollEl.scrollTop;
+  const prevLeft = modulesEl.scrollLeft;
+  const bodyScrollTops = new Map<string, number>();
+  for (const mod of Array.from(modulesEl.querySelectorAll<HTMLElement>("[data-module-key]"))) {
+    const key = mod.dataset.moduleKey;
+    const body = mod.querySelector<HTMLElement>(".hero-module-body");
+    if (key && body) bodyScrollTops.set(key, body.scrollTop);
+  }
   modulesEl.replaceChildren();
+  heroPanelView.portraitActionsEl.replaceChildren();
+
   const attrs = state.attrs;
   const daotu = daotuOf(state, world);
   const tideStatus = tideInfo(state, world);
@@ -1139,62 +1148,67 @@ function renderStats(): void {
   });
   if (heroTooltipVisible || heroTooltipEl.classList.contains("is-visible")) updateHeroTooltip();
 
-  const makeModule = (title: string, extraClass = ""): HTMLElement => {
-    const box = el("section", extraClass ? `hero-module ${extraClass}` : "hero-module");
-    if (title) box.append(sectionTitle(title));
-    modulesEl.append(box);
-    return box;
-  };
-
-  const daotuMod = makeModule("道途");
-  if (daotu?.description) daotuMod.append(el("p", "quest-task hero-daotu-desc", daotu.description));
+  // 「改修道途」紧邻角色立绘下方
+  const actionsEl = heroPanelView.portraitActionsEl;
+  if (daotu?.description) actionsEl.append(el("p", "hero-daotu-desc", daotu.description));
   if (world.daotu.length > 1) {
-    daotuMod.append(el("div", "module-subtitle", "改修道途"));
-    const daotuRow = el("div", "actions persistent");
+    const daotuRow = el("div", "actions persistent hero-daotu-switch");
     for (const option of world.daotu) {
       const button = el("button", option.id === state.daotuId ? "mini active" : "mini", option.name);
+      button.type = "button";
       button.addEventListener("click", () => switchDaotu(option.id));
       daotuRow.append(button);
     }
-    daotuMod.append(daotuRow);
-    daotuMod.append(el("div", "quest-task", "改修：仅大境初期，每个大境一次；修为清零，仙力与心境受损"));
+    actionsEl.append(daotuRow);
+    actionsEl.append(el("div", "hero-switch-hint", "改修：仅大境初期，每个大境一次；修为清零，仙力与心境受损"));
   }
 
-  const artsMod = makeModule("百艺");
-  for (const art of world.arts) artsMod.append(row(art.name, `Lv.${artLevel(state, art.id)}`));
+  // 横向滑动属性分区（每个分区标题固定、内容区可独立细滚动）
+  const makeModule = (key: string, title: string, extraClass = ""): HTMLElement => {
+    const box = el("section", extraClass ? `hero-module ${extraClass}` : "hero-module");
+    box.dataset.moduleKey = key;
+    if (title) box.append(sectionTitle(title));
+    const body = el("div", "hero-module-body");
+    box.append(body);
+    modulesEl.append(box);
+    return body;
+  };
 
-  const equipMod = makeModule("装备");
+  const artsBody = makeModule("arts", "百艺");
+  for (const art of world.arts) artsBody.append(row(art.name, `Lv.${artLevel(state, art.id)}`));
+
+  const equipBody = makeModule("equip", "装备");
   for (const [slotLabel, uid] of [
     ["兵器", state.equipment.weapon],
     ["法宝", state.equipment.artifact],
   ] as const) {
     const item = uid ? state.inventory.find((entry) => entry.uid === uid) : undefined;
     const def = item ? world.items[item.defId] : undefined;
-    equipMod.append(row(slotLabel, item && def ? `${QUALITY_LABEL[item.quality]}·${def.name}` : "无"));
+    equipBody.append(row(slotLabel, item && def ? `${QUALITY_LABEL[item.quality]}·${def.name}` : "无"));
   }
 
-  const techMod = makeModule("功法");
+  const techBody = makeModule("tech", "功法");
   const techniqueCap = techniqueSlotCap(state, world);
-  techMod.append(row("已学", `${state.techniques.length} / ${Number.isFinite(techniqueCap) ? techniqueCap : "无上限"}`));
+  techBody.append(row("已学", `${state.techniques.length} / ${Number.isFinite(techniqueCap) ? techniqueCap : "无上限"}`));
   for (const techniqueId of state.techniques) {
     const technique = world.techniques.find((candidate) => candidate.id === techniqueId);
     if (!technique) continue;
-    techMod.append(row(technique.name, technique.active ? "主动" : "被动"));
+    techBody.append(row(technique.name, technique.active ? "主动" : "被动"));
     if (technique.active) {
-      techMod.append(el("div", "quest-task", `${technique.active.label}：${technique.active.description}（冷却 ${technique.active.cooldown ?? 1} 回合）`));
+      techBody.append(el("div", "quest-task", `${technique.active.label}：${technique.active.description}（冷却 ${technique.active.cooldown ?? 1} 回合）`));
     }
   }
 
   if (state.marks.length > 0) {
-    const marksMod = makeModule("大道印记");
+    const marksBody = makeModule("marks", "大道印记");
     for (const markId of state.marks) {
       const mark = world.marks.find((candidate) => candidate.id === markId);
-      if (mark) marksMod.append(row(mark.name, ""));
+      if (mark) marksBody.append(row(mark.name, ""));
     }
   }
 
-  const legacyMod = makeModule("轮回传承");
-  legacyMod.append(row("道韵", String(state.legacy)), row("世数", `第 ${state.life} 世`));
+  const legacyBody = makeModule("legacy", "轮回传承");
+  legacyBody.append(row("道韵", String(state.legacy)), row("世数", `第 ${state.life} 世`));
   if (world.legacyUpgrades.length > 0) {
     for (const upgrade of world.legacyUpgrades) {
       const rank = state.legacyRanks[upgrade.id] ?? 0;
@@ -1209,15 +1223,15 @@ function renderStats(): void {
       button.title = maxed ? "已达上限" : `消耗 ${cost} 道韵提升一阶`;
       button.addEventListener("click", () => runBuyLegacy(upgrade.id));
       line.append(button);
-      legacyMod.append(line);
+      legacyBody.append(line);
     }
   } else {
-    legacyMod.append(el("div", "quest-task", "转世与达成目标可得道韵，用以兑换传承。"));
+    legacyBody.append(el("div", "quest-task", "转世与达成目标可得道韵，用以兑换传承。"));
   }
 
   const assignedPuppets = Object.entries(state.puppets);
   if (assignedPuppets.length > 0) {
-    const puppetMod = makeModule("傀儡");
+    const puppetBody = makeModule("puppets", "傀儡");
     for (const [nodeId, record] of assignedPuppets) {
       const def = world.items[record.item.defId];
       if (!def?.puppet) continue;
@@ -1236,51 +1250,49 @@ function renderStats(): void {
       button.dataset.recallNode = nodeId;
       button.addEventListener("click", () => runRecallPuppet(nodeId));
       line.append(button);
-      puppetMod.append(line);
+      puppetBody.append(line);
     }
   }
 
   const formation = activeFormation(state, world);
   if (formation?.def.formation) {
-    const formMod = makeModule("阵法");
-    formMod.append(row(formation.def.name, `余 ${formation.remainingDays} 日`));
+    const formBody = makeModule("formation", "阵法");
+    formBody.append(row(formation.def.name, `余 ${formation.remainingDays} 日`));
     const bonuses = formation.def.formation.modifiers
       .map((modifier) => `${MODIFIER_LABEL[modifier.target] ?? modifier.target}${percent(modifier.value)}`)
       .join(" ");
-    formMod.append(el("div", "quest-task", `所在之地：${bonuses}`));
+    formBody.append(el("div", "quest-task", `所在之地：${bonuses}`));
   }
 
   const bondedRecord = state.bonded;
   const bondedItem = bondedRecord ? state.inventory.find((item) => item.uid === bondedRecord.uid) : undefined;
   const bondedDef = bondedItem ? world.items[bondedItem.defId] : undefined;
   if (bondedRecord && bondedItem && bondedDef) {
-    const bondMod = makeModule("本命法器");
+    const bondBody = makeModule("bond", "本命法器");
     const bonus = bondedBonus(bondedRecord.nurture);
     const active = supportsBond(state, world);
-    bondMod.append(row(`${QUALITY_LABEL[bondedItem.quality]}·${bondedDef.name}`, `蕴养 ${bondedRecord.nurture} / ${nurtureCap(state.realm)}`));
+    bondBody.append(row(`${QUALITY_LABEL[bondedItem.quality]}·${bondedDef.name}`, `蕴养 ${bondedRecord.nurture} / ${nurtureCap(state.realm)}`));
     const bonusText = `修为 +${(bonus.cultivation * 100).toFixed(1)}% · 突破 +${(bonus.breakthrough * 100).toFixed(1)}%`;
-    bondMod.append(el("div", "quest-task", active ? (bonus.steps > 0 ? `${bonusText}（${bonus.steps} 档）` : "蕴养满 5 点后生效") : "当前道途不生效"));
+    bondBody.append(el("div", "quest-task", active ? (bonus.steps > 0 ? `${bonusText}（${bonus.steps} 档）` : "蕴养满 5 点后生效") : "当前道途不生效"));
   }
 
-  const strategyMod = makeModule("", "hero-module-strategy");
+  const strategyBody = makeModule("strategy", "自律策略", "hero-module-strategy");
   const strategyDetails = el("details", "strategy-details") as HTMLDetailsElement;
   strategyDetails.id = "stats-strategy-details";
   strategyDetails.open = strategySectionOpen;
   strategyDetails.addEventListener("toggle", () => {
     strategySectionOpen = strategyDetails.open;
   });
-  strategyDetails.append(el("summary", "strategy-summary", "自律策略"), strategyPanel.element);
-  strategyMod.append(strategyDetails);
+  strategyDetails.append(el("summary", "strategy-summary", "展开 / 收起规则"), strategyPanel.element);
+  strategyBody.append(strategyDetails);
   refreshStrategyPanel();
 
-  const bagMod = makeModule("行囊", "hero-module-bag");
+  const bagBody = makeModule("bag", "行囊", "hero-module-bag");
   if (state.inventory.length === 0) {
-    bagMod.append(el("div", "row bag-empty", "空"));
-    scrollEl.scrollTop = prevScroll;
-    return;
-  }
-  const bagList = el("div", "hero-bag-list");
-  bagMod.append(bagList);
+    bagBody.append(el("div", "row bag-empty", "空"));
+  } else {
+    const bagList = el("div", "hero-bag-list");
+    bagBody.append(bagList);
   for (const group of groupInventory(state.inventory, world.items)) {
     const item = group.items[0]!;
     const def = world.items[group.defId];
@@ -1341,6 +1353,16 @@ function renderStats(): void {
 
     bagList.append(line);
   }
+  }
+  // 恢复横滑位置与内滚动位置，避免每秒刷新跳回左侧
+  for (const mod of Array.from(modulesEl.querySelectorAll<HTMLElement>("[data-module-key]"))) {
+    const key = mod.dataset.moduleKey;
+    const body = mod.querySelector<HTMLElement>(".hero-module-body");
+    if (key && body && bodyScrollTops.has(key)) body.scrollTop = bodyScrollTops.get(key)!;
+  }
+  modulesEl.scrollLeft = prevLeft;
+  heroPanelView.syncRailIndicator();
+  window.requestAnimationFrame(() => heroPanelView.syncRailIndicator());
   scrollEl.scrollTop = prevScroll;
 }
 

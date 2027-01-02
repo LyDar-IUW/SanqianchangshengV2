@@ -3744,3 +3744,467 @@ html body #main-menu #main-menu-content {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ================= 玩家面板第三轮布局：顶部快捷栏、立绘放大+旁置改修、横向分区与细短指示条、潮位沉底 ================= */
+.hero-page-scroll {
+  padding: 0.85rem 2.6rem 1.1rem;
+}
+
+.hero-page-bar {
+  gap: 1.2rem;
+  padding: 0.7rem 4rem 0.65rem;
+}
+
+.hero-quick-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+}
+
+.hero-quick-btn {
+  padding: 0.2rem 0.78rem;
+  border: 1px solid rgba(176, 138, 79, 0.22);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-title);
+  font-size: 0.84rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.hero-quick-btn:hover {
+  border-color: rgba(212, 184, 120, 0.5);
+  background: rgba(176, 138, 79, 0.08);
+}
+
+.hero-name {
+  font-size: 1.62rem;
+}
+
+.hero-sub {
+  margin-top: 0.18rem;
+  font-size: 0.82rem;
+}
+
+.hero-realm-line {
+  margin-top: 0.42rem;
+}
+
+.hero-realm-value {
+  font-size: 1.16rem;
+}
+
+.hero-stage {
+  width: min(58rem, 100%);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 1.6rem;
+  margin-top: 0.55rem;
+  margin-bottom: 0.55rem;
+}
+
+.hero-detail-portrait {
+  height: clamp(17.5rem, 39vh, 27rem);
+}
+
+.hero-col {
+  gap: 0.85rem;
+}
+
+.hero-stat-label {
+  font-size: 0.8rem;
+}
+
+.hero-stat-value {
+  font-size: clamp(1rem, 1.2vw, 1.12rem);
+}
+
+/* 立绘正下方紧邻：道途说明与改修按钮 */
+.hero-portrait-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.32rem;
+  width: min(46rem, 100%);
+  margin: 0 auto 0.85rem;
+}
+
+.hero-portrait-actions .hero-daotu-desc {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-aux);
+  line-height: 1.5;
+}
+
+.hero-daotu-switch.actions.persistent {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.hero-daotu-switch .mini {
+  padding: 0.18rem 0.68rem;
+  font-size: 0.84rem;
+}
+
+.hero-switch-hint {
+  font-size: 0.72rem;
+  color: var(--ink-hint);
+  letter-spacing: 0.04em;
+  line-height: 1.45;
+}
+
+/* 横向滑动属性分区轨道 */
+.hero-modules.hero-rail {
+  display: flex;
+  grid-template-columns: none;
+  column-gap: 0;
+  row-gap: 0;
+  gap: 0.85rem;
+  align-items: stretch;
+  width: min(72rem, 100%);
+  margin: 0 auto;
+  padding: 0.15rem 0.15rem 0.3rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hero-modules.hero-rail::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.hero-rail .hero-module {
+  flex: 0 0 clamp(16rem, 21vw, 18rem);
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  height: clamp(12.5rem, 24.5vh, 16rem);
+  min-height: 0;
+  padding: 0.5rem 0.8rem 0.55rem;
+  border-top: 1px solid rgba(176, 138, 79, 0.2);
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.hero-rail .hero-module > .section-title:first-child {
+  flex: 0 0 auto;
+  margin: 0 0 0.3rem;
+  font-size: 0.92rem;
+  padding-bottom: 0.28rem;
+}
+
+.hero-module-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.2rem;
+}
+
+.hero-rail .hero-module .row {
+  padding: 0.28rem 0;
+}
+
+.hero-rail .hero-module .item {
+  padding: 0.32rem 0;
+}
+
+.hero-rail .hero-module .item-affix {
+  font-size: 0.72rem;
+}
+
+.hero-module-strategy .hero-module-body > .strategy-details {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.hero-module-strategy .strategy-details > .strategy-summary {
+  font-size: 0.78rem;
+  color: var(--ink-hint);
+  padding: 0.2rem 0 0.4rem;
+  letter-spacing: 0.08em;
+}
+
+/* 细短、低对比度的小滚动指示条 */
+.hero-rail-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: min(72rem, 100%);
+  margin: 0.2rem auto 0;
+}
+
+.hero-rail-controls[hidden] {
+  display: none;
+}
+
+.hero-rail-track {
+  position: relative;
+  width: 4.2rem;
+  height: 0.7rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hero-rail-track::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: rgba(176, 138, 79, 0.13);
+}
+
+.hero-rail-thumb {
+  position: absolute;
+  top: 50%;
+  height: 2px;
+  width: 30%;
+  left: 0;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: rgba(176, 138, 79, 0.4);
+  pointer-events: none;
+}
+
+.hero-rail-arrow {
+  border: none;
+  background: transparent;
+  color: rgba(212, 184, 120, 0.48);
+  font-size: 0.95rem;
+  line-height: 1;
+  padding: 0 0.2rem;
+  cursor: pointer;
+}
+
+.hero-rail-arrow:hover:not(:disabled) {
+  color: rgba(239, 223, 186, 0.78);
+}
+
+.hero-rail-arrow:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+/* 潮位沉底：小字、低对比度，视觉优先级低于属性分区 */
+.hero-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(72rem, 100%);
+  margin: 0.55rem auto 0;
+  padding: 0.45rem 0.2rem 0;
+  border-top: 1px solid rgba(176, 138, 79, 0.1);
+  border-bottom: none;
+}
+
+.hero-foot .hero-tide-row.row {
+  flex: 0 0 auto;
+  gap: 0.55rem;
+}
+
+.hero-foot .hero-tide-label {
+  font-size: 0.74rem;
+  color: rgba(212, 184, 120, 0.56);
+}
+
+.hero-foot .hero-tide-value {
+  font-size: 0.76rem;
+  color: rgba(180, 205, 196, 0.66);
+}
+
+.hero-foot .hero-attr-note {
+  margin: 0;
+  font-size: 0.7rem;
+  color: rgba(168, 194, 188, 0.54);
+  text-align: right;
+}
+
+@media (max-width: 720px), (orientation: portrait) {
+  .hero-page-bar {
+    flex-wrap: wrap;
+    padding: 0.55rem 2.4rem 0.5rem;
+    gap: 0.35rem 0.5rem;
+  }
+
+  .hero-quick-actions {
+    order: 3;
+    flex-basis: 100%;
+    gap: 0.4rem;
+  }
+
+  .hero-quick-btn {
+    padding: 0.15rem 0.72rem;
+    font-size: 0.78rem;
+  }
+
+  .hero-page-day { font-size: 0.78rem; }
+
+  .hero-page-scroll {
+    padding: 0.65rem 0.95rem 0.9rem;
+  }
+
+  .hero-name { font-size: 1.24rem; }
+  .hero-sub { font-size: 0.74rem; }
+  .hero-realm-line { margin-top: 0.26rem; gap: 0.5rem; }
+  .hero-realm-label { font-size: 0.75rem; }
+  .hero-realm-value { font-size: 1rem; }
+
+  .hero-stage {
+    gap: 0.55rem;
+    margin-top: 0.3rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .hero-detail-portrait {
+    height: clamp(12.5rem, 29.5vh, 16rem);
+  }
+
+  .hero-col { gap: 0.65rem; }
+  .hero-stat-label { font-size: 0.7rem; margin-bottom: 0.1rem; }
+  .hero-stat-value { font-size: 0.8rem; }
+
+  .hero-portrait-actions {
+    gap: 0.22rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .hero-portrait-actions .hero-daotu-desc {
+    font-size: 0.72rem;
+    line-height: 1.4;
+  }
+
+  .hero-daotu-switch .mini {
+    padding: 0.14rem 0.58rem;
+    font-size: 0.78rem;
+  }
+
+  .hero-switch-hint {
+    font-size: 0.66rem;
+    line-height: 1.35;
+  }
+
+  .hero-modules.hero-rail {
+    gap: 0.65rem;
+  }
+
+  .hero-rail .hero-module {
+    flex: 0 0 min(16.5rem, 75vw);
+    height: clamp(10.5rem, 21.5vh, 13rem);
+    padding: 0.4rem 0.65rem 0.45rem;
+  }
+
+  .hero-rail .hero-module > .section-title:first-child {
+    font-size: 0.86rem;
+    margin-bottom: 0.2rem;
+    padding-bottom: 0.2rem;
+  }
+
+  .hero-rail .hero-module .row {
+    font-size: 0.8rem;
+  }
+
+  .hero-foot {
+    flex-wrap: wrap;
+    gap: 0.2rem 0.8rem;
+    margin-top: 0.4rem;
+    padding-top: 0.38rem;
+  }
+
+  .hero-foot .hero-attr-note {
+    font-size: 0.68rem;
+  }
+}
+
+/* 横滑区整屏收纳微调：桌面 800px 高内完整露出指示条与底部潮位，分区内部滚动条更克制 */
+.hero-page-scroll {
+  padding-top: 0.7rem;
+  padding-bottom: 0.85rem;
+}
+
+.hero-name {
+  font-size: 1.5rem;
+}
+
+.hero-realm-line {
+  margin-top: 0.32rem;
+}
+
+.hero-stage {
+  margin-top: 0.45rem;
+  margin-bottom: 0.45rem;
+}
+
+.hero-portrait-actions {
+  gap: 0.24rem;
+  margin-bottom: 0.6rem;
+}
+
+.hero-portrait-actions .hero-daotu-desc {
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.hero-switch-hint {
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+.hero-rail .hero-module {
+  height: clamp(10.5rem, 21.5vh, 15rem);
+  padding-top: 0.42rem;
+  padding-bottom: 0.42rem;
+}
+
+.hero-module-body {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(176, 138, 79, 0.22) transparent;
+}
+
+.hero-module-body::-webkit-scrollbar {
+  width: 3px;
+}
+
+.hero-module-body::-webkit-scrollbar-thumb {
+  background: rgba(176, 138, 79, 0.22);
+}
+
+@media (min-width: 721px) {
+  .hero-portrait-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 0.9rem;
+    row-gap: 0.15rem;
+    max-width: 56rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .hero-portrait-actions .hero-daotu-desc {
+    flex: 0 1 auto;
+  }
+
+  .hero-portrait-actions .hero-switch-hint {
+    flex-basis: 100%;
+  }
+}
