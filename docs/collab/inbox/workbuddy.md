@@ -273,3 +273,25 @@
   - 低端档（390×844 DPR2.75、4 核）真实 `requestAnimationFrame` 实测：新冬季路径平均单帧绘制 1.02ms 低于旧路径 1.05ms，rAF 帧间隔稳定 16.66ms（60 FPS）。
 - **地貌/云海/迷雾保持**：`world-layer` 静态云海与 10 团漂移云、地貌、夜色 `source-atop`、`featherWorldEdges` 边缘渐隐、传闻地点雾中剪影与灯火全部原样保留；季节薄染与飘落物画在灯火之后、路线与文字标签之前，不遮挡地名可读性。
 - **验证**：`typecheck` / `npm test` **657/71 全过** / `validate` 零错误零警告 / `build` 通过；无头实测四季色像素特征各自独立、过渡混合平滑、预算不变量全过、低端档 rAF 稳定、仙岛秘境子图与灵山均确认 `seasonalTheme=null`（零 JS 异常）；复跑 `hf8-check` **7/7 PASS**、Wave 2 回归 **13/13 PASS**。证据与四季画布截图在 `D:/temp/workbuddy-seasons-shots/`（`poly-season-0..3.png`、`poly-crossfade.png`、`lowend-poly-*.png`）。后续按负责人测试反馈迭代。
+
+## 2027-01-02 ｜ 完成通报 ｜ 地图环境特效全面差异化：移除通用四季飞花落叶，新增六图天气系统与天气音效（负责人直接指导）
+
+- **范围**：UI 表现层（`src/weather-core.ts` 在 `src/ui/weather-core.ts`、`src/ui/map-render/{weather-render,weather-layer}.ts`、`src/ui/audio.ts`、`src/main.ts`、`src/styles.css`、`render.ts`、`terrain.ts`，删除上一轮过渡文件 `src/ui/map-render/xiandao-seasons.ts`）。零 core / schema / JSON 数值 / tests 改动，HF-8 全部保持。
+- **架构调整（替代上一轮仙岛四季粒子）**：
+  - `terrain.ts` 中原通用 `drawSeasonParticles`（白落英/白雪花/银落叶）与上一轮 `seasonalTheme` / `xiandao-seasons.ts` **已彻底移除**，`MapScene` 不再有 `seasonalTheme` 字段。地貌、云海、夜色与 `featherWorldEdges` 迷雾渐隐仍走原 `worldLayer` 缓存与 110/170ms 底图重绘。
+  - 新增独立透明覆盖画布 `<canvas id="map-weather" class="map-weather">`（z-index 2、pointer-events none，位于地图之上 HUD 之下，`viewport-page-open` 全屏二级页打开时同步隐藏）。`MapWeatherLayer` 自带 rAF 节流（标准档 30fps、低端档 24fps），只画天气粒子路径，不重算地貌离屏层；弹窗/菜单/抽屉/切后台时暂停粒子绘制。
+- **六张主地图天气分布（`src/ui/weather-core.ts`，每槽位 54s 真实秒、末尾 10s smoothstep 平滑过渡且跨槽强度连续、相邻槽位不重复）**：
+  - **仙岛沧溟**：海风晴岚 / 海上晨雾 / 海岛阵雨（斜雨+海面涟漪）/ 海上雷暴（密雨+分叉闪电+全屏闪光）——**彻底无花瓣、无落叶、无飞雪**。
+  - **灵山**：云海晴光（暖金灵气微光）/ 山岚云雾 / 灵山灵雨 / 云海雷劫 / 少量仙山飞雪。
+  - **灵山·世家**：晴煦天光 / 庭院晨雾 / 绵绵烟雨 / 骤雨惊雷。
+  - **人间**：风和日丽 / 田野细雨 / 夏日雷雨 / 平野飞雪 / 平野晨雾。
+  - **荒原**：戈壁晴燥 / 戈壁风沙 / 狂沙蔽日（风卷沙线+翻涌沙雾云团）/ 荒原冷雨。
+  - **星墟**：星雨流星（彗星尾迹流星）/ 虚空灵潮（星云极光缎带+星尘）/ 虚空雷涡（紫电分叉无凡雨）/ 星云迷雾。
+  - 秘境子图（`inSubmap=true`）一律为「秘境静境」：无天气粒子、无额外天气声部。天气变化主导标签时给出轻气泡 `天色 · <天气名>`。
+- **性能要点（实测微基准驱动）**：天气粒子采用同色合并 `beginPath`/`lineTo` 批量 `fill`/`stroke`（雪为菱形、雨为合并斜线、闪电为多段折线一次描边），零逐粒子 `drawImage` 离屏精灵、零 `shadowBlur`、零逐粒子颜色字符串拼接；全屏薄染合并为单次 `fillRect`。低端档（390×844 DPR2.75、4 核）雷暴纯绘制中位耗时 **0.02ms**、运行 rAF 中位帧间隔 **16.7ms**；粒子预算低端档约为标准档一半。
+- **天气音效（`src/ui/audio.ts`，全部 Web Audio 实时合成、零音频文件）**：
+  - 新增独立雨声（带通噪声）与风/沙/雾风声（带通噪声 + 慢速阵风 LFO）双循环声部，统一挂在 **`ambience` 环境音总线**——自动受设置里「环境」音量滑块、总静音、切后台挂起控制。雷雨暴雨量增益最高，风沙风频高增益强，海风中等，星墟低鸣。按天气过渡平滑 `setTargetAtTime` 调节。
+  - 雷声 `audio.playThunder(strength, soundDelaySeconds)`：按真实光速/声速差在闪电后 **0.55–1.9s 延迟**播放带通炸裂 + 低通滚雷（3.8s 起伏包络）+ 三角波低频轰底。闪电由确定性窗口产生，每个闪电只触发一次雷声（走查已验证不重复），静音时不发声。
+- **预览/调试助手（供负责人与后续测试使用）**：URL 支持 `?weather=<kind或中文>`（如 `weather=rain`、`weather=thunderstorm`、`weather=雷雨`、`weather=sandstorm`、`weather=starfall`）固定初始天气；DEV `__sanqian.weather` 提供 `snapshot()` / `renderNow(nowMs?)` / `setOverride(kind|null)` / `canvas`。
+- **给 Trae 的后续测试参考**：`src/ui/weather-core.ts` 为纯逻辑层（无 DOM），如需补正式单测（槽位不重复、跨边界强度连续、仙岛永不雪/花、秘境静境、`mixWeatherSound` 混合、`parseWeatherOverride` 别名）可直接 import 测试；本轮未越权向 `tests/` 添加文件。
+- **验证**：`typecheck` / `npm test` **657 项 / 71 文件全过** / `validate` 零错误零警告 / `build` 通过；无头 Edge 天气与音频专项 **12/12 PASS**（六图分布、仙岛零花叶、闪电折线与闪光、子图隔离全零像素、音频风雨通道与自动雷声去重与静音保护、低端档性能、零 JS 异常），复跑 `hf8-check` **7/7 PASS**、Wave 2 回归 **13/13 PASS**。截图在 `D:/temp/workbuddy-weather-shots/`。

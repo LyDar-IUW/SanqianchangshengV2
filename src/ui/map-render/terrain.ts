@@ -4,12 +4,10 @@ import type { Ambience } from './ambience';
 import { drawCloud } from './clouds';
 import type { LayoutResult } from './layout';
 import { hash01 } from './noise';
-import { qualityTier } from '../render-quality';
 import type { Camera } from './render';
 import { drawSceneBackdrop } from './scene-backdrop';
 import type { MapStyle } from './style';
 import { worldLayer } from './world-layer';
-import { drawXiandaoSeasons } from './xiandao-seasons';
 
 /**
  * 世界底图：天空与星辰在屏幕空间绘制，地貌与云海在世界空间绘制。
@@ -19,7 +17,6 @@ import { drawXiandaoSeasons } from './xiandao-seasons';
 
 const TAU = Math.PI * 2;
 const STAR_COUNT = 260;
-const PARTICLES = 46;
 const NIGHT_SKY = ['#060c1a', '#0c1830', '#1a2e4e'] as const;
 
 export interface TerrainOptions {
@@ -34,8 +31,6 @@ export interface TerrainOptions {
   viewHeight: number;
   /** 主地图场景底层图路径（可选）；秘境/非映射仙途/低端档不叠 */
   sceneBackdrop?: string | null | undefined;
-  /** 仙岛主地图专属四季主题：仅仙岛非子图主地图传入 'xiandao' */
-  seasonalTheme?: 'xiandao' | undefined;
 }
 
 /** 天色：白昼为参考图里的深蓝过渡到天青，入夜压成墨蓝，晨昏在海平线染一层暖色 */
@@ -136,51 +131,6 @@ function drawStars(
     ctx.beginPath();
     ctx.arc(x, y, 1.8, 0, TAU);
     ctx.fill();
-  }
-}
-
-/** 季节粒子：春为落英，夏为萤火，秋为落叶，冬为飞雪 */
-function drawSeasonParticles(
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  ambience: Ambience,
-): void {
-  for (let i = 0; i < PARTICLES; i++) {
-    const speed = 14 + hash01(i * 3 + 2, 77) * 26;
-    const drift = hash01(i * 3 + 4, 77) - 0.5;
-    const x = (((hash01(i * 3 + 1, 77) * width + ambience.time * drift * 20) % width) + width) % width;
-    const y = (hash01(i * 3 + 3, 77) * height + ambience.time * speed) % height;
-    const size = 1.4 + hash01(i * 3 + 5, 77) * 2.2;
-
-    switch (ambience.season) {
-      case 0:
-        ctx.fillStyle = fade(PALETTE.white, 0.75);
-        ctx.beginPath();
-        ctx.ellipse(x, y, size, size * 0.6, ambience.time * 0.6 + i, 0, TAU);
-        ctx.fill();
-        break;
-      case 1: {
-        const pulse = 0.35 + 0.35 * Math.sin(ambience.time * 1.6 + i);
-        ctx.fillStyle = fade(PALETTE.goldLight, pulse);
-        ctx.beginPath();
-        ctx.arc(x, y, size, 0, TAU);
-        ctx.fill();
-        break;
-      }
-      case 2:
-        ctx.fillStyle = fade(PALETTE.silver, 0.7);
-        ctx.beginPath();
-        ctx.ellipse(x, y, size, size * 0.5, ambience.time * 0.9 + i, 0, TAU);
-        ctx.fill();
-        break;
-      default:
-        ctx.fillStyle = fade(PALETTE.white, 0.85);
-        ctx.beginPath();
-        ctx.arc(x, y, size * 0.7, 0, TAU);
-        ctx.fill();
-        break;
-    }
   }
 }
 
@@ -317,8 +267,6 @@ function featherWorldEdges(
 
 export function drawTerrain(ctx: CanvasRenderingContext2D, options: TerrainOptions): void {
   const { style, map, layout, progress, seed, ambience, camera, viewWidth, viewHeight } = options;
-  const xiandaoSeason = options.seasonalTheme === 'xiandao' && style.id === 'cangming';
-  const tierId = qualityTier().id;
   const layer = worldLayer(style, map, layout, progress, seed);
 
   drawSky(ctx, viewWidth, viewHeight, style, ambience);
@@ -355,9 +303,5 @@ export function drawTerrain(ctx: CanvasRenderingContext2D, options: TerrainOptio
   ctx.drawImage(layer.lights, 0, 0, layout.width, layout.height);
   ctx.restore();
 
-  if (xiandaoSeason) {
-    drawXiandaoSeasons(ctx, viewWidth, viewHeight, ambience, tierId);
-  } else {
-    drawSeasonParticles(ctx, viewWidth, viewHeight, ambience);
-  }
+  // 天气与环境特效由独立透明覆盖层 MapWeatherLayer 按地图背景绘制，不再叠加通用四季粒子
 }

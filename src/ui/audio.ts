@@ -17,6 +17,7 @@ import {
   type BgmTheme,
   type VolumeSettings,
 } from './audio-core';
+import type { WeatherSoundMix } from './weather-core';
 
 export type SoundId =
   | 'tap'
@@ -167,6 +168,31 @@ class AudioEngine {
     lfo: OscillatorNode;
     lfoGain: GainNode;
   } | null = null;
+  /** 天气系统独立风雨声部：与基础配乐环境声分开滤波与增益，统一挂在 ambience 总线上 */
+  private weatherRainNodes: {
+    source: AudioBufferSourceNode;
+    filter: BiquadFilterNode;
+    gain: GainNode;
+  } | null = null;
+  private weatherWindNodes: {
+    source: AudioBufferSourceNode;
+    filter: BiquadFilterNode;
+    gain: GainNode;
+    lfo: OscillatorNode;
+    lfoGain: GainNode;
+  } | null = null;
+  private noiseBuffer: AudioBuffer | null = null;
+  private weatherMix: WeatherSoundMix = {
+    rainGain: 0,
+    windGain: 0,
+    windHz: 360,
+    windQ: 0.8,
+    rainHz: 1700,
+    rainQ: 0.7,
+    thunder: 0,
+  };
+  private lastWeatherKey = '';
+  private weatherThunderCount = 0;
 
   constructor() {
     const storage = safeStorage();
@@ -260,6 +286,7 @@ class AudioEngine {
     this.paused = false;
     this.applyGains(true);
     this.startAmbience();
+    this.startWeatherLoops();
     this.restartMusic();
     /** 部分安卓 WebView 在首次交互里创建仍是 suspended，需要手动恢复 */
     this.resumeIfNeeded();
@@ -475,6 +502,201 @@ class AudioEngine {
     }
   }
 
+  /** 同步当前天气声部（雨声/风沙尘声，走 ambience 环境音组，受环境音量与总静音控制） */
+  setWeather(mix: WeatherSoundMix): void {
+    this.weatherMix = mix;
+    if (!this.context || !this.weatherRainNodes || !this.weatherWindNodes) return;
+    const key = [
+      Math.round(mix.rainGain * 50),
+      Math.round(mix.windGain * 50),
+      Math.round(mix.windHz / 10),
+      Math.round(mix.windQ * 10),
+      Math.round(mix.rainHz / 25),
+    ].join(':');
+    if (key === this.lastWeatherKey) return;
+    this.lastWeatherKey = key;
+    this.applyWeatherAudio();
+  }
+
+  currentWeatherMix(): WeatherSoundMix {
+    return { ...this.weatherMix };
+  }
+
+  private sharedNoiseBuffer(): AudioBuffer | null {
+    const ctx = this.context;
+    if (!ctx) return null;
+    if (this.noiseBuffer) return this.noiseBuffer;
+    const length = Math.floor(ctx.sampleRate * 4);
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let seed = 987654321;
+    for (let i = 0; i < length; i++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      data[i] = (seed / 0xffffffff) * 2 - 1;
+    }
+    this.noiseBuffer = buffer;
+    return buffer;
+  }
+
+  private startWeatherLoops(): void {
+    const ctx = this.context;
+    const buses = this.buses;
+    if (!ctx || !buses || (this.weatherRainNodes && this.weatherWindNodes)) return;
+    const buffer = this.sharedNoiseBuffer();
+    if (!buffer) return;
+
+    try {
+      if (!this.weatherRainNodes) {
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1800;
+        filter.Q.value = 0.65;
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(buses.ambience);
+        source.start();
+        this.weatherRainNodes = { source, filter, gain };
+      }
+
+      if (!this.weatherWindNodes) {
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 420;
+        filter.Q.value = 1;
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+        const lfo = ctx.createOscillator();
+        lfo.type = 'sine';
+        lfo.frequency.value = 0.16;
+        const lfoGain = ctx.createGain();
+        lfoGain.gain.value = 0;
+        lfo.connect(lfoGain);
+        lfoGain.connect(gain.gain);
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(buses.ambience);
+        source.start();
+        lfo.start();
+        this.weatherWindNodes = { source, filter, gain, lfo, lfoGain };
+      }
+
+      this.lastWeatherKey = '';
+      this.applyWeatherAudio();
+    } catch {
+      // 天气声部创建失败不影响游戏与其他音效
+    }
+  }
+
+  private applyWeatherAudio(): void {
+    const ctx = this.context;
+    const rain = this.weatherRainNodes;
+    const wind = this.weatherWindNodes;
+    if (!ctx || (!rain && !wind)) return;
+    const now = ctx.currentTime;
+    const mix = this.weatherMix;
+    try {
+      if (rain) {
+        rain.gain.gain.setTargetAtTime(mix.rainGain * 0.32, now, 0.8);
+        rain.filter.frequency.setTargetAtTime(mix.rainHz, now, 0.6);
+        rain.filter.Q.setTargetAtTime(mix.rainQ, now, 0.6);
+      }
+      if (wind) {
+        wind.gain.gain.setTargetAtTime(mix.windGain * 0.28, now, 0.9);
+        wind.filter.frequency.setTargetAtTime(mix.windHz, now, 0.7);
+        wind.filter.Q.setTargetAtTime(mix.windQ, now, 0.6);
+        wind.lfoGain.gain.setTargetAtTime(mix.windGain * 0.08, now, 0.9);
+        wind.lfo.frequency.setTargetAtTime(0.14 + mix.windGain * 0.18, now, 0.8);
+      }
+    } catch {
+      // 参数调节失败忽略
+    }
+  }
+
+  /**
+   * 雷声合成：闪电之后 soundDelaySeconds 秒先至一声短促炸裂，再接着低频滚雷与次低音轰响。
+   * 挂在 ambience 环境音组；静音、切后台暂停或环境音量为 0 时不发声。返回是否实际调度成功。
+   */
+  playThunder(strength = 1, soundDelaySeconds = 0.8): boolean {
+    const ctx = this.context;
+    const buses = this.buses;
+    if (!ctx || !buses || this.muted || this.paused || strength <= 0.02) return false;
+    const buffer = this.sharedNoiseBuffer();
+    if (!buffer) return false;
+    this.resumeIfNeeded();
+
+    const s = Math.max(0.1, Math.min(1, strength));
+    const delay = Math.max(0, Math.min(6, soundDelaySeconds));
+    const start = ctx.currentTime + delay;
+
+    try {
+      // 1. 炸裂脆响（带通噪声短促包络）
+      const crackSrc = ctx.createBufferSource();
+      crackSrc.buffer = buffer;
+      const crackFilter = ctx.createBiquadFilter();
+      crackFilter.type = 'bandpass';
+      crackFilter.frequency.setValueAtTime(1350, start);
+      crackFilter.frequency.exponentialRampToValueAtTime(420, start + 0.24);
+      crackFilter.Q.value = 0.9;
+      const crackGain = ctx.createGain();
+      crackGain.gain.setValueAtTime(0.0001, start);
+      crackGain.gain.exponentialRampToValueAtTime(0.34 * s, start + 0.012);
+      crackGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.32);
+      crackSrc.connect(crackFilter);
+      crackFilter.connect(crackGain);
+      crackGain.connect(buses.ambience);
+      crackSrc.start(start);
+      crackSrc.stop(start + 0.36);
+
+      // 2. 低频滚雷主体（低通噪声 + 起伏衰减包络）
+      const rumbleSrc = ctx.createBufferSource();
+      rumbleSrc.buffer = buffer;
+      rumbleSrc.loop = true;
+      const rumbleFilter = ctx.createBiquadFilter();
+      rumbleFilter.type = 'lowpass';
+      rumbleFilter.frequency.setValueAtTime(340, start);
+      rumbleFilter.frequency.exponentialRampToValueAtTime(78, start + 3.4);
+      rumbleFilter.Q.value = 0.8;
+      const rumbleGain = ctx.createGain();
+      rumbleGain.gain.setValueAtTime(0.0001, start);
+      rumbleGain.gain.exponentialRampToValueAtTime(0.72 * s, start + 0.12);
+      rumbleGain.gain.exponentialRampToValueAtTime(0.34 * s, start + 0.62);
+      rumbleGain.gain.exponentialRampToValueAtTime(0.5 * s, start + 1.05);
+      rumbleGain.gain.exponentialRampToValueAtTime(0.0001, start + 3.8);
+      rumbleSrc.connect(rumbleFilter);
+      rumbleFilter.connect(rumbleGain);
+      rumbleGain.connect(buses.ambience);
+      rumbleSrc.start(start);
+      rumbleSrc.stop(start + 3.9);
+
+      // 3. 低频三角波轰底（含谐波，手机小扬声器也能听出雷声厚度）
+      const boom = ctx.createOscillator();
+      boom.type = 'triangle';
+      boom.frequency.setValueAtTime(92, start);
+      boom.frequency.exponentialRampToValueAtTime(38, start + 1.6);
+      const boomGain = ctx.createGain();
+      boomGain.gain.setValueAtTime(0.0001, start);
+      boomGain.gain.exponentialRampToValueAtTime(0.22 * s, start + 0.05);
+      boomGain.gain.exponentialRampToValueAtTime(0.0001, start + 1.9);
+      boom.connect(boomGain);
+      boomGain.connect(buses.ambience);
+      boom.start(start);
+      boom.stop(start + 1.95);
+
+      this.weatherThunderCount += 1;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   /** 调试与无头走查用的状态快照 */
   debugState(): {
     unlocked: boolean;
@@ -487,6 +709,13 @@ class AudioEngine {
     theme: string | null;
     musicRunning: boolean;
     played: Partial<Record<SoundId, number>>;
+    weather: {
+      rainGain: number;
+      windGain: number;
+      thunder: number;
+      thunderCount: number;
+      loopsActive: boolean;
+    };
   } {
     return {
       unlocked: this.context !== null,
@@ -499,6 +728,13 @@ class AudioEngine {
       theme: this.theme?.id ?? null,
       musicRunning: this.musicTimer !== null,
       played: { ...this.played },
+      weather: {
+        rainGain: this.weatherMix.rainGain,
+        windGain: this.weatherMix.windGain,
+        thunder: this.weatherMix.thunder,
+        thunderCount: this.weatherThunderCount,
+        loopsActive: this.weatherRainNodes !== null && this.weatherWindNodes !== null,
+      },
     };
   }
 }

@@ -114,6 +114,8 @@ import { SceneAnimator } from './ui/anim';
 import { applySceneBackdrop, decorativeImage, eventArtFor, installArtDecor, itemIconSrc, portraitSrcForNpc, PROTAGONIST_PORTRAIT, sceneSrcFor } from './ui/art';
 import { availableClues, surveyClue } from './core/clues';
 import { tideDayNumber, tideInfo } from './core/tide';
+import { MapWeatherLayer } from './ui/map-render/weather-layer';
+import { parseWeatherOverride } from './ui/weather-core';
 import { createHeroPanelView, createHeroTooltip, createModuleScrollWrap } from './ui/hero-panel';
 import {
   challengeExpeditionBoss,
@@ -590,6 +592,7 @@ if (!app) throw new Error('找不到 #app 容器');
 
 app.innerHTML = `
   <canvas class="map" id="map"></canvas>
+  <canvas class="map-weather" id="map-weather" aria-hidden="true"></canvas>
   <div class="anim-layer" id="anim-layer" hidden aria-hidden="true">
     <canvas class="anim-canvas" id="anim-canvas"></canvas>
     <span class="anim-hint" id="anim-hint">轻触跳过</span>
@@ -711,6 +714,7 @@ function requireElement<T extends Element>(selector: string): T {
 }
 
 const canvas = requireElement<HTMLCanvasElement>('#map');
+const weatherCanvas = requireElement<HTMLCanvasElement>('#map-weather');
 const topBarEl = requireElement<HTMLElement>('#top-bar');
 const hudTopEl = requireElement<HTMLElement>('#hud-top');
 const questBriefEl = requireElement<HTMLElement>('#quest-brief');
@@ -874,8 +878,6 @@ function scene(): MapScene {
     style,
     /** Phase 2：仅主地图叠场景底层（灵山有映射），秘境与其他仙途回退代码天空 */
     sceneBackdrop: state.submapId ? null : sceneSrcFor(world.pathId),
-    /** 仙岛专属四季（仅仙途 xiandao 的非秘境主地图开启；其余地图保持原渲染分支） */
-    seasonalTheme: world.pathId === 'xiandao' && !state.submapId ? 'xiandao' : undefined,
   };
 }
 
@@ -5037,7 +5039,22 @@ function animate(now: number): void {
     view.setScene(scene());
   }
   requestAnimationFrame(animate);
+
 }
+/** 天气系统：按当前地图背景独立调度天气与配套音效，画在轻量覆盖画布上，不拖累地貌底图重绘 */
+const weatherLayer = new MapWeatherLayer({
+  canvas: weatherCanvas,
+  getMapInfo: () => ({ mapId: world.realmId, inSubmap: Boolean(state.submapId) }),
+  isPaused: () => ambientPaused() || document.documentElement.classList.contains('viewport-page-open'),
+  onAudioSync: (mix) => audio.setWeather(mix),
+  onThunder: (strength, delay) => audio.playThunder(strength, delay),
+  onWeatherNotice: (label) => {
+    if (menuView === 'closed' && !state.submapId) pushBubble(`天色 · ${label}`, 'notice');
+  },
+  initialOverride: parseWeatherOverride(new URLSearchParams(location.search).get('weather')),
+});
+weatherLayer.start();
+
 requestAnimationFrame(animate);
 
 renderHud();
@@ -5157,6 +5174,15 @@ if (import.meta.env.DEV) {
       getPending: () => pending,
       applyBackground,
       scene,
+      weather: {
+        snapshot: () => weatherLayer.snapshot(),
+        renderNow: (nowMs?: number) => weatherLayer.renderNow(nowMs),
+        setOverride: (kind: Parameters<typeof weatherLayer.setOverride>[0]) => {
+          weatherLayer.setOverride(kind);
+          weatherLayer.renderNow();
+        },
+        canvas: weatherCanvas,
+      },
       ambienceAt,
       anim: animator,
       audio,
