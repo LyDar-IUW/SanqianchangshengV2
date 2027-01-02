@@ -27,7 +27,7 @@ const GLOW = '#f2b45a';
 const HAZE = '#d9bf96';
 
 const ROCK: RockColors = { body: '#b98657', dark: '#5a3a28', rim: '#f3d7a2', top: '#c99a66' };
-const BUILD: BuildColors = { wall: '#d9b78c', roof: '#6b4a34', trim: PALETTE.gold, shadow: '#3d2a20' };
+const BUILD: BuildColors = { wall: '#d9b78c', roof: '#6b4a34', trim: PALETTE.gold, shadow: '#3d2a20', styleTag: 'adobe' };
 const TREE: TreeColors = { leaf: '#6b5a3a', leafLight: '#8a7448', trunk: '#3b2b20' };
 
 const theme: Theme = {
@@ -51,7 +51,8 @@ const theme: Theme = {
   drawGround(ctx, cx, baseY, width, depth, seed, _kind, rock) {
     fillRock(ctx, islandShape(cx, baseY, width, depth, seed, 'mesa'), rock, seed, 'bands');
   },
-  drawFlora(ctx, cx, baseY, spread, count, seed, colors, minHeight, maxHeight) {
+  surfaceProfile: 'mesa',
+  drawFlora(ctx, cx, baseY, spread, count, seed, colors, minHeight, maxHeight, surfaceYAt) {
     scatter(
       ctx,
       cx,
@@ -62,6 +63,7 @@ const theme: Theme = {
       (x, y, height) => drawDeadTree(ctx, x, y, height, colors),
       minHeight,
       maxHeight,
+      surfaceYAt,
     );
   },
   drawFoot(ctx, cx, baseY, size, depth) {

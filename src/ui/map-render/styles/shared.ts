@@ -2,6 +2,8 @@ import type { LandformKind } from '../../../core/map';
 import { mix } from '../../palette';
 import type { Point } from '../layout';
 import {
+  groundSurfaceY,
+  type Profile,
   drawCaveMouth,
   drawGate,
   drawHall,
@@ -25,6 +27,8 @@ import { landformOf, type LandformSpec, type Light } from '../style';
 export interface BuildContext {
   at: Point;
   baseY: number;
+  groundY: number;
+  surfaceYAt: (x: number) => number;
   size: number;
   k: number;
   seed: number;
@@ -76,9 +80,12 @@ export interface Theme {
     colors: TreeColors,
     minHeight: number,
     maxHeight: number,
+    surfaceYAt?: (x: number) => number,
   ): void;
   /** 地貌底部的收尾：云雾、地面阴影或水波 */
   drawFoot(ctx: CanvasRenderingContext2D, cx: number, baseY: number, size: number, depth: number): void;
+  /** 地表剖面类型（用于精确计算顶面可站立高度，默认 cone） */
+  surfaceProfile?: Profile;
   /** 飞瀑的颜色；不设则不画瀑布 */
   waterfall?: string;
   /** 建筑变体；返回 null 时用通用组合 */
@@ -128,6 +135,8 @@ function defaultBuildings(
 ): Light[] {
   const { at, baseY, size, k, seed, build, glow, tree, rock } = context;
   const lights: Light[] = [];
+  const groundY = context.groundY;
+  const surfaceYAt = context.surfaceYAt;
   const flora = (
     cx: number,
     spread: number,
@@ -136,57 +145,57 @@ function defaultBuildings(
     min = 20,
     max = 40,
   ): void => {
-    theme.drawFlora(ctx, cx, baseY + 2, spread, count, seed + salt, tree, min, max);
+    theme.drawFlora(ctx, cx, groundY, spread, count, seed + salt, tree, min, max, surfaceYAt);
   };
 
   switch (kind) {
     case 'gate':
       flora(at.x - size * 0.36, size * 0.16, 3, 11, 22, 40);
       flora(at.x + size * 0.36, size * 0.16, 3, 12, 22, 40);
-      lights.push(...drawGate(ctx, at.x, at.y, 96 * k, 62 * k, build, glow));
+      lights.push(...drawGate(ctx, at.x, groundY, 96 * k, 62 * k, build, glow));
       break;
     case 'hall':
       flora(at.x - size * 0.34, size * 0.14, 2, 11, 22, 36);
       flora(at.x + size * 0.34, size * 0.14, 2, 12, 22, 36);
-      lights.push(...drawHall(ctx, at.x, at.y, 84 * k, 30 * k, build, glow));
+      lights.push(...drawHall(ctx, at.x, groundY, 86 * k, 32 * k, build, glow));
       break;
     case 'pagoda':
-      lights.push(...drawPagoda(ctx, at.x, at.y, 54 * k, 4, build, glow));
+      lights.push(...drawPagoda(ctx, at.x, groundY, 56 * k, 4, build, glow));
       break;
     case 'market':
-      lights.push(...drawPagoda(ctx, at.x, at.y - 14 * k, 40 * k, 2, build, glow));
-      lights.push(...drawHouses(ctx, at.x, at.y, size * 0.62, 5, seed + 21, build, glow));
+      lights.push(...drawPagoda(ctx, at.x, groundY - 10 * k, 40 * k, 2, build, glow));
+      lights.push(...drawHouses(ctx, at.x, groundY, size * 0.62, 5, seed + 21, build, glow, surfaceYAt));
       break;
     case 'village':
       flora(at.x - size * 0.34, size * 0.14, 2, 11, 18, 30);
       flora(at.x + size * 0.34, size * 0.14, 2, 12, 18, 30);
-      lights.push(...drawHouses(ctx, at.x, at.y, size * 0.42, 3, seed + 31, build, glow));
-      drawTerraces(ctx, at.x, at.y + 10, size * 0.5, 2, mix(rock.top, glow, 0.25), rock.dark);
+      lights.push(...drawHouses(ctx, at.x, groundY, size * 0.42, 3, seed + 31, build, glow, surfaceYAt));
+      drawTerraces(ctx, at.x, groundY - 3, size * 0.46, 2, mix(rock.top, glow, 0.25), rock.dark);
       break;
     case 'field':
-      lights.push(...drawHouses(ctx, at.x - size * 0.3, at.y, 0, 1, seed + 41, build, glow));
-      drawTerraces(ctx, at.x + size * 0.08, at.y + 2, size * 0.56, 3, mix(rock.top, glow, 0.35), rock.dark);
-      if (theme.waterfall) drawWaterfall(ctx, at.x + size * 0.44, baseY + 8, size * 0.45, 7 * k, theme.waterfall);
+      lights.push(...drawHouses(ctx, at.x - size * 0.3, groundY, 0, 1, seed + 41, build, glow, surfaceYAt));
+      drawTerraces(ctx, at.x + size * 0.1, groundY - 3, size * 0.5, 3, mix(rock.top, glow, 0.35), rock.dark);
+      if (theme.waterfall) drawWaterfall(ctx, at.x + size * 0.44, baseY + 4, size * 0.42, 7 * k, theme.waterfall);
       break;
     case 'road':
       flora(at.x - size * 0.24, size * 0.12, 2, 11, 18, 28);
-      lights.push(...drawPavilion(ctx, at.x, at.y, 34 * k, 26 * k, build, glow));
+      lights.push(...drawPavilion(ctx, at.x, groundY, 36 * k, 28 * k, build, glow));
       break;
     case 'wild':
       flora(at.x, size * 0.74, 9, 51, 26, 52);
       break;
     case 'cave':
       flora(at.x - size * 0.32, size * 0.12, 2, 11, 20, 32);
-      if (theme.waterfall) drawWaterfall(ctx, at.x + size * 0.24, baseY - size * 0.16, size * 0.8, 8 * k, theme.waterfall);
-      lights.push(...drawCaveMouth(ctx, at.x, at.y - 2, 58 * k, 46 * k, rock.dark, rock.rim, theme.eerie));
+      if (theme.waterfall) drawWaterfall(ctx, at.x + size * 0.28, baseY - size * 0.16, size * 0.78, 8 * k, theme.waterfall);
+      lights.push(...drawCaveMouth(ctx, at.x, groundY, 60 * k, 48 * k, rock.dark, rock.rim, theme.eerie));
       break;
     case 'peak':
       flora(at.x - size * 0.3, size * 0.14, 2, 11, 18, 30);
       flora(at.x + size * 0.3, size * 0.14, 2, 12, 18, 30);
-      lights.push(...drawPavilion(ctx, at.x, at.y, 40 * k, 28 * k, build, glow));
+      lights.push(...drawPavilion(ctx, at.x, groundY, 42 * k, 30 * k, build, glow));
       break;
     case 'ruin':
-      lights.push(...drawRuin(ctx, at.x, at.y, size * 0.5, seed + 61, build, theme.eerie));
+      lights.push(...drawRuin(ctx, at.x, groundY, size * 0.5, seed + 61, build, theme.eerie));
       break;
   }
 
@@ -205,17 +214,21 @@ export function composeLandform(
   const build = explored ? theme.build : fogged(theme.build, theme.fog);
   const tree = explored ? theme.tree : fogged(theme.tree, theme.fog);
   const baseY = at.y + 6;
+  const groundW = size * WIDTH[kind];
   const depth = size * DEPTH[kind];
+  const surfaceProfile: Profile = theme.surfaceProfile ?? 'cone';
+  const surfaceYAt = (x: number): number => groundSurfaceY(x - at.x, groundW, baseY, surfaceProfile);
+  const groundY = surfaceYAt(at.x);
 
   theme.drawBack(ctx, at, baseY, size, seed, kind, rock);
-  theme.drawGround(ctx, at.x, baseY, size * WIDTH[kind], depth, seed, kind, rock);
+  theme.drawGround(ctx, at.x, baseY, groundW, depth, seed, kind, rock);
 
-  const context: BuildContext = { at, baseY, size, k, seed, build, glow: theme.glow, tree, rock };
+  const context: BuildContext = { at, baseY: groundY, groundY, surfaceYAt, size, k, seed, build, glow: theme.glow, tree, rock };
   const lights = theme.buildings?.(ctx, kind, context) ?? defaultBuildings(ctx, kind, theme, context);
 
-  // 有人烟的地点在夜里透出一圈暖光
+  // 有人烟的地点在夜里透出一圈暖光（位于建筑立面中部）
   if (explored && kind !== 'wild' && kind !== 'ruin') {
-    lights.push({ x: at.x, y: at.y - 18 * k, radius: size * 0.3, color: theme.glow, strength: 0.28 });
+    lights.push({ x: at.x, y: groundY - 24 * k, radius: size * 0.28, color: theme.glow, strength: 0.24 });
   }
 
   theme.drawFoot(ctx, at.x, baseY, size, depth);

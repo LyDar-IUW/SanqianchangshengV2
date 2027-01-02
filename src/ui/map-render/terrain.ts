@@ -275,6 +275,7 @@ export function drawTerrain(ctx: CanvasRenderingContext2D, options: TerrainOptio
   if (style.stars) drawStars(ctx, seed, viewWidth, viewHeight, ambience);
 
   const sctx = scratchContext(ctx, viewWidth, viewHeight);
+  if (sctx) sctx.imageSmoothingQuality = 'high';
   if (sctx) {
     sctx.save();
     applyCamera(sctx, camera, viewWidth, viewHeight);
@@ -300,6 +301,7 @@ export function drawTerrain(ctx: CanvasRenderingContext2D, options: TerrainOptio
 
   ctx.save();
   applyCamera(ctx, camera, viewWidth, viewHeight);
+  ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(layer.lights, 0, 0, layout.width, layout.height);
   ctx.restore();
 

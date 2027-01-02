@@ -78,7 +78,9 @@ export const lingshanTheme: Theme = {
     const jagged = kind === 'ruin' || kind === 'wild' ? 1.4 : 1;
     fillRock(ctx, islandShape(cx, baseY, width, depth, seed, 'cone', jagged), rock, seed);
   },
-  drawFlora: drawForest,
+  drawFlora(ctx, cx, baseY, spread, count, seed, colors, minHeight, maxHeight, surfaceYAt) {
+    drawForest(ctx, cx, baseY, spread, count, seed, colors, minHeight, maxHeight, surfaceYAt);
+  },
   /** 岛底云雾：把山根化进云海 */
   drawFoot(ctx, cx, baseY, size, depth) {
     drawMist(ctx, cx, baseY + depth * 0.78, size * 0.72, depth * 0.34, MIST, 0.55);

@@ -52,7 +52,8 @@ const theme: Theme = {
   drawGround(ctx, cx, baseY, width, depth, seed, _kind, rock) {
     fillRock(ctx, islandShape(cx, baseY, width, depth, seed, 'mound'), rock, seed, 'bands');
   },
-  drawFlora(ctx, cx, baseY, spread, count, seed, colors, minHeight, maxHeight) {
+  surfaceProfile: 'mound',
+  drawFlora(ctx, cx, baseY, spread, count, seed, colors, minHeight, maxHeight, surfaceYAt) {
     scatter(
       ctx,
       cx,
@@ -63,6 +64,7 @@ const theme: Theme = {
       (x, y, height) => drawRoundTree(ctx, x, y, height, colors),
       minHeight,
       maxHeight,
+      surfaceYAt,
     );
   },
   drawFoot(ctx, cx, baseY, size, depth) {

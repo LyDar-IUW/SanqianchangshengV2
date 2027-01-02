@@ -306,3 +306,20 @@
   4. **云雾 4 形态 + 沙尘 4 形态与显著尺寸差**：云雾为「雾海大幔 bank / 团絮积云 cluster / 碎雾小团 puff / 薄雾丝缕 wisp」（实测宽度比 7.63 倍、厚度比 16.3 倍）；沙尘为「贴地沙浪 sheet / 翻滚沙团 puff / 尘卷风旋 swirl（缓慢旋转螺旋沙粒）/ 薄沙幕 veil」（实测宽度比 7.1 倍）。同 alpha 桶合并为单一路径一次 `fill`（nonzero 重叠不叠 alpha），仅 2 次 fill 完成全部云团/沙团绘制。
   5. **雨滴波纹选择方案一（绑定地图坐标）**：`rippleWorldSites` 按固定世界网格生成**永久固定于地图世界坐标 `(wx, wy)` 的波纹锚点**（实测跨 30 秒世界坐标完全不变），每个锚点原地扩散并按 3 个透明度桶淡出，椭圆半径随 `camera.zoom` 缩放——拖动时与海面逐像素同步，无突兀偏移、无凭空跳点。
 - **验证**：`typecheck` / `npm test` **657/71 全过** / `validate` 零错误零警告 / `build` 通过；无头专项 `D:/temp/workbuddy-weather-coord-check.mjs` **10/10 PASS**（雨势四档随机与跨槽连续、形态尺寸比、纯函数平移不变量与长拖动零瞬移、真实鼠标拖动与滚轮缩放同帧相机一致、小雨/暴雨自然槽位标签与信号差、低端档多形态沙尘/云雾/雷雨单帧绘制 0.035–0.105ms、零 JS 异常），复跑 `hf8-check` **7/7 PASS**、Wave 2 **13/13 PASS**。截图证据在 `D:/temp/workbuddy-weather-coord-shots/`（含同一固定天气时刻的真实拖动前后对比图 `drag-before/after-same-weather-time.png`）。
+
+## 2027-01-02 ｜ 完成通报 ｜ 地图建筑/树木精细度、贴地几何与建筑名称牌升级（负责人直接指导）
+
+- **范围**：全部在 `src/ui/map-render/` 表现层（`landforms.ts`、`styles/{shared,lingshan,cangming,renjian,huangyuan,xingxu}.ts`、`world-layer.ts`、`terrain.ts`、`render.ts`、新增 `nameplate.ts`）。零 core / JSON / tests 改动，地点节点锚点与 `hitTestNode` 命中逻辑完全未变。
+- **树木与建筑贴地修正**：
+  - 原 `composeLandform` 把建筑基座放在 `at.y`、植被放在 `baseY+2` 且 `scatter/drawForest` 再向上偏移 `hash*8`，而 `islandShape + fillRock` 顶面草地带实际在 `topY` 至 `topY+16` 之间——导致建筑与树木浮在草皮上方。
+  - 新增导出纯函数 `groundSurfaceY(dxFromCenter, groundWidth, topY, profile)` 精确对齐顶面可站立带（已测 cone/mound/mesa/shard 全部剖面 212/212 采样点落在前后唇之间）；`composeLandform` 生成 `surfaceYAt(x)` 传入 `drawFlora`（`scatter`/`drawForest` 可选第 9 参，向后兼容）与 `drawHouses`，建筑台基统一从地面 `groundY` 起筑。树木绘制自带地面接触椭圆阴影与树根分叉，彻底消除悬空。
+- **建筑与材质细节（`landforms.ts` 全面升级）**：
+  - 屋顶：渐变瓦面 + 裁剪内瓦垄竖线 + 檐口瓦当 + 鎏金正脊与两端鸱吻 + 角下风铎；材质标签 `BuildColors.styleTag` 区分：宫观/海岛（classic/coastal 瓦顶）、荒原 `adobe` 夯土厚檐压顶砖与外露木椽头、星墟 `crystal` 晶金几何切角攒尖顶与能量棱线。
+  - 殿宇（多级砖缝台基须弥座、木柱网、额枋彩绘、斗拱层、十字棂花窗、双扇木门门钉、漆面匾额、悬挂红灯笼含灯骨与灯穗）；塔（收分梯形墙身、平座栏杆、拱形花窗、风铎飞檐、覆盆座+五重相轮+宝珠塔刹）；山门改**三间三楼牌坊**（四柱、夹杆石抱鼓石、明间大顶+两次间小顶、彩绘额枋匾额、石望柱）；民居按 y 由远及近排序绘制并加烟囱与竹篱；亭加坐凳栏杆与攒尖宝顶；洞府加楔形券石拱圈、内缩深洞、石灯与幽光岩纹；遗迹加凿槽断柱（锯齿断口）、倒地柱鼓与刻面碎石；梯田加垄沟与禾苗簇。
+  - 树木：松改四层松云针叶盘，阔叶树改多叶瓣分层树冠+分枝树干+高光叶点，枯树改锥形主干与分级枝桠，晶簇改双面折光棱柱+晶脊高光；山体台地 `bands` 减淡竖色条并加密沉积层理斜线与节理。
+- **清晰度**：`world-layer.ts` 标准档离屏世界缓存由原来 `worldLayerScale`（3200×2000 被压到 0.66 导致放大糊边）改为 **1:1 原生世界分辨率**（3200×2000 实测 `ratio=1`），低端档仍按原预算缩放保护内存；`terrain.ts` 贴图设 `imageSmoothingQuality='high'`。未改 `render-quality.ts` 的 `worldLayerScale`（契约测试不受影响）。
+- **建筑名称牌（新模块 `src/ui/map-render/nameplate.ts`，接入 `render.ts`）**：
+  - 彻底移除原 `strokeText` 3px 黑描边裸文字（实测 5 张地图主画布 `strokeText` 调用均为 **0**）。
+  - 名称牌放在**建筑台地前唇正下方**（世界坐标 `y+22` 投影后 +4px，顶部细铜挂杆连接台地），两阶段绘制（先画全部标记再画全部名称牌），不遮挡屋顶与立面。
+  - 统一楷体栈 `600 13px KaiTi/楷体/STKaiti/...`，逐字排版严格字距 1.5px；深墨青漆面衬底（纯偏移轻影无 shadowBlur）+ 古铜外框 + 内金细线 + 左右菱形铜铆钉；颜色统一（常规暖米白 `#efe7d2`、未探索柔青灰、当前所在地高亮金框暖金 `#f5dfa6`、选中亮金边框）。
+- **验证**：`typecheck` / `npm test` **657/71 全过** / `validate` 零错误零警告 / `build` 通过；无头检查 `groundSurfaceY` 212/212、世界缓存 1:1、5 张地图字体与零 strokeText 审计 6/6 全过，复跑 `hf8-check` **7/7 PASS**、Wave 2 **13/13 PASS**；5 套主题 × 11 种地貌标本图与各图干净实景图在 `D:/temp/map-detail-shots/`。

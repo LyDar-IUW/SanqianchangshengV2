@@ -4,8 +4,8 @@ import type { Ambience } from './ambience';
 import type { LayoutResult, Point } from './layout';
 import type { MapStyle } from './style';
 import { drawTerrain } from './terrain';
+import { drawNameplate } from './nameplate';
 
-const LABEL_FONT = '14px "Noto Serif SC", "Songti SC", SimSun, serif';
 const TAU = Math.PI * 2;
 
 export const NODE_RADIUS = 9;
@@ -93,14 +93,21 @@ function drawMarker(ctx: CanvasRenderingContext2D, at: Point, progress: NodeProg
   const color = explored ? PALETTE.goldLight : PALETTE.silver;
 
   if (explored) {
-    ctx.fillStyle = fade(PALETTE.sky, 0.55);
+    ctx.fillStyle = fade('#10221f', 0.78);
     ctx.beginPath();
-    ctx.arc(at.x, at.y, 5.4, 0, TAU);
+    ctx.arc(at.x, at.y, 4.6, 0, TAU);
     ctx.fill();
+    ctx.strokeStyle = fade(PALETTE.gold, 0.7);
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
 
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(at.x, at.y, 3.2, 0, TAU);
+    ctx.moveTo(at.x, at.y - 2.5);
+    ctx.lineTo(at.x + 2.3, at.y);
+    ctx.lineTo(at.x, at.y + 2.5);
+    ctx.lineTo(at.x - 2.3, at.y);
+    ctx.closePath();
     ctx.fill();
   } else {
     ctx.setLineDash([3, 3]);
@@ -190,14 +197,6 @@ function drawNode(
   if (isHere) drawHereMarker(ctx, at);
   if (isGuide) drawGuideMarker(ctx, at, time);
 
-  ctx.font = LABEL_FONT;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'top';
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = fade(PALETTE.sky, 0.92);
-  ctx.strokeText(node.name, at.x, at.y + NODE_RADIUS + 8);
-  ctx.fillStyle = progress.explore === 'known' ? PALETTE.silver : PALETTE.white;
-  ctx.fillText(node.name, at.x, at.y + NODE_RADIUS + 8);
 }
 
 /**
@@ -246,12 +245,10 @@ export function drawMap(
   ctx.setLineDash([]);
   ctx.lineCap = 'butt';
 
-  for (const node of Object.values(scene.map.nodes)) {
-    const progress = scene.progress[node.id];
-    if (!isVisible(progress)) continue;
-    const world = scene.layout.positions[node.id];
-    if (!world || !progress) continue;
-
+  const visibleNodes = Object.values(scene.map.nodes).filter((node) => isVisible(scene.progress[node.id]) && Boolean(scene.layout.positions[node.id]));
+  for (const node of visibleNodes) {
+    const progress = scene.progress[node.id]!;
+    const world = scene.layout.positions[node.id]!;
     drawNode(
       ctx,
       node,
@@ -261,6 +258,25 @@ export function drawMap(
       node.id === scene.selected,
       node.id === scene.guide,
       scene.ambience.time,
+    );
+  }
+
+  // 建筑名称牌统一在标记层之上绘制，位于建筑台地前唇（world.y + 22）正下方，不遮挡屋顶与立面
+  for (const node of visibleNodes) {
+    const progress = scene.progress[node.id]!;
+    const world = scene.layout.positions[node.id]!;
+    const lip = project({ x: world.x, y: world.y + 22 }, camera, viewWidth, viewHeight);
+    drawNameplate(
+      ctx,
+      node.name,
+      lip.x,
+      lip.y + 4,
+      {
+        isHere: node.id === scene.location,
+        isSelected: node.id === scene.selected,
+        explored: progress.explore !== 'known',
+      },
+      4,
     );
   }
 }

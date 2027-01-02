@@ -25,7 +25,7 @@ const MIST = '#8f7fd8';
 const GLOW = '#9fe0cc';
 
 const ROCK: RockColors = { body: '#4a3f7a', dark: '#171233', rim: GLOW, top: '#5d4f96' };
-const BUILD: BuildColors = { wall: '#8f8aa8', roof: '#2a2450', trim: GLOW, shadow: '#120f26' };
+const BUILD: BuildColors = { wall: '#8f8aa8', roof: '#2a2450', trim: GLOW, shadow: '#120f26', styleTag: 'crystal' };
 const TREE: TreeColors = { leaf: '#3c6f8f', leafLight: '#7fd6e8', trunk: '#1c1836' };
 
 const theme: Theme = {
@@ -49,7 +49,8 @@ const theme: Theme = {
   drawGround(ctx, cx, baseY, width, depth, seed, _kind, rock) {
     fillRock(ctx, islandShape(cx, baseY, width, depth, seed, 'shard'), rock, seed);
   },
-  drawFlora(ctx, cx, baseY, spread, count, seed, colors, minHeight, maxHeight) {
+  surfaceProfile: 'shard',
+  drawFlora(ctx, cx, baseY, spread, count, seed, colors, minHeight, maxHeight, surfaceYAt) {
     scatter(
       ctx,
       cx,
@@ -60,6 +61,7 @@ const theme: Theme = {
       (x, y, height) => drawSpike(ctx, x, y, height, colors),
       minHeight,
       maxHeight,
+      surfaceYAt,
     );
   },
   drawFoot(ctx, cx, baseY, size, depth) {

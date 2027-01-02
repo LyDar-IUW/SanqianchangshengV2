@@ -84,13 +84,16 @@ export function worldLayer(
 
   /** 位图按渲染档位缩放：低端机限制离屏画布像素总量，绘制时仍用世界坐标 */
   const tier = qualityTier();
-  const terrainScale = worldLayerScale(layout.width, layout.height, tier);
+  // 标准档按世界 1:1 像素精度缓存地貌与建筑细节（放大不糊边）；低端档仍按内存预算缩放保稳
+  const terrainScale = tier.id === 'normal' ? 1 : worldLayerScale(layout.width, layout.height, tier);
   const terrain = document.createElement('canvas');
   terrain.width = Math.max(1, Math.round(layout.width * terrainScale));
   terrain.height = Math.max(1, Math.round(layout.height * terrainScale));
   const ctx = terrain.getContext('2d');
   if (!ctx) throw new Error('无法创建地形缓存画布');
   ctx.scale(terrainScale, terrainScale);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
 
   style.drawFar(ctx, layout.width, layout.height, seed);
 

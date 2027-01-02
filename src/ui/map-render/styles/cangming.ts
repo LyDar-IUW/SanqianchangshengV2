@@ -28,7 +28,7 @@ const GLOW = PALETTE.goldLight;
 const FOAM = '#cfeaf2';
 
 const ROCK: RockColors = { body: '#5f8a94', dark: '#1f3f52', rim: '#f0e2b8', top: '#d9cfa8' };
-const BUILD: BuildColors = { wall: '#e6eef0', roof: '#1f5a6b', trim: GLOW, shadow: '#16323f' };
+const BUILD: BuildColors = { wall: '#e6eef0', roof: '#1f5a6b', trim: GLOW, shadow: '#16323f', styleTag: 'coastal' };
 const TREE: TreeColors = { leaf: '#2f6f66', leafLight: '#4a8f80', trunk: '#3a3028' };
 
 const theme: Theme = {
@@ -52,7 +52,8 @@ const theme: Theme = {
   drawGround(ctx, cx, baseY, width, depth, seed, _kind, rock) {
     fillRock(ctx, islandShape(cx, baseY, width, depth, seed, 'mound'), rock, seed, 'bands');
   },
-  drawFlora(ctx, cx, baseY, spread, count, seed, colors, minHeight, maxHeight) {
+  surfaceProfile: 'mound',
+  drawFlora(ctx, cx, baseY, spread, count, seed, colors, minHeight, maxHeight, surfaceYAt) {
     scatter(
       ctx,
       cx,
@@ -63,6 +64,7 @@ const theme: Theme = {
       (x, y, height) => drawRoundTree(ctx, x, y, height, colors),
       minHeight,
       maxHeight,
+      surfaceYAt,
     );
   },
   drawFoot(ctx, cx, baseY, size, depth) {
