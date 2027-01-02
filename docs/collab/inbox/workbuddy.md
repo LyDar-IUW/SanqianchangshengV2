@@ -225,3 +225,17 @@
   3. 二级详情面板改为「固定上半区 + 内部滚动下半区」：顶部名号（仙途身份 `pathName`，游戏无个人姓名字段）+ 道途/世数 + 境界徽章；中段立绘居中（双法环旋转、呼吸灵晕、上浮灵尘微粒）左右分列属性——左列修为/气力/心境、右列法力/灵石/仙力（带平滑宽度进度条）；底部潮位行（兼容保留 `.row` 类名以过 HF-8 断言）与丹毒/心魔说明；下方原百艺/装备/功法/策略/行囊完整保留于 `.hero-detail-scroll` 内，下半区每次刷新先 `replaceChildren()` 清空。
   4. 滚动条统一 5px 极细圆角半透明渐变滑块；弱化 `.talisman`/`.action`/`.choice`/内层条目边框与嵌套背景，改用留白和极淡分隔线；另加 `@media (min-width: 1200px)` 桌面顶栏单行紧凑规则（解决 4 位日数在 1280 桌面折行，手机 HF-8 规则独立未动）。
 - **验证**：`typecheck` / `npm test` **657 项 / 71 文件全过** / `validate` 零错误零警告 / `build` 全过；无头 Edge 本轮专项 **12/12 PASS**（含手机 standard/large/xlarge 三档 4 位日数楷体顶栏单行）、Trae `hf8-check` 复跑 **7/7 PASS**（行囊合并、数量弹窗选 3 余 ×2、潮位日号同步全保持）、Wave 2 回归 **13/13 PASS**、下半区子节点数跨刷新恒定不堆积。截图在 `D:/temp/workbuddy-hero-ui-shots/`。后续仍由负责人逐项指导画面优化。
+
+## 2027-01-02 ｜ 完成通报 ｜ 二级界面独占视口与玩家面板去光效/无框大立绘重排（第二轮视觉优化）
+
+- **范围**：仅改 WorkBuddy UI 区（`src/main.ts`、`src/styles.css`、`src/ui/hero-panel.ts`），零 tests / core / JSON 改动，HF-8 口径与 60 日潮位完整保留。
+- **二级界面独占视口**（卷宗 `#side-drawer`、菜单/百科 `#main-menu`、玩家面板 `#stats` 三者统一走 `.page-view` 全屏页模型）：
+  - 三者均 `position: fixed; inset: 0`、100vw×100dvh、实色不透明墨青纸底、零边框零圆角零外阴影，去掉 `.event-card` 上下卷轴发光横条伪元素；`#stats` 从 `.figure` 内移出改为 `#app` 直属全屏页。
+  - 任一全屏页打开或退出过渡期间，`html.viewport-page-open` 令地图 canvas、顶栏 HUD、侧栏、`.figure`、节点菜单、提示横幅全部 `visibility: hidden` 并禁用指针（彻底不参与同屏）；三页互斥（同时最多一个 `.page-view.is-open`）。
+  - 统一 `openFullPage` / `closeFullPage` 过渡控制：进入 `opacity + translateY` 0.26–0.3s 平滑进入；退出先移除 `.is-open`（立即 `pointer-events: none` 可穿透点击），0.3s 淡出结束后才置 `hidden` 并恢复主界面，退出期间主界面绝不提前闪出；系统减弱动效自动降级。保留 `drawerOpen` / `menuView` 等原有同步状态逻辑。
+- **玩家面板视觉重排**（保持全部原有数据与交互）：
+  - 四角加国风古铜细线云纹矢量角花（纯线稿 stroke，无发光滤镜）；顶部简洁「返回」栏 + 栏目标题 + 岁月日号（补回岁月展示）。
+  - 立绘放大至桌面约 36vh（实测 288px 高）/手机约 27vh（228px 高），直接以透明 PNG 裸图居中铺底——删除原 `.hero-detail-portrait-frame` 边框/圆角/裁剪框容器，无 border/background/box-shadow。
+  - 移除全部发光条、进度光条（`.hero-stat-meter/.hero-stat-bar`）、发光徽章、光环旋转与灵尘发光装饰；核心属性左列（修为/气力/心境）右列（法力/灵石/仙力）纯文字高对比分栏；下方潮位（保留 `.row` 兼容）与丹毒心魔说明。
+  - 下方原功能按模块分组（道途与改修、百艺、装备、功法、大道印记、轮回传承、傀儡、阵法、本命法器、自律策略、行囊）排成宽屏双栏网格（策略与行囊跨全宽、行囊内部双列）/手机单栏；行囊合并徽标、数量选择弹窗、改修/装备/本命/传承/傀儡按钮与自律策略表单全部保留（数量/确认弹窗 `z-index: 60` 高于全屏页 `45/46`）。
+- **验证**：`typecheck` / `npm test` **657 项 / 71 文件** / `validate` 零错误零警告 / `build` 全过；无头 Edge 本轮专项 **12/12 PASS**（含桌面/手机视口铺满与 `visibility` 隐藏、进出过渡中 DOM/可见性时序、互斥与策略展开交互），Trae `hf8-check` **7/7 PASS**（行囊批量选 3 余 ×2、潮位日号同步全过）、Wave 2 回归 **13/13 PASS**。截图在 `D:/temp/workbuddy-r2-shots/`。
