@@ -259,3 +259,17 @@
 - **模块内部滚动条细短低对比**：自律策略 / 行囊 / 功法 / 传承等分区内隐藏原生纵向长滑块（`overflow-y: auto` 与滚轮/触摸滚动保留），新增 2px 宽、2.6rem 短轨道的右侧极简指示小条（轨道 alpha 0.11、滑块 alpha 0.36、`pointer-events: none` 不挡点击，随滚动实时联动）；打开面板时立即重算一次指示尺寸避免首帧隐藏。
 - **底色与字号**：角色详情页改为纯色 `#223835`（无渐变，`rgb(34,56,53)`），明显亮于原 `#0c1817`；模块标题/行标签/数值/条目/辅助说明与核心属性字号整体上调，桌面页脚左右留边避开角花。
 - **验证**：`typecheck` / `npm test` **657/71 全过** / `validate` 零错误零警告 / `build` 通过；无头专项 **8/8 PASS**（上下位置与行内顺序断言、内滚动与滑块联动、提亮色值与字号断言、快捷行功能保留），`hf8-check` **7/7 PASS**、Wave 2 **13/13 PASS**。截图在 `D:/temp/workbuddy-r4-shots/`。
+
+## 2027-01-02 ｜ 完成通报 ｜ 仙岛地图专属四季氛围与飘落物性能优化（其他地图与秘境零改动）
+
+- **范围严格隔离**：`MapScene` 新增可选字段 `seasonalTheme?: 'xiandao'`，仅 `main.ts` 在 `world.pathId === 'xiandao' && !state.submapId`（仙岛主地图、非秘境子图）时传入；`drawTerrain` 内部再核 `style.id === 'cangming'` 双保险。其余仙途（灵山/世家/人间/荒原/星墟等）、仙岛秘境子图全部走原有 `drawSeasonParticles` 分支一字未动，世界地貌缓存 `worldLayer` 与 `scratch` 合成管线也完全未改。
+- **替换全年似雪观感**：原有季节粒子春落英纯白、秋落叶银白、冬雪白，叠加蓝海面导致全年看着都像白点飘雪；现由新增 `src/ui/map-render/xiandao-seasons.ts` 按现有氛围时钟 `ambience.season`（春/夏/秋/冬，沿用 `SEASON_SECONDS=90` 真实秒/季）绘制：
+  - 春：暖金绿纯色薄染 + 鲜绿/嫩绿小叶芽飘落（阳光绿叶氛围）；夏：清亮薄染 + 粉色五瓣小花与浅粉瓣飞花（不再是白点）；秋：暖橙/金黄/赭橙落叶 + 暖琥珀薄染；冬：保留六角枝晶雪花 + 清冷霜蓝薄染。
+  - 季末 18% 进度 smoothstep 交叉淡入淡出，过渡色每帧只插值一次纯色 `fillRect`。
+- **性能优化实测结论与落地**：
+  - 浏览器微基准发现：在加速主画布上逐张 `drawImage` 离屏 canvas 精灵会触发纹理绑定/上传开销（实测 30 张约 28ms），远慢于纯色路径填充（<1ms）；`getImageData` 逐帧强同步会产生 20–50ms 假卡顿，不能代表真实帧率。
+  - 因此粒子全部改为**同色合并多边形路径**：同色系粒子共享一次 `beginPath` + `lineTo`（4 组预计算旋转 cos/sin 常量，无逐顶点 trig/ellipse）后一次 `fill()`；雪花共用一个 path 一次 `stroke/fill`。零 `drawImage`、零逐粒子颜色字符串分配。
+  - 硬预算：标准档上限 26、低端档（`qualityTier().id === 'low'`）上限 14（原冬雪 46 颗降至 14 颗，减少约 70%）；过渡期 `splitSeasonSlots` 保证两季槽位之和恒 ≤ 上限，绝不双倍叠加。
+  - 低端档（390×844 DPR2.75、4 核）真实 `requestAnimationFrame` 实测：新冬季路径平均单帧绘制 1.02ms 低于旧路径 1.05ms，rAF 帧间隔稳定 16.66ms（60 FPS）。
+- **地貌/云海/迷雾保持**：`world-layer` 静态云海与 10 团漂移云、地貌、夜色 `source-atop`、`featherWorldEdges` 边缘渐隐、传闻地点雾中剪影与灯火全部原样保留；季节薄染与飘落物画在灯火之后、路线与文字标签之前，不遮挡地名可读性。
+- **验证**：`typecheck` / `npm test` **657/71 全过** / `validate` 零错误零警告 / `build` 通过；无头实测四季色像素特征各自独立、过渡混合平滑、预算不变量全过、低端档 rAF 稳定、仙岛秘境子图与灵山均确认 `seasonalTheme=null`（零 JS 异常）；复跑 `hf8-check` **7/7 PASS**、Wave 2 回归 **13/13 PASS**。证据与四季画布截图在 `D:/temp/workbuddy-seasons-shots/`（`poly-season-0..3.png`、`poly-crossfade.png`、`lowend-poly-*.png`）。后续按负责人测试反馈迭代。

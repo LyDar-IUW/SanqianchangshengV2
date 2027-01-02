@@ -29,6 +29,8 @@ export interface MapScene {
   style: MapStyle;
   /** 主地图场景底层图路径（仅主图传入；秘境或非映射仙途为 null/缺省） */
   sceneBackdrop?: string | null | undefined;
+  /** 仙岛主地图专属四季主题（其他地图与秘境缺省走原季节粒子） */
+  seasonalTheme?: 'xiandao' | undefined;
 }
 
 export function project(point: Point, camera: Camera, viewWidth: number, viewHeight: number): Point {
@@ -222,6 +224,7 @@ export function drawMap(
     viewWidth,
     viewHeight,
     sceneBackdrop: scene.sceneBackdrop ?? null,
+    seasonalTheme: scene.seasonalTheme,
   });
 
   ctx.lineCap = 'round';

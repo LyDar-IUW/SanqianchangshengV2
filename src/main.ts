@@ -874,6 +874,8 @@ function scene(): MapScene {
     style,
     /** Phase 2：仅主地图叠场景底层（灵山有映射），秘境与其他仙途回退代码天空 */
     sceneBackdrop: state.submapId ? null : sceneSrcFor(world.pathId),
+    /** 仙岛专属四季（仅仙途 xiandao 的非秘境主地图开启；其余地图保持原渲染分支） */
+    seasonalTheme: world.pathId === 'xiandao' && !state.submapId ? 'xiandao' : undefined,
   };
 }
 

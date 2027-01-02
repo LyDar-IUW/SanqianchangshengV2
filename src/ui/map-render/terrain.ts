@@ -4,10 +4,12 @@ import type { Ambience } from './ambience';
 import { drawCloud } from './clouds';
 import type { LayoutResult } from './layout';
 import { hash01 } from './noise';
+import { qualityTier } from '../render-quality';
 import type { Camera } from './render';
 import { drawSceneBackdrop } from './scene-backdrop';
 import type { MapStyle } from './style';
 import { worldLayer } from './world-layer';
+import { drawXiandaoSeasons } from './xiandao-seasons';
 
 /**
  * 世界底图：天空与星辰在屏幕空间绘制，地貌与云海在世界空间绘制。
@@ -32,6 +34,8 @@ export interface TerrainOptions {
   viewHeight: number;
   /** 主地图场景底层图路径（可选）；秘境/非映射仙途/低端档不叠 */
   sceneBackdrop?: string | null | undefined;
+  /** 仙岛主地图专属四季主题：仅仙岛非子图主地图传入 'xiandao' */
+  seasonalTheme?: 'xiandao' | undefined;
 }
 
 /** 天色：白昼为参考图里的深蓝过渡到天青，入夜压成墨蓝，晨昏在海平线染一层暖色 */
@@ -313,6 +317,8 @@ function featherWorldEdges(
 
 export function drawTerrain(ctx: CanvasRenderingContext2D, options: TerrainOptions): void {
   const { style, map, layout, progress, seed, ambience, camera, viewWidth, viewHeight } = options;
+  const xiandaoSeason = options.seasonalTheme === 'xiandao' && style.id === 'cangming';
+  const tierId = qualityTier().id;
   const layer = worldLayer(style, map, layout, progress, seed);
 
   drawSky(ctx, viewWidth, viewHeight, style, ambience);
@@ -349,5 +355,9 @@ export function drawTerrain(ctx: CanvasRenderingContext2D, options: TerrainOptio
   ctx.drawImage(layer.lights, 0, 0, layout.width, layout.height);
   ctx.restore();
 
-  drawSeasonParticles(ctx, viewWidth, viewHeight, ambience);
+  if (xiandaoSeason) {
+    drawXiandaoSeasons(ctx, viewWidth, viewHeight, ambience, tierId);
+  } else {
+    drawSeasonParticles(ctx, viewWidth, viewHeight, ambience);
+  }
 }
