@@ -39,10 +39,41 @@ export interface HeroPanelViewHandle {
   readonly scrollEl: HTMLElement;
   /** 横向滑动模块轨道 */
   readonly modulesEl: HTMLElement;
-  /** 立绘旁的改修道途/道途说明挂载容器 */
-  readonly portraitActionsEl: HTMLElement;
+  /** 顶部栏的改修道途挂载容器（与下方快捷行上下对调后的位置） */
+  readonly daotuBarEl: HTMLElement;
   syncRailIndicator(): void;
   update(input: HeroPanelInput): void;
+}
+
+/** 为分区内部纵向滚动区挂载「短、细、低对比」的纯视觉小指示条（原生滚动不受影响、不挡点击） */
+export function createModuleScrollWrap(doc: Document): {
+  wrap: HTMLElement;
+  body: HTMLElement;
+  sync(): void;
+} {
+  const wrap = makeEl(doc, 'div', 'hero-module-body-wrap');
+  const body = makeEl(doc, 'div', 'hero-module-body');
+  const rail = makeEl(doc, 'div', 'hero-mod-vind');
+  const thumb = makeEl(doc, 'i', 'hero-mod-vind-thumb');
+  rail.append(thumb);
+  wrap.append(body, rail);
+
+  const sync = (): void => {
+    const maxTop = Math.max(0, body.scrollHeight - body.clientHeight);
+    if (maxTop <= 2 || body.clientHeight <= 0) {
+      rail.hidden = true;
+      return;
+    }
+    rail.hidden = false;
+    // 视觉滑块固定为轨道的 38% 高（短而小），仅位置随真实滚动比例移动
+    const thumbPct = 38;
+    const posPct = (body.scrollTop / maxTop) * (100 - thumbPct);
+    thumb.style.height = `${thumbPct}%`;
+    thumb.style.top = `${posPct.toFixed(2)}%`;
+  };
+
+  body.addEventListener('scroll', sync, { passive: true });
+  return { wrap, body, sync };
 }
 
 function makeEl<K extends keyof HTMLElementTagNameMap>(
@@ -178,8 +209,9 @@ export function createHeroPanelView(
     ['tech', '功法'],
     ['legacy', '传承'],
   ];
+  const daotuBarEl = makeEl(doc, 'div', 'hero-daotu-bar');
   const dayEl = makeEl(doc, 'span', 'hero-page-day');
-  bar.append(backBtn, quickGroup, dayEl);
+  bar.append(backBtn, daotuBarEl, dayEl);
 
   // 顶部核心标识（紧凑纯排版）
   const head = makeEl(doc, 'div', 'hero-head');
@@ -209,9 +241,6 @@ export function createHeroPanelView(
   const rightCol = makeEl(doc, 'div', 'hero-col hero-col-right');
   stage.append(leftCol, stageCenter, rightCol);
 
-  // 立绘旁紧邻区：道途简介与「改修道途」按钮
-  const portraitActionsEl = makeEl(doc, 'div', 'hero-portrait-actions');
-
   // 横向滑动模块轨道 + 细短低对比自定义指示条与小箭头
   const modulesEl = makeEl(doc, 'div', 'hero-modules hero-rail');
   const railControls = makeEl(doc, 'div', 'hero-rail-controls');
@@ -239,7 +268,7 @@ export function createHeroPanelView(
   const note = makeEl(doc, 'p', 'hero-attr-note');
   foot.append(tideRow, note);
 
-  scrollEl.append(head, stage, portraitActionsEl, railBlock, foot);
+  scrollEl.append(head, stage, quickGroup, railBlock, foot);
   root.append(bar, scrollEl);
 
   const slotsPerSide = 3;
@@ -324,7 +353,7 @@ export function createHeroPanelView(
     root,
     scrollEl,
     modulesEl,
-    portraitActionsEl,
+    daotuBarEl,
     syncRailIndicator,
     update(input: HeroPanelInput): void {
       if (name.textContent !== input.pathName) name.textContent = input.pathName;

@@ -114,7 +114,7 @@ import { SceneAnimator } from './ui/anim';
 import { applySceneBackdrop, decorativeImage, eventArtFor, installArtDecor, itemIconSrc, portraitSrcForNpc, PROTAGONIST_PORTRAIT, sceneSrcFor } from './ui/art';
 import { availableClues, surveyClue } from './core/clues';
 import { tideDayNumber, tideInfo } from './core/tide';
-import { createHeroPanelView, createHeroTooltip } from './ui/hero-panel';
+import { createHeroPanelView, createHeroTooltip, createModuleScrollWrap } from './ui/hero-panel';
 import {
   challengeExpeditionBoss,
   descendExpedition,
@@ -1119,7 +1119,7 @@ function renderStats(): void {
     if (key && body) bodyScrollTops.set(key, body.scrollTop);
   }
   modulesEl.replaceChildren();
-  heroPanelView.portraitActionsEl.replaceChildren();
+  heroPanelView.daotuBarEl.replaceChildren();
 
   const attrs = state.attrs;
   const daotu = daotuOf(state, world);
@@ -1149,7 +1149,7 @@ function renderStats(): void {
   if (heroTooltipVisible || heroTooltipEl.classList.contains("is-visible")) updateHeroTooltip();
 
   // 「改修道途」紧邻角色立绘下方
-  const actionsEl = heroPanelView.portraitActionsEl;
+  const actionsEl = heroPanelView.daotuBarEl;
   if (daotu?.description) actionsEl.append(el("p", "hero-daotu-desc", daotu.description));
   if (world.daotu.length > 1) {
     const daotuRow = el("div", "actions persistent hero-daotu-switch");
@@ -1164,12 +1164,14 @@ function renderStats(): void {
   }
 
   // 横向滑动属性分区（每个分区标题固定、内容区可独立细滚动）
+  const moduleScrollSyncs: Array<() => void> = [];
   const makeModule = (key: string, title: string, extraClass = ""): HTMLElement => {
     const box = el("section", extraClass ? `hero-module ${extraClass}` : "hero-module");
     box.dataset.moduleKey = key;
     if (title) box.append(sectionTitle(title));
-    const body = el("div", "hero-module-body");
-    box.append(body);
+    const { wrap, body, sync } = createModuleScrollWrap(document);
+    moduleScrollSyncs.push(sync);
+    box.append(wrap);
     modulesEl.append(box);
     return body;
   };
@@ -1361,8 +1363,9 @@ function renderStats(): void {
     if (key && body && bodyScrollTops.has(key)) body.scrollTop = bodyScrollTops.get(key)!;
   }
   modulesEl.scrollLeft = prevLeft;
+  for (const sync of moduleScrollSyncs) sync();
   heroPanelView.syncRailIndicator();
-  window.requestAnimationFrame(() => heroPanelView.syncRailIndicator());
+  window.requestAnimationFrame(() => { heroPanelView.syncRailIndicator(); for (const sync of moduleScrollSyncs) sync(); });
   scrollEl.scrollTop = prevScroll;
 }
 
@@ -4895,6 +4898,8 @@ function setStatsVisible(visible: boolean): void {
     if (drawerOpen) closeDrawer();
     if (menuView !== "closed" && menuView !== "title") closeMenu();
     openFullPage(statsEl);
+    // 面板从隐藏转为可见后立刻重算一次，保证滚动指示条尺寸首帧即为有效值
+    renderStats();
   } else {
     closeFullPage(statsEl);
   }

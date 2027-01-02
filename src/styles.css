@@ -4208,3 +4208,238 @@ html body #main-menu #main-menu-content {
     flex-basis: 100%;
   }
 }
+
+/* ================= 玩家面板第四轮微调：两行上下互换、细短低对比内滚动条、底色提亮、字号增大 ================= */
+/* 调亮角色详情面板为纯色墨青玉底，避免过暗 */
+#stats.hero-detail.page-view {
+  background-color: #223835;
+  background-image: none;
+}
+
+/* 对调后：顶部栏中央为「炼气/炼丹/器魂/仙法」改修行，立绘下方为「行囊/策略/功法/传承」快捷行 */
+.hero-page-bar {
+  gap: 1rem;
+}
+
+.hero-daotu-bar {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 0.85rem;
+  row-gap: 0.12rem;
+}
+
+.hero-daotu-bar .hero-daotu-desc {
+  flex: 0 1 auto;
+  font-size: 0.82rem;
+  color: var(--ink-aux);
+  line-height: 1.4;
+}
+
+.hero-daotu-bar .hero-daotu-switch {
+  flex: 0 0 auto;
+}
+
+.hero-daotu-bar .hero-switch-hint {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 0.7rem;
+  color: rgba(182, 206, 198, 0.72);
+  line-height: 1.35;
+}
+
+.hero-daotu-bar .hero-daotu-switch .mini {
+  font-size: 0.88rem;
+  padding: 0.22rem 0.75rem;
+}
+
+.hero-quick-actions {
+  order: initial;
+  flex: 0 0 auto;
+  flex-basis: auto;
+  justify-content: center;
+  gap: 0.65rem;
+  margin: 0.1rem auto 0.7rem;
+}
+
+.hero-quick-btn {
+  font-size: 0.88rem;
+  padding: 0.26rem 0.92rem;
+}
+
+/* 分区内部滚动：隐藏原生纵向长滑块（保留原生滚动），换 2px 细短低对比小指示条 */
+.hero-module-body-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-module-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  scrollbar-width: none;
+  padding-right: 0.35rem;
+}
+
+.hero-module-body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.hero-mod-vind {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2px;
+  height: 2.6rem;
+  border-radius: 999px;
+  background: rgba(176, 138, 79, 0.11);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-mod-vind[hidden] {
+  display: none;
+}
+
+.hero-mod-vind-thumb {
+  position: absolute;
+  left: 0;
+  width: 2px;
+  border-radius: 999px;
+  background: rgba(176, 138, 79, 0.36);
+}
+
+/* 详情信息字号适度增大（限定在玩家面板内，不影响顶栏与其他界面） */
+#stats .hero-module > .section-title {
+  font-size: 1.02rem;
+}
+
+#stats .hero-module .row {
+  font-size: 0.94rem;
+  padding: 0.32rem 0;
+}
+
+#stats .hero-module .row > .label {
+  font-size: 0.9rem;
+}
+
+#stats .hero-module .row > .value {
+  font-size: 0.98rem;
+}
+
+#stats .hero-module .item {
+  font-size: 0.92rem;
+}
+
+#stats .hero-module .item-affix {
+  font-size: 0.8rem;
+}
+
+#stats .hero-module .quest-task {
+  font-size: 0.88rem;
+}
+
+#stats .hero-module .mini {
+  font-size: 0.84rem;
+}
+
+.hero-stat-value {
+  font-size: clamp(1.08rem, 1.35vw, 1.24rem);
+}
+
+.hero-stat-label {
+  font-size: 0.84rem;
+}
+
+@media (max-width: 720px), (orientation: portrait) {
+  .hero-page-bar {
+    flex-wrap: wrap;
+    gap: 0.35rem 0.5rem;
+    padding: 0.55rem 2.4rem 0.55rem;
+  }
+
+  .hero-page-bar .hero-page-day {
+    margin-left: auto;
+  }
+
+  .hero-daotu-bar {
+    order: 3;
+    flex-basis: 100%;
+    column-gap: 0.5rem;
+    row-gap: 0.18rem;
+    margin-top: 0.15rem;
+  }
+
+  .hero-daotu-bar .hero-daotu-desc {
+    flex-basis: 100%;
+    text-align: center;
+    font-size: 0.76rem;
+    line-height: 1.35;
+  }
+
+  .hero-daotu-bar .hero-daotu-switch .mini {
+    font-size: 0.8rem;
+    padding: 0.16rem 0.62rem;
+  }
+
+  .hero-daotu-bar .hero-switch-hint {
+    font-size: 0.66rem;
+  }
+
+  .hero-quick-actions {
+    margin: 0.05rem auto 0.6rem;
+    gap: 0.45rem;
+  }
+
+  .hero-quick-btn {
+    font-size: 0.82rem;
+    padding: 0.22rem 0.78rem;
+  }
+
+  #stats .hero-module > .section-title {
+    font-size: 0.94rem;
+  }
+
+  #stats .hero-module .row {
+    font-size: 0.86rem;
+  }
+
+  #stats .hero-module .row > .label {
+    font-size: 0.84rem;
+  }
+
+  #stats .hero-module .row > .value {
+    font-size: 0.9rem;
+  }
+
+  #stats .hero-module .item {
+    font-size: 0.88rem;
+  }
+
+  #stats .hero-module .item-affix {
+    font-size: 0.78rem;
+  }
+
+  .hero-stat-value {
+    font-size: 0.9rem;
+  }
+
+  .hero-stat-label {
+    font-size: 0.76rem;
+  }
+}
+
+@media (min-width: 721px) {
+  .hero-foot {
+    padding-left: 2.6rem;
+    padding-right: 2.6rem;
+  }
+}
