@@ -5,7 +5,7 @@
 
 import { fitCanvas } from '../canvas';
 import { qualityTier } from '../render-quality';
-import { drawMapWeather } from './weather-render';
+import { drawMapWeather, type WeatherCamera } from './weather-render';
 import {
   soundMixForSnapshot,
   strikeTimingForWindow,
@@ -18,6 +18,7 @@ import type { WeatherSoundMix } from '../weather-core';
 export interface WeatherLayerOptions {
   canvas: HTMLCanvasElement;
   getMapInfo: () => { mapId: string; inSubmap: boolean };
+  getCamera: () => WeatherCamera;
   isPaused: () => boolean;
   onAudioSync: (mix: WeatherSoundMix) => void;
   onThunder: (strength: number, rumbleDelaySeconds: number) => void;
@@ -42,6 +43,10 @@ export class MapWeatherLayer {
   private lastNoticeLabel = '';
   private lastThunderStrike: number | null = null;
   private started = false;
+  private lastVisualDrawAt = 0;
+  private lastCamX = Number.NaN;
+  private lastCamY = Number.NaN;
+  private lastCamZoom = Number.NaN;
 
   constructor(options: WeatherLayerOptions) {
     this.canvas = options.canvas;
@@ -89,12 +94,22 @@ export class MapWeatherLayer {
     return weatherAt(mapId, performance.now() / 1000, WEATHER_TIMELINE_SEED, this.override, inSubmap);
   }
 
-  /** 立即重绘一帧（供测试脚本设置 override 后同步取画布像素，避免等待后台帧） */
+  /** 立即重绘一帧并同步音效（供测试脚本设置 override 后同步取画布像素，避免等待后台帧） */
   renderNow(nowMs = performance.now()): WeatherSnapshot {
     this.drawFrame(nowMs);
+    this.lastVisualDrawAt = performance.now();
     this.lastAudioAt = performance.now();
     this.syncAudio();
     return this.current ?? this.snapshot();
+  }
+
+  /** 由 MapView.onRender 同步调用：地图拖动/缩放每画完一帧就用同一相机重画天气层，消除跟随滞后 */
+  renderVisual(nowMs = performance.now()): void {
+    const cam = this.options.getCamera();
+    const sameCam = this.lastCamX === cam.x && this.lastCamY === cam.y && this.lastCamZoom === cam.zoom;
+    if (sameCam && nowMs - this.lastVisualDrawAt < 5) return;
+    this.lastVisualDrawAt = nowMs;
+    this.drawFrame(nowMs, true);
   }
 
   private step(now: number): void {
@@ -124,34 +139,36 @@ export class MapWeatherLayer {
     return `${info.mapId}:${info.inSubmap}:${String(this.override)}`;
   }
 
-  private drawFrame(now: number): void {
+  private drawFrame(now: number, fromMapRender = false): void {
     const { mapId, inSubmap } = this.options.getMapInfo();
     const nowSec = now / 1000;
     const sceneKey = this.sceneKey();
-    const sceneChanged = sceneKey !== this.lastSceneKey;
     this.lastSceneKey = sceneKey;
 
     const snap = weatherAt(mapId, nowSec, WEATHER_TIMELINE_SEED, this.override, inSubmap);
     this.current = snap;
+    const cam = this.options.getCamera();
+    this.lastCamX = cam.x;
+    this.lastCamY = cam.y;
+    this.lastCamZoom = cam.zoom;
 
     const ctx = this.canvas.getContext('2d');
     if (ctx) {
       if (this.canvas.clientWidth !== this.viewWidth || this.canvas.clientHeight !== this.viewHeight) {
         this.resize();
       }
-      drawMapWeather(ctx, this.viewWidth, this.viewHeight, snap, qualityTier().id);
+      drawMapWeather(ctx, this.viewWidth, this.viewHeight, snap, qualityTier().id, cam);
     }
 
     // 自然天气主导标签变化时给一条轻提示（初次挂载或切秘境不刷屏）
     if (snap.enabled && snap.label !== this.lastNoticeLabel) {
       const isInitial = !this.started || this.lastNoticeLabel === '';
       this.lastNoticeLabel = snap.label;
-      if (!isInitial && !this.options.isPaused()) {
+      if (!isInitial && !fromMapRender && !this.options.isPaused()) {
         this.options.onWeatherNotice?.(snap.label);
       }
     }
     this.started = true;
-    void sceneChanged;
   }
 
   private syncAudio(): void {

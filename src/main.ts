@@ -5045,6 +5045,7 @@ function animate(now: number): void {
 const weatherLayer = new MapWeatherLayer({
   canvas: weatherCanvas,
   getMapInfo: () => ({ mapId: world.realmId, inSubmap: Boolean(state.submapId) }),
+  getCamera: () => view.getCamera(),
   isPaused: () => ambientPaused() || document.documentElement.classList.contains('viewport-page-open'),
   onAudioSync: (mix) => audio.setWeather(mix),
   onThunder: (strength, delay) => audio.playThunder(strength, delay),
@@ -5054,6 +5055,7 @@ const weatherLayer = new MapWeatherLayer({
   initialOverride: parseWeatherOverride(new URLSearchParams(location.search).get('weather')),
 });
 weatherLayer.start();
+view.onRender = () => weatherLayer.renderVisual(performance.now());
 
 requestAnimationFrame(animate);
 

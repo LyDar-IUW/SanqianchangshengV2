@@ -295,3 +295,14 @@
 - **预览/调试助手（供负责人与后续测试使用）**：URL 支持 `?weather=<kind或中文>`（如 `weather=rain`、`weather=thunderstorm`、`weather=雷雨`、`weather=sandstorm`、`weather=starfall`）固定初始天气；DEV `__sanqian.weather` 提供 `snapshot()` / `renderNow(nowMs?)` / `setOverride(kind|null)` / `canvas`。
 - **给 Trae 的后续测试参考**：`src/ui/weather-core.ts` 为纯逻辑层（无 DOM），如需补正式单测（槽位不重复、跨边界强度连续、仙岛永不雪/花、秘境静境、`mixWeatherSound` 混合、`parseWeatherOverride` 别名）可直接 import 测试；本轮未越权向 `tests/` 添加文件。
 - **验证**：`typecheck` / `npm test` **657 项 / 71 文件全过** / `validate` 零错误零警告 / `build` 通过；无头 Edge 天气与音频专项 **12/12 PASS**（六图分布、仙岛零花叶、闪电折线与闪光、子图隔离全零像素、音频风雨通道与自动雷声去重与静音保护、低端档性能、零 JS 异常），复跑 `hf8-check` **7/7 PASS**、Wave 2 回归 **13/13 PASS**。截图在 `D:/temp/workbuddy-weather-shots/`。
+
+## 2027-01-02 ｜ 完成通报 ｜ 天气特效坐标归属修正（世界坐标锁定）、雨势四档随机、云雾沙尘多形态扩容
+
+- **针对负责人反馈的坐标错位根因修复**：上一轮天气画在屏幕空间覆盖画布上，拖动地图时雨/云/沙锚在屏幕玻璃上；且地图随 pointermove 立即重绘、天气按自身定时器重绘，拖动时慢半拍产生相对滑移。
+- **本轮改动（UI 表现层，零 core/JSON/tests 改动）**：
+  1. **世界坐标归属**：`src/ui/map-render/weather-render.ts` 重写——雨、云雾、沙尘、海盐飞沫均以**世界坐标 (wx, wy)** 描述（固定世界网格/晶格 + 只依赖 `time` 的局地漂移），投影 `screen = (world - camera) * zoom + viewport/2`。包裹周期动态取「当前可见世界跨度 + 两侧各 300 世界单位屏外余量」，保证所有预算内粒子铺满屏幕、且包裹边界恒在屏幕外（纯数学实测连续拖动 120 步最大屏内瞬移量 ~6e-12 = 0）。云雾与沙尘还随缩放自然缩放比例。
+  2. **拖动同帧同步**：`src/ui/map-view.ts` 仅新增只读方法 `getCamera()` 与公开回调字段 `onRender?: (() => void) | null`（在 `render()` 末尾 `onViewChange()` 后调用，原有 pointer/wheel/positionMenu 逻辑未动）。`main.ts` 设置 `view.onRender = () => weatherLayer.renderVisual(...)`，地图每次绘制（含拖动每一步、滚轮缩放、环境重绘）立即用同一相机画天气层，彻底消除滞后滑移；静止时仍由 24/30fps rAF 保持雨丝顺滑。
+  3. **雨势预设等级随机（`src/ui/weather-core.ts`）**：新增 4 档预设 `RAIN_LEVEL_PRESETS`（小雨 rain 0.34 / 中雨 0.58 / 大雨 0.82 / 暴雨 1.0，各自带风势与雨声音量倍率 `soundScale`）。普通降雨四档按原生槽位哈希随机，雷暴在中雨/大雨/暴雨三档随机；`from` 绑定 `slotIndex`、`to` 绑定 `slotIndex+1`，跨槽过渡同一实例档位一致、雨强与雨声音量严格连续。`WeatherSnapshot` 新增 `rainLevelKey`/`rainLevelLabel`（天气标签变为如「海岛阵雨 · 中雨」，轻气泡同步展示档位）。
+  4. **云雾 4 形态 + 沙尘 4 形态与显著尺寸差**：云雾为「雾海大幔 bank / 团絮积云 cluster / 碎雾小团 puff / 薄雾丝缕 wisp」（实测宽度比 7.63 倍、厚度比 16.3 倍）；沙尘为「贴地沙浪 sheet / 翻滚沙团 puff / 尘卷风旋 swirl（缓慢旋转螺旋沙粒）/ 薄沙幕 veil」（实测宽度比 7.1 倍）。同 alpha 桶合并为单一路径一次 `fill`（nonzero 重叠不叠 alpha），仅 2 次 fill 完成全部云团/沙团绘制。
+  5. **雨滴波纹选择方案一（绑定地图坐标）**：`rippleWorldSites` 按固定世界网格生成**永久固定于地图世界坐标 `(wx, wy)` 的波纹锚点**（实测跨 30 秒世界坐标完全不变），每个锚点原地扩散并按 3 个透明度桶淡出，椭圆半径随 `camera.zoom` 缩放——拖动时与海面逐像素同步，无突兀偏移、无凭空跳点。
+- **验证**：`typecheck` / `npm test` **657/71 全过** / `validate` 零错误零警告 / `build` 通过；无头专项 `D:/temp/workbuddy-weather-coord-check.mjs` **10/10 PASS**（雨势四档随机与跨槽连续、形态尺寸比、纯函数平移不变量与长拖动零瞬移、真实鼠标拖动与滚轮缩放同帧相机一致、小雨/暴雨自然槽位标签与信号差、低端档多形态沙尘/云雾/雷雨单帧绘制 0.035–0.105ms、零 JS 异常），复跑 `hf8-check` **7/7 PASS**、Wave 2 **13/13 PASS**。截图证据在 `D:/temp/workbuddy-weather-coord-shots/`（含同一固定天气时刻的真实拖动前后对比图 `drag-before/after-same-weather-time.png`）。

@@ -172,6 +172,50 @@ export const WEATHER_SIGNALS: Record<WeatherKind, WeatherSignals> = {
   voidstorm: { rain: 0, wind: 0.6, snow: 0, sand: 0, mist: 0.15, seaSpray: 0, starDust: 0.5, starfall: 0, aurora: 0.4, storm: 0.55, thunder: 1 },
 };
 
+
+/* ---------------- 雨势预设等级（随机抽档，纯逻辑确定性） ---------------- */
+
+export type RainLevelKey = "light" | "moderate" | "heavy" | "downpour";
+
+export interface RainLevelPreset {
+  key: RainLevelKey;
+  label: string;
+  /** 视觉雨量信号 0..1 */
+  rain: number;
+  /** 风势联动倍率 */
+  windScale: number;
+  /** 雨声音量倍率 */
+  soundScale: number;
+}
+
+export const RAIN_LEVEL_PRESETS: readonly RainLevelPreset[] = [
+  { key: "light", label: "小雨", rain: 0.34, windScale: 0.75, soundScale: 0.6 },
+  { key: "moderate", label: "中雨", rain: 0.58, windScale: 0.95, soundScale: 0.8 },
+  { key: "heavy", label: "大雨", rain: 0.82, windScale: 1.15, soundScale: 0.96 },
+  { key: "downpour", label: "暴雨", rain: 1, windScale: 1.35, soundScale: 1.08 },
+];
+
+export function rainBearingKind(kind: WeatherKind): boolean {
+  return kind === "rain" || kind === "thunderstorm";
+}
+
+/**
+ * 某天气实例在其原生槽位 weatherSlotIndex 上的雨势档位（按地图与种子哈希随机抽取）。
+ * from 属于 slotIndex、to 属于 slotIndex+1，因此跨槽过渡同一实例档位完全一致。
+ */
+export function rainLevelForSlot(
+  mapId: string,
+  kind: WeatherKind,
+  weatherSlotIndex: number,
+  seed = 2027,
+): RainLevelPreset | null {
+  if (!rainBearingKind(kind)) return null;
+  const salt = (mapSeedOffset(mapId) ^ (seed | 0) ^ 0x33aa) | 0;
+  const r = hash01(weatherSlotIndex * 13 + 29, salt);
+  const idx = kind === "thunderstorm" ? 1 + (Math.floor(r * 3) % 3) : (Math.floor(r * 4) % 4);
+  return RAIN_LEVEL_PRESETS[idx] ?? RAIN_LEVEL_PRESETS[1]!;
+}
+
 export interface WeatherSnapshot extends WeatherSignals {
   mapId: string;
   enabled: boolean;
@@ -188,6 +232,11 @@ export interface WeatherSnapshot extends WeatherSignals {
   secondsToNext: number;
   slotIndex: number;
   time: number;
+  /** 主导侧雨势档位标签（无降雨为 null） */
+  rainLevelLabel: string | null;
+  rainLevelKey: RainLevelKey | null;
+  fromRainSoundScale: number;
+  toRainSoundScale: number;
   /** 当前瞬间闪电亮度 0..1（无雷暴时为 0） */
   flash: number;
   /** 当前正在闪烁的闪电窗口 id（用于雷声一次性触发），无则 null */
@@ -379,6 +428,10 @@ export function weatherAt(
       secondsToNext: WEATHER_SLOT_SECONDS,
       slotIndex: base.slotIndex,
       time: safeTime,
+      rainLevelLabel: null,
+      rainLevelKey: null,
+      fromRainSoundScale: 1,
+      toRainSoundScale: 1,
       ...ZERO_SIGNALS,
       flash: 0,
       strikeId: null,
@@ -389,10 +442,20 @@ export function weatherAt(
   }
 
   const mix = weatherKindsAt(mapId, safeTime, seed, override);
+  const presetSlot = override ? 0 : mix.slotIndex;
+  const fromPreset = rainLevelForSlot(mapId, mix.from, presetSlot, seed);
+  const toPreset = rainLevelForSlot(mapId, mix.to, presetSlot + 1, seed);
   const fromSig = WEATHER_SIGNALS[mix.from] ?? ZERO_SIGNALS;
   const toSig = WEATHER_SIGNALS[mix.to] ?? ZERO_SIGNALS;
   const t = mix.blend;
   const blendNum = (a: number, b: number): number => a + (b - a) * t;
+  const fromRain = fromPreset ? fromPreset.rain : fromSig.rain;
+  const toRain = toPreset ? toPreset.rain : toSig.rain;
+  const fromWind = Math.min(1, fromSig.wind * (fromPreset?.windScale ?? 1));
+  const toWind = Math.min(1, toSig.wind * (toPreset?.windScale ?? 1));
+  const fromDisplay = fromPreset ? mix.fromLabel + " · " + fromPreset.label : mix.fromLabel;
+  const toDisplay = toPreset ? mix.toLabel + " · " + toPreset.label : mix.toLabel;
+  const dominantPreset = t < 0.5 ? fromPreset : toPreset;
 
   const nextBoundary = (mix.slotIndex + 1) * WEATHER_SLOT_SECONDS;
   const lightning = lightningStateAt(mapId, safeTime, seed, override, false);
@@ -402,18 +465,22 @@ export function weatherAt(
     enabled: true,
     inSubmap: false,
     kind: t < 0.5 ? mix.from : mix.to,
-    label: t < 0.5 ? mix.fromLabel : mix.toLabel,
+    label: t < 0.5 ? fromDisplay : toDisplay,
     from: mix.from,
     to: mix.to,
-    fromLabel: mix.fromLabel,
-    toLabel: mix.toLabel,
+    fromLabel: fromDisplay,
+    toLabel: toDisplay,
     blend: t,
     progress: mix.progress,
     secondsToNext: Math.max(0, nextBoundary - safeTime),
     slotIndex: mix.slotIndex,
     time: safeTime,
-    rain: blendNum(fromSig.rain, toSig.rain),
-    wind: blendNum(fromSig.wind, toSig.wind),
+    rainLevelLabel: dominantPreset?.label ?? null,
+    rainLevelKey: dominantPreset?.key ?? null,
+    fromRainSoundScale: fromPreset?.soundScale ?? 1,
+    toRainSoundScale: toPreset?.soundScale ?? 1,
+    rain: blendNum(fromRain, toRain),
+    wind: blendNum(fromWind, toWind),
     snow: blendNum(fromSig.snow, toSig.snow),
     sand: blendNum(fromSig.sand, toSig.sand),
     mist: blendNum(fromSig.mist, toSig.mist),
@@ -471,6 +538,8 @@ export function mixWeatherSound(
   to: WeatherKind,
   blend: number,
   enabled: boolean,
+  fromRainScale = 1,
+  toRainScale = 1,
 ): WeatherSoundMix {
   if (!enabled) {
     return { rainGain: 0, windGain: 0, windHz: 360, windQ: 0.8, rainHz: 1700, rainQ: 0.7, thunder: 0 };
@@ -482,7 +551,7 @@ export function mixWeatherSound(
   const ta = WEATHER_SIGNALS[from].thunder;
   const tb = WEATHER_SIGNALS[to].thunder;
   return {
-    rainGain: mix(a.rainGain, b.rainGain),
+    rainGain: Math.min(1, mix(a.rainGain * fromRainScale, b.rainGain * toRainScale)),
     windGain: mix(a.windGain, b.windGain),
     windHz: mix(a.windHz, b.windHz),
     windQ: mix(a.windQ, b.windQ),
@@ -493,7 +562,7 @@ export function mixWeatherSound(
 }
 
 export function soundMixForSnapshot(snap: WeatherSnapshot): WeatherSoundMix {
-  return mixWeatherSound(snap.from, snap.to, snap.blend, snap.enabled);
+  return mixWeatherSound(snap.from, snap.to, snap.blend, snap.enabled, snap.fromRainSoundScale, snap.toRainSoundScale);
 }
 
 /** 解析 URL 参数 `?weather=` 支持的英文名或中文别名；非法值返回 null */

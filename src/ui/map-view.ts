@@ -30,6 +30,8 @@ export class MapView {
   private scene: MapScene;
   private readonly onSelect: (nodeId: string | null) => void;
   private readonly onViewChange: () => void;
+  /** 地图每次绘制结束后的同步钩子（供天气等覆盖画布与当前相机同帧对齐，拖动无滞后） */
+  onRender: (() => void) | null = null;
   private readonly camera: Camera = { x: 0, y: 0, zoom: 1 };
   private readonly pointers = new Map<number, { x: number; y: number }>();
   private gesture: Gesture | null = null;
@@ -144,6 +146,12 @@ export class MapView {
     }
 
     this.onViewChange();
+    this.onRender?.();
+  }
+
+  /** 只读相机快照：供世界坐标天气层按同一相机投影 */
+  getCamera(): Camera {
+    return { x: this.camera.x, y: this.camera.y, zoom: this.camera.zoom };
   }
 
   /**
